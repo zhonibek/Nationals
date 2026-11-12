@@ -1,0 +1,4 @@
+{
+  "note": "Training seeds already used by neuroglial-lattice runs. Add each launched campaign's seeds-consumed.json range here in the same commit that records its results.",
+  "ranges": []
+}

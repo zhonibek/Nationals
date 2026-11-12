@@ -1,0 +1,205 @@
+"""One pilot run on an approved AMD Instinct MI300X. There is no CPU or other-device fallback.
+
+    python -m nglattice.train --approved-amd-mi300x --variant leaky-astro --seed 9100000 --output runs/x/run-00
+
+Writes into --output: metrics.jsonl (training log and every evaluation), model-final.pt (weights and config, no
+optimizer state) and run.json (configuration, runtime provenance, status, final evaluation and file hashes).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import platform
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from . import tasks
+from .model import ENERGY_LIMIT, LatticeConfig, NeuroglialLattice, parameter_count
+from .variants import VARIANTS
+
+HORIZONS = (("T", 1), ("2T", 2), ("4T", 4))
+
+
+def require_mi300x() -> str:
+    if torch.version.hip is None or not torch.cuda.is_available():
+        raise SystemExit("A ROCm build of PyTorch with a visible GPU is required; refusing to train anywhere else.")
+    name = torch.cuda.get_device_properties(0).name
+    if "MI300X" not in name.upper():
+        raise SystemExit(f"Expected an AMD Instinct MI300X, found {name!r}; refusing to train.")
+    return name
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def git_commit() -> str | None:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def build_config(variant: str, args) -> LatticeConfig:
+    settings = dict(VARIANTS[variant])
+    channels = settings.pop("channels", args.channels)
+    return LatticeConfig(in_channels=tasks.IN_CHANNELS, channels=channels, depth=args.depth, **settings)
+
+
+@torch.no_grad()
+def evaluate(model, sets: dict, ticks: int, chunk: int) -> dict:
+    """Exact-match and open-cell accuracy at T, 2T and 4T ticks, plus the mean energy at every tick."""
+    model.eval()
+    horizons = {label: ticks * factor for label, factor in HORIZONS}
+    result = {"diverged": False, "splits": {}}
+    for split, (x, y) in sets.items():
+        exact = {label: 0 for label in horizons}
+        cell_hits = {label: 0 for label in horizons}
+        open_total = 0
+        energy_sum = torch.zeros(max(horizons.values()), dtype=torch.float64, device=x.device)
+        for begin in range(0, x.shape[0], chunk):
+            xb, yb = x[begin:begin + chunk], y[begin:begin + chunk] > 0.5
+            outputs, energy = model(xb, horizons.values(), record_energy=True)
+            energy_sum += energy.double().sum(0)
+            open_cells = xb[:, 0] > 0.5
+            open_total += int(open_cells.sum())
+            for label, tick in horizons.items():
+                logits = outputs[tick][:, 0]
+                finite = torch.isfinite(logits).flatten(1).all(1)
+                correct = (logits > 0) == yb
+                exact[label] += int((correct.flatten(1).all(1) & finite).sum())
+                cell_hits[label] += int((correct & open_cells & finite[:, None, None]).sum())
+        count = x.shape[0]
+        energy = (energy_sum / count).tolist()
+        bad = [value for value in energy if not math.isfinite(value) or value > ENERGY_LIMIT]
+        result["diverged"] = result["diverged"] or bool(bad)
+        result["splits"][split] = {
+            "count": count,
+            "exact": {label: exact[label] / count for label in horizons},
+            "openCellAccuracy": {label: cell_hits[label] / max(open_total, 1) for label in horizons},
+            "energyPerTick": [value if math.isfinite(value) else None for value in energy],
+        }
+    model.train()
+    return result
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--approved-amd-mi300x", action="store_true",
+                        help="confirm this runs on the approved MI300X allocation; required")
+    parser.add_argument("--variant", choices=sorted(VARIANTS), required=True)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--steps", type=int, default=10000)
+    parser.add_argument("--max-seconds", type=int, default=3600)
+    parser.add_argument("--batch", type=int, default=64)
+    parser.add_argument("--ticks", type=int, default=32)
+    parser.add_argument("--maze-cells", type=int, default=5)
+    parser.add_argument("--train-max-len", type=int, default=24)
+    parser.add_argument("--channels", type=int, default=32)
+    parser.add_argument("--depth", type=int, default=6)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--clip", type=float, default=1.0)
+    parser.add_argument("--eval-count", type=int, default=512)
+    parser.add_argument("--eval-every", type=int, default=1000)
+    parser.add_argument("--eval-chunk", type=int, default=128)
+    parser.add_argument("--log-every", type=int, default=100)
+    args = parser.parse_args(argv)
+
+    if not args.approved_amd_mi300x:
+        parser.error("--approved-amd-mi300x is required: training runs only on the approved MI300X")
+    low, high = tasks.FINAL_RESERVED_SEEDS
+    if low <= args.seed <= high or args.seed in tasks.EVAL_SEEDS.values():
+        parser.error("the seed belongs to the evaluation sets or the reserved final range")
+    gpu = require_mi300x()
+    device = torch.device("cuda")
+
+    args.output.mkdir(parents=True, exist_ok=False)
+    started = datetime.now(timezone.utc)
+    torch.manual_seed(args.seed)
+    rng = np.random.default_rng(args.seed)
+    config = build_config(args.variant, args)
+    model = NeuroglialLattice(config).to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0)
+
+    sets = {}
+    for split in ("in", "long"):
+        x, y, _ = tasks.eval_set(split, args.maze_cells, args.eval_count, args.train_max_len)
+        sets[split] = (torch.from_numpy(x).to(device), torch.from_numpy(y).to(device))
+
+    log_path = args.output / "metrics.jsonl"
+    status, step, last_eval = "completed", 0, None
+    clock = time.monotonic()
+    with log_path.open("w", encoding="utf-8") as log:
+        def write(record):
+            log.write(json.dumps(record) + "\n")
+            log.flush()
+
+        for step in range(1, args.steps + 1):
+            xb, yb, _ = tasks.make_batch(rng, args.batch, args.maze_cells, 2, args.train_max_len)
+            x, y = torch.from_numpy(xb).to(device), torch.from_numpy(yb).to(device)
+            outputs, _ = model(x, args.ticks)
+            loss = F.binary_cross_entropy_with_logits(outputs[args.ticks][:, 0], y)
+            if not torch.isfinite(loss):
+                status = "diverged"
+                write({"kind": "diverged", "step": step, "loss": None})
+                break
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            grad_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip))
+            optimizer.step()
+            elapsed = time.monotonic() - clock
+            if step % args.log_every == 0 or step == 1:
+                write({"kind": "train", "step": step, "loss": float(loss), "gradNorm": grad_norm,
+                       "seconds": round(elapsed, 2)})
+            if step % args.eval_every == 0:
+                last_eval = evaluate(model, sets, args.ticks, args.eval_chunk)
+                write({"kind": "eval", "step": step, **last_eval})
+            if elapsed > args.max_seconds:
+                status = "time_limit"
+                break
+
+        final = evaluate(model, sets, args.ticks, args.eval_chunk)
+        write({"kind": "final", "step": step, **final})
+
+    model_path = args.output / "model-final.pt"
+    torch.save({"config": config.to_dict(), "state_dict": model.state_dict()}, model_path)
+    record = {
+        "variant": args.variant,
+        "seed": args.seed,
+        "status": status,
+        "stepsCompleted": step if status != "diverged" else step - 1,
+        "stepsPlanned": args.steps,
+        "seconds": round(time.monotonic() - clock, 2),
+        "started": started.isoformat(),
+        "finished": datetime.now(timezone.utc).isoformat(),
+        "config": config.to_dict(),
+        "parameters": parameter_count(model),
+        "args": {key: (str(value) if isinstance(value, Path) else value) for key, value in vars(args).items()},
+        "evaluationSeeds": tasks.EVAL_SEEDS,
+        "final": final,
+        "runtime": {"gpu": gpu, "torch": torch.__version__, "hip": torch.version.hip,
+                    "python": platform.python_version(), "commit": git_commit(), "argv": sys.argv},
+        "files": {"model-final.pt": sha256(model_path), "metrics.jsonl": sha256(log_path)},
+    }
+    (args.output / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    print(json.dumps({"variant": args.variant, "seed": args.seed, "status": status,
+                      "exact": {split: final["splits"][split]["exact"] for split in final["splits"]}}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
