@@ -97,11 +97,41 @@ project switches to ANS-RL Lite. The ablations explain the outcome but do not
 change the verdict. `python -m nglattice.campaign summarize` applies this rule
 mechanically.
 
+## Pilot result (2026-11-13): no-go
+
+All 30 runs completed 10,000 steps on one MI300X (09:44–11:54 UTC). Exact-match
+accuracy, mean ± standard error over 5 seeds (`runs/pilot/report/report.md`):
+
+| Variant | Diverged | in@T | in@2T | in@4T | long@T | long@2T | long@4T |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| leaky-layernorm | 0 | 1.000 ± 0.000 | 0.976 ± 0.019 | 0.924 ± 0.067 | 0.749 ± 0.077 | 0.897 ± 0.066 | 0.842 ± 0.104 |
+| leaky-astro | 0 | 1.000 ± 0.000 | 0.884 ± 0.113 | 0.675 ± 0.190 | 0.754 ± 0.051 | 0.695 ± 0.178 | 0.588 ± 0.177 |
+| leaky-astro-nodiff | 0 | 1.000 ± 0.000 | 0.548 ± 0.164 | 0.582 ± 0.168 | 0.712 ± 0.057 | 0.268 ± 0.183 | 0.404 ± 0.197 |
+| leaky-astro-fast | 0 | 1.000 ± 0.000 | 0.738 ± 0.172 | 0.246 ± 0.157 | 0.796 ± 0.067 | 0.630 ± 0.202 | 0.215 ± 0.160 |
+| gru-none | 0 | 0.737 ± 0.117 | 0.764 ± 0.123 | 0.545 ± 0.122 | 0.625 ± 0.190 | 0.552 ± 0.179 | 0.257 ± 0.186 |
+| leaky-none | 4 | 0.999 ± 0.001 | 0.042 ± 0.028 | 0.004 ± 0.003 | 0.776 ± 0.039 | 0.000 | 0.000 |
+
+Checks 1 and 2 pass (no divergence, in@T equal), check 3 fails: astrocytes are
+below LayerNorm on in@4T (−0.25), long@2T (−0.20) and long@4T (−0.25), each
+about 1.2 pooled standard errors. The verdict is **no-go**, so the project
+switches to ANS-RL Lite as declared.
+
+What the ablations show (descriptive, not part of the verdict):
+
+- Astrocytes do stabilize the unbounded lattice: without a regulator 4 of 5
+  runs diverge (median energy 2.8·10¹¹ at 128 ticks); with astrocytes none do.
+- Slowness matters: with `τ = 1` accuracy at 4T falls to 0.25 (vs 0.68) and
+  median energy reaches ~100 at 128 ticks (vs 0.3–1.3).
+- The slow regulator lags: median energy is ~5.9 at T and ~0.7 at 2T, while
+  LayerNorm holds ~0.2 throughout. The lattice therefore sees a different
+  activity level at the end of training than at longer horizons, a plausible
+  reason it extrapolates worse than an instantaneous normalizer.
+
 ## Extended replication on 7×7 mazes (predeclared 2026-11-13, before any result)
 
-Runs on a second MI300X droplet in parallel with the pilot, so the free credit
-is used before it expires. It does not change the pilot verdict; it is a
-separate replication on a harder task with more seeds.
+Runs after the pilot on the same MI300X droplet (the account allows one GPU
+droplet), so the free credit is used before it expires. It does not change the
+pilot verdict; it is a separate replication on a harder task.
 
 - Study `neuroglial-lattice-h1-7x7`: the same six variants, originally 10 seeds each
   (see the revision below).
