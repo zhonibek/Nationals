@@ -95,6 +95,30 @@ project switches to ANS-RL Lite. The ablations explain the outcome but do not
 change the verdict. `python -m nglattice.campaign summarize` applies this rule
 mechanically.
 
+## Extended replication on 7×7 mazes (predeclared 2026-11-13, before any result)
+
+Runs on a second MI300X droplet in parallel with the pilot, so the free credit
+is used before it expires. It does not change the pilot verdict; it is a
+separate replication on a harder task with more seeds.
+
+- Study `neuroglial-lattice-h1-7x7`: the same six variants, **10 seeds each**
+  (60 runs), training seeds 9,200,000–9,200,059.
+- Mazes of 7×7 rooms (15×15 grid padded to 16×16), training paths `L ≤ 48`,
+  `T = 64` ticks; evaluation `in` (`L ≤ 48`) and `long` (`49 ≤ L ≤ 96`) at
+  64, 128 and 256 ticks.
+- The same decision rule, applied by `campaign summarize` to this study alone.
+- Step budget: fixed from the smoke test's measured seconds per step at full
+  concurrency, before launch — `floor(0.85 × 36,000 s / seconds per step)`,
+  rounded down to a multiple of 1,000 — and recorded in `campaign.json`. At
+  most 10 h of training per run.
+- Smoke tests (pipeline and speed only, no verdict): pilot 9,090,000–9,090,029,
+  extended 9,190,000–9,190,059.
+
+Budget: 39.51 USD of AMD Developer Cloud credit expiring 2026-11-16, at
+1.99 USD per droplet-hour. A card is attached to the account, so anything above
+the credit is real money: the plan keeps total droplet time well below the
+credit, and each droplet is destroyed as soon as its archives are preserved.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

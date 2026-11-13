@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shlex
 import statistics
 import sys
 from datetime import datetime, timezone
@@ -21,9 +22,10 @@ from .tasks import EVAL_SEEDS, FINAL_RESERVED_SEEDS
 from .variants import BASELINE, CANDIDATE, VARIANTS
 
 CONSUMED_SEEDS = Path(__file__).with_name("consumed_seeds.json")
-HARD_COST_CAP_USD = 20.0
+HARD_COST_CAP_USD = 39.0  # the AMD Developer Cloud free credit left on 2026-11-13 (39.51 USD); never more
 EVALUATION_RESERVE_SECONDS = 900
 MAX_RUNS = 64
+MAX_SECONDS_PER_RUN = 12 * 3600
 HORIZON_LABELS = ("T", "2T", "4T")
 SPLITS = ("in", "long")
 DECISION_RULE = (
@@ -41,7 +43,7 @@ def consumed_ranges(path: Path = CONSUMED_SEEDS) -> list:
 
 def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: int, max_seconds: int,
          hourly_rate_usd: float, approved_max_cost_usd: float, variants=None, python: str = "python3",
-         consumed=None, extra_args=()) -> dict:
+         consumed=None, extra_args=(), study: str = "neuroglial-lattice-pilot-h1") -> dict:
     variants = list(VARIANTS) if variants is None else list(variants)
     unknown = [name for name in variants if name not in VARIANTS]
     if unknown:
@@ -49,8 +51,11 @@ def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: in
     runs_total = len(variants) * seeds_per_variant
     if not 1 <= seeds_per_variant or not 1 <= runs_total <= MAX_RUNS:
         raise ValueError(f"need at least one seed per variant and at most {MAX_RUNS} runs")
-    if not 1 <= steps <= 200_000 or not 60 <= max_seconds <= 6 * 3600:
-        raise ValueError("steps must be 1..200000 and max-seconds 60..21600")
+    if not 1 <= steps <= 1_000_000 or not 60 <= max_seconds <= MAX_SECONDS_PER_RUN:
+        raise ValueError(f"steps must be 1..1000000 and max-seconds 60..{MAX_SECONDS_PER_RUN}")
+    reserved_flags = {"--approved-amd-mi300x", "--variant", "--seed", "--steps", "--max-seconds", "--output"}
+    if reserved_flags & {arg.split("=")[0] for arg in extra_args}:
+        raise ValueError(f"extra training arguments may not set {sorted(reserved_flags)}")
     if not 0 < hourly_rate_usd <= 20 or not 0 < approved_max_cost_usd <= HARD_COST_CAP_USD:
         raise ValueError(f"hourly rate must be in (0, 20] and the approved ceiling in (0, {HARD_COST_CAP_USD:g}] USD")
     wall_seconds = max_seconds + EVALUATION_RESERVE_SECONDS  # all runs start together on one GPU
@@ -76,7 +81,8 @@ def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: in
                        "--output", str(output), *extra_args]
             runs.append({"index": index, "variant": variant, "seed": seed, "output": str(output), "command": command})
     return {
-        "study": "neuroglial-lattice-pilot-h1",
+        "study": study,
+        "trainArgs": list(extra_args),
         "created": datetime.now(timezone.utc).isoformat(),
         "variants": variants,
         "seedsPerVariant": seeds_per_variant,
@@ -189,6 +195,8 @@ def main(argv=None) -> int:
     p.add_argument("--hourly-rate-usd", type=float, required=True)
     p.add_argument("--approved-max-cost-usd", type=float, required=True)
     p.add_argument("--python", default="python3")
+    p.add_argument("--study", default="neuroglial-lattice-pilot-h1")
+    p.add_argument("--train-args", default="", help='extra nglattice.train options, e.g. "--maze-cells 7 --ticks 64"')
     p.add_argument("--write", action="store_true")
     s = sub.add_parser("summarize")
     s.add_argument("root", type=Path)
@@ -199,7 +207,8 @@ def main(argv=None) -> int:
             result = plan(output_root=args.output_root, seeds_per_variant=args.seeds_per_variant,
                           base_seed=args.base_seed, steps=args.steps, max_seconds=args.max_seconds,
                           hourly_rate_usd=args.hourly_rate_usd, approved_max_cost_usd=args.approved_max_cost_usd,
-                          variants=args.variants, python=args.python)
+                          variants=args.variants, python=args.python, study=args.study,
+                          extra_args=shlex.split(args.train_args))
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2

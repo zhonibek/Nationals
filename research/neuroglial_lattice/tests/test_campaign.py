@@ -42,6 +42,17 @@ class PlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved ceiling"):
             plan(approved_max_cost_usd=campaign.HARD_COST_CAP_USD + 1)
 
+    def test_extra_training_arguments_and_study_are_recorded(self):
+        result = plan(extra_args=["--maze-cells", "7", "--ticks", "64"], study="neuroglial-lattice-h1-7x7",
+                      seeds_per_variant=10, base_seed=9_200_000, max_seconds=36000, approved_max_cost_usd=30)
+        self.assertEqual(result["study"], "neuroglial-lattice-h1-7x7")
+        self.assertEqual(len(result["runs"]), 60)
+        self.assertEqual(result["runs"][0]["command"][-4:], ["--maze-cells", "7", "--ticks", "64"])
+        with self.assertRaisesRegex(ValueError, "may not set"):
+            plan(extra_args=["--seed", "1"])
+        with self.assertRaisesRegex(ValueError, "max-seconds"):
+            plan(max_seconds=13 * 3600, approved_max_cost_usd=30)
+
     def test_the_shipped_ledger_is_readable(self):
         self.assertIsInstance(campaign.consumed_ranges(), list)
 

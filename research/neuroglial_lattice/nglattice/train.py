@@ -168,6 +168,9 @@ def main(argv=None) -> int:
             if step % args.eval_every == 0:
                 last_eval = evaluate(model, sets, args.ticks, args.eval_chunk)
                 write({"kind": "eval", "step": step, **last_eval})
+                # Kept if the run is killed at the wall-clock limit; weights only, no optimizer state.
+                torch.save({"config": config.to_dict(), "step": step, "state_dict": model.state_dict()},
+                           args.output / "model-latest.pt")
             if elapsed > args.max_seconds:
                 status = "time_limit"
                 break
