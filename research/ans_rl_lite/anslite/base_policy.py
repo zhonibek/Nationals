@@ -113,6 +113,7 @@ def main(argv=None) -> int:
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=False)
     started, clock = datetime.now(timezone.utc), time.monotonic()
+    commit = git_commit()  # read at launch: the checkout may move on while a long run is still going
     log = (args.output / "metrics.jsonl").open("w", encoding="utf-8")
 
     def write(record):
@@ -164,7 +165,7 @@ def main(argv=None) -> int:
         "args": {key: (str(value) if isinstance(value, Path) else value) for key, value in vars(args).items()},
         "runtime": {"trainingDevice": args.device, "hostGpu": gpu, "torch": torch.__version__, "hip": torch.version.hip,
                     "stableBaselines3": stable_baselines3.__version__, "gymnasium": gymnasium.__version__,
-                    "mujoco": mujoco.__version__, "python": platform.python_version(), "commit": git_commit(),
+                    "mujoco": mujoco.__version__, "python": platform.python_version(), "commit": commit,
                     "argv": sys.argv},
         "files": {"model-final.zip": sha256(model_path), "metrics.jsonl": sha256(args.output / "metrics.jsonl")},
     }

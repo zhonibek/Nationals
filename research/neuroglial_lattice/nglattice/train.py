@@ -129,6 +129,7 @@ def main(argv=None) -> int:
 
     args.output.mkdir(parents=True, exist_ok=False)
     started = datetime.now(timezone.utc)
+    commit = git_commit()  # read at launch: the checkout may move on while a long run is still going
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     config = build_config(args.variant, args)
@@ -195,7 +196,7 @@ def main(argv=None) -> int:
         "evaluationSeeds": tasks.EVAL_SEEDS,
         "final": final,
         "runtime": {"gpu": gpu, "torch": torch.__version__, "hip": torch.version.hip,
-                    "python": platform.python_version(), "commit": git_commit(), "argv": sys.argv},
+                    "python": platform.python_version(), "commit": commit, "argv": sys.argv},
         "files": {"model-final.pt": sha256(model_path), "metrics.jsonl": sha256(log_path)},
     }
     (args.output / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")

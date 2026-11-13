@@ -112,14 +112,27 @@ accuracy, mean ± standard error over 5 seeds (`runs/pilot/report/report.md`):
 | leaky-none | 4 | 0.999 ± 0.001 | 0.042 ± 0.028 | 0.004 ± 0.003 | 0.776 ± 0.039 | 0.000 | 0.000 |
 
 Checks 1 and 2 pass (no divergence, in@T equal), check 3 fails: astrocytes are
-below LayerNorm on in@4T (−0.25), long@2T (−0.20) and long@4T (−0.25), each
-about 1.2 pooled standard errors. The verdict is **no-go**, so the project
-switches to ANS-RL Lite as declared.
+below LayerNorm on in@4T (−0.25), long@2T (−0.20) and long@4T (−0.25), which is
+1.24, 1.07 and 1.23 pooled standard errors. The verdict is **no-go**, so the
+project switches to ANS-RL Lite as declared.
+
+"Diverged" means the activity energy passed 10⁶ within 128 evaluation ticks;
+every run, including those, finished its 10,000 training steps.
+
+Audit (2026-11-13): the table was recomputed from the 30 `run.json` files with
+a separate script and matches; every run has its predeclared variant and seed,
+the same evaluation sets, 10,000 steps and the MI300X. `runtime.commit` reads
+956b344 in 4 runs and 2232abf in 26 because the trainer read the checkout's
+commit when a run ended and the droplet's checkout was fast-forwarded during
+the pilot; all 30 were launched from 956b344 (`host.txt`), and no training
+code differs between the two commits (only the README and the report script).
+The trainers now read the commit at launch.
 
 What the ablations show (descriptive, not part of the verdict):
 
-- Astrocytes do stabilize the unbounded lattice: without a regulator 4 of 5
-  runs diverge (median energy 2.8·10¹¹ at 128 ticks); with astrocytes none do.
+- Astrocytes do stabilize the unbounded lattice: without a regulator the
+  activity of 4 of 5 trained networks diverges at evaluation (median energy
+  2.8·10¹¹ at 128 ticks); with astrocytes none does.
 - Slowness matters: with `τ = 1` accuracy at 4T falls to 0.25 (vs 0.68) and
   median energy reaches ~100 at 128 ticks (vs 0.3–1.3).
 - The slow homeostatic loop does not settle, it oscillates (corrected on

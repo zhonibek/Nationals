@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from .adapter import ForwardModel, ResidualAdapters
+from .base_policy import git_commit
 from .faults import ACTUATORS, INJECT_STEP, fault_set, neighbours
 from .glia import CONDITIONS, Regulator, RegulatorSettings
 from .metrics import episode_summary
@@ -140,6 +141,7 @@ def run_command(args) -> int:
     if out.exists():
         raise SystemExit(f"{out} exists; results are never overwritten")
     started, clock = datetime.now(timezone.utc), time.monotonic()
+    commit = git_commit()  # read at launch
     jobs = [(s, f, c) for s in range(args.seeds) for f in faults for c in conditions]  # seed-major: early seeds finish whole
     status = "completed"
     with out.open("w", encoding="utf-8") as handle:
@@ -160,7 +162,7 @@ def run_command(args) -> int:
             "settings": settings.__dict__, "horizon": HORIZON, "injectStep": INJECT_STEP,
             "started": started.isoformat(), "finished": datetime.now(timezone.utc).isoformat(),
             "seconds": round(time.monotonic() - clock, 1),
-            "runtime": {"hostGpu": gpu, "python": platform.python_version(), "numpy": np.__version__,
+            "runtime": {"hostGpu": gpu, "commit": commit, "python": platform.python_version(), "numpy": np.__version__,
                         "gymnasium": gym_module.__version__, "mujoco": mujoco.__version__,
                         "stableBaselines3": stable_baselines3.__version__},
             "files": {out.name: sha256(out), "forward.npz": sha256(model_path)}}
