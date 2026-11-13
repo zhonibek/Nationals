@@ -151,13 +151,28 @@ class AdaptationTests(unittest.TestCase):
 
 
 class MetricTests(unittest.TestCase):
-    def test_recovery_steps_and_censoring(self):
+    def test_recovery_is_the_time_spent_below_the_threshold(self):
         rewards = np.r_[np.ones(200), np.zeros(200), np.ones(600)]
-        self.assertEqual(recovery_steps(rewards, 200, 1.0), (195, True))
-        self.assertEqual(recovery_steps(np.r_[np.ones(200), np.zeros(800)], 200, 1.0), (800, False))
-        self.assertEqual(recovery_steps(rewards, 200, 0.0), (None, False), "undefined, not a crash")
+        self.assertEqual(recovery_steps(rewards, 200, 1.0, 1000), (195, True, 195), "drop, recover and stay")
+        never = np.r_[np.ones(200), np.zeros(800)]
+        self.assertEqual(recovery_steps(never, 200, 1.0, 1000), (751, False, None), "every window is below")
+        self.assertEqual(recovery_steps(np.ones(1000), 200, 1.0, 1000), (0, True, 0), "a harmless fault costs nothing")
+
+    def test_delayed_faults_and_early_endings_cannot_look_recovered(self):
+        delayed = np.r_[np.ones(300), np.zeros(100), np.ones(600)]
+        steps, recovered, first_hit = recovery_steps(delayed, 200, 1.0, 1000)
+        self.assertEqual(first_hit, 0, "the first-hit definition misses a delayed drop")
+        self.assertEqual((steps, recovered), (139, True), "44 + 51 + 44 windows hold more than 5 zero steps")
+        ended = np.ones(300)  # the robot fell 100 steps after the fault
+        self.assertEqual(recovery_steps(ended, 200, 1.0, 1000), (700, False, 0))
+        self.assertEqual(recovery_steps(np.ones(150), 200, 1.0, 1000), (751, False, None), "ended before the fault")
+
+    def test_undefined_recovery_is_reported_not_raised(self):
+        rewards = np.ones(1000)
+        self.assertEqual(recovery_steps(rewards, 200, 0.0, 1000), (None, False, None))
         summary = episode_summary(rewards, np.zeros((1000, 3)), np.zeros((1000, 3)), (1,), 200, -1.0, 1000)
         self.assertFalse(summary["recoveryDefined"])
+        self.assertIsNone(summary["firstRecoverySteps"])
 
     def test_summary_splits_faulty_and_healthy_actuators(self):
         corrections = np.zeros((1000, 3))
@@ -168,10 +183,6 @@ class MetricTests(unittest.TestCase):
         self.assertAlmostEqual(summary["offFaultCorrection"], 0.05)
         self.assertFalse(summary["terminatedEarly"])
         self.assertTrue(episode_summary(np.ones(500), np.zeros((500, 3)), np.zeros((500, 3)), (), 200, 1.0, 1000)["terminatedEarly"])
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class SummaryTests(unittest.TestCase):
@@ -186,3 +197,7 @@ class SummaryTests(unittest.TestCase):
         result = aggregate(rows)
         self.assertEqual(result["Ant-v5"]["gain"]["glia"]["recoverySteps"]["mean"], 200.0)
         self.assertEqual(result["Ant-v5"]["gain"]["global"]["episodes"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

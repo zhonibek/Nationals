@@ -98,6 +98,35 @@ mean recovery time by more than one pooled standard error, beat the threshold
 rule, and keep nominal drift ≤ 1 %. Otherwise the result is reported as negative.
 3 base seeds × 5 adaptation seeds per condition.
 
+**Exact reading, written on 2026-11-13 before any adaptation run** (the first
+development grid had not started; `anslite.report` applies it mechanically):
+
+- **Unit.** The base policy. Episodes are averaged within each base policy;
+  means and standard errors are taken across base policies. A base policy
+  counts only with at least 5 episode seeds for every final fault and every
+  required condition (`glia`, `global`, `threshold`, `frozen`); at least 3 such
+  policies per task, otherwise the verdict is `incomplete`.
+- **Check 1.** On localized faults (gain, bias, limb), glia's mean recovery
+  time is below the global gate's by more than `sqrt(se_glia² + se_global²)`.
+- **Check 2.** On the same faults, glia's mean recovery time is below the
+  threshold rule's (same metric as check 1, no margin).
+- **Check 3.** On fault-free episodes, glia's mean return is within 1 % of the
+  frozen policy's.
+- **Go** needs all three checks on **both** tasks. Uniform faults (the prior
+  work's setting), off-fault correction and H3's coupling comparison are
+  reported but do not enter the verdict.
+- **Recovery time** is the number of steps after injection whose 50-step
+  moving reward is below 90 % of the base policy's nominal reward rate (751
+  windows per episode); steps lost to an early ending count as below. For a
+  trajectory that drops, recovers and stays recovered this is the time to
+  recover. The first wording ("until the moving return reaches 90 %") would
+  score 0 for a fault whose effect is delayed and for a robot that falls after
+  the first window, so it was replaced before any adaptation run; that
+  first-hit number is still recorded as `firstRecoverySteps`.
+
+The development split is descriptive: the report shows the same checks there
+as a preview, never as a verdict, and the rule does not change after it.
+
 ## Implementation (2026-11-13)
 
 | Module | What it does |
@@ -106,7 +135,8 @@ rule, and keep nominal drift ≤ 1 %. Otherwise the result is reported as negati
 | `anslite/faults.py` | Gain, bias, limb and uniform faults from step 200; fixed `dev` and held-out `final` sets |
 | `anslite/adapter.py` | Ridge forward model on random Fourier features (reference model); per-actuator residual adapters with features `[π_j(s), 1, rff(s)]`, normalized LMS toward the reference |
 | `anslite/glia.py` | The seven conditions: `frozen`, `fixed`, `global` (reward-EMA gate), `threshold`, `glia`, `glia-nocouple`, `glia-latch` |
-| `anslite/adapt.py`, `metrics.py`, `summary.py` | Paired episodes (every condition on the same episode seeds), recovery time with censoring, on/off-fault correction |
+| `anslite/adapt.py`, `metrics.py`, `summary.py` | Paired episodes (every condition on the same episode seeds), recovery time, on/off-fault correction |
+| `anslite/report.py` | `report.md`, CSVs and two figures per split; applies the decision rule to the final split and shows a labelled preview on dev |
 
 Regulator settings, fixed before any adaptation run (`RegulatorSettings`):
 `η0 = 0.02`, `τ_g = 50` steps, `D = 0.2`, `κ = 4`, `θ = 1.5` nominal s.d.;

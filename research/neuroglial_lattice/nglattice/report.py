@@ -137,7 +137,11 @@ def write_report(root: Path) -> Path:
                   for (variant, s), rows in sorted(energy.items()) if s == split}
         panels.append(svg_lines(series, title=f"Activity energy per tick, {split} mazes (median over seeds)",
                                 x_label="tick", y_label="mean h² (log)", log_y=True))
-    (out / "energy.svg").write_text("\n".join(panels), encoding="utf-8")
+    # One document with the panels stacked: two root <svg> elements in a file are not valid SVG.
+    stacked = [panel.replace("<svg ", f"<svg y='{index * 320}' ", 1) for index, panel in enumerate(panels)]
+    (out / "energy.svg").write_text(
+        f"<svg xmlns='http://www.w3.org/2000/svg' width='760' height='{320 * len(panels)}'>\n"
+        + "\n".join(stacked) + "\n</svg>", encoding="utf-8")
     by_step = {}
     for variant, _, step, loss in curves:
         by_step.setdefault(variant, {}).setdefault(step, []).append(loss)

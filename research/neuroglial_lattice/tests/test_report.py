@@ -49,9 +49,14 @@ class ReportTests(unittest.TestCase):
             self.assertIn("incomplete", text, "layernorm has 1 of 2 runs")
             self.assertIn("| leaky-none | 1 | 1 |", text)
             svg = (out / "energy.svg").read_text(encoding="utf-8")
-            self.assertEqual(svg.count("<svg"), 2)
             self.assertIn("polyline", svg)
             self.assertIn("polyline", (out / "loss.svg").read_text(encoding="utf-8"))
+            import xml.dom.minidom
+            for name in ("energy.svg", "loss.svg"):  # each figure is one well-formed document
+                root_element = xml.dom.minidom.parse(str(out / name)).documentElement
+                self.assertEqual(root_element.tagName, "svg")
+            panels = xml.dom.minidom.parse(str(out / "energy.svg")).documentElement.getElementsByTagName("svg")
+            self.assertEqual(len(panels), 2, "one panel per evaluation split")
 
     def test_chart_without_finite_data_says_so(self):
         svg = report.svg_lines({"a": [(1, float("inf"))]}, title="t", x_label="x", y_label="y", log_y=True)
