@@ -86,6 +86,8 @@ def main(argv=None) -> int:
     parser.add_argument("--eval-episodes", type=int, default=10)
     parser.add_argument("--final-episodes", type=int, default=30)
     parser.add_argument("--learning-starts", type=int, default=SAC_SETTINGS["learning_starts"])
+    parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda",
+                        help="where the SAC networks train; the host must still be the approved MI300X droplet")
     args = parser.parse_args(argv)
     if not args.approved_amd_mi300x:
         parser.error("--approved-amd-mi300x is required: training runs only on the approved MI300X")
@@ -119,7 +121,7 @@ def main(argv=None) -> int:
 
     settings = dict(SAC_SETTINGS, learning_starts=args.learning_starts)
     env = gymnasium.make(args.env)
-    model = SAC("MlpPolicy", env, seed=args.seed, device="cuda", verbose=0,
+    model = SAC("MlpPolicy", env, seed=args.seed, device=args.device, verbose=0,
                 policy_kwargs={"net_arch": NET_ARCH}, **settings)
 
     class Progress(BaseCallback):
@@ -160,7 +162,7 @@ def main(argv=None) -> int:
         "finished": datetime.now(timezone.utc).isoformat(), "algorithm": "SAC", "settings": settings,
         "netArch": NET_ARCH, "nominalEvalSeedBase": NOMINAL_EVAL_SEED_BASE, "final": final,
         "args": {key: (str(value) if isinstance(value, Path) else value) for key, value in vars(args).items()},
-        "runtime": {"gpu": gpu, "torch": torch.__version__, "hip": torch.version.hip,
+        "runtime": {"trainingDevice": args.device, "hostGpu": gpu, "torch": torch.__version__, "hip": torch.version.hip,
                     "stableBaselines3": stable_baselines3.__version__, "gymnasium": gymnasium.__version__,
                     "mujoco": mujoco.__version__, "python": platform.python_version(), "commit": git_commit(),
                     "argv": sys.argv},

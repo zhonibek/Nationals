@@ -24,6 +24,11 @@ class PlanTests(unittest.TestCase):
         self.assertEqual({run["task"] for run in result["runs"]}, {"Ant-v5", "HalfCheetah-v5"})
         self.assertTrue(all("--approved-amd-mi300x" in run["command"] for run in result["runs"]))
         self.assertEqual(result["waves"], 1)
+        self.assertEqual(result["device"], "cuda")
+        cpu = make(device="cpu")
+        self.assertEqual(cpu["runs"][0]["command"][cpu["runs"][0]["command"].index("--device") + 1], "cpu")
+        with self.assertRaisesRegex(ValueError, "device"):
+            make(device="tpu")
         self.assertAlmostEqual(result["estimatedWorstCaseUsd"], round((12_600 + 900) / 3600 * 1.99, 2))
 
     def test_refuses_overlaps_costs_and_unknown_tasks(self):

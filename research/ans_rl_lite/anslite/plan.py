@@ -27,7 +27,9 @@ def consumed_ranges(path: Path = CONSUMED_SEEDS) -> list:
 
 def plan(*, output_root: Path, tasks, seeds_per_task: int, base_seed: int, steps: int, max_seconds: int,
          hourly_rate_usd: float, approved_max_cost_usd: float, parallel: int = 10, python: str = "python3",
-         consumed=None, study: str = "ans-rl-lite-base-sac") -> dict:
+         consumed=None, study: str = "ans-rl-lite-base-sac", device: str = "cuda") -> dict:
+    if device not in ("cuda", "cpu"):
+        raise ValueError("device must be cuda or cpu")
     tasks = list(tasks)
     if not tasks or any(task not in TASKS for task in tasks):
         raise ValueError(f"tasks must be among {TASKS}")
@@ -59,10 +61,10 @@ def plan(*, output_root: Path, tasks, seeds_per_task: int, base_seed: int, steps
             output = output_root / f"run-{index:02d}"
             command = [python, "-m", "anslite.base_policy", "--approved-amd-mi300x", "--env", task,
                        "--seed", str(base_seed + index), "--steps", str(steps), "--max-seconds", str(max_seconds),
-                       "--output", str(output)]
+                       "--device", device, "--output", str(output)]
             runs.append({"index": index, "task": task, "seed": base_seed + index, "output": str(output),
                          "command": command})
-    return {"study": study, "created": datetime.now(timezone.utc).isoformat(), "tasks": tasks,
+    return {"study": study, "created": datetime.now(timezone.utc).isoformat(), "tasks": tasks, "device": device,
             "seedsPerTask": seeds_per_task, "seedRange": {"first": first, "last": last}, "steps": steps,
             "maxSecondsPerRun": max_seconds, "parallel": parallel, "waves": waves, "perRunLimitSeconds": per_run,
             "wallClockLimitSeconds": wall, "hourlyRateUsd": hourly_rate_usd,
@@ -110,6 +112,7 @@ def main(argv=None) -> int:
     p.add_argument("--approved-max-cost-usd", type=float, required=True)
     p.add_argument("--python", default="python3")
     p.add_argument("--study", default="ans-rl-lite-base-sac")
+    p.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     p.add_argument("--write", action="store_true")
     s = sub.add_parser("summarize")
     s.add_argument("root", type=Path)
@@ -119,7 +122,7 @@ def main(argv=None) -> int:
             result = plan(output_root=args.output_root, tasks=args.tasks, seeds_per_task=args.seeds_per_task,
                           base_seed=args.base_seed, steps=args.steps, max_seconds=args.max_seconds,
                           hourly_rate_usd=args.hourly_rate_usd, approved_max_cost_usd=args.approved_max_cost_usd,
-                          parallel=args.parallel, python=args.python, study=args.study)
+                          parallel=args.parallel, python=args.python, study=args.study, device=args.device)
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2

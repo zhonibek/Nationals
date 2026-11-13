@@ -1,4 +1,7 @@
 {
   "note": "Training seeds already used by ANS-RL Lite runs. Record each launched campaign's range here in the commit that records its results.",
-  "ranges": []
+  "ranges": [
+    {"first": 7090000, "last": 7090001, "note": "smoke test on the MI300X droplet 2026-11-13: HalfCheetah-v5 and Ant-v5, 3,000 steps, both completed"},
+    {"first": 7080000, "last": 7080019, "note": "reserved for the device calibration (10 cuda + 10 cpu runs, 4,000 steps) chained after the 7x7 lattice replication"}
+  ]
 }
