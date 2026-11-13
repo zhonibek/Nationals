@@ -58,11 +58,13 @@ def load_base(base_dir: Path):
 
 
 def actuated_dofs(env, task: str):
+    """Velocity index of the joint each actuator drives, checked by joint name (Ant-v5's motors are unnamed)."""
     model = env.unwrapped.model
-    names = tuple(model.actuator(i).name for i in range(model.nu))
+    joints = [int(model.actuator_trnid[i, 0]) for i in range(model.nu)]
+    names = tuple(model.joint(j).name for j in joints)
     if names != ACTUATORS[task]:
-        raise SystemExit(f"actuator order {names} differs from the declared {ACTUATORS[task]}")
-    return [int(model.jnt_dofadr[model.actuator_trnid[i, 0]]) for i in range(model.nu)]
+        raise SystemExit(f"actuated joints {names} differ from the declared {ACTUATORS[task]}")
+    return [int(model.jnt_dofadr[j]) for j in joints]
 
 
 def fit_command(args) -> int:

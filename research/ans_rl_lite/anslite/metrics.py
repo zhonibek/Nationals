@@ -8,10 +8,11 @@ def recovery_steps(rewards, inject: int, nominal_rate: float, window: int = 50, 
     """Steps after `inject` until the `window`-step moving reward first reaches `fraction` of the nominal rate.
 
     Returns (steps, recovered). An episode that never recovers, or ends early, is censored at its remaining length
-    after injection (recovered = False). A non-positive nominal rate cannot define recovery and is refused.
+    after injection (recovered = False). A non-positive nominal rate cannot define recovery: (None, False), so one
+    weak base policy is reported as such instead of stopping the run.
     """
-    if nominal_rate <= 0:
-        raise ValueError("recovery needs a positive nominal reward rate")
+    if not nominal_rate > 0:
+        return None, False
     r = np.asarray(rewards, float)
     post = r[inject:]
     if len(post) < window:
@@ -41,6 +42,7 @@ def episode_summary(rewards, corrections, etas, affected, inject: int, nominal_r
         "returnPostFault": float(r[inject:].sum()),
         "recoverySteps": steps,
         "recovered": recovered,
+        "recoveryDefined": steps is not None,
         "onFaultCorrection": mean(u, on),
         "offFaultCorrection": mean(u, off),
         "onFaultEta": mean(eta, on),

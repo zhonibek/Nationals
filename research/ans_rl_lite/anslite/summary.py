@@ -20,7 +20,7 @@ def fault_kind(name: str) -> str:
 
 
 def describe(values):
-    values = [float(v) for v in values]
+    values = [float(v) for v in values if v is not None]
     if not values:
         return None
     sd = statistics.stdev(values) if len(values) > 1 else 0.0
@@ -63,7 +63,8 @@ def main(argv=None) -> int:
             print(f"{task} {kind}")
             for condition, entry in conditions.items():
                 rec, off = entry["recoverySteps"], entry["offFaultCorrection"]
-                print(f"  {condition:14s} n={entry['episodes']:3d} recovery {rec['mean']:7.1f} ± {rec['se']:5.1f}"
+                recovery = f"{rec['mean']:7.1f} ± {rec['se']:5.1f}" if rec else "  undefined   "
+                print(f"  {condition:14s} n={entry['episodes']:3d} recovery {recovery}"
                       f"  recovered {entry['recovered']['mean']:.2f}  off-fault |u| {off['mean']:.4f}")
     return 0
 

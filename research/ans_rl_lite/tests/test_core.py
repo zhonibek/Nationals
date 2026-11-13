@@ -155,8 +155,9 @@ class MetricTests(unittest.TestCase):
         rewards = np.r_[np.ones(200), np.zeros(200), np.ones(600)]
         self.assertEqual(recovery_steps(rewards, 200, 1.0), (195, True))
         self.assertEqual(recovery_steps(np.r_[np.ones(200), np.zeros(800)], 200, 1.0), (800, False))
-        with self.assertRaises(ValueError):
-            recovery_steps(rewards, 200, 0.0)
+        self.assertEqual(recovery_steps(rewards, 200, 0.0), (None, False), "undefined, not a crash")
+        summary = episode_summary(rewards, np.zeros((1000, 3)), np.zeros((1000, 3)), (1,), 200, -1.0, 1000)
+        self.assertFalse(summary["recoveryDefined"])
 
     def test_summary_splits_faulty_and_healthy_actuators(self):
         corrections = np.zeros((1000, 3))
