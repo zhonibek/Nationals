@@ -1,0 +1,108 @@
+# ANS-RL Lite — local glial regulation of residual adaptation (spec v0)
+
+Status 2026-11-13: design only. No code, no training, no result. This is the
+paper the lattice pilot's predeclared rule switches to after its no-go
+(`research/neuroglial_lattice/README.md`).
+
+## Question
+
+When **one actuator** of a robot degrades, can local glia-like regulators — one
+per actuator, each driven by its own actuator's prediction error — confine
+adaptation to the faulty actuator, and recover faster with less disruption than
+a single global regulator?
+
+## Closest prior work and the gap
+
+| Work | What it does | What it does not do |
+| --- | --- | --- |
+| Jayasinghe et al., *Cerebellar-Inspired Residual Control for Fault Recovery*, arXiv 2602.07227 (Feb 2026, preprint; full text read) | Frozen SAC + residual with local LMS plasticity and dual eligibility traces; **one global** gain `g` raised when a reward EMA drops; offline consolidation into the policy. MuJoCo HalfCheetah/Ant/Humanoid-v5, PandaReach | Per-actuator regulators; forward-model prediction error; single-actuator faults (actuator faults are **uniform scaling across joints**, 0.4–0.9); telemetry |
+| Jayasinghe et al., *Stability-Aligned Residual Adaptation*, arXiv 2603.07775 (v2 Sep 2026, preprint; abstract read) | Frozen SAC + bounded residual + a **Stability Alignment Gate** (magnitude, directional coherence, performance-conditioned, adaptive gain). Recovery time −20…−87 % in simulation (Go1, Cassie, H1, Scout), −19.5 % on two real robots | (from the abstract) no per-actuator localization or prediction-error signal is described |
+| AGMP, Dong & He, Frontiers in Neuroscience 2026 (full text read) | One slow scalar "astrocyte" per neuron gating plasticity in a spiking network, continual learning | Robots, actuators, spatial coupling |
+| Rapid Motor Adaptation (Kumar et al. 2021) and damage recovery (Cully et al., Nature 2015) — *from memory, not re-read* | Adaptation to payload/friction/damage without retraining | Glial gating; per-actuator local plasticity |
+| Model-reference adaptive control (classical) | Adapts a controller so the plant follows a reference model | Learned forward model of an RL closed loop; slow per-actuator gating |
+
+Candidate contribution: per-actuator glial units (slow state, homeostasis,
+coupling to neighbouring actuators) that set **where** and **how fast** a residual
+adapter learns, from each actuator's own prediction error.
+
+## Platform
+
+**Gymnasium MuJoCo v5 first** — `Ant-v5` (8 actuators, 4 legs: locality is
+meaningful) and `HalfCheetah-v5` (6 actuators); `Humanoid-v5` optional. These are
+the prior work's benchmarks, so the comparison is direct, and nothing in the
+protected RoboProof motion stack changes.
+
+The RoboProof original Simulator accepts only mass, inertia, friction, slip and
+battery-resistance variation, rejects faults, and forbids policies commanding
+motors past the production controller (`docs/MOTION_EPISODE_CONTRACT.md`). A
+per-wheel degradation and a wheel-level residual would be a new physical
+variation and a new action contract in the original engine, with their own
+tests and review. That is a later physical-AI demonstration, not this paper.
+
+## Architecture
+
+- **Base policy** `π`: SAC trained fault-free and frozen (3 base seeds).
+- **Forward model** `f`: predicts each actuated joint's next velocity from
+  `(state, action)`; trained on nominal rollouts, then frozen. Per actuator `j`,
+  normalized error `ê_j = (q̇_j(t+1) − f_j) / σ_j`, with `σ_j` from nominal data.
+- **Residual adapter** per actuator: `a_j = π_j(s) + α_j · u_j`, `u_j = w_jᵀ φ(s)`
+  on fixed random features, `|u_j| ≤ u_max`. Local update toward the reference
+  model (MRAC-style): `Δw_j = η_j · (f_j − q̇_j) · φ(s)`.
+- **Glial unit** per actuator, slow state `c_j`:
+  `c_j ← c_j + (1/τ_g)(|ê_j| − c_j + D Σ_{k∈N(j)} (c_k − c_j))`, `τ_g ≫ 1` step,
+  `N(j)` = actuators on the same or adjacent limb. It sets the plasticity
+  `η_j = η_0 σ(κ (c_j − θ))` and the authority `α_j`, which grows while `c_j`
+  is high and relaxes back toward 0 when the error returns to its nominal level
+  (homeostasis). Optional input: an effort proxy `|a_j q̇_j|` ("telemetry").
+
+## Hypotheses (fixed before any run)
+
+- **H1 — localization.** Under a single-actuator fault, per-actuator glia reach
+  90 % of nominal return in fewer steps than one global gate with the same
+  adapters, and change the healthy actuators' commands less.
+- **H2 — stability.** In fault-free episodes glia keep return within 1 % of the
+  frozen policy; adapters with a fixed high learning rate do not.
+- **H3 — coupling.** With a fault spanning one limb (two actuators), neighbour
+  coupling `D > 0` recovers faster than `D = 0`.
+
+## Faults
+
+Injected mid-episode (step 200 of 1,000), persistent, unlabeled:
+
+- one actuator's gain ×0.3 / ×0.5 / ×0.7, or an additive bias;
+- one limb (two actuators) ×0.5;
+- uniform scaling of all actuators ×0.6 — the prior work's setting, for comparison;
+- no fault (for H2).
+
+Development faults and a held-out final set (different actuators and
+magnitudes) are fixed before tuning; the final set is used once.
+
+## Baselines and ablations
+
+Frozen policy · online SAC fine-tuning · adapters with a fixed learning rate ·
+**global reward-EMA gate** (re-implementation of 2602.07227's meta-adaptation on
+the same adapters) · **per-actuator threshold rule** `η_j ∝ |ê_j|` with no slow
+state (the "renamed scheduler" control) · glia without coupling · glia without
+homeostasis.
+
+## Metrics
+
+Recovery time (steps after injection until the 50-step moving return reaches
+90 % of the same policy's nominal), post-fault return, off-fault adaptation
+`Σ_{j≠fault} |α_j u_j|`, nominal return drift, effort.
+
+## Decision rule (fixed before any run)
+
+Go if, on the held-out final faults, per-actuator glia beat the global gate on
+mean recovery time by more than one pooled standard error, beat the threshold
+rule, and keep nominal drift ≤ 1 %. Otherwise the result is reported as negative.
+3 base seeds × 5 adaptation seeds per condition.
+
+## Compute
+
+Base SAC training (about 1–3 M environment steps per task and seed) and every
+campaign run only on an approved remote server, never this laptop
+(`AGENTS.md`). The AMD credit expires on 2026-11-16 and is busy with the 7×7
+lattice replication until about 00:00 UTC on 2026-11-14, so this project needs
+another approved allocation. Adaptation runs are cheap (frozen networks plus
+local updates); base-policy training dominates.
