@@ -44,7 +44,7 @@ class PlanTests(unittest.TestCase):
 
     def test_extra_training_arguments_and_study_are_recorded(self):
         result = plan(extra_args=["--maze-cells", "7", "--ticks", "64"], study="neuroglial-lattice-h1-7x7",
-                      seeds_per_variant=10, base_seed=9_200_000, max_seconds=36000, approved_max_cost_usd=30)
+                      seeds_per_variant=10, base_seed=9_200_000, max_seconds=19800, approved_max_cost_usd=30)
         self.assertEqual(result["study"], "neuroglial-lattice-h1-7x7")
         self.assertEqual(len(result["runs"]), 60)
         self.assertEqual(result["runs"][0]["command"][-4:], ["--maze-cells", "7", "--ticks", "64"])
@@ -52,6 +52,15 @@ class PlanTests(unittest.TestCase):
             plan(extra_args=["--seed", "1"])
         with self.assertRaisesRegex(ValueError, "max-seconds"):
             plan(max_seconds=13 * 3600, approved_max_cost_usd=30)
+
+    def test_runs_beyond_the_parallel_limit_wait_and_count_in_the_cost(self):
+        result = plan(seeds_per_variant=10, base_seed=9_200_000, max_seconds=19800, approved_max_cost_usd=25)
+        self.assertEqual((result["parallel"], result["waves"]), (30, 2))
+        self.assertEqual(result["perRunLimitSeconds"], 19800 + 900)
+        self.assertEqual(result["wallClockLimitSeconds"], 2 * (19800 + 900))
+        self.assertAlmostEqual(result["estimatedWorstCaseUsd"], round(2 * 20700 / 3600 * 1.99, 2))
+        with self.assertRaisesRegex(ValueError, "parallel"):
+            plan(parallel=60)
 
     def test_the_shipped_ledger_is_readable(self):
         self.assertIsInstance(campaign.consumed_ranges(), list)

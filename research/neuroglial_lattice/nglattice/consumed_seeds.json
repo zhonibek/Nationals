@@ -1,4 +1,7 @@
 {
   "note": "Training seeds already used by neuroglial-lattice runs. Add each launched campaign's seeds-consumed.json range here in the same commit that records its results.",
-  "ranges": []
+  "ranges": [
+    {"first": 9090000, "last": 9090029, "note": "neuroglial-lattice-pilot-smoke runs/smoke-pilot, 2026-11-13, 200 steps, all 30 completed"},
+    {"first": 9190000, "last": 9190059, "note": "neuroglial-lattice-h1-7x7-smoke runs/smoke-7x7, 2026-11-13, 200 steps, 18 completed, 42 failed with miopenStatusUnknownError at 60 concurrent runs"}
+  ]
 }

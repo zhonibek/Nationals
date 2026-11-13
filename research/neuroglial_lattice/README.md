@@ -76,8 +76,10 @@ accuracy over open cells, mean activity energy at every tick, and divergence
 | `gru-none` | gru (C = 13) | none | Gated-cell baseline, parameter-matched (27,417 vs 27,680 recurrent weights) |
 
 Five seeds per variant (30 runs), identical step budget (10,000 steps, batch 64,
-AdamW 1e-3, gradient clipping 1.0) for all variants. Each run stops at 1 h of
-training; a run that hits that limit makes the verdict `incomplete`.
+AdamW 1e-3, gradient clipping 1.0) for all variants. Each run stops at 3 h of
+training; a run that hits that limit makes the verdict `incomplete`. (The limit
+was 1 h until the 2026-11-13 smoke test measured 0.50 s per step on average and
+0.92 s at most with 30 runs sharing the MI300X; the step budget did not change.)
 
 ## Decision rule (fixed before any run)
 
@@ -107,10 +109,13 @@ separate replication on a harder task with more seeds.
   `T = 64` ticks; evaluation `in` (`L ≤ 48`) and `long` (`49 ≤ L ≤ 96`) at
   64, 128 and 256 ticks.
 - The same decision rule, applied by `campaign summarize` to this study alone.
-- Step budget: fixed from the smoke test's measured seconds per step at full
-  concurrency, before launch — `floor(0.85 × 36,000 s / seconds per step)`,
-  rounded down to a multiple of 1,000 — and recorded in `campaign.json`. At
-  most 10 h of training per run.
+- At most 30 runs share the GPU (two waves of 30): in the smoke test 60
+  concurrent trainers made 42 runs fail at their first convolution with
+  `miopenStatusUnknownError`, while 30 ran clean.
+- Step budget: **12,000 steps**, at most 5.5 h of training per run. Fixed
+  before launch from the smoke test (0.59 s per step with 18 runs sharing the
+  GPU; at most about 1.5 s expected with 30), so that
+  `12,000 × 1.5 s ≤ 0.85 × 5.5 h` holds with margin.
 - Smoke tests (pipeline and speed only, no verdict): pilot 9,090,000–9,090,029,
   extended 9,190,000–9,190,059.
 

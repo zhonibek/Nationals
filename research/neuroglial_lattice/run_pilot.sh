@@ -46,7 +46,7 @@ fi
 "$PYTHON" -m unittest discover -s tests -v
 
 "$PYTHON" -m nglattice.campaign plan --output-root "$OUTPUT_ROOT" --python "$PYTHON" --write "${ARGS[@]}"
-WALL=$("$PYTHON" -c "import json,sys; print(json.load(open(sys.argv[1]))['wallClockLimitSeconds'])" "$OUTPUT_ROOT/campaign.json")
+read -r PER_RUN PARALLEL WALL < <("$PYTHON" -c "import json,sys; c=json.load(open(sys.argv[1])); print(c['perRunLimitSeconds'], c['parallel'], c['wallClockLimitSeconds'])" "$OUTPUT_ROOT/campaign.json")
 {
   echo "commit $(git rev-parse HEAD)"
   echo "started $(date -u +%FT%TZ)"
@@ -64,16 +64,19 @@ for run in json.load(open(sys.argv[1]))["runs"]:
 PY
 )
 PIDS=()
+echo "Starting ${#COMMANDS[@]} runs, at most $PARALLEL at a time, each killed after $PER_RUN s (whole campaign at most $WALL s)."
 for index in "${!COMMANDS[@]}"; do
+  while (( $(jobs -rp | wc -l) >= PARALLEL )); do wait -n || true; done
   name=$(printf 'run-%02d' "$index")
+  echo "$(date -u +%FT%TZ) start $name" >> "$OUTPUT_ROOT/host.txt"
   (
     status=0
-    timeout --kill-after=120 "$WALL" bash -c "${COMMANDS[$index]}" > "$OUTPUT_ROOT/$name.log" 2>&1 || status=$?
+    timeout --kill-after=120 "$PER_RUN" bash -c "${COMMANDS[$index]}" > "$OUTPUT_ROOT/$name.log" 2>&1 || status=$?
     echo "$status" > "$OUTPUT_ROOT/$name.exit-code"
   ) &
   PIDS+=($!)
 done
-echo "Started ${#PIDS[@]} runs; wall-clock limit ${WALL} s. Logs: $OUTPUT_ROOT/run-XX.log"
+echo "All ${#PIDS[@]} runs started. Logs: $OUTPUT_ROOT/run-XX.log"
 for pid in "${PIDS[@]}"; do wait "$pid" || true; done
 
 echo "finished $(date -u +%FT%TZ)" >> "$OUTPUT_ROOT/host.txt"

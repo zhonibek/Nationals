@@ -26,6 +26,8 @@ HARD_COST_CAP_USD = 39.0  # the AMD Developer Cloud free credit left on 2026-11-
 EVALUATION_RESERVE_SECONDS = 900
 MAX_RUNS = 64
 MAX_SECONDS_PER_RUN = 12 * 3600
+# 60 concurrent trainers on one MI300X failed with miopenStatusUnknownError in the 2026-11-13 smoke test; 30 ran clean.
+MAX_PARALLEL = 32
 HORIZON_LABELS = ("T", "2T", "4T")
 SPLITS = ("in", "long")
 DECISION_RULE = (
@@ -43,7 +45,7 @@ def consumed_ranges(path: Path = CONSUMED_SEEDS) -> list:
 
 def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: int, max_seconds: int,
          hourly_rate_usd: float, approved_max_cost_usd: float, variants=None, python: str = "python3",
-         consumed=None, extra_args=(), study: str = "neuroglial-lattice-pilot-h1") -> dict:
+         consumed=None, extra_args=(), study: str = "neuroglial-lattice-pilot-h1", parallel: int = 30) -> dict:
     variants = list(VARIANTS) if variants is None else list(variants)
     unknown = [name for name in variants if name not in VARIANTS]
     if unknown:
@@ -58,7 +60,11 @@ def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: in
         raise ValueError(f"extra training arguments may not set {sorted(reserved_flags)}")
     if not 0 < hourly_rate_usd <= 20 or not 0 < approved_max_cost_usd <= HARD_COST_CAP_USD:
         raise ValueError(f"hourly rate must be in (0, 20] and the approved ceiling in (0, {HARD_COST_CAP_USD:g}] USD")
-    wall_seconds = max_seconds + EVALUATION_RESERVE_SECONDS  # all runs start together on one GPU
+    if not 1 <= parallel <= MAX_PARALLEL:
+        raise ValueError(f"parallel must be 1..{MAX_PARALLEL}")
+    per_run_seconds = max_seconds + EVALUATION_RESERVE_SECONDS
+    waves = math.ceil(runs_total / parallel)  # at most `parallel` runs share the GPU at any time
+    wall_seconds = waves * per_run_seconds
     estimated_cost = wall_seconds / 3600 * hourly_rate_usd
     if estimated_cost > approved_max_cost_usd:
         raise ValueError(f"estimated worst case {estimated_cost:.2f} USD exceeds the approved ceiling "
@@ -89,6 +95,9 @@ def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: in
         "seedRange": {"first": first, "last": last},
         "steps": steps,
         "maxSecondsPerRun": max_seconds,
+        "parallel": parallel,
+        "waves": waves,
+        "perRunLimitSeconds": per_run_seconds,
         "wallClockLimitSeconds": wall_seconds,
         "hourlyRateUsd": hourly_rate_usd,
         "approvedMaxCostUsd": approved_max_cost_usd,
@@ -196,6 +205,7 @@ def main(argv=None) -> int:
     p.add_argument("--approved-max-cost-usd", type=float, required=True)
     p.add_argument("--python", default="python3")
     p.add_argument("--study", default="neuroglial-lattice-pilot-h1")
+    p.add_argument("--parallel", type=int, default=30, help="most runs on the GPU at once; the rest wait")
     p.add_argument("--train-args", default="", help='extra nglattice.train options, e.g. "--maze-cells 7 --ticks 64"')
     p.add_argument("--write", action="store_true")
     s = sub.add_parser("summarize")
@@ -208,11 +218,12 @@ def main(argv=None) -> int:
                           base_seed=args.base_seed, steps=args.steps, max_seconds=args.max_seconds,
                           hourly_rate_usd=args.hourly_rate_usd, approved_max_cost_usd=args.approved_max_cost_usd,
                           variants=args.variants, python=args.python, study=args.study,
-                          extra_args=shlex.split(args.train_args))
+                          extra_args=shlex.split(args.train_args), parallel=args.parallel)
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2
         print(f"{len(result['runs'])} runs, seeds {result['seedRange']['first']}-{result['seedRange']['last']}, "
+              f"{result['parallel']} at a time ({result['waves']} wave(s) of at most {result['perRunLimitSeconds']} s), "
               f"wall-clock limit {result['wallClockLimitSeconds']} s, worst case "
               f"{result['estimatedWorstCaseUsd']:.2f} USD (approved {result['approvedMaxCostUsd']:.2f})")
         if args.write:
