@@ -149,7 +149,7 @@ def svg_bars(bars, *, title: str, y_label: str, width: int = 760, height: int = 
         return f"{head}<text x='10' y='24' font-size='13' font-weight='600'>{title}: no data</text></svg>"
     left, right, top, bottom = 64, 16, 40, 40
     plot_w, plot_h = width - left - right, height - top - bottom
-    peak = max(mean + (se or 0.0) for _, mean, se, _ in bars) or 1.0
+    peak = max(mean + (se or 0.0) for _, mean, se, _ in bars) * 1.1 or 1.0  # headroom for the value labels
     y = lambda v: top + (1 - max(v, 0.0) / peak) * plot_h
     out = [head, f"<text x='{left}' y='20' font-size='13' font-weight='600'>{title}</text>",
            f"<text x='14' y='{top + plot_h / 2}' transform='rotate(-90 14 {top + plot_h / 2})' text-anchor='middle'>{y_label}</text>"]

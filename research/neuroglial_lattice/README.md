@@ -122,10 +122,15 @@ What the ablations show (descriptive, not part of the verdict):
   runs diverge (median energy 2.8·10¹¹ at 128 ticks); with astrocytes none do.
 - Slowness matters: with `τ = 1` accuracy at 4T falls to 0.25 (vs 0.68) and
   median energy reaches ~100 at 128 ticks (vs 0.3–1.3).
-- The slow regulator lags: median energy is ~5.9 at T and ~0.7 at 2T, while
-  LayerNorm holds ~0.2 throughout. The lattice therefore sees a different
-  activity level at the end of training than at longer horizons, a plausible
-  reason it extrapolates worse than an instantaneous normalizer.
+- The slow homeostatic loop does not settle, it oscillates (corrected on
+  2026-11-13 after plotting every tick; the first note read three ticks as a
+  monotone lag). On `in` mazes the median energy of `leaky-astro` swings
+  between 0.026 and 6.06 over ticks 16–128 with peaks about every 14 ticks
+  (18, 33, 46, 60, 75), while LayerNorm stays within 0.192–0.204. Training
+  reads the answer at tick 32, next to a peak; longer horizons read other
+  phases. Delayed negative feedback of this kind is what Harnack et al. (2015)
+  describe, and it is a plausible reason astrocytes extrapolate worse. This is
+  a description of the pilot's data, not a tested claim.
 
 ## Extended replication on 7×7 mazes (predeclared 2026-11-13, before any result)
 
