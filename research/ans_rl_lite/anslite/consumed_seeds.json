@@ -1,11 +1,30 @@
 {
-  "note": "Training seeds already used by ANS-RL Lite runs. Record each launched campaign's range here in the commit that records its results.",
+  "note": "Seeds already used by ANS-RL Lite runs, or set aside for a chained step that bypasses the planner. Never list a planned campaign's own seeds before it launches: the planner refuses any overlap with this file.",
   "ranges": [
-    {"first": 7090000, "last": 7090001, "note": "smoke test on the MI300X droplet 2026-11-13: HalfCheetah-v5 and Ant-v5, 3,000 steps, both completed"},
-    {"first": 7080000, "last": 7080019, "note": "reserved for the device calibration (10 cuda + 10 cpu runs, 4,000 steps) chained after the 7x7 lattice replication"},
-    {"first": 7100000, "last": 7100009, "note": "reserved for the base-policy campaign runs/base chained on 2026-11-13"},
-    {"first": 7200000, "last": 7200049, "note": "development adaptation episode seeds (anslite.adapt dev split)"},
-    {"first": 7300000, "last": 7300999, "note": "forward-model fitting episodes (anslite.adapt fit)"},
-    {"first": 7400000, "last": 7400049, "note": "adapter random-feature seeds"}
+    {
+      "first": 7090000,
+      "last": 7090001,
+      "note": "smoke test on the MI300X droplet 2026-11-13: HalfCheetah-v5 and Ant-v5, 3,000 steps, both completed"
+    },
+    {
+      "first": 7080000,
+      "last": 7080019,
+      "note": "reserved for the device calibration (10 cuda + 10 cpu runs, 4,000 steps) chained after the 7x7 lattice replication"
+    },
+    {
+      "first": 7200000,
+      "last": 7200049,
+      "note": "development adaptation episode seeds (anslite.adapt dev split)"
+    },
+    {
+      "first": 7300000,
+      "last": 7300999,
+      "note": "forward-model fitting episodes (anslite.adapt fit)"
+    },
+    {
+      "first": 7400000,
+      "last": 7400049,
+      "note": "adapter random-feature seeds"
+    }
   ]
 }
