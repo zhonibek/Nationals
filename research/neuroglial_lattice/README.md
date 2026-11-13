@@ -103,19 +103,22 @@ Runs on a second MI300X droplet in parallel with the pilot, so the free credit
 is used before it expires. It does not change the pilot verdict; it is a
 separate replication on a harder task with more seeds.
 
-- Study `neuroglial-lattice-h1-7x7`: the same six variants, **10 seeds each**
-  (60 runs), training seeds 9,200,000–9,200,059.
+- Study `neuroglial-lattice-h1-7x7`: the same six variants, originally 10 seeds each
+  (see the revision below).
 - Mazes of 7×7 rooms (15×15 grid padded to 16×16), training paths `L ≤ 48`,
   `T = 64` ticks; evaluation `in` (`L ≤ 48`) and `long` (`49 ≤ L ≤ 96`) at
   64, 128 and 256 ticks.
 - The same decision rule, applied by `campaign summarize` to this study alone.
-- At most 30 runs share the GPU (two waves of 30): in the smoke test 60
-  concurrent trainers made 42 runs fail at their first convolution with
-  `miopenStatusUnknownError`, while 30 ran clean.
-- Step budget: **12,000 steps**, at most 5.5 h of training per run. Fixed
-  before launch from the smoke test (0.59 s per step with 18 runs sharing the
-  GPU; at most about 1.5 s expected with 30), so that
-  `12,000 × 1.5 s ≤ 0.85 × 5.5 h` holds with margin.
+- At most 30 runs share the GPU: in the smoke test 60 concurrent trainers made
+  42 runs fail at their first convolution with `miopenStatusUnknownError`,
+  while 30 ran clean.
+- **Revised before launch (2026-11-13 10:30 UTC):** 5 seeds per variant, 30 runs
+  in one wave (training seeds 9,200,000–9,200,029), 12,000 steps, at most 11 h
+  of training per run. Reason: 40 minutes into the pilot the astrocyte variants
+  ran at 1.0–2.2 s per step against 0.15–0.9 s for the others (more small GPU
+  kernels per tick while 30 processes share the GPU), and a 7×7 step costs
+  2–3.6 times a 5×5 one, so two waves with 5.5 h per run would have left the
+  slow variants unfinished. The earlier plan (10 seeds, two waves) never ran.
 - Smoke tests (pipeline and speed only, no verdict): pilot 9,090,000–9,090,029,
   extended 9,190,000–9,190,059.
 
