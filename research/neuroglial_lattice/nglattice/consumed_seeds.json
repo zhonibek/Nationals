@@ -25,6 +25,11 @@
       "first": 9290000,
       "last": 9290002,
       "note": "neuroglial-lattice-damping-smoke runs/smoke-damping, 2026-11-13, 200 steps, one run per arm, all completed (pipeline check only)"
+    },
+    {
+      "first": 9290010,
+      "last": 9290011,
+      "note": "neuroglial-lattice-progressive-smoke runs/smoke-progressive, 2026-11-13, 100 steps with --progressive 0.01, two runs, both completed (pipeline check only)"
     }
   ]
 }
