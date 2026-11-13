@@ -151,7 +151,11 @@ def write_report(root: Path) -> Path:
                                             y_label="BCE loss (log)", log_y=True), encoding="utf-8")
 
     summary = aggregate(records)
-    decision = decide(summary, {name: campaign["seedsPerVariant"] for name in campaign["variants"]})
+    # The H1 rule (astrocytes against LayerNorm) belongs to the pilot and its 7x7 replication only; later studies
+    # carry their own rule and summary.
+    h1_study = campaign["study"].startswith(("neuroglial-lattice-pilot", "neuroglial-lattice-h1"))
+    decision = (decide(summary, {name: campaign["seedsPerVariant"] for name in campaign["variants"]}) if h1_study
+                else {"verdict": "see this study's own summary", "note": "the H1 rule does not apply to this study"})
     keys = [f"{split}@{label}" for split in SPLITS for label in HORIZON_LABELS]
     ticks = {label: campaign_ticks(records) * factor for label, factor in (("T", 1), ("2T", 2), ("4T", 4))}
     lines = [f"# {campaign['study']}", "",

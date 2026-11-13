@@ -145,6 +145,60 @@ What the ablations show (descriptive, not part of the verdict):
   describe, and it is a plausible reason astrocytes extrapolate worse. This is
   a description of the pilot's data, not a tested claim.
 
+## Damping study (predeclared 2026-11-13 17:00 UTC, before any of its runs)
+
+Exploratory follow-up to the no-go; it does not reopen the pilot verdict. It
+asks whether the oscillation is the reason astrocytes extrapolate worse.
+
+**Reasoning.** Treat the lattice as a plant whose log energy `ℓ` grows at a
+rate that rises with the log gain: `ℓ' = a + b·log g`. The pilot's astrocyte is
+a lagged proportional controller, `s' = (ℓ − s)/τ`, `log g = −κ(s − log ρ)`.
+Together they are a second-order loop with natural period `2π·sqrt(τ/(bκ))` and
+damping ratio `1/(2·sqrt(bκτ))`: the slower the astrocyte, the less damped. A
+toy version (unit test `LoopTests`) rings with the period this formula gives
+(16, 11 and 9 ticks for `b` = 1, 2, 3 at `τ` = 4.7, `κ` = 0.69); the pilot
+showed about 14. Adding a fast term `−κ_f(ℓ − s)` to the exponent is derivative
+action (`ℓ − s = τ·s'`) and raises the damping ratio to
+`(bκ_f + 1/τ)/(2·sqrt(bκ/τ))` without changing the equilibrium. This is a
+linearized sketch, not a model of the trained network. Known limit: with the
+one-tick delay the fast term is itself unstable once `b·κ_f > 2`, so `κ_f` is
+learned inside (0, 1), starting at 0.5.
+
+**Arms** (`run_study.sh`, study `neuroglial-lattice-damping`): `leaky-layernorm`,
+`leaky-astro` (as in the pilot) and `leaky-astro-pd` (the same plus the fast
+term: one extra parameter). 10 seeds each, 30 runs started seed by seed
+(training seeds 9,300,000–9,300,029), the pilot's task and protocol unchanged:
+5×5 mazes, `T` = 32, 10,000 steps, batch 64, the same shared evaluation sets.
+At most 10 runs at a time because the SAC base policies of ANS-RL Lite share
+the droplet; at most 2 h per run; trainers stop at 02:45 UTC on 2026-11-14 so
+results are preserved before the credit ends.
+
+**Measures per run.** Extrapolation = mean exact-match over in@4T, long@2T and
+long@4T. Energy range = log10(max/min) of the activity energy over ticks 16–128
+on the `in` mazes (in the pilot's median curves: 2.4 decades for astrocytes,
+0.03 for LayerNorm).
+
+**Rule** (`python -m nglattice.damping summarize`, means over seeds, pooled
+standard errors):
+
+- P0: the damped arm reaches at least 0.98 on in@T.
+- P1: its energy range is below the slow arm's by more than 2 pooled s.e.
+- P2: its extrapolation is above the slow arm's by more than 2 pooled s.e.
+- P3: its extrapolation is not below LayerNorm's by more than 1 pooled s.e.
+
+| Outcome | Verdict |
+| --- | --- |
+| A run is missing or stopped before 10,000 steps | `incomplete` |
+| Not P0 | `damped-arm-not-trained` |
+| Not P1 | `damping-ineffective`: the oscillation was not reduced, nothing follows about its role |
+| P1 without P2 | `mechanism-not-supported`: the oscillation went away and accuracy did not improve |
+| P1 and P2 without P3 | `mechanism-supported-gap-remains` |
+| P1, P2 and P3 | `mechanism-supported-gap-closed` |
+
+Whatever the verdict, this is one task with development evaluation sets that
+the pilot already used; a supported mechanism would still need a held-out
+confirmation before any claim.
+
 ## Extended replication on 7×7 mazes (predeclared 2026-11-13, before any result)
 
 Runs after the pilot on the same MI300X droplet (the account allows one GPU
@@ -214,5 +268,8 @@ nglattice/tasks.py       maze generator and fixed evaluation sets
 nglattice/train.py       one run (MI300X only)
 nglattice/campaign.py    plan, seed checks, cost ceiling, summary and decision rule
 run_pilot.sh             dry run / launch on the droplet
+run_study.sh             the same launcher for later studies: own summary module and a deadline
+nglattice/damping.py     the damping study's measures and decision rule
+nglattice/report.py      tables and figures for any campaign
 tests/                   unit tests (task tests need only numpy)
 ```

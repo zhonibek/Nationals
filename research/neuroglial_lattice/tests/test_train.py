@@ -77,5 +77,27 @@ class RefusalTests(unittest.TestCase):
             self.assertFalse(output.exists(), "nothing is written before the device check passes")
 
 
+@unittest.skipIf(torch is None, "PyTorch is not installed")
+class DeadlineAndStudyVariantTests(unittest.TestCase):
+    def test_deadline_needs_a_timezone(self):
+        self.assertIsNone(train.parse_deadline(None))
+        self.assertEqual(train.parse_deadline("2026-11-14T02:45:00Z"), train.parse_deadline("2026-11-14T07:45:00+05:00"))
+        self.assertAlmostEqual(train.parse_deadline("1970-01-02T00:00:00Z"), 86400.0)
+        with self.assertRaises(ValueError):
+            train.parse_deadline("2026-11-14T02:45:00")
+
+    def test_damped_variant_builds_and_reports_its_learned_parameters(self):
+        config = train.build_config("leaky-astro-pd", argparse.Namespace(channels=8, depth=4))
+        self.assertTrue(config.astro_damping)
+        model = NeuroglialLattice(config)
+        summary = train.astro_summary(model)
+        self.assertAlmostEqual(summary["kappaFast"], 0.5)
+        self.assertEqual(len(summary["tau"]), 5)
+        plain = NeuroglialLattice(train.build_config("leaky-layernorm", argparse.Namespace(channels=8, depth=4)))
+        self.assertIsNone(train.astro_summary(plain))
+        self.assertNotIn("kappaFast", train.astro_summary(NeuroglialLattice(
+            train.build_config("leaky-astro", argparse.Namespace(channels=8, depth=4)))))
+
+
 if __name__ == "__main__":
     unittest.main()

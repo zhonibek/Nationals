@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .tasks import EVAL_SEEDS, FINAL_RESERVED_SEEDS
-from .variants import BASELINE, CANDIDATE, VARIANTS
+from .variants import ALL_VARIANTS, BASELINE, CANDIDATE, VARIANTS
 
 CONSUMED_SEEDS = Path(__file__).with_name("consumed_seeds.json")
 HARD_COST_CAP_USD = 39.0  # the AMD Developer Cloud free credit left on 2026-11-13 (39.51 USD); never more
@@ -45,9 +45,12 @@ def consumed_ranges(path: Path = CONSUMED_SEEDS) -> list:
 
 def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: int, max_seconds: int,
          hourly_rate_usd: float, approved_max_cost_usd: float, variants=None, python: str = "python3",
-         consumed=None, extra_args=(), study: str = "neuroglial-lattice-pilot-h1", parallel: int = 30) -> dict:
-    variants = list(VARIANTS) if variants is None else list(variants)
-    unknown = [name for name in variants if name not in VARIANTS]
+         consumed=None, extra_args=(), study: str = "neuroglial-lattice-pilot-h1", parallel: int = 30,
+         seed_major: bool = False) -> dict:
+    variants = list(VARIANTS) if variants is None else list(variants)  # the default stays the six pilot variants
+    unknown = [name for name in variants if name not in ALL_VARIANTS]
+    if len(set(variants)) != len(variants):
+        raise ValueError("a variant is listed twice")
     if unknown:
         raise ValueError(f"unknown variants: {unknown}")
     runs_total = len(variants) * seeds_per_variant
@@ -76,16 +79,18 @@ def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: in
     for used_first, used_last, note in forbidden:
         if first <= used_last and used_first <= last:
             raise ValueError(f"seeds {first}-{last} overlap {used_first}-{used_last} ({note})")
+    # Seed-major order starts one run of every variant before the second seed of any, so a campaign cut short by
+    # a deadline still has balanced arms. The default order is variant by variant, as in the pilot.
+    order = ([variant for _ in range(seeds_per_variant) for variant in variants] if seed_major
+             else [variant for variant in variants for _ in range(seeds_per_variant)])
     runs = []
-    for v_index, variant in enumerate(variants):
-        for s_index in range(seeds_per_variant):
-            index = v_index * seeds_per_variant + s_index
-            seed = base_seed + index
-            output = output_root / f"run-{index:02d}"
-            command = [python, "-m", "nglattice.train", "--approved-amd-mi300x", "--variant", variant,
-                       "--seed", str(seed), "--steps", str(steps), "--max-seconds", str(max_seconds),
-                       "--output", str(output), *extra_args]
-            runs.append({"index": index, "variant": variant, "seed": seed, "output": str(output), "command": command})
+    for index, variant in enumerate(order):
+        seed = base_seed + index
+        output = output_root / f"run-{index:02d}"
+        command = [python, "-m", "nglattice.train", "--approved-amd-mi300x", "--variant", variant,
+                   "--seed", str(seed), "--steps", str(steps), "--max-seconds", str(max_seconds),
+                   "--output", str(output), *extra_args]
+        runs.append({"index": index, "variant": variant, "seed": seed, "output": str(output), "command": command})
     return {
         "study": study,
         "trainArgs": list(extra_args),
@@ -96,6 +101,7 @@ def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: in
         "steps": steps,
         "maxSecondsPerRun": max_seconds,
         "parallel": parallel,
+        "seedMajor": seed_major,
         "waves": waves,
         "perRunLimitSeconds": per_run_seconds,
         "wallClockLimitSeconds": wall_seconds,
@@ -206,6 +212,7 @@ def main(argv=None) -> int:
     p.add_argument("--python", default="python3")
     p.add_argument("--study", default="neuroglial-lattice-pilot-h1")
     p.add_argument("--parallel", type=int, default=30, help="most runs on the GPU at once; the rest wait")
+    p.add_argument("--seed-major", action="store_true", help="start one run of every variant before any second seed")
     p.add_argument("--train-args", default="", help='extra nglattice.train options, e.g. "--maze-cells 7 --ticks 64"')
     p.add_argument("--write", action="store_true")
     s = sub.add_parser("summarize")
@@ -218,7 +225,8 @@ def main(argv=None) -> int:
                           base_seed=args.base_seed, steps=args.steps, max_seconds=args.max_seconds,
                           hourly_rate_usd=args.hourly_rate_usd, approved_max_cost_usd=args.approved_max_cost_usd,
                           variants=args.variants, python=args.python, study=args.study,
-                          extra_args=shlex.split(args.train_args), parallel=args.parallel)
+                          extra_args=shlex.split(args.train_args), parallel=args.parallel,
+                          seed_major=args.seed_major)
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2

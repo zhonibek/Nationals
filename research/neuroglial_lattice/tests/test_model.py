@@ -7,11 +7,11 @@ except ImportError:  # the laptop may not have PyTorch; the MI300X launch runs t
 
 if torch is not None:
     from nglattice.model import Astrocytes, LatticeConfig, NeuroglialLattice, parameter_count
-    from nglattice.variants import VARIANTS
+    from nglattice.variants import ALL_VARIANTS, VARIANTS
 
 
 def config_for(variant, channels=8, depth=4):
-    settings = dict(VARIANTS[variant])
+    settings = dict(ALL_VARIANTS[variant])
     settings.pop("channels", None)
     return LatticeConfig(in_channels=3, channels=channels, depth=depth, **settings)
 
@@ -23,7 +23,7 @@ class LatticeTests(unittest.TestCase):
         self.x = torch.rand(2, 3, 8, 8)
 
     def test_every_variant_reads_out_at_each_requested_tick(self):
-        for variant in VARIANTS:
+        for variant in ALL_VARIANTS:
             with self.subTest(variant=variant):
                 model = NeuroglialLattice(config_for(variant))
                 outputs, energy = model(self.x, (3, 6), record_energy=True)
@@ -33,7 +33,7 @@ class LatticeTests(unittest.TestCase):
                 self.assertTrue(torch.isfinite(outputs[6]).all())
 
     def test_gradients_reach_every_parameter_and_stay_finite(self):
-        for variant in ("leaky-astro", "leaky-layernorm", "gru-none"):
+        for variant in ("leaky-astro", "leaky-astro-pd", "leaky-layernorm", "gru-none"):
             with self.subTest(variant=variant):
                 model = NeuroglialLattice(config_for(variant))
                 outputs, _ = model(self.x, 4)
@@ -116,6 +116,31 @@ class AstrocyteTests(unittest.TestCase):
         self.assertAlmostEqual(float(lap.sum()), 0.0, places=6)  # no flux through the boundary
         self.assertTrue((self.make(diffusion=False).diffusion_rate() == 0).all())
         self.assertTrue((self.make().diffusion_rate() <= 1 / 6).all())
+
+
+@unittest.skipIf(torch is None, "PyTorch is not installed")
+class DampingVariantTests(unittest.TestCase):
+    def test_damping_adds_one_parameter_and_leaves_the_pilot_variants_alone(self):
+        slow = NeuroglialLattice(config_for("leaky-astro", channels=32, depth=6))
+        damped = NeuroglialLattice(config_for("leaky-astro-pd", channels=32, depth=6))
+        self.assertEqual(parameter_count(slow), 28_149, "the pilot's astrocyte variant is unchanged")
+        self.assertEqual(parameter_count(damped), 28_150)
+        self.assertFalse(hasattr(slow.astro, "kappa_fast_raw"))
+        self.assertAlmostEqual(float(damped.astro.kappa_fast()), 0.5)
+        self.assertEqual(set(VARIANTS), {"leaky-none", "leaky-layernorm", "leaky-astro", "leaky-astro-nodiff",
+                                         "leaky-astro-fast", "gru-none"})
+
+    def test_the_fast_term_lowers_gain_while_energy_rises_and_is_absent_without_damping(self):
+        torch.manual_seed(0)
+        slow = Astrocytes(channels=4, territory=(2, 4, 4), astro_channels=2, tau_min=4.0)
+        damped = Astrocytes(channels=4, territory=(2, 4, 4), astro_channels=2, tau_min=4.0, damping=True)
+        h = torch.full((1, 4, 2, 8, 8), 3.0)  # energy 9, above the target 1
+        with torch.no_grad():
+            gain_slow, state = slow.regulate(h, slow.init_state(h), (2, 8, 8))
+            again = slow.gain(slow.step(h, slow.init_state(h)), (2, 8, 8))
+            gain_damped, _ = damped.regulate(h, damped.init_state(h), (2, 8, 8))
+        self.assertTrue(torch.allclose(gain_slow, again), "regulate() equals the pilot's step-then-gain")
+        self.assertTrue((gain_damped < gain_slow).all(), "the fast term reacts before the slow state has moved")
 
 
 if __name__ == "__main__":

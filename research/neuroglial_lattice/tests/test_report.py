@@ -33,7 +33,7 @@ class ReportTests(unittest.TestCase):
                 fake_run(folder, variant, 100 + index, energy, diverged=diverged)
                 runs.append({"index": index, "variant": variant, "seed": 100 + index, "output": f"runs/x/run-{index:02d}"})
             runs.append({"index": 4, "variant": "leaky-layernorm", "seed": 104, "output": "runs/x/run-04"})  # never ran
-            campaign = {"study": "test-study", "variants": ["leaky-astro", "leaky-layernorm", "leaky-none"],
+            campaign = {"study": "neuroglial-lattice-pilot-h1-test", "variants": ["leaky-astro", "leaky-layernorm", "leaky-none"],
                         "seedsPerVariant": 2, "runs": runs}
             (root / "campaign.json").write_text(json.dumps(campaign), encoding="utf-8")
 

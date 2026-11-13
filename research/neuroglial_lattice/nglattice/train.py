@@ -24,7 +24,7 @@ import torch.nn.functional as F
 
 from . import tasks
 from .model import ENERGY_LIMIT, LatticeConfig, NeuroglialLattice, parameter_count
-from .variants import VARIANTS
+from .variants import ALL_VARIANTS
 
 HORIZONS = (("T", 1), ("2T", 2), ("4T", 4))
 
@@ -54,9 +54,32 @@ def git_commit() -> str | None:
 
 
 def build_config(variant: str, args) -> LatticeConfig:
-    settings = dict(VARIANTS[variant])
+    settings = dict(ALL_VARIANTS[variant])
     channels = settings.pop("channels", args.channels)
     return LatticeConfig(in_channels=tasks.IN_CHANNELS, channels=channels, depth=args.depth, **settings)
+
+
+def parse_deadline(text: str | None) -> float | None:
+    """Epoch seconds of an ISO time with a timezone, e.g. 2026-11-14T02:45:00Z; None when no deadline is set."""
+    if not text:
+        return None
+    moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    if moment.tzinfo is None:
+        raise ValueError("the deadline needs a timezone, for example 2026-11-14T02:45:00Z")
+    return moment.timestamp()
+
+
+def astro_summary(model) -> dict | None:
+    """Learned regulator parameters, for the record (None for variants without astrocytes)."""
+    astro = model.astro
+    if astro is None:
+        return None
+    with torch.no_grad():
+        summary = {"tau": [float(v) for v in astro.tau()], "kappa": float(astro.kappa()),
+                   "logRho": float(astro.log_rho), "diffusion": [float(v) for v in astro.diffusion_rate()]}
+        if astro.damping:
+            summary["kappaFast"] = float(astro.kappa_fast())
+    return summary
 
 
 @torch.no_grad()
@@ -100,7 +123,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--approved-amd-mi300x", action="store_true",
                         help="confirm this runs on the approved MI300X allocation; required")
-    parser.add_argument("--variant", choices=sorted(VARIANTS), required=True)
+    parser.add_argument("--variant", choices=sorted(ALL_VARIANTS), required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--steps", type=int, default=10000)
@@ -117,6 +140,8 @@ def main(argv=None) -> int:
     parser.add_argument("--eval-every", type=int, default=1000)
     parser.add_argument("--eval-chunk", type=int, default=128)
     parser.add_argument("--log-every", type=int, default=100)
+    parser.add_argument("--deadline-utc", default=None,
+                        help="stop training at this time (ISO with timezone) and still evaluate and save")
     args = parser.parse_args(argv)
 
     if not args.approved_amd_mi300x:
@@ -124,6 +149,10 @@ def main(argv=None) -> int:
     low, high = tasks.FINAL_RESERVED_SEEDS
     if low <= args.seed <= high or args.seed in tasks.EVAL_SEEDS.values():
         parser.error("the seed belongs to the evaluation sets or the reserved final range")
+    try:
+        deadline = parse_deadline(args.deadline_utc)
+    except ValueError as error:
+        parser.error(str(error))
     gpu = require_mi300x()
     device = torch.device("cuda")
 
@@ -172,7 +201,7 @@ def main(argv=None) -> int:
                 # Kept if the run is killed at the wall-clock limit; weights only, no optimizer state.
                 torch.save({"config": config.to_dict(), "step": step, "state_dict": model.state_dict()},
                            args.output / "model-latest.pt")
-            if elapsed > args.max_seconds:
+            if elapsed > args.max_seconds or (deadline is not None and time.time() > deadline):
                 status = "time_limit"
                 break
 
@@ -192,6 +221,7 @@ def main(argv=None) -> int:
         "finished": datetime.now(timezone.utc).isoformat(),
         "config": config.to_dict(),
         "parameters": parameter_count(model),
+        "astro": astro_summary(model),
         "args": {key: (str(value) if isinstance(value, Path) else value) for key, value in vars(args).items()},
         "evaluationSeeds": tasks.EVAL_SEEDS,
         "final": final,

@@ -106,5 +106,29 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(unfinished["verdict"], "incomplete")
 
 
+class StudyPlanTests(unittest.TestCase):
+    def test_seed_major_order_keeps_arms_balanced_and_the_default_is_unchanged(self):
+        arms = ["leaky-layernorm", "leaky-astro", "leaky-astro-pd"]
+        result = plan(variants=arms, seeds_per_variant=10, base_seed=9_300_000, max_seconds=7200, parallel=10,
+                      approved_max_cost_usd=14, seed_major=True, study="neuroglial-lattice-damping",
+                      extra_args=["--deadline-utc", "2026-11-14T02:45:00Z"])
+        self.assertEqual([run["variant"] for run in result["runs"][:6]], arms + arms)
+        self.assertEqual([run["seed"] for run in result["runs"][:3]], [9_300_000, 9_300_001, 9_300_002])
+        self.assertEqual((result["waves"], result["seedMajor"]), (3, True))
+        self.assertEqual(result["runs"][0]["command"][-2:], ["--deadline-utc", "2026-11-14T02:45:00Z"])
+        first_ten = [run["variant"] for run in result["runs"][:10]]
+        self.assertTrue(all(first_ten.count(arm) >= 3 for arm in arms))
+        default = plan()
+        self.assertEqual(len(default["variants"]), 6)
+        self.assertNotIn("leaky-astro-pd", default["variants"])
+        self.assertEqual([run["variant"] for run in default["runs"][:5]], ["leaky-none"] * 5)
+
+    def test_unknown_and_repeated_variants_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            plan(variants=["leaky-astro-magic"])
+        with self.assertRaisesRegex(ValueError, "twice"):
+            plan(variants=["leaky-astro", "leaky-astro"])
+
+
 if __name__ == "__main__":
     unittest.main()

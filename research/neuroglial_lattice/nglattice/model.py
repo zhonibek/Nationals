@@ -37,6 +37,7 @@ class LatticeConfig:
     astro_tau_min: float = 4.0
     astro_diffusion: bool = True
     astro_fixed_tau: float | None = None  # 1.0 for the "fast" ablation: the astrocyte follows activity instantly
+    astro_damping: bool = False  # damping study: add a fast term on (current log energy - slow state)
 
     def validate(self) -> None:
         if self.cell not in CELLS:
@@ -90,11 +91,20 @@ class Astrocytes(nn.Module):
 
     The gain multiplies the pre-activation of every cell in the territory: activity above the target rho lowers it
     (homeostasis). tau >= tau_min keeps astrocytes slower than neurons; D <= 1/6 keeps the explicit update stable.
+
+    With `damping`, the exponent gets a fast term, -kappa_fast * (log e - s_0). Because log e - s_0 is tau times
+    the rate of change of the slow state, this is derivative action: it damps the loop "energy grows with gain,
+    gain falls with the lagged energy", which otherwise rings with a period near 2 pi sqrt(tau / (b kappa)).
+    kappa_fast is learned inside (0, 1): with a plant gain b (log-energy change per unit log gain) the one-tick
+    delay makes the fast term itself unstable once b * kappa_fast > 2, so it is kept small.
     """
 
     def __init__(self, channels: int, territory: Iterable[int], astro_channels: int, tau_min: float,
-                 diffusion: bool = True, fixed_tau: float | None = None, eps: float = 1e-6):
+                 diffusion: bool = True, fixed_tau: float | None = None, eps: float = 1e-6, damping: bool = False):
         super().__init__()
+        self.damping = damping
+        if damping:
+            self.kappa_fast_raw = nn.Parameter(torch.tensor(0.0))  # kappa_fast = 0.5 at the start
         self.channels = channels
         self.territory = tuple(int(t) for t in territory)
         self.k = astro_channels
@@ -153,15 +163,31 @@ class Astrocytes(nn.Module):
                       + p[:, :, 1:-1, 2:, 1:-1] + p[:, :, 1:-1, 1:-1, :-2] + p[:, :, 1:-1, 1:-1, 2:])
         return neighbours - 6.0 * centre
 
-    def step(self, h: torch.Tensor, state: torch.Tensor) -> torch.Tensor:
+    def kappa_fast(self) -> torch.Tensor:
+        return torch.sigmoid(self.kappa_fast_raw)
+
+    def advance(self, drive: torch.Tensor, state: torch.Tensor) -> torch.Tensor:
         rate = (1.0 / self.tau()).reshape(1, -1, 1, 1, 1)
         diffusion = self.diffusion_rate().reshape(1, -1, 1, 1, 1)
-        return state + rate * (self.drive(h) - state + diffusion * self.laplacian(state))
+        return state + rate * (drive - state + diffusion * self.laplacian(state))
 
-    def gain(self, state: torch.Tensor, size: tuple) -> torch.Tensor:
-        homeostasis = torch.exp(torch.clamp(-self.kappa() * (state[:, :1] - self.log_rho), -6.0, 6.0))
+    def step(self, h: torch.Tensor, state: torch.Tensor) -> torch.Tensor:
+        return self.advance(self.drive(h), state)
+
+    def gain(self, state: torch.Tensor, size: tuple, fast: torch.Tensor | None = None) -> torch.Tensor:
+        exponent = -self.kappa() * (state[:, :1] - self.log_rho)
+        if self.damping and fast is not None:
+            exponent = exponent - self.kappa_fast() * fast
+        homeostasis = torch.exp(torch.clamp(exponent, -6.0, 6.0))
         modulation = 1.0 + 0.5 * torch.tanh(self.modulate(state[:, 1:]))
         return F.interpolate(homeostasis * modulation, size=size, mode="nearest")
+
+    def regulate(self, h: torch.Tensor, state: torch.Tensor, size: tuple):
+        """One tick: update the slow state from the lattice and return (gain, new state)."""
+        drive = self.drive(h)
+        state = self.advance(drive, state)
+        fast = drive[:, :1] - state[:, :1] if self.damping else None
+        return self.gain(state, size, fast), state
 
 
 class NeuroglialLattice(nn.Module):
@@ -178,7 +204,7 @@ class NeuroglialLattice(nn.Module):
             self.candidate = nn.Conv3d(2 * c, c, 3, padding=1)
         self.norm = ChannelLayerNorm(c) if config.regulator == "layernorm" else None
         self.astro = (Astrocytes(c, config.territory, config.astro_channels, config.astro_tau_min,
-                                 config.astro_diffusion, config.astro_fixed_tau)
+                                 config.astro_diffusion, config.astro_fixed_tau, damping=config.astro_damping)
                       if config.regulator == "astro" else None)
         self.readout = nn.Conv2d(c, out_channels, 1)
 
@@ -186,8 +212,8 @@ class NeuroglialLattice(nn.Module):
         if self.norm is not None:
             return self.norm(pre), state
         if self.astro is not None:
-            state = self.astro.step(h, state)
-            return pre * self.astro.gain(state, pre.shape[2:]), state
+            gain, state = self.astro.regulate(h, state, pre.shape[2:])
+            return pre * gain, state
         return pre, state
 
     def tick(self, h: torch.Tensor, inject: torch.Tensor, state):
