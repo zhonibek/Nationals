@@ -98,6 +98,35 @@ mean recovery time by more than one pooled standard error, beat the threshold
 rule, and keep nominal drift ≤ 1 %. Otherwise the result is reported as negative.
 3 base seeds × 5 adaptation seeds per condition.
 
+## Implementation (2026-11-13)
+
+| Module | What it does |
+| --- | --- |
+| `anslite/base_policy.py`, `plan.py`, `run_base.sh` | Fault-free SAC base policies (SB3 2.9.2, gymnasium 1.4.0, MuJoCo 4.0.1), MI300X droplet only |
+| `anslite/faults.py` | Gain, bias, limb and uniform faults from step 200; fixed `dev` and held-out `final` sets |
+| `anslite/adapter.py` | Ridge forward model on random Fourier features (reference model); per-actuator residual adapters with features `[π_j(s), 1, rff(s)]`, normalized LMS toward the reference |
+| `anslite/glia.py` | The seven conditions: `frozen`, `fixed`, `global` (reward-EMA gate), `threshold`, `glia`, `glia-nocouple`, `glia-latch` |
+| `anslite/adapt.py`, `metrics.py`, `summary.py` | Paired episodes (every condition on the same episode seeds), recovery time with censoring, on/off-fault correction |
+
+Regulator settings, fixed before any adaptation run (`RegulatorSettings`):
+`η0 = 0.02`, `τ_g = 50` steps, `D = 0.2`, `κ = 4`, `θ = 1.5` nominal s.d.;
+global gate: reward EMA over 50 steps, raised while 10 % below its best
+(+0.05 per step), decaying by 1 % per step. Adapter bound `u_max = 0.5`.
+
+Known limitation: a fault on a **saturated** command cannot be compensated by
+any action-space residual (a half-strength joint commanded at ±1 cannot reach its
+nominal torque). SAC locomotion policies often saturate, so gain faults may be
+only partly recoverable; bias faults and moderate gains are the clean cases.
+
+Sanity check on a toy plant (unit tests, not a result): all adapting conditions
+restore the faulted joint, and glia correct the healthy joints about 3–4 times
+less than a fixed rate (|u| 0.0032 vs 0.0129) while starting more slowly.
+
+Development run, chained on the MI300X droplet after the base policies if time
+remains before 03:15 UTC on 2026-11-14: forward model per base policy (20
+fault-free episodes), then 7 conditions × 7 dev faults × 5 episode seeds.
+Descriptive only; the final split stays untouched.
+
 ## Compute
 
 Base SAC training (about 1–3 M environment steps per task and seed) and every
