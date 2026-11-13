@@ -199,6 +199,25 @@ Whatever the verdict, this is one task with development evaluation sets that
 the pilot already used; a supported mechanism would still need a held-out
 confirmation before any claim.
 
+**Power, computed from the pilot's 30 runs before any damping result
+(2026-11-13 18:00 UTC).** On this study's measures the pilot gives, per seed:
+extrapolation 0.888 for LayerNorm (s.d. 0.175; one seed at 0.58) and 0.653 for
+astrocytes (s.d. 0.255; seeds 0.25–0.96); energy range 0.03 against 2.26
+decades (s.d. 0.59). With those spreads, 10 seeds per arm and the 2-s.e. bar:
+
+- P1 is well powered: a reduction of 0.75 decades would be detected with 80 %
+  power, and the expected one is about 2.
+- P2 is not: only a gain of about 0.32 would be detected with 80 % power, more
+  than the pilot's whole astrocyte–LayerNorm gap (0.235). Detecting 0.25 needs
+  about 17 seeds per arm, 0.20 about 27. So `mechanism-not-supported` would
+  mean "no gain above roughly 0.3", not "no gain", unless damping also makes
+  seeds more alike.
+- The same arithmetic applies to the pilot itself: its astrocyte–LayerNorm gap
+  on this combined measure is 1.7 pooled standard errors. Astrocytes failed to
+  beat LayerNorm, which is what the rule asked; that LayerNorm is better is
+  suggested, not established, by 5 seeds. This study's LayerNorm and slow arms
+  add 10 seeds each to that comparison.
+
 ## Prior work found late, and a progressive-loss baseline (2026-11-13 18:10 UTC)
 
 A prior-art check on 2026-11-13 found work the first review missed: the pilot's
