@@ -145,7 +145,7 @@ What the ablations show (descriptive, not part of the verdict):
   describe, and it is a plausible reason astrocytes extrapolate worse. This is
   a description of the pilot's data, not a tested claim.
 
-## Damping study (predeclared 2026-11-13 17:00 UTC, before any of its runs)
+## Damping study (predeclared 2026-11-13 16:50 UTC, before any of its runs)
 
 Exploratory follow-up to the no-go; it does not reopen the pilot verdict. It
 asks whether the oscillation is the reason astrocytes extrapolate worse.
@@ -200,7 +200,7 @@ the pilot already used; a supported mechanism would still need a held-out
 confirmation before any claim.
 
 **Power, computed from the pilot's 30 runs before any damping result
-(2026-11-13 18:00 UTC).** On this study's measures the pilot gives, per seed:
+(2026-11-13 17:56 UTC).** On this study's measures the pilot gives, per seed:
 extrapolation 0.888 for LayerNorm (s.d. 0.175; one seed at 0.58) and 0.653 for
 astrocytes (s.d. 0.255; seeds 0.25–0.96); energy range 0.03 against 2.26
 decades (s.d. 0.59). With those spreads, 10 seeds per arm and the 2-s.e. bar:
@@ -218,7 +218,7 @@ decades (s.d. 0.59). With those spreads, 10 seeds per arm and the 2-s.e. bar:
   suggested, not established, by 5 seeds. This study's LayerNorm and slow arms
   add 10 seeds each to that comparison.
 
-## Prior work found late, and a progressive-loss baseline (2026-11-13 18:10 UTC)
+## Prior work found late, and a progressive-loss baseline (2026-11-13 17:52 UTC)
 
 A prior-art check on 2026-11-13 found work the first review missed: the pilot's
 task and its failure are the "Deep Thinking" setting.
