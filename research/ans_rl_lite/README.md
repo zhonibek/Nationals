@@ -20,10 +20,22 @@ a single global regulator?
 | AGMP, Dong & He, Frontiers in Neuroscience 2026 (full text read) | One slow scalar "astrocyte" per neuron gating plasticity in a spiking network, continual learning | Robots, actuators, spatial coupling |
 | Rapid Motor Adaptation (Kumar et al. 2021) and damage recovery (Cully et al., Nature 2015) — *from memory, not re-read* | Adaptation to payload/friction/damage without retraining | Glial gating; per-actuator local plasticity |
 | Model-reference adaptive control (classical) | Adapts a controller so the plant follows a reference model | Learned forward model of an RL closed loop; slow per-actuator gating |
+| Adaptive actuator-failure compensation (Tao and co-authors, 2001–2009; from search results, not re-read) | Each actuator has an effectiveness factor in [0, 1]; direct model-reference adaptive laws compensate loss of effectiveness without knowing which actuator failed or when | An RL policy as the nominal controller; a learned reference model |
+| Fault-tolerant legged RL: Adapt (arXiv 2312.17606), AcL (arXiv 2503.21401), Mixture-of-Experts RL (arXiv 2606.25965); from search results, not re-read | Policies trained to keep walking with degraded or failed joints, some with a module that identifies the failed actuator, validated on real quadrupeds | Online local plasticity on a frozen policy; they train for faults in advance |
 
 Candidate contribution: per-actuator glial units (slow state, homeostasis,
 coupling to neighbouring actuators) that set **where** and **how fast** a residual
 adapter learns, from each actuator's own prediction error.
+
+**Novelty, reassessed on 2026-11-13 after a prior-art check.** Per-actuator
+adaptation toward a reference model is classical adaptive fault-tolerant
+control, and fault localization already exists in legged RL. The adapters here
+are therefore not a contribution. What is left is narrow: whether a slow,
+coupled, homeostatic gate on local plasticity gives anything over an
+instantaneous threshold rule on the same adapters (less disturbance of healthy
+actuators, no drift without a fault), measured against a global gate. If the
+final split shows no such gain, the honest summary is "a classical adaptive
+compensator on an RL policy, with glial gating adding nothing".
 
 ## Platform
 
