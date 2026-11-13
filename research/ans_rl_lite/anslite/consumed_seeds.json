@@ -1,0 +1,4 @@
+{
+  "note": "Training seeds already used by ANS-RL Lite runs. Record each launched campaign's range here in the commit that records its results.",
+  "ranges": []
+}
