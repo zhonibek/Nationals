@@ -143,5 +143,33 @@ class DampingVariantTests(unittest.TestCase):
         self.assertTrue((gain_damped < gain_slow).all(), "the fast term reacts before the slow state has moved")
 
 
+@unittest.skipIf(torch is None, "PyTorch is not installed")
+class ProgressiveForwardTests(unittest.TestCase):
+    def setUp(self):
+        torch.manual_seed(0)
+        self.model = NeuroglialLattice(config_for("leaky-astro-pd", depth=4))
+
+    def test_ticks_without_gradients_do_not_change_the_output(self):
+        x = torch.rand(2, 3, 8, 8)
+        plain, _ = self.model(x, 6)
+        partial, _ = self.model(x, 6, no_grad_ticks=4)
+        self.assertTrue(torch.allclose(plain[6], partial[6], atol=1e-6))
+
+    def test_gradients_flow_only_through_the_last_ticks(self):
+        # One layer per tick and 4 layers: the input needs 4 gradient-carrying ticks to reach the read-out.
+        x = torch.zeros(1, 3, 8, 8, requires_grad=True)
+        out, _ = self.model(x, 6, no_grad_ticks=4)   # 2 ticks with gradients
+        out[6].sum().backward()
+        self.assertEqual(float(x.grad.abs().sum()), 0.0)
+        x.grad = None
+        out, _ = self.model(x, 6, no_grad_ticks=2)   # 4 ticks with gradients
+        out[6].sum().backward()
+        self.assertGreater(float(x.grad.abs().sum()), 0.0)
+
+    def test_at_least_one_tick_must_carry_gradients(self):
+        with self.assertRaises(ValueError):
+            self.model(torch.rand(1, 3, 8, 8), 6, no_grad_ticks=6)
+
+
 if __name__ == "__main__":
     unittest.main()

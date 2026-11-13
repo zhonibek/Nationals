@@ -99,5 +99,18 @@ class DeadlineAndStudyVariantTests(unittest.TestCase):
             train.build_config("leaky-astro", argparse.Namespace(channels=8, depth=4)))))
 
 
+@unittest.skipIf(torch is None, "PyTorch is not installed")
+class ProgressiveSplitTests(unittest.TestCase):
+    def test_split_follows_algorithm_1_of_bansal_et_al(self):
+        import numpy as np
+        rng = np.random.default_rng(0)
+        pairs = [train.progressive_split(rng, 32) for _ in range(4000)]
+        self.assertEqual(min(n for n, _ in pairs), 0)
+        self.assertEqual(max(n for n, _ in pairs), 31)
+        self.assertEqual(min(k for _, k in pairs), 1)
+        self.assertEqual(max(n + k for n, k in pairs), 32, "never more ticks than the training horizon")
+        self.assertTrue(all(1 <= k <= 32 - n for n, k in pairs))
+
+
 if __name__ == "__main__":
     unittest.main()

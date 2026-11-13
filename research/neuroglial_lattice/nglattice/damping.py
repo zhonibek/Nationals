@@ -117,7 +117,13 @@ def fmt(value: dict | None, digits: int = 3) -> str:
 def summarize(root: Path) -> dict:
     campaign, records, absent = load_records(root)
     decision = decide(records, campaign["seedsPerVariant"])
-    if absent:
+    if campaign["study"] != STUDY:
+        # The rule belongs to the damping study alone. Other studies that reuse these arms get the same table and
+        # no verdict; whether every run finished is still reported.
+        finished = not absent and all(decision["arms"][arm]["runs"] >= campaign["seedsPerVariant"] for arm in ARMS)
+        decision.update(verdict="descriptive" if finished else "descriptive-incomplete", checks={}, detail={},
+                        rule="No decision rule: this study is descriptive.")
+    elif absent:
         decision["verdict"] = "incomplete"
     decision["absentRuns"] = absent
     (root / "summary.json").write_text(json.dumps(decision, indent=2), encoding="utf-8")
@@ -150,7 +156,7 @@ def summarize(root: Path) -> dict:
                   f"{d['extrapolationGain']:+.3f}, pooled s.e. {d['extrapolationGainPooledSe']:.3f})",
                   f"- P3, not below LayerNorm: **{mark(c['P3_notBelowLayerNorm'])}** (damped − LayerNorm = "
                   f"{d['dampedMinusLayerNorm']:+.3f}, pooled s.e. {d['dampedMinusLayerNormPooledSe']:.3f})"]
-    lines += ["", "Rule: " + DECISION_RULE, "", "Per-run values and learned regulator parameters: `damping-runs.csv`."]
+    lines += ["", "Rule: " + decision["rule"], "", "Per-run values and learned regulator parameters: `damping-runs.csv`."]
     (root / "damping.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return decision
 

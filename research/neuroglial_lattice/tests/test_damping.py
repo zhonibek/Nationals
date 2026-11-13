@@ -130,5 +130,29 @@ class LoopTests(unittest.TestCase):
         self.assertGreater(self.swing(True, 3.9), 1.0)
 
 
+class DescriptiveStudyTests(unittest.TestCase):
+    def test_other_studies_get_the_table_without_the_damping_verdict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "progressive"
+            plan = campaign.plan(output_root=root, seeds_per_variant=1, base_seed=9_310_000, steps=10000,
+                                 max_seconds=7200, hourly_rate_usd=1.99, approved_max_cost_usd=14, parallel=10,
+                                 variants=list(damping.ARMS), study="neuroglial-lattice-progressive", seed_major=True,
+                                 extra_args=["--progressive", "0.01"], consumed=[])
+            root.mkdir(parents=True)
+            (root / "campaign.json").write_text(json.dumps(plan), encoding="utf-8")
+            for run in plan["runs"]:
+                folder = root / Path(run["output"]).name
+                folder.mkdir()
+                (folder / "run.json").write_text(json.dumps(record(run["variant"], run["seed"], 0.9, 0.1)), encoding="utf-8")
+            decision = damping.summarize(root)
+            self.assertEqual(decision["verdict"], "descriptive")
+            self.assertEqual(decision["checks"], {})
+            text = (root / "damping.md").read_text(encoding="utf-8")
+            self.assertIn("descriptive", text)
+            self.assertNotIn("mechanism", text)
+            (root / "run-02" / "run.json").unlink()
+            self.assertEqual(damping.summarize(root)["verdict"], "descriptive-incomplete")
+
+
 if __name__ == "__main__":
     unittest.main()

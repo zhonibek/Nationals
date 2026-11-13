@@ -199,6 +199,48 @@ Whatever the verdict, this is one task with development evaluation sets that
 the pilot already used; a supported mechanism would still need a held-out
 confirmation before any claim.
 
+## Prior work found late, and a progressive-loss baseline (2026-11-13 18:10 UTC)
+
+A prior-art check on 2026-11-13 found work the first review missed: the pilot's
+task and its failure are the "Deep Thinking" setting.
+
+- Schwarzschild et al., *Can You Learn an Algorithm?* (NeurIPS 2021, arXiv
+  2106.04537; known here from its abstract and the paper below): recurrent
+  convolutional networks trained on small mazes, target = the optimal path, run
+  for more iterations at test time.
+- Bansal, Schwarzschild et al., *End-to-end Algorithm Synthesis with Recurrent
+  Networks: Logical Extrapolation Without Overthinking* (NeurIPS 2022, arXiv
+  2202.05826; read in full): the collapse when iterating far beyond training is
+  named "overthinking" and removed by a recall architecture (the input is fed
+  again at every iteration; our lattice already injects the input at every
+  tick) plus a progressive training loss (their Algorithm 1). Trained on 9×9
+  mazes with 30 iterations, such networks solve 97 % of 59×59 mazes, against
+  83 % without the progressive loss; their best maze weight is `α = 0.01`.
+- Known from search snippets only: Knutson et al. on maze extrapolation (arXiv
+  2410.03020), *Learning to Stop Overthinking at Test Time* (arXiv 2502.10954),
+  STARS on hidden-state norm growth in looped models (arXiv 2605.26733).
+
+What follows for this project:
+
+1. The pilot compared regulators on networks trained the naive way, without the
+   standard remedy. Its numbers stand, but "LayerNorm extrapolates better than
+   astrocytes" is a statement about naive training only.
+2. A question still open after this literature would be whether regulator
+   dynamics matter once training is iteration-agnostic. The damping study does
+   not answer that; the add-on below gives a first look.
+
+**Add-on, descriptive** (study `neuroglial-lattice-progressive`): the damping
+study's three arms trained with Algorithm 1 as published: `n ~ U{0, T−1}` ticks
+without gradients, `k ~ U{1, T−n}` more with gradients, loss
+`(1−α)·L_T + α·L_progressive`, `α = 0.01`. Everything else as in the damping
+study. 5 seeds per arm (9,310,000–9,310,014), started seed by seed when the
+damping study has finished, trainers stop at 02:45 UTC on 2026-11-14. No rule
+and no verdict: it reports the same per-arm table (in@T, extrapolation, energy
+range) to set beside the damping study's. It is not a replication of Bansal et
+al.: the network is our 3D lattice, the mazes and sizes are ours, training uses
+gradient clipping 1.0, no weight decay, no warm-up, and `α` is taken from their
+paper rather than tuned.
+
 ## Extended replication on 7×7 mazes (predeclared 2026-11-13, before any result)
 
 Runs after the pilot on the same MI300X droplet (the account allows one GPU

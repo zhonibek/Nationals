@@ -69,6 +69,13 @@ def parse_deadline(text: str | None) -> float | None:
     return moment.timestamp()
 
 
+def progressive_split(rng, ticks: int) -> tuple[int, int]:
+    """Algorithm 1 of Bansal et al. (2022): n ~ U{0, m-1} ticks without gradients, then k ~ U{1, m-n} with."""
+    n = int(rng.integers(0, ticks))
+    k = int(rng.integers(1, ticks - n + 1))
+    return n, k
+
+
 def astro_summary(model) -> dict | None:
     """Learned regulator parameters, for the record (None for variants without astrocytes)."""
     astro = model.astro
@@ -140,6 +147,8 @@ def main(argv=None) -> int:
     parser.add_argument("--eval-every", type=int, default=1000)
     parser.add_argument("--eval-chunk", type=int, default=128)
     parser.add_argument("--log-every", type=int, default=100)
+    parser.add_argument("--progressive", type=float, default=0.0,
+                        help="weight alpha of the progressive loss of Bansal et al. 2022 (0 = off, the pilot's training)")
     parser.add_argument("--deadline-utc", default=None,
                         help="stop training at this time (ISO with timezone) and still evaluate and save")
     args = parser.parse_args(argv)
@@ -153,6 +162,8 @@ def main(argv=None) -> int:
         deadline = parse_deadline(args.deadline_utc)
     except ValueError as error:
         parser.error(str(error))
+    if not 0.0 <= args.progressive <= 1.0:
+        parser.error("--progressive must be between 0 and 1")
     gpu = require_mi300x()
     device = torch.device("cuda")
 
@@ -161,6 +172,7 @@ def main(argv=None) -> int:
     commit = git_commit()  # read at launch: the checkout may move on while a long run is still going
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
+    split_rng = np.random.default_rng([args.seed, 1])  # separate stream: the mazes do not depend on --progressive
     config = build_config(args.variant, args)
     model = NeuroglialLattice(config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0)
@@ -183,6 +195,11 @@ def main(argv=None) -> int:
             x, y = torch.from_numpy(xb).to(device), torch.from_numpy(yb).to(device)
             outputs, _ = model(x, args.ticks)
             loss = F.binary_cross_entropy_with_logits(outputs[args.ticks][:, 0], y)
+            if args.progressive > 0:
+                skipped, trained = progressive_split(split_rng, args.ticks)
+                partial, _ = model(x, skipped + trained, no_grad_ticks=skipped)
+                progressive = F.binary_cross_entropy_with_logits(partial[skipped + trained][:, 0], y)
+                loss = (1.0 - args.progressive) * loss + args.progressive * progressive
             if not torch.isfinite(loss):
                 status = "diverged"
                 write({"kind": "diverged", "step": step, "loss": None})

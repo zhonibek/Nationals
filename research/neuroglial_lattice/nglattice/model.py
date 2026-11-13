@@ -225,15 +225,19 @@ class NeuroglialLattice(nn.Module):
         pre, state = self.regulate(self.candidate(torch.cat([reset * h, inject], 1)), h, state)
         return (1.0 - update) * h + update * torch.tanh(pre), state
 
-    def forward(self, x: torch.Tensor, ticks, record_energy: bool = False):
+    def forward(self, x: torch.Tensor, ticks, record_energy: bool = False, no_grad_ticks: int = 0):
         """Run the lattice and read the top layer at each requested tick.
 
         `ticks` is an int or a collection of ints. Returns ({tick: logits (batch, out, H, W)}, energy) where
-        energy is (batch, max tick) mean h^2 per tick when `record_energy`, else None.
+        energy is (batch, max tick) mean h^2 per tick when `record_energy`, else None. The first `no_grad_ticks`
+        ticks run without tracking gradients, so a loss on a later tick trains only the ticks after them (the
+        progressive loss of Bansal et al., 2022).
         """
         readout_at = {int(ticks)} if isinstance(ticks, int) else {int(t) for t in ticks}
         if not readout_at or min(readout_at) < 1:
             raise ValueError("ticks must be positive")
+        if not 0 <= no_grad_ticks < max(readout_at):
+            raise ValueError("no_grad_ticks must leave at least one tick with gradients")
         batch, _, height, width = x.shape
         c, depth = self.config.channels, self.config.depth
         encoded = self.encode(x).unsqueeze(2)
@@ -242,7 +246,11 @@ class NeuroglialLattice(nn.Module):
         state = self.astro.init_state(h) if self.astro is not None else None
         outputs, energies = {}, []
         for t in range(1, max(readout_at) + 1):
-            h, state = self.tick(h, inject, state)
+            if t <= no_grad_ticks:
+                with torch.no_grad():
+                    h, state = self.tick(h, inject, state)
+            else:
+                h, state = self.tick(h, inject, state)
             if record_energy:
                 energies.append(h.detach().pow(2).mean(dim=(1, 2, 3, 4)))
             if t in readout_at:
