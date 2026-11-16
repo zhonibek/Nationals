@@ -9,12 +9,12 @@
     {
       "first": 7080000,
       "last": 7080019,
-      "note": "reserved for the device calibration (10 cuda + 10 cpu runs, 4,000 steps) chained after the 7x7 lattice replication"
+      "note": "device calibration on the MI300X droplet 2026-11-13 (10 cuda + 10 cpu runs, 4,000 steps), all 20 completed; cpu chosen (29 s against 118 s)"
     },
     {
       "first": 7200000,
       "last": 7200049,
-      "note": "development adaptation episode seeds (anslite.adapt dev split)"
+      "note": "development adaptation episode seeds (anslite.adapt dev split); used by the development run of 2026-11-13, 2,450 episodes"
     },
     {
       "first": 7300000,
@@ -25,6 +25,11 @@
       "first": 7400000,
       "last": 7400049,
       "note": "adapter random-feature seeds"
+    },
+    {
+      "first": 7100000,
+      "last": 7100009,
+      "note": "ans-rl-lite-base-sac runs/base, 2026-11-13, SAC 1,000,000 steps, Ant-v5 7100000-4 and HalfCheetah-v5 7100005-9, all 10 completed"
     }
   ]
 }

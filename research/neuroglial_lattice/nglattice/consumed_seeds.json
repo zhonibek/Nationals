@@ -19,7 +19,7 @@
     {
       "first": 9200000,
       "last": 9200029,
-      "note": "neuroglial-lattice-h1-7x7 runs/h1-7x7, launched 2026-11-13 12:44 UTC"
+      "note": "neuroglial-lattice-h1-7x7 runs/h1-7x7, 2026-11-13, 12,000 steps, all 30 completed, verdict no-go"
     },
     {
       "first": 9290000,
@@ -30,6 +30,16 @@
       "first": 9290010,
       "last": 9290011,
       "note": "neuroglial-lattice-progressive-smoke runs/smoke-progressive, 2026-11-13, 100 steps with --progressive 0.01, two runs, both completed (pipeline check only)"
+    },
+    {
+      "first": 9300000,
+      "last": 9300029,
+      "note": "neuroglial-lattice-damping runs/damping, 2026-11-13, 10,000 steps, all 30 completed, verdict mechanism-not-supported"
+    },
+    {
+      "first": 9310000,
+      "last": 9310014,
+      "note": "neuroglial-lattice-progressive runs/progressive, 2026-11-13/14, 10,000 steps with --progressive 0.01, all 15 completed, descriptive (no verdict)"
     }
   ]
 }

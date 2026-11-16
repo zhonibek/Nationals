@@ -1,8 +1,9 @@
 # ANS-RL Lite — local glial regulation of residual adaptation (spec v0)
 
-Status 2026-11-13: design only. No code, no training, no result. This is the
-paper the lattice pilot's predeclared rule switches to after its no-go
-(`research/neuroglial_lattice/README.md`).
+Status 2026-11-16: the code, ten base policies and one development run exist
+(sections below). The held-out final split has not been run, so there is no
+verdict. This is the paper the lattice pilot's predeclared rule switches to
+after its no-go (`research/neuroglial_lattice/README.md`).
 
 ## Question
 
@@ -164,16 +165,98 @@ Sanity check on a toy plant (unit tests, not a result): all adapting conditions
 restore the faulted joint, and glia correct the healthy joints about 3–4 times
 less than a fixed rate (|u| 0.0032 vs 0.0129) while starting more slowly.
 
-Development run, chained on the MI300X droplet after the base policies if time
-remains before 03:15 UTC on 2026-11-14: forward model per base policy (20
-fault-free episodes), then 7 conditions × 7 dev faults × 5 episode seeds.
-Descriptive only; the final split stays untouched.
+## Base policies (2026-11-13)
+
+Ten SAC policies, 5 per task (training seeds 7,100,000–7,100,009), 1,000,000
+steps each, networks 256-256, commit b8c6a19, 19:30–22:31 UTC on the MI300X
+droplet. They trained on the droplet's CPU cores: 20 short calibration runs
+(seeds 7,080,000–7,080,019) took 29 s per 4,000 steps on CPU against 118 s on
+the GPU for networks this small. The spec named 3 base seeds and the rule
+needs at least 3 policies per task; 5 were trained and all 5 are used.
+
+Fault-free evaluation, 30 episodes per policy:
+
+| Task | Mean return per base policy | Mean | s.d. across policies | Episodes ended early |
+| --- | --- | --- | --- | --- |
+| Ant-v5 | 2128, 3032, 3338, 3448, 2759 | 2941 | 528 | 57 of 150 (5 to 19 of 30 per policy) |
+| HalfCheetah-v5 | 10936, 11106, 10783, 11260, 10771 | 10971 | 211 | 0 of 150 |
+
+The Ant policies are unreliable walkers: without any fault more than a third
+of their episodes end early. Recovery from a fault is hard to read on a policy
+that falls on its own, and the development run below shows it.
+
+## Development run (2026-11-13, 22:31–22:34 UTC): descriptive
+
+One forward model per base policy from 20 fault-free episodes (R² per actuator
+0.40–0.92 on Ant, 0.87–0.99 on HalfCheetah), then 7 conditions × 7 development
+faults × 5 episode seeds: 245 episodes per base policy, 2,450 in all, every one
+completed, commit b8c6a19. Tables from `python -m anslite.report runs/adapt
+--split dev`; the final split is untouched.
+
+Localized faults (gain, bias, limb), mean ± standard error across the 5 base
+policies of each task. Recovery = steps below the 90 % line out of 751; healthy
+|u| = mean correction applied to actuators without a fault:
+
+| Condition | Ant recovery | Ant healthy \|u\| | HalfCheetah recovery | HalfCheetah healthy \|u\| |
+| --- | --- | --- | --- | --- |
+| frozen | 327.5 ± 46.1 | 0 | 529.0 ± 13.8 | 0 |
+| fixed | 250.5 ± 68.1 | 0.047 ± 0.003 | 523.0 ± 32.4 | 0.087 ± 0.007 |
+| global | 239.7 ± 59.9 | 0.031 ± 0.002 | 443.1 ± 17.0 | 0.061 ± 0.005 |
+| threshold | 408.0 ± 72.3 | 0.073 ± 0.008 | 621.2 ± 29.6 | 0.117 ± 0.009 |
+| glia | 214.7 ± 57.4 | 0.012 ± 0.001 | 420.1 ± 17.6 | 0.049 ± 0.010 |
+| glia-nocouple | 313.0 ± 64.4 | 0.033 ± 0.018 | 402.5 ± 10.6 | 0.043 ± 0.008 |
+| glia-latch | 321.6 ± 71.0 | 0.021 ± 0.007 | 416.0 ± 10.1 | 0.051 ± 0.007 |
+
+The three checks on this split, as a preview and not a verdict:
+
+| Check | Ant-v5 | HalfCheetah-v5 |
+| --- | --- | --- |
+| 1. Glia faster than the global gate by more than one pooled s.e. | fail: 25.0 steps against a pooled s.e. of 82.9 | fail: 22.9 steps against 24.5 (faster in 4 of 5 policies) |
+| 2. Glia faster than the threshold rule | pass: by 193.3 steps | pass: by 201.0 steps |
+| 3. Fault-free return within 1 % of the frozen policy | fail: +4.17 % | pass: −0.19 % |
+
+The preview is no-go on both tasks.
+
+What this run says about the experiment itself. None of it changes the rule;
+it says what the final split could show as designed.
+
+1. **Ant is too noisy for check 1.** With no fault at all the frozen Ant
+   policies already spend about 204 of 751 steps below the 90 % line; faults
+   raise that to 277–403. The standard error across 5 base policies is 46–72
+   steps against a glia–global difference of 25.
+2. **The threshold rule is not a fair control.** It is worse than not adapting
+   (408 against 328 steps on Ant, 621 against 529 on HalfCheetah) and lowers
+   fault-free return by 17 % and 14 %. Its gain was fixed blind like every
+   other setting. Passing check 2 against it says little; the "renamed
+   scheduler" question needs a threshold rule tuned on the development split.
+3. **Two HalfCheetah faults are at the floor.** Under the limb fault and the
+   uniform fault no condition recovers (at least 746 of 751 steps below the
+   line). The limb fault is one of the three kinds averaged in check 1, where
+   it adds the same constant to every condition.
+4. **Check 3 cannot be read at 1 % on Ant.** The frozen policies' own
+   fault-free return is 3167.5 ± 226.1 across base policies (7 %), and glia's
+   +4.17 % lies inside that.
+5. **One signal is clear on one task.** Glia correct healthy actuators less
+   than the global gate on Ant (0.012 ± 0.001 against 0.031 ± 0.002). On
+   HalfCheetah the difference is not resolved (0.049 ± 0.010 against
+   0.061 ± 0.005).
+6. **Coupling points both ways.** With coupling glia recover in 215 steps on
+   Ant against 313 without, and in 420 against 403 on HalfCheetah; neither
+   difference is resolved.
+
+Not done: the final split. Before it runs, three things have to be decided and
+written here as a dated amendment made after seeing the development split,
+never as a silent change: stronger Ant base policies (or more of them), a
+threshold rule tuned on the development split, and the number of base policies
+and episodes from a power calculation on the numbers above. The predeclared
+rule stays the primary analysis; the held-out fault set does not change.
 
 ## Compute
 
 Base SAC training (about 1–3 M environment steps per task and seed) and every
 campaign run only on an approved remote server, never this laptop
-(`AGENTS.md`). The AMD credit expires on 2026-11-16 and is busy with the 7×7
-lattice replication until about 00:00 UTC on 2026-11-14, so this project needs
-another approved allocation. Adaptation runs are cheap (frozen networks plus
-local updates); base-policy training dominates.
+(`AGENTS.md`). The base policies and the development run used the MI300X
+droplet of 2026-11-13, whose credit is spent; the final split needs a new
+approved allocation. Adaptation runs are cheap (the development grid took
+about 3 minutes with 10 processes); base-policy training dominates (about 3 h
+for 10 policies in parallel).

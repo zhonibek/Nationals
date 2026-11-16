@@ -132,7 +132,9 @@ What the ablations show (descriptive, not part of the verdict):
 
 - Astrocytes do stabilize the unbounded lattice: without a regulator the
   activity of 4 of 5 trained networks diverges at evaluation (median energy
-  2.8·10¹¹ at 128 ticks); with astrocytes none does.
+  2.8·10¹¹ at 128 ticks); with astrocytes none does. On the 7×7 task no
+  unregulated network diverged (result below), so this holds for the pilot's
+  setting only.
 - Slowness matters: with `τ = 1` accuracy at 4T falls to 0.25 (vs 0.68) and
   median energy reaches ~100 at 128 ticks (vs 0.3–1.3).
 - The slow homeostatic loop does not settle, it oscillates (corrected on
@@ -143,7 +145,8 @@ What the ablations show (descriptive, not part of the verdict):
   reads the answer at tick 32, next to a peak; longer horizons read other
   phases. Delayed negative feedback of this kind is what Harnack et al. (2015)
   describe, and it is a plausible reason astrocytes extrapolate worse. This is
-  a description of the pilot's data, not a tested claim.
+  a description of the pilot's data, not a tested claim. The damping study
+  below tested it and does not support it.
 
 ## Damping study (predeclared 2026-11-13 16:50 UTC, before any of its runs)
 
@@ -218,6 +221,45 @@ decades (s.d. 0.59). With those spreads, 10 seeds per arm and the 2-s.e. bar:
   suggested, not established, by 5 seeds. This study's LayerNorm and slow arms
   add 10 seeds each to that comparison.
 
+**Result (2026-11-13, 19:28–21:55 UTC): `mechanism-not-supported`.** All 30
+runs completed 10,000 steps on the MI300X from commit b8c6a19
+(`runs/damping/damping.md`). Mean ± standard error over 10 seeds:
+
+| Arm | in@T | Extrapolation | Energy range (decades) | Seeds ≥ 0.9 | Seeds < 0.5 |
+| --- | --- | --- | --- | --- | --- |
+| leaky-layernorm | 0.999 ± 0.000 | 0.881 ± 0.090 | 0.03 ± 0.01 | 8 | 1 |
+| leaky-astro | 1.000 ± 0.000 | 0.664 ± 0.060 | 2.44 ± 0.12 | 1 | 2 |
+| leaky-astro-pd | 0.995 ± 0.004 | 0.525 ± 0.134 | 0.48 ± 0.10 | 4 | 5 |
+
+- P0 passes. P1 passes: the fast term cut the energy range by 1.96 decades
+  (pooled s.e. 0.15).
+- P2 fails: damped − slow = −0.139 (pooled s.e. 0.147). P3 fails: damped −
+  LayerNorm = −0.356 (pooled s.e. 0.162).
+
+The oscillation was largely removed and extrapolation did not improve, so the
+pilot's note that the oscillation is a plausible reason for the gap is not
+supported. By the power note above this excludes a gain larger than roughly
+0.3; the point estimate is negative.
+
+Descriptive, outside the rule:
+
+- Slow astrocytes against LayerNorm: −0.217 (pooled s.e. 0.108) on these 10
+  seeds, −0.235 (0.138) on the pilot's 5. Pooling the two seed sets after the
+  fact (15 per arm, same evaluation sets): 0.660 ± 0.053 against 0.883 ± 0.063,
+  a gap of −0.223 or 2.7 pooled s.e. Under naive training LayerNorm
+  extrapolates better than the slow astrocyte.
+- The seeds split instead of spreading. The damped arm has 4 seeds at
+  0.97–0.99 and 5 below 0.5 (three below 0.1); LayerNorm has 9 at 0.88–1.00 and
+  one at 0.08; the slow arm lies between 0.37 and 0.97 (median 0.64). A mean
+  with a standard error summarizes such a mixture poorly. The rule was fixed
+  on means and its verdict stands; a follow-up should also predeclare a count
+  of seeds that extrapolate.
+- Found after the fact, one sample of ten: the four damped runs that
+  extrapolate are the four with the largest learned `τ` (5.45–6.08, against
+  4.65–5.22 for the other six). A hypothesis for a later test, not a finding.
+- Audit: the table was recomputed from the 30 `run.json` files with a separate
+  script and matches.
+
 ## Prior work found late, and a progressive-loss baseline (2026-11-13 17:52 UTC)
 
 A prior-art check on 2026-11-13 found work the first review missed: the pilot's
@@ -260,6 +302,25 @@ al.: the network is our 3D lattice, the mazes and sizes are ours, training uses
 gradient clipping 1.0, no weight decay, no warm-up, and `α` is taken from their
 paper rather than tuned.
 
+**Result (2026-11-13 21:55 – 2026-11-14 00:03 UTC), descriptive.** All 15
+runs completed 10,000 steps from commit b8c6a19
+(`runs/progressive/damping.md`). Mean ± standard error over 5 seeds:
+
+| Arm | in@T | Extrapolation | Energy range (decades) | Extrapolation per seed |
+| --- | --- | --- | --- | --- |
+| leaky-layernorm | 1.000 ± 0.000 | 0.976 ± 0.015 | 0.09 ± 0.01 | 0.92 0.97 1.00 0.99 1.00 |
+| leaky-astro | 0.999 ± 0.000 | 0.788 ± 0.083 | 1.09 ± 0.09 | 0.58 0.95 0.59 0.93 0.89 |
+| leaky-astro-pd | 0.999 ± 0.000 | 0.618 ± 0.190 | 0.27 ± 0.05 | 0.87 0.25 0.07 0.92 0.98 |
+
+Set beside the damping study (other seeds, 5 against 10, so no test): each
+arm's mean is higher with the progressive loss (0.881 → 0.976, 0.664 → 0.788,
+0.525 → 0.618), the slow astrocyte's energy range is smaller (2.44 → 1.09
+decades) and the order of the arms is unchanged. This first look gives no sign
+that the regulator difference goes away under iteration-agnostic training.
+LayerNorm with the published remedy is the strongest configuration seen in
+this project: all five seeds at 0.92 or above. The table was recomputed from
+the 15 `run.json` files with a separate script and matches.
+
 ## Extended replication on 7×7 mazes (predeclared 2026-11-13, before any result)
 
 Runs after the pilot on the same MI300X droplet (the account allows one GPU
@@ -284,6 +345,47 @@ pilot verdict; it is a separate replication on a harder task.
   slow variants unfinished. The earlier plan (10 seeds, two waves) never ran.
 - Smoke tests (pipeline and speed only, no verdict): pilot 9,090,000–9,090,029,
   extended 9,190,000–9,190,059.
+
+### Result (2026-11-13): no-go, and the pilot's divergence does not recur
+
+All 30 runs completed 12,000 steps on the MI300X (12:44–19:27 UTC, 2.0–6.7 h
+per run). Exact-match accuracy, mean ± standard error over 5 seeds
+(`runs/h1-7x7/report/report.md`):
+
+| Variant | Diverged | in@T | in@2T | in@4T | long@T | long@2T | long@4T |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| leaky-layernorm | 0 | 0.998 ± 0.002 | 0.996 ± 0.003 | 0.998 ± 0.001 | 0.976 ± 0.017 | 0.926 ± 0.034 | 0.925 ± 0.041 |
+| leaky-astro | 0 | 0.980 ± 0.012 | 0.982 ± 0.015 | 0.967 ± 0.028 | 0.913 ± 0.037 | 0.830 ± 0.120 | 0.931 ± 0.019 |
+| leaky-astro-nodiff | 0 | 0.965 ± 0.029 | 0.941 ± 0.038 | 0.882 ± 0.094 | 0.858 ± 0.066 | 0.845 ± 0.081 | 0.739 ± 0.160 |
+| leaky-astro-fast | 0 | 0.596 ± 0.242 | 0.605 ± 0.240 | 0.604 ± 0.241 | 0.581 ± 0.238 | 0.591 ± 0.241 | 0.590 ± 0.241 |
+| gru-none | 0 | 0.727 ± 0.184 | 0.455 ± 0.222 | 0.403 ± 0.226 | 0.776 ± 0.195 | 0.398 ± 0.244 | 0.379 ± 0.233 |
+| leaky-none | 0 | 1.000 ± 0.000 | 0.998 ± 0.001 | 0.997 ± 0.001 | 0.847 ± 0.068 | 0.955 ± 0.029 | 0.954 ± 0.027 |
+
+Check 1 passes (nothing diverged), check 2 passes narrowly (in@T 0.018 below
+LayerNorm, limit 0.02), check 3 fails: astrocytes minus LayerNorm is −0.032 on
+in@4T (pooled s.e. 0.028), −0.096 on long@2T (0.125) and +0.007 on long@4T
+(0.045). The verdict is **no-go**, as in the pilot.
+
+What differs from the pilot (descriptive):
+
+- No unregulated network diverged (4 of 5 did in the pilot), and `leaky-none`
+  extrapolates as well as LayerNorm: per seed, the mean of in@4T, long@2T and
+  long@4T is 0.90–1.00 against 0.85–1.00, and 0.70–1.00 for the slow astrocyte.
+  On this task there was no instability for a regulator to remove. The two
+  tasks differ in maze size, `T` (64 against 32) and training length (12,000
+  against 10,000 steps); which of these matters was not tested.
+- Among `leaky-none`, LayerNorm and the slow astrocyte no difference is
+  resolved with 5 seeds.
+- `leaky-astro-fast` and `gru-none` either solve the task or fail outright
+  (3 of 5 and 2 of 5 seeds above 0.94 on that measure, the rest below 0.05), so
+  their means describe a mixture.
+- Audit: the table was recomputed from the 30 `run.json` files with a separate
+  script and matches. `runtime.commit` shows six values, none of them the
+  launch commit, because these trainers (commit 2232abf, launched together at
+  12:44 UTC per `host.txt`) still read the checkout's commit when a run
+  ended, and the checkout was fast-forwarded several times while they ran.
+  The trainer has no deferred imports, so every run executed the code it
+  loaded at launch.
 
 Budget: 39.51 USD of AMD Developer Cloud credit expiring 2026-11-16, at
 1.99 USD per droplet-hour. A card is attached to the account, so anything above
