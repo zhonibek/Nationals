@@ -392,6 +392,73 @@ Budget: 39.51 USD of AMD Developer Cloud credit expiring 2026-11-16, at
 the credit is real money: the plan keeps total droplet time well below the
 credit, and each droplet is destroyed as soon as its archives are preserved.
 
+What happened (recorded 2026-11-17): every chain finished by 00:03 UTC on
+2026-11-14 and every archive was later copied and verified, but the droplet was
+not destroyed on time. The step that was to destroy it ran from this computer's
+session, which was asleep. The droplet stayed up, idle, beyond the credit until
+the provider powered it off on 2026-11-17: about 97 droplet-hours in all against
+about 20 planned. For any later cloud run the stop must not depend on this
+computer staying awake.
+
+## Held-out evaluation on reserved-seed mazes (predeclared 2026-11-17, before it ran)
+
+Evaluation only: no training, no tuning, no weight changes. Fixed in the commit
+that adds `nglattice/heldout.py`, before that module ran on any GPU.
+
+**Why.** Every number so far comes from the two development evaluation sets
+(seeds 8,100,001 and 8,100,002), shared by all runs. Nothing was tuned on them,
+but the paper should not rest on one pair of sets. The Deep Thinking papers also
+test on mazes larger than the training ones, which this project has not done.
+
+**Models.** All 105 trained lattices, unchanged, from the archives copied and
+verified on 2026-11-16: pilot (30), 7×7 replication (30), damping study (30),
+progressive add-on (15). Each `model-final.pt` must match the SHA-256 that its
+`run.json` recorded at the end of training; a mismatch is reported and that
+model is not evaluated.
+
+**Sets** (seeds from `FINAL_RESERVED_SEEDS`, used here for the first time):
+
+| Training task | Set | Seed | Maze | Path length | Mazes | Read at |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5×5, `T` = 32 | same-in | 8,500,001 | 5×5 | 2–24 | 1,024 | T, 2T, 4T |
+| 5×5, `T` = 32 | same-long | 8,500,002 | 5×5 | 25–48 | 1,024 | T, 2T, 4T |
+| 5×5, `T` = 32 | larger | 8,500,003 | 9×9 | 2–96 | 512 | T, 2T, 4T, 8T |
+| 7×7, `T` = 64 | same-in | 8,500,011 | 7×7 | 2–48 | 1,024 | T, 2T, 4T |
+| 7×7, `T` = 64 | same-long | 8,500,012 | 7×7 | 49–96 | 1,024 | T, 2T, 4T |
+| 7×7, `T` = 64 | larger | 8,500,013 | 13×13 | 2–192 | 512 | T, 2T, 4T, 8T |
+
+SHA-256 of each set's arrays, computed on this computer with numpy only
+(`python -m nglattice.heldout fingerprints`): 5×5 same-in `0dcd3891…`, same-long
+`89e74c41…`, larger `1fa90919…`; 7×7 same-in `99130d2a…`, same-long `3c45bb57…`,
+larger `93d35007…`. The GPU run must report the same values; if it does not,
+the sets differ and that is recorded. Future final evaluations must use other
+seeds from the reserved range.
+
+**Measures.** The training measures: exact-match (every cell of the padded grid
+right) at each horizon, open-cell accuracy, energy per tick, divergence (energy
+above 10⁶ or not finite). Held-out extrapolation = mean exact-match over
+same-in@4T, same-long@2T and same-long@4T, the same definition as before.
+
+**Rule** (`python -m nglattice.heldout summarize`). The only confirmatory
+comparison: models trained without the progressive loss in the pilot and the
+damping study, `leaky-layernorm` against `leaky-astro`, 15 seeds each.
+`confirmed` if LayerNorm's mean held-out extrapolation exceeds the astrocyte's
+by more than 2 pooled standard errors across seeds; `not-confirmed` otherwise;
+`incomplete` if any of those 30 models is missing, fails its hash check or is
+not evaluated. Everything else is descriptive: the damped arm, the progressive
+add-on, the 7×7 models and every larger-maze number.
+
+**What it can and cannot show.** These are the same trained models, so the
+check guards against an artefact of the development sets and adds the
+larger-maze test; it does not add training seeds, and seed-to-seed spread
+remains the main uncertainty.
+
+**Compute.** One foreground cell on a Colab runtime with an NVIDIA T4 that the
+module verifies itself (`--approved-colab-t4`; any other device is refused).
+Results are downloaded, hash-checked on this computer and kept with the other
+archives. If the runtime disappears before that, the attempt is recorded as
+lost and repeated from the same packet; there is nothing to retrain.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
@@ -434,5 +501,6 @@ run_pilot.sh             dry run / launch on the droplet
 run_study.sh             the same launcher for later studies: own summary module and a deadline
 nglattice/damping.py     the damping study's measures and decision rule
 nglattice/report.py      tables and figures for any campaign
+nglattice/heldout.py     held-out evaluation of trained models on reserved-seed mazes (T4)
 tests/                   unit tests (task tests need only numpy)
 ```
