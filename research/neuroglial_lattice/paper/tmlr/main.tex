@@ -16,7 +16,7 @@
 
 \newcommand{\figdir}{../figures}
 
-\title{Slow Astrocyte-like Homeostasis Does Not Replace Normalization in a 3D Recurrent Lattice: Four Preregistered Experiments}
+\title{Slow Astrocyte-like Gain Control Does Not Replace LayerNorm in a 3D Recurrent Lattice: Four Predeclared Experiments on Maze Extrapolation}
 
 % Hidden by tmlr.sty in submission mode (no option): the PDF shows "Anonymous authors". Shown with [preprint] or
 % [accepted]. Affiliation and contact to be filled in by the author before a preprint or the camera-ready version.
@@ -35,14 +35,15 @@
 A recurrent lattice in which every cell exchanges signals with its 26 neighbours in three dimensions needs a mechanism
 that keeps its activity bounded, especially when it is run for longer than it was trained. We replace per-cell
 LayerNorm with slow, territorial gain control modelled on astrocytes and test it on a maze-path task built to reward
-``thinking longer''. Each experiment had its decision rule committed before its runs. In a pilot (30 runs) astrocytes
+``thinking longer''. Each experiment had its decision rule written into a version-controlled log before its runs. In a pilot (30 runs) astrocytes
 kept the lattice stable but did not extrapolate better than LayerNorm. A replication on larger mazes (30 runs) gave
 the same verdict, and there the unregulated lattice did not diverge at all. A mechanism test (30 runs) removed the
 slow loop's oscillation with a derivative term without improving extrapolation. Training with the progressive loss of
 \citet{bansal2022endtoend} (15 runs) improved every arm but left their order unchanged. Finally, a held-out evaluation
 of all \numModels{} trained models on fresh mazes confirmed the comparison fixed in advance: LayerNorm
 \numHeldoutLn{} against slow astrocytes \numHeldoutAstro{} (difference \numHeldoutGap{}, \numHeldoutRatio{} pooled
-standard errors, 15 seeds per arm). No regulator extrapolated well to larger mazes. We report the negative result,
+standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numBootHi{}). After training on
+$5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. We report the negative result,
 the bimodal outcomes across seeds that make means a poor summary at these sample sizes, and the procedure that kept
 the comparisons honest.
 \end{abstract}
@@ -70,8 +71,8 @@ ticks or larger mazes than in training. \citet{bansal2022endtoend} showed that s
 degrade when iterated far beyond training---and proposed a recall architecture and a progressive training loss as
 remedies. Our lattice re-injects the input at every tick, the first of those remedies; we test the second as an add-on.
 
-\paragraph{What we did and found.} We ran four experiments, each with a decision rule committed to the code repository
-before its runs:
+\paragraph{What we did and found.} We ran four experiments, each with a decision rule written into the project's
+version-controlled log before its runs:
 \begin{enumerate}
   \item \textbf{Pilot.} Six variants, 5 seeds each. Astrocytes prevented the divergence of the unregulated lattice but
         extrapolated worse than LayerNorm; the predeclared verdict was negative.
@@ -85,7 +86,7 @@ before its runs:
 A descriptive add-on trained the three main arms with the progressive loss.
 
 \paragraph{Contributions.} (i) A 3D lattice with glia-like territorial homeostasis living in the same grid as the
-neurons it regulates. (ii) A negative result with preregistered rules, a replication, a mechanism test and a held-out
+neurons it regulates. (ii) A negative result with predeclared rules, a replication, a mechanism test and a held-out
 confirmation. (iii) Two cautions: the instability that motivates a regulator can vanish when the task changes, and
 outcomes across seeds are bimodal, so means with standard errors over 5--15 seeds summarize them poorly.
 
@@ -117,8 +118,11 @@ several ways \citep{knutson2024logical}; other work decides per input how long t
 regularizes looped language models towards stable fixed points so that more iterations do not collapse performance
 \citep{yang2026stars}. Lattices with bottom-up, lateral and top-down connections include horizontal gated recurrent
 units \citep{linsley2018learning}, Grid LSTMs \citep{kalchbrenner2016grid} and recurrent convolutional networks that grow
-in breadth, depth and time under resource costs \citep{butkus2026growing}; our gated baseline is a 3D convolutional GRU
-\citep{ballas2016delving}.
+in breadth, depth and time under resource costs \citep{butkus2026growing}; neural cellular automata iterate one local
+update rule over a grid of cells \citep{mordvintsev2020growing}; and adaptive computation time learns how many steps a
+recurrent network takes \citep{graves2016adaptive}. Our gated baseline is a 3D convolutional GRU
+\citep{ballas2016delving}; the exploding activity of an unregulated recurrent map is the forward-pass counterpart of the
+exploding gradients analysed by \citet{pascanu2013difficulty}.
 
 \section{Model}
 
@@ -177,14 +181,20 @@ every cell of the padded grid is right. \emph{Extrapolation} is the mean exact-m
 (Section~\ref{sec:heldout}) adds fresh sets from a reserved seed range, 1{,}024 mazes each, and 512 larger mazes
 ($9\times9$ or $13\times13$) read up to $8T$.
 
-\paragraph{Seeds and hardware.} Training seeds come from disjoint ranges recorded in a ledger that the campaign planner
-checks before any launch. Training ran on one AMD Instinct MI300X, up to 30 runs sharing the GPU. The held-out
-evaluation ran on an NVIDIA T4; every checkpoint was matched to the hash recorded when its training ended.
+\paragraph{Seeds, code and compute.} Training seeds come from disjoint ranges recorded in a ledger that the campaign
+planner checks before any launch. All 105 runs completed their planned number of steps. Training ran on one AMD
+Instinct MI300X, up to 30 runs sharing the GPU (about 13.5 hours of wall-clock time for the four campaigns); the held-out
+evaluation took about one hour on an NVIDIA T4, and every checkpoint was matched to the hash recorded when its training
+ended. The pilot and the damping study were trained from different commits of the same code; between them only
+options that are switched off for the LayerNorm and slow-astrocyte arms were added (the damping term and the progressive
+loss), so the computation of those arms is unchanged and their seeds are pooled in the held-out comparison. We call
+models trained without the progressive loss \emph{naive}.
 
-\section{Preregistration}
+\section{Predeclared decision rules}
 
-Every rule below was committed to the code repository before any run of its experiment; means are over seeds and the
-pooled standard error is $\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$.
+Every rule below was written into the project's version-controlled log, and committed, before any run of its
+experiment; the log and the commit list are in the supplementary material. Means are over seeds and the pooled
+standard error is $\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$.
 \begin{itemize}
   \item \textbf{Pilot.} Positive only if (1) astrocytes diverge in no more seeds than LayerNorm, (2) their in@T is at
         most 0.02 below LayerNorm's, and (3) on at least one of in@4T, long@2T, long@4T they beat LayerNorm by more than
@@ -212,8 +222,8 @@ one wave after the pilot's speed was measured; and a first held-out run was lost
 
 \subsection{Pilot: astrocytes stabilize but do not help}
 
-Table~\ref{tab:pilot} gives exact-match accuracy on the development sets. Astrocytes kept every trained lattice
-bounded, whereas 4 of 5 unregulated lattices diverged when run past their training horizon. Slowness mattered: with
+Table~\ref{tab:pilot} gives exact-match accuracy on the development sets. Every astrocyte variant kept its lattices
+bounded on the development sets (up to $4T$), whereas 4 of 5 unregulated lattices diverged when run past their training horizon. Slowness mattered: with
 $\tau=1$ accuracy at 4T collapsed. But astrocytes were below LayerNorm on every extrapolation cell (in@4T 0.675 against
 0.924; long@4T 0.588 against 0.842), by 1.07--1.24 pooled standard errors, so check (3) failed and the verdict was
 negative.
@@ -277,12 +287,20 @@ astrocytes \numHeldoutAstro{}, a difference of \numHeldoutGap{} with pooled s.e.
 (\numHeldoutRatio{} s.e.; confirmed). For the same models, held-out minus development extrapolation was
 \numDevHeldoutMean{} on average and at most \numDevHeldoutMax{} for any model, so the development sets were not special.
 
+\paragraph{Robustness (post hoc).} The rule compares means with standard errors, which assumes roughly normal
+seed-to-seed variation; Section~\ref{sec:seeds} shows it is not. Checks chosen after the result, with a fixed random
+seed, agree with the confirmatory verdict: a bootstrap 95\% interval for the LayerNorm--astrocyte difference of
+\numBootLo{} to \numBootHi{} (20{,}000 resamples), a permutation test of the difference in means ($p = \numPermP{}$,
+100{,}000 permutations), a Mann--Whitney test ($U = \numMwU{}$ of 225, permutation $p = \numMwP{}$), and the number of
+seeds that extrapolate (held-out extrapolation $\geq 0.9$): \numCountLn{} for LayerNorm against \numCountAstro{} for the
+slow astrocyte (Fisher's exact test, $p = \numFisherP{}$).
+
 \input{generated/heldout.tex}
 
 Larger mazes are harder for every regulator (Figure~\ref{fig:larger}). Trained on $5\times5$ mazes, no arm passes 0.66
 on $9\times9$ mazes; the best is LayerNorm with the progressive loss. None of the \numSlowModels{} lattices with a slow
 astrocyte diverged on the larger mazes (\numSlowDiverged{} of \numSlowModels{}), whereas every unregulated pilot lattice
-did. On the $7\times7$ task the unregulated lattice is again the best on $13\times13$ mazes, and the slow astrocyte is
+did, and so did four of the five pilot lattices whose astrocyte had $\tau=1$. On the $7\times7$ task the unregulated lattice is again the best on $13\times13$ mazes, and the slow astrocyte is
 not below LayerNorm there; with 5 seeds that difference is not resolved.
 
 \begin{figure}[t]
@@ -293,6 +311,7 @@ not below LayerNorm there; with 5 seeds that difference is not resolved.
 \end{figure}
 
 \section{Seeds split rather than spread}
+\label{sec:seeds}
 
 Figure~\ref{fig:seeds} shows held-out extrapolation per seed. Outcomes are bimodal: a run either learns something that
 extrapolates or it does not. Thirteen of 15 naive LayerNorm seeds are above 0.85, one is at 0.59 and one at 0.09; the
@@ -309,12 +328,26 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 
 \section{Limitations}
 
-The evidence comes from one task family and two maze sizes, with 5--15 seeds per arm; gains below about 0.3 in
-extrapolation could not have been detected. The astrocyte is one design among many---slow, territorial, diffusively
-coupled gain control---and other glial functions, such as gating plasticity rather than activity, were not tested.
-Training was short (10{,}000--12{,}000 steps) and the progressive-loss weight was taken from \citet{bansal2022endtoend}
-rather than tuned. The first three experiments reused the same development sets; the held-out evaluation addresses this
-for the trained models but adds no training seeds.
+\begin{itemize}
+  \item \textbf{Scope.} One task family, two maze sizes, one lattice size ($C=32$, $Z=6$) and 5--15 seeds per arm; gains
+        below about 0.3 in extrapolation could not have been detected by the damping study.
+  \item \textbf{One astrocyte design.} Slow, territorial, diffusively coupled gain control with fixed territory size
+        ($2\times4\times4$), lower bound on the time constant ($\tau \geq 4$) and four learned channels. None of these were
+        tuned, for the astrocyte or for LayerNorm; other glial functions, such as gating plasticity rather than
+        activity, were not tested.
+  \item \textbf{Training.} Training was short (10{,}000--12{,}000 steps). The LayerNorm, slow-astrocyte and damped arms
+        fit the training distribution (in@T $\geq 0.98$ in every study), but a slower regulator might need longer
+        training to extrapolate; some ablations did not fit it (ConvGRU and the $\tau=1$ astrocyte). The progressive-loss weight
+        was taken from \citet{bansal2022endtoend} rather than tuned, and we did not run their recall architecture on our
+        mazes, so our absolute numbers are not comparable with theirs.
+  \item \textbf{Horizons.} Stability was evaluated up to $4T$ on the development sets and $8T$ on the larger mazes; longer
+        runs were not tested.
+  \item \textbf{Predeclaration.} The rules were committed to the authors' own repository; commit times are recorded by
+        the repository, not by an independent registry such as a public preregistration service. The supplementary
+        material contains the log and the commit list, but a reader has to trust that history.
+  \item \textbf{Evaluation sets.} The first three experiments reused the same development sets; the held-out
+        evaluation addresses this for the trained models but adds no training seeds.
+\end{itemize}
 
 \section{Conclusion}
 

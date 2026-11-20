@@ -330,6 +330,42 @@ def numbers(runs, entries) -> dict:
     return out
 
 
+def robustness(entries) -> dict:
+    """Post-hoc checks of the confirmatory comparison that do not assume normality (fixed random seed)."""
+    pick_arm = lambda v: np.array([heldout_extrapolation(e) for e in entries
+                                   if e["study"] in ("pilot", "damping") and e["variant"] == v])
+    ln, ast = pick_arm("leaky-layernorm"), pick_arm("leaky-astro")
+    rng = np.random.default_rng(20261120)
+    boot = np.array([rng.choice(ln, ln.size).mean() - rng.choice(ast, ast.size).mean() for _ in range(20000)])
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    pooled, observed = np.concatenate([ln, ast]), ln.mean() - ast.mean()
+    ranks = np.empty(pooled.size)
+    ranks[pooled.argsort(kind="mergesort")] = np.arange(1, pooled.size + 1)
+    for value in np.unique(pooled):  # mid-ranks for tied values
+        tied = pooled == value
+        ranks[tied] = ranks[tied].mean()
+    def u_stat(r):
+        return r[: ln.size].sum() - ln.size * (ln.size + 1) / 2
+    u_obs = u_stat(ranks)
+    extreme_mean = extreme_u = 0
+    perms = 100000
+    for _ in range(perms):
+        order = rng.permutation(pooled.size)
+        if abs(pooled[order][: ln.size].mean() - pooled[order][ln.size:].mean()) >= abs(observed) - 1e-12:
+            extreme_mean += 1
+        if abs(u_stat(ranks[order]) - ln.size * ast.size / 2) >= abs(u_obs - ln.size * ast.size / 2) - 1e-9:
+            extreme_u += 1
+    a, b = int((ln >= 0.9).sum()), int((ast >= 0.9).sum())
+    n1, n2 = ln.size, ast.size
+    k, n = a + b, n1 + n2
+    prob = lambda x: math.comb(n1, x) * math.comb(n2, k - x) / math.comb(n, k)
+    p_obs = prob(a)
+    fisher = sum(prob(x) for x in range(max(0, k - n2), min(k, n1) + 1) if prob(x) <= p_obs + 1e-12)
+    return {"boot_lo": f"{lo:+.3f}", "boot_hi": f"{hi:+.3f}", "perm_p": f"{(extreme_mean + 1) / (perms + 1):.4f}",
+            "mw_u": f"{u_obs:.0f}", "mw_p": f"{(extreme_u + 1) / (perms + 1):.4f}", "count_ln": f"{a} of {n1}",
+            "count_astro": f"{b} of {n2}", "fisher_p": f"{fisher:.4f}"}
+
+
 def write_data(runs, entries):
     out = HERE / "data"
     out.mkdir(exist_ok=True)
@@ -463,6 +499,7 @@ def main(argv=None) -> int:
     figure_damping(runs)
     write_data(runs, entries)
     values = numbers(runs, entries)
+    values.update(robustness(entries))
     values.update(table_pilot=table_exact(runs, "pilot"), table_7x7=table_exact(runs, "h1-7x7"),
                   table_damping=table_arms(runs, "damping"), table_progressive=table_arms(runs, "progressive"),
                   table_heldout=table_heldout(entries))
