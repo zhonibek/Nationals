@@ -1,5 +1,7 @@
 # Paper outline (draft 0, 2026-11-18)
 
+Superseded by `draft.md` (draft 1, 2026-11-20): the text, numbers and figures there are generated from the run records by `build.py`; this outline is kept as the planning record.
+
 Working title: **Slow astrocyte-like homeostasis does not replace normalization
 in a 3D recurrent lattice: four preregistered experiments**
 

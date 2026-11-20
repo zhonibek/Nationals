@@ -1,0 +1,431 @@
+"""Build the paper draft: figures, tables and numbers straight from the run records, then HTML and PDF.
+
+    python paper/build.py --packet runs/colab-heldout/heldout-packet.zip \
+        --heldout runs/colab-heldout/results/heldout-results-5x5.zip runs/colab-heldout/results/heldout-results-7x7.zip
+
+Reads the run.json of every trained model from the held-out packet (the archives the campaigns wrote, verified
+against their hashes) and the per-model held-out records, never a hand-copied number. Writes paper/figures/*.png|svg,
+paper/data/*.csv and paper/build/paper.{md,html,pdf}. Placeholders in paper/draft.md look like {{name}}.
+Needs numpy, matplotlib and markdown; the PDF step uses a local Edge or Chrome in headless mode.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import re
+import shutil
+import statistics as st
+import subprocess
+import tempfile
+import time
+import zipfile
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+# Colour follows the entity (variant) in every figure; slots from the validated categorical palette.
+COLOR = {"leaky-layernorm": "#2a78d6", "leaky-astro": "#eb6834", "leaky-astro-pd": "#1baf7a",
+         "leaky-none": "#eda100", "leaky-astro-fast": "#e87ba4", "gru-none": "#008300",
+         "leaky-astro-nodiff": "#6250d6"}
+MARKER = {"leaky-layernorm": "o", "leaky-astro": "s", "leaky-astro-pd": "^", "leaky-none": "D",
+          "leaky-astro-fast": "v", "gru-none": "P", "leaky-astro-nodiff": "X"}
+LABEL = {"leaky-layernorm": "LayerNorm", "leaky-astro": "astrocyte (slow)", "leaky-astro-pd": "astrocyte + damping",
+         "leaky-none": "no regulator", "leaky-astro-fast": "astrocyte, τ = 1", "gru-none": "ConvGRU",
+         "leaky-astro-nodiff": "astrocyte, no diffusion"}
+SHORT = {"leaky-layernorm": "LayerNorm", "leaky-astro": "astrocyte\n(slow)", "leaky-astro-pd": "astrocyte\n+ damping",
+         "leaky-none": "no\nregulator"}
+ORDER = ["leaky-layernorm", "leaky-astro", "leaky-astro-pd", "leaky-astro-nodiff", "leaky-astro-fast", "leaky-none",
+         "gru-none"]
+INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+STUDY_DIR = {"pilot": "pilot", "h1-7x7": "h1-7x7", "damping": "damping", "progressive": "progressive"}
+
+
+# ------------------------------------------------------------------------------------------------------------ data
+
+def load_runs(packet: Path) -> list:
+    runs = []
+    with zipfile.ZipFile(packet) as bundle:
+        for name in bundle.namelist():
+            m = re.match(r"^models/([a-z0-9-]+)/(run-\d+)/run\.json$", name)
+            if m:
+                record = json.loads(bundle.read(name))
+                record["_study"], record["_run"] = m.group(1), m.group(2)
+                runs.append(record)
+    return runs
+
+
+def load_heldout(archives) -> list:
+    entries = []
+    for archive in archives:
+        with zipfile.ZipFile(archive) as bundle:
+            for name in bundle.namelist():
+                if re.match(r"^heldout-results-[57]x[57]/models/[a-z0-9-]+/run-\d+\.json$", name):
+                    entries.append(json.loads(bundle.read(name)))
+    return entries
+
+
+def dev_extrapolation(record) -> float:
+    s = record["final"]["splits"]
+    return st.fmean((s["in"]["exact"]["4T"], s["long"]["exact"]["2T"], s["long"]["exact"]["4T"]))
+
+
+def heldout_extrapolation(entry) -> float:
+    s = entry["result"]["sets"]
+    return st.fmean((s["same-in"]["exact"]["4T"], s["same-long"]["exact"]["2T"], s["same-long"]["exact"]["4T"]))
+
+
+def energy_range(per_tick, first=16) -> float:
+    values = [1e12 if v is None else min(max(float(v), 1e-12), 1e12) for v in per_tick[first - 1:]]
+    return math.log10(max(values) / min(values))
+
+
+def ms(values):
+    values = [float(v) for v in values]
+    se = st.stdev(values) / math.sqrt(len(values)) if len(values) > 1 else 0.0
+    return st.fmean(values), se
+
+
+def fmt(values, digits=3):
+    m, se = ms(values)
+    return f"{m:.{digits}f} ± {se:.{digits}f}"
+
+
+def pick(runs, study, variant):
+    return sorted((r for r in runs if r["_study"] == study and r["variant"] == variant), key=lambda r: r["seed"])
+
+
+# ---------------------------------------------------------------------------------------------------------- tables
+
+def table_exact(runs, study) -> str:
+    rows = ["| Variant | Seeds | Diverged | in@T | in@2T | in@4T | long@T | long@2T | long@4T |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for variant in ORDER:
+        group = pick(runs, study, variant)
+        if not group:
+            continue
+        cells = [fmt(r["final"]["splits"][split]["exact"][h] for r in group)
+                 for split in ("in", "long") for h in ("T", "2T", "4T")]
+        diverged = sum(bool(r["final"].get("diverged")) for r in group)
+        rows.append(f"| {LABEL[variant]} | {len(group)} | {diverged} | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def table_arms(runs, study) -> str:
+    rows = ["| Arm | Seeds | in@T | Extrapolation | Seeds ≥ 0.9 | Seeds < 0.5 | Energy range (decades) |",
+            "| --- | --- | --- | --- | --- | --- | --- |"]
+    for variant in ("leaky-layernorm", "leaky-astro", "leaky-astro-pd"):
+        group = pick(runs, study, variant)
+        ex = [dev_extrapolation(r) for r in group]
+        rows.append(f"| {LABEL[variant]} | {len(group)} | {fmt(r['final']['splits']['in']['exact']['T'] for r in group)}"
+                    f" | {fmt(ex)} | {sum(e >= 0.9 for e in ex)} | {sum(e < 0.5 for e in ex)} | "
+                    f"{fmt((energy_range(r['final']['splits']['in']['energyPerTick']) for r in group), 2)} |")
+    return "\n".join(rows)
+
+
+def table_heldout(entries) -> str:
+    rows = ["| Training | Variant | Seeds | Held-out extrapolation | Larger @4T | Larger @8T | Larger diverged |",
+            "| --- | --- | --- | --- | --- | --- | --- |"]
+    groups = [("5×5, naive", ("pilot", "damping")), ("5×5, progressive loss", ("progressive",)), ("7×7", ("h1-7x7",))]
+    for title, studies in groups:
+        for variant in ORDER:
+            group = [e for e in entries if e["study"] in studies and e["variant"] == variant]
+            if not group:
+                continue
+            larger = lambda h: fmt(e["result"]["sets"]["larger"]["exact"][h] for e in group)
+            rows.append(f"| {title} | {LABEL[variant]} | {len(group)} | {fmt(heldout_extrapolation(e) for e in group)} | "
+                        f"{larger('4T')} | {larger('8T')} | "
+                        f"{sum(e['result']['sets']['larger']['diverged'] for e in group)} |")
+    return "\n".join(rows)
+
+
+# --------------------------------------------------------------------------------------------------------- figures
+
+def style(ax):
+    ax.spines[["top", "right"]].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(MUTED)
+    ax.tick_params(colors=MUTED, labelsize=8)
+    ax.yaxis.label.set_color(INK)
+    ax.xaxis.label.set_color(INK)
+    ax.grid(True, color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+
+
+def save(fig, name):
+    out = HERE / "figures"
+    out.mkdir(exist_ok=True)
+    fig.savefig(out / f"{name}.png", dpi=200, bbox_inches="tight", facecolor="#fcfcfb")
+    fig.savefig(out / f"{name}.svg", bbox_inches="tight", facecolor="#fcfcfb")
+    plt.close(fig)
+
+
+def spread(values, gap):
+    """Positions for end labels: same order as `values`, at least `gap` apart, as close to the values as possible."""
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    placed = [values[i] for i in order]
+    for k in range(1, len(placed)):
+        placed[k] = max(placed[k], placed[k - 1] + gap)
+    shift = (sum(values) - sum(placed)) / len(placed)  # re-centre the group on the data
+    placed = [p + shift for p in placed]
+    for k in range(1, len(placed)):
+        placed[k] = max(placed[k], placed[k - 1] + gap)
+    out = [0.0] * len(values)
+    for k, i in enumerate(order):
+        out[i] = placed[k]
+    return out
+
+
+def end_labels(ax, x, ys, texts, gap, log=False):
+    keys = [math.log10(y) for y in ys] if log else list(ys)
+    for y, key, text in zip(ys, spread(keys, gap), texts):
+        target = 10 ** key if log else key
+        ax.annotate(text, (x, y), xytext=(x, target), textcoords="data", fontsize=7, color=INK, va="center",
+                    annotation_clip=False)
+
+
+def median_energy(group):
+    curves = np.array([[1e12 if v is None else min(float(v), 1e12) for v in r["final"]["splits"]["in"]["energyPerTick"]]
+                       for r in group])
+    return np.median(curves, axis=0)
+
+
+def figure_energy(runs):
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
+    panels = [("pilot", ("leaky-none", "leaky-astro-fast", "leaky-astro", "leaky-layernorm"),
+               "(a) Pilot, 5 seeds per variant"),
+              ("damping", ("leaky-astro", "leaky-astro-pd", "leaky-layernorm"), "(b) Damping study, 10 seeds per arm")]
+    for ax, (study, variants, title) in zip(axes, panels):
+        ends = []
+        for variant in variants:
+            curve = median_energy(pick(runs, study, variant))
+            ticks = np.arange(1, len(curve) + 1)
+            ax.plot(ticks, curve, color=COLOR[variant], linewidth=1.6)
+            ends.append(float(curve[-1]))
+        end_labels(ax, 131, ends, [LABEL[v] for v in variants], gap=0.75, log=True)
+        ax.axvline(32, color=MUTED, linewidth=0.8, linestyle=":")
+        ax.text(33, 2e-2, "training\nread-out", fontsize=6.5, color=MUTED)
+        ax.set_yscale("log")
+        ax.set_ylim(1e-2, 2e12)
+        ax.set_xlim(1, 128)
+        ax.set_xlabel("tick")
+        ax.set_title(title, fontsize=9, color=INK, loc="left")
+        style(ax)
+    axes[0].set_ylabel("median activity energy (mean h²)")
+    fig.subplots_adjust(wspace=0.45)
+    save(fig, "fig1-energy")
+
+
+def figure_seeds(entries):
+    groups = [("5×5 naive", ("pilot", "damping"), ("leaky-layernorm", "leaky-astro", "leaky-astro-pd")),
+              ("5×5 progressive loss", ("progressive",), ("leaky-layernorm", "leaky-astro", "leaky-astro-pd")),
+              ("7×7", ("h1-7x7",), ("leaky-none", "leaky-layernorm", "leaky-astro"))]
+    fig, ax = plt.subplots(figsize=(9, 3.3))
+    rng = np.random.default_rng(0)
+    x, ticks, labels = 0, [], []
+    for title, studies, variants in groups:
+        start = x
+        for variant in variants:
+            values = [heldout_extrapolation(e) for e in entries if e["study"] in studies and e["variant"] == variant]
+            jitter = rng.uniform(-0.18, 0.18, len(values))
+            ax.scatter(x + jitter, values, s=22, color=COLOR[variant], marker=MARKER[variant], edgecolors="#fcfcfb",
+                       linewidths=0.6, zorder=3)
+            m, se = ms(values)
+            ax.plot([x - 0.3, x + 0.3], [m, m], color=INK, linewidth=1.4, zorder=4)
+            ax.plot([x, x], [m - se, m + se], color=INK, linewidth=1.0, zorder=4)
+            ticks.append(x)
+            labels.append(f"{SHORT[variant]}\n(n={len(values)})")
+            x += 1
+        ax.text((start + x - 1) / 2, 1.09, title, ha="center", fontsize=8, color=INK)
+        x += 0.7
+    ax.set_xticks(ticks, labels, fontsize=6.5)
+    ax.set_ylim(-0.05, 1.15)
+    ax.set_ylabel("held-out extrapolation\n(per seed)")
+    style(ax)
+    ax.grid(False, axis="x")
+    save(fig, "fig4-seeds")
+
+
+def figure_larger(entries):
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
+    factors = ("T", "2T", "4T", "8T")
+    panels = [("(a) Trained on 5×5, tested on 9×9", [
+        (("pilot", "damping"), "leaky-layernorm", "-", ""), (("pilot", "damping"), "leaky-astro", "-", ""),
+        (("damping",), "leaky-astro-pd", "-", ""), (("progressive",), "leaky-layernorm", "--", ", progressive")]),
+        ("(b) Trained on 7×7, tested on 13×13", [
+            (("h1-7x7",), "leaky-none", "-", ""), (("h1-7x7",), "leaky-layernorm", "-", ""),
+            (("h1-7x7",), "leaky-astro", "-", ""), (("h1-7x7",), "leaky-astro-nodiff", "-", "")])]
+    for ax, (title, series) in zip(axes, panels):
+        ends, texts = [], []
+        for studies, variant, dash, suffix in series:
+            group = [e for e in entries if e["study"] in studies and e["variant"] == variant]
+            stats = [ms(e["result"]["sets"]["larger"]["exact"][f] for e in group) for f in factors]
+            means = [m for m, _ in stats]
+            ses = [s for _, s in stats]
+            xs = np.arange(len(factors))
+            ax.errorbar(xs, means, yerr=ses, color=COLOR[variant], linestyle=dash, linewidth=1.6,
+                        marker=MARKER[variant], markersize=5, capsize=2, elinewidth=0.8)
+            ends.append(means[-1])
+            texts.append(f"{LABEL[variant]}{suffix} (n={len(group)})")
+        end_labels(ax, len(factors) - 1 + 0.15, ends, texts, gap=0.045)
+        ax.set_xticks(range(len(factors)), ["T", "2T", "4T", "8T"])
+        ax.set_xlabel("ticks at read-out (T = training ticks)")
+        ax.set_ylim(0, 1)
+        ax.set_title(title, fontsize=9, color=INK, loc="left")
+        style(ax)
+    axes[0].set_ylabel("exact-match, larger mazes")
+    fig.subplots_adjust(wspace=0.75)
+    save(fig, "fig3-larger")
+
+
+def figure_damping(runs):
+    fig, ax = plt.subplots(figsize=(4.6, 3.2))
+    for variant in ("leaky-layernorm", "leaky-astro", "leaky-astro-pd"):
+        group = pick(runs, "damping", variant)
+        xs = [energy_range(r["final"]["splits"]["in"]["energyPerTick"]) for r in group]
+        ys = [dev_extrapolation(r) for r in group]
+        ax.scatter(xs, ys, s=30, color=COLOR[variant], marker=MARKER[variant], edgecolors="#fcfcfb", linewidths=0.6,
+                   label=LABEL[variant], zorder=3)
+    ax.set_xlabel("energy range, ticks 16–128 (decades)")
+    ax.set_ylabel("extrapolation (per seed)")
+    ax.set_ylim(-0.05, 1.05)
+    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    style(ax)
+    save(fig, "fig2-damping")
+
+
+# -------------------------------------------------------------------------------------------------------- numbers
+
+def numbers(runs, entries) -> dict:
+    out = {}
+    ln = [heldout_extrapolation(e) for e in entries if e["study"] in ("pilot", "damping") and e["variant"] == "leaky-layernorm"]
+    ast = [heldout_extrapolation(e) for e in entries if e["study"] in ("pilot", "damping") and e["variant"] == "leaky-astro"]
+    (ml, sl), (ma, sa) = ms(ln), ms(ast)
+    pooled = math.hypot(sl, sa)
+    out.update(heldout_ln=f"{ml:.3f} ± {sl:.3f}", heldout_astro=f"{ma:.3f} ± {sa:.3f}",
+               heldout_gap=f"{ml - ma:+.3f}", heldout_pooled=f"{pooled:.3f}", heldout_ratio=f"{(ml - ma) / pooled:.2f}")
+    devs = {(r["_study"], r["_run"]): dev_extrapolation(r) for r in runs}
+    diffs = [heldout_extrapolation(e) - devs[(e["study"], e["run"])] for e in entries]
+    out.update(dev_heldout_mean=f"{st.fmean(diffs):+.4f}", dev_heldout_max=f"{max(abs(d) for d in diffs):.3f}",
+               models=str(len(entries)))
+    slow = [e for e in entries if e["variant"] in ("leaky-astro", "leaky-astro-nodiff", "leaky-astro-pd")]
+    out.update(slow_models=str(len(slow)), slow_diverged=str(sum(e["result"]["sets"]["larger"]["diverged"] for e in slow)))
+    return out
+
+
+def write_data(runs, entries):
+    out = HERE / "data"
+    out.mkdir(exist_ok=True)
+    with (out / "per-model.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["study", "run", "variant", "seed", "devExtrapolation", "devEnergyRange", "heldoutExtrapolation",
+                         "larger@T", "larger@2T", "larger@4T", "larger@8T", "largerDiverged"])
+        held = {(e["study"], e["run"]): e for e in entries}
+        for r in sorted(runs, key=lambda r: (r["_study"], r["_run"])):
+            e = held[(r["_study"], r["_run"])]
+            lg = e["result"]["sets"]["larger"]
+            writer.writerow([r["_study"], r["_run"], r["variant"], r["seed"], round(dev_extrapolation(r), 6),
+                             round(energy_range(r["final"]["splits"]["in"]["energyPerTick"]), 6),
+                             round(heldout_extrapolation(e), 6)] + [lg["exact"][h] for h in ("T", "2T", "4T", "8T")]
+                            + [lg["diverged"]])
+
+
+# ----------------------------------------------------------------------------------------------------------- build
+
+def render(draft: Path, values: dict) -> str:
+    text = draft.read_text(encoding="utf-8")
+    missing = sorted(set(re.findall(r"\{\{(\w+)\}\}", text)) - set(values))
+    if missing:
+        raise SystemExit(f"draft placeholders without a value: {missing}")
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], text)
+
+
+HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title><style>
+@page {{ size: A4; margin: 20mm 18mm; }}
+body {{ font-family: "Times New Roman", Georgia, serif; font-size: 10.5pt; line-height: 1.38; color: #0b0b0b;
+       background: #fff; max-width: 175mm; margin: 0 auto; }}
+h1 {{ font-size: 16pt; text-align: center; margin: 0 0 4mm; }} h2 {{ font-size: 12pt; margin: 6mm 0 2mm; }}
+h3 {{ font-size: 10.5pt; margin: 4mm 0 1mm; }} p {{ text-align: justify; margin: 0 0 2.4mm; }}
+table {{ border-collapse: collapse; margin: 2mm auto 4mm; font-size: 8pt; }}
+th, td {{ border-top: 0.5pt solid #999; border-bottom: 0.5pt solid #999; padding: 1mm 1.6mm; text-align: center; }}
+th {{ border-top: 1pt solid #000; }} img {{ display: block; max-width: 100%; margin: 2mm auto 1mm; }}
+em.caption, p.caption {{ font-size: 8.5pt; }} code {{ font-size: 8.5pt; }} .center {{ text-align: center; }}
+blockquote {{ margin: 0 8mm; font-size: 9.5pt; color: #333; }}
+table, img {{ break-inside: avoid; }} p.caption {{ break-after: avoid; }} h2, h3 {{ break-after: avoid; }}
+.keep {{ break-inside: avoid; page-break-inside: avoid; margin: 0 0 3mm; }} figure.keep {{ margin: 2mm 0 3mm; }}
+img {{ width: 100%; }} img[src*="fig2"] {{ width: 52%; }}
+</style></head><body>{body}</body></html>"""
+
+
+def build_pdf(html: Path, pdf: Path) -> bool:
+    for browser in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+                    r"C:\Program Files\Google\Chrome\Application\chrome.exe"):
+        if Path(browser).exists():
+            profile = tempfile.mkdtemp(prefix="paper-pdf-")  # a profile inside the printed folder makes Edge fail
+            if pdf.exists():
+                pdf.unlink()
+            subprocess.run([browser, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
+                            "--no-pdf-header-footer", f"--print-to-pdf={pdf}", html.resolve().as_uri()],
+                           check=False, capture_output=True, timeout=120)
+            # The launcher may return before the headless browser has written the file: wait for a stable size.
+            last, deadline = -1, time.monotonic() + 90
+            while time.monotonic() < deadline:
+                size = pdf.stat().st_size if pdf.exists() else -1
+                if size > 0 and size == last:
+                    break
+                last = size
+                time.sleep(1.5)
+            shutil.rmtree(profile, ignore_errors=True)
+            return pdf.exists() and pdf.stat().st_size > 0
+    return False
+
+
+def main(argv=None) -> int:
+    import markdown
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--packet", type=Path, required=True)
+    parser.add_argument("--heldout", type=Path, nargs="+", required=True)
+    parser.add_argument("--no-pdf", action="store_true")
+    args = parser.parse_args(argv)
+    runs = load_runs(args.packet)
+    entries = load_heldout(args.heldout)
+    if len(runs) != 105 or len(entries) != 105:
+        raise SystemExit(f"expected 105 runs and 105 held-out records, got {len(runs)} and {len(entries)}")
+    figure_energy(runs)
+    figure_seeds(entries)
+    figure_larger(entries)
+    figure_damping(runs)
+    write_data(runs, entries)
+    values = numbers(runs, entries)
+    values.update(table_pilot=table_exact(runs, "pilot"), table_7x7=table_exact(runs, "h1-7x7"),
+                  table_damping=table_arms(runs, "damping"), table_progressive=table_arms(runs, "progressive"),
+                  table_heldout=table_heldout(entries))
+    out = HERE / "build"
+    out.mkdir(exist_ok=True)
+    text = render(HERE / "draft.md", values)
+    (out / "paper.md").write_text(text, encoding="utf-8")
+    body = markdown.markdown(text.replace("](figures/", "](../figures/"), extensions=["tables"])
+    # Keep every figure with its caption and every table with the caption above it on one page.
+    body = re.sub(r"<p>(<img [^>]*>)</p>\s*(<p class=\"caption\">.*?</p>)", r'<figure class="keep">\1\2</figure>', body,
+                  flags=re.S)
+    body = re.sub(r"(<p class=\"caption\">(?:(?!</p>).)*Table(?:(?!</p>).)*</p>)\s*(<table>.*?</table>)",
+                  r'<div class="keep">\1\2</div>', body, flags=re.S)
+    title = re.search(r"^# (.+)$", text, re.M).group(1)
+    html = out / "paper.html"
+    html.write_text(HTML.format(title=title, body=body), encoding="utf-8")
+    print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))
+    if not args.no_pdf:
+        print("pdf:", build_pdf(html, out / "paper.pdf"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
