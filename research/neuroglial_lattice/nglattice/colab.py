@@ -146,10 +146,12 @@ def fit(root: Path, index: int, work: Path) -> Path:
             log.write("$ " + shlex.join(command) + "\n")
             log.flush()
             proc = subprocess.Popen(command, cwd=fit_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
+            shown = time.monotonic()
             while proc.poll() is None:  # progress for whoever watches the cell: the last training record
-                time.sleep(PROGRESS_SECONDS)
+                time.sleep(1.0)
                 metrics = fit_dir / run_rel / "metrics.jsonl"
-                if name == "train" and metrics.exists():
+                if name == "train" and metrics.exists() and time.monotonic() - shown >= PROGRESS_SECONDS:
+                    shown = time.monotonic()
                     lines = metrics.read_text(encoding="utf-8").splitlines()
                     last = json.loads(lines[-1]) if lines else {}
                     print(f"  {name} {round(time.monotonic() - begin)} s: step {last.get('step')} "
