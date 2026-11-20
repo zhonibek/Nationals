@@ -40,6 +40,16 @@
       "first": 9310000,
       "last": 9310014,
       "note": "neuroglial-lattice-progressive runs/progressive, 2026-11-13/14, 10,000 steps with --progressive 0.01, all 15 completed, descriptive (no verdict)"
+    },
+    {
+      "first": 9490000,
+      "last": 9490001,
+      "note": "dt-recall-smoke runs/colab-dt-smoke, Colab T4, 2026-11-20 21:48-21:56 UTC, 200 steps, lattice recipe: w128 diverged at step 5, w20 completed (pipeline and timing check only)"
+    },
+    {
+      "first": 9490002,
+      "last": 9490003,
+      "note": "dt-recall-smoke2 runs/colab-dt-smoke2, Colab T4, 2026-11-20 22:04-22:14 UTC, 1,000 steps, --recipe dt: both completed (pipeline and timing check only)"
     }
   ]
 }

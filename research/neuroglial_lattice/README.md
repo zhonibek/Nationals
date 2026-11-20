@@ -521,13 +521,83 @@ numbers in attempt 2. Result archives: `heldout-results-5x5.zip` (SHA-256
 printed on the runtime and recomputed on this computer; the runtime was then
 deleted.
 
+## Deep Thinking reference network on our mazes (predeclared 2026-11-21, before any of its runs)
+
+**Why.** The paper compares regulators inside one lattice, so its absolute
+numbers have no anchor. A reviewer will ask how the published architecture for
+this task does on the same mazes with the same budget. This study answers that
+descriptively. It changes no earlier verdict.
+
+**Network** (`nglattice/dtnet.py`). The recall network of Bansal et al. (2022)
+as in their code (`dt_net_recall_2d`, read on 2026-11-21 from
+`aks2203/deep-thinking`): a 3×3 projection, then every tick a 3×3 convolution
+over [thought, input] and two residual blocks, then a three-layer 3×3 head; no
+biases, no normalization. The one change: one output logit per cell with binary
+cross-entropy (the lattice's target and loss) instead of two classes with
+cross-entropy. Two arms:
+
+- `dt-recall-w128`: their maze width, 783,432 weights;
+- `dt-recall-w20`: 27,216 weights, matched to the lattices (27,841–28,150) and
+  the gated baseline (27,483).
+
+**Training.** Experiment 4's task and budget: 5×5 mazes, paths up to 24,
+T = 32 ticks, 10,000 steps of 64 fresh mazes, the progressive loss with
+α = 0.01, the same development sets. The optimizer follows their maze code
+(`--recipe dt`):
+
+- Adam, lr 1e-3, weight decay 2e-4;
+- the recurrent layers at lr / 32 (their "lr_throttle");
+- exponential warm-up over the first 10 of 50 epochs, mapped onto our steps
+  (200 steps per epoch);
+- no gradient clipping.
+
+Why not the lattice recipe: in smoke fit 9,490,000 (200 steps, AdamW 1e-3, clip
+1.0) `dt-recall-w128` diverged at step 5, while `dt-recall-w20` (9,490,001)
+trained. With `--recipe dt`, smoke fit 9,490,002 (`w128`, 1,000 steps) trained
+without divergence: loss 0.69 → 0.15, 0.34 s per step on the T4, exact-match
+still 0 after 1,000 steps. `w20` under the same recipe (9,490,003) also trained,
+at 0.07 s per step. The recipe was taken from their code to fix the
+divergence before any accuracy existed; nothing was tuned.
+
+**Runs.** 5 seeds per arm, 9,400,000–9,400,009, in seed-major order (`w128`,
+`w20`, `w128`, …), at most 3 hours each. They run on the approved Colab T4, one
+fit at a time in the foreground (`nglattice/colab.py`). Each fit is the
+training, then the held-out evaluation of that model, then one archive with the
+run folder, logs, the GPU identity and the SHA-256 of every file. The archive is
+downloaded and its hash checked before the next fit starts. A runtime lost
+during a fit leaves its seed consumed with an exposure-loss note. That seed is
+never reused, and the arm is reported with the seeds that completed.
+
+**Reported, descriptive, no decision rule.** Per arm, mean ± standard error over
+seeds:
+
+- on the development sets: in@T, extrapolation (in@4T, long@2T, long@4T), and
+  the energy range of the thought over ticks 16–4T;
+- on the held-out sets of the 2026-11-17 evaluation: same-in@T, held-out
+  extrapolation, larger@T–8T, and divergence.
+
+The numbers are set beside Experiment 4's progressive-loss arms and Table 5. No
+test compares the reference network with a lattice arm.
+
+**How it will be read, fixed now:**
+
+- The confirmatory claim, LayerNorm against the slow astrocyte inside the
+  lattice, does not depend on this study.
+- If `w128` extrapolates near 1.0, our task and budget suffice for the
+  published architecture, and the paper will say that every lattice arm is
+  below it.
+- If `w128` is far below that, our budget or setting is harder than theirs. The
+  absolute numbers stay incomparable across papers, as the paper already says.
+- `w20` shows how the published design does at the lattices' parameter count.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
 
-- Training runs **only** on an approved AMD Instinct MI300X. `train.py` refuses
-  to start without a ROCm build of PyTorch that reports an MI300X; there is no
-  CPU fallback.
+- Training runs **only** on an approved AMD Instinct MI300X or, since
+  2026-11-21, the approved Colab NVIDIA T4. `train.py` needs exactly one of
+  `--approved-amd-mi300x` and `--approved-colab-t4`, and it refuses to start
+  unless the device reports that GPU. There is no CPU fallback.
 - Locally: code editing and the unit tests in `tests/` only.
 - Every run is predeclared in `campaign.json`; seeds are checked against
   `nglattice/consumed_seeds.json`. The pilot uses development evaluation seeds
@@ -564,5 +634,7 @@ run_study.sh             the same launcher for later studies: own summary module
 nglattice/damping.py     the damping study's measures and decision rule
 nglattice/report.py      tables and figures for any campaign
 nglattice/heldout.py     held-out evaluation of trained models on reserved-seed mazes (T4)
+nglattice/dtnet.py       the Deep Thinking recall network of Bansal et al. (2022), as a reference
+nglattice/colab.py       plan, pack and run T4 training fits one at a time, each archived with hashes
 tests/                   unit tests (task tests need only numpy)
 ```
