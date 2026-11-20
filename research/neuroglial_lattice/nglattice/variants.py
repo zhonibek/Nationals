@@ -21,4 +21,11 @@ STUDY_VARIANTS: dict[str, dict] = {
     "leaky-astro-pd": {"cell": "leaky", "regulator": "astro", "astro_damping": True},
 }
 
-ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS}
+# Reference architecture (2026-11-21): the Deep Thinking recall network of Bansal et al. (2022), nglattice/dtnet.py.
+# Width 128 as they use for mazes (783,432 weights); width 20 matches the lattices (27,216 weights).
+DT_VARIANTS: dict[str, dict] = {
+    "dt-recall-w128": {"arch": "dt-recall", "width": 128},
+    "dt-recall-w20": {"arch": "dt-recall", "width": 20},
+}
+
+ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS}

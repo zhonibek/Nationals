@@ -1,6 +1,9 @@
-"""One pilot run on an approved AMD Instinct MI300X. There is no CPU or other-device fallback.
+"""One training run on an approved AMD Instinct MI300X or the approved Colab NVIDIA T4. No CPU or other fallback.
 
     python -m nglattice.train --approved-amd-mi300x --variant leaky-astro --seed 9100000 --output runs/x/run-00
+    python -m nglattice.train --approved-colab-t4 --variant dt-recall-w128 --seed 9400000 --output runs/x/run-00
+
+Exactly one approval flag must be given, and the run refuses to start unless the device is the approved one.
 
 Writes into --output: metrics.jsonl (training log and every evaluation), model-final.pt (weights and config, no
 optimizer state) and run.json (configuration, runtime provenance, status, final evaluation and file hashes).
@@ -23,7 +26,8 @@ import torch
 import torch.nn.functional as F
 
 from . import tasks
-from .model import ENERGY_LIMIT, LatticeConfig, NeuroglialLattice, parameter_count
+from .dtnet import DTConfig, build_model
+from .model import ENERGY_LIMIT, LatticeConfig, parameter_count
 from .variants import ALL_VARIANTS
 
 HORIZONS = (("T", 1), ("2T", 2), ("4T", 4))
@@ -35,6 +39,15 @@ def require_mi300x() -> str:
     name = torch.cuda.get_device_properties(0).name
     if "MI300X" not in name.upper():
         raise SystemExit(f"Expected an AMD Instinct MI300X, found {name!r}; refusing to train.")
+    return name
+
+
+def require_t4() -> str:
+    if torch.version.hip is not None or not torch.cuda.is_available():
+        raise SystemExit("A CUDA build of PyTorch with a visible GPU is required; refusing to train anywhere else.")
+    name = torch.cuda.get_device_name(0)
+    if "T4" not in name.upper():
+        raise SystemExit(f"Expected the approved NVIDIA T4, found {name!r}; refusing to train.")
     return name
 
 
@@ -53,8 +66,10 @@ def git_commit() -> str | None:
         return None
 
 
-def build_config(variant: str, args) -> LatticeConfig:
+def build_config(variant: str, args) -> LatticeConfig | DTConfig:
     settings = dict(ALL_VARIANTS[variant])
+    if settings.pop("arch", None) == "dt-recall":
+        return DTConfig(in_channels=tasks.IN_CHANNELS, **settings)
     channels = settings.pop("channels", args.channels)
     return LatticeConfig(in_channels=tasks.IN_CHANNELS, channels=channels, depth=args.depth, **settings)
 
@@ -130,6 +145,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--approved-amd-mi300x", action="store_true",
                         help="confirm this runs on the approved MI300X allocation; required")
+    parser.add_argument("--approved-colab-t4", action="store_true",
+                        help="confirm this runs on the approved Colab NVIDIA T4; the alternative to --approved-amd-mi300x")
     parser.add_argument("--variant", choices=sorted(ALL_VARIANTS), required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -153,8 +170,9 @@ def main(argv=None) -> int:
                         help="stop training at this time (ISO with timezone) and still evaluate and save")
     args = parser.parse_args(argv)
 
-    if not args.approved_amd_mi300x:
-        parser.error("--approved-amd-mi300x is required: training runs only on the approved MI300X")
+    if args.approved_amd_mi300x == args.approved_colab_t4:
+        parser.error("give exactly one of --approved-amd-mi300x and --approved-colab-t4: training runs only on an "
+                     "approved device")
     low, high = tasks.FINAL_RESERVED_SEEDS
     if low <= args.seed <= high or args.seed in tasks.EVAL_SEEDS.values():
         parser.error("the seed belongs to the evaluation sets or the reserved final range")
@@ -164,8 +182,9 @@ def main(argv=None) -> int:
         parser.error(str(error))
     if not 0.0 <= args.progressive <= 1.0:
         parser.error("--progressive must be between 0 and 1")
-    gpu = require_mi300x()
+    gpu = require_mi300x() if args.approved_amd_mi300x else require_t4()
     device = torch.device("cuda")
+    torch.backends.cudnn.benchmark = bool(args.approved_colab_t4)  # faster kernels on the T4; same model and data
 
     args.output.mkdir(parents=True, exist_ok=False)
     started = datetime.now(timezone.utc)
@@ -174,7 +193,7 @@ def main(argv=None) -> int:
     rng = np.random.default_rng(args.seed)
     split_rng = np.random.default_rng([args.seed, 1])  # separate stream: the mazes do not depend on --progressive
     config = build_config(args.variant, args)
-    model = NeuroglialLattice(config).to(device)
+    model = build_model(config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0)
 
     sets = {}
@@ -242,8 +261,9 @@ def main(argv=None) -> int:
         "args": {key: (str(value) if isinstance(value, Path) else value) for key, value in vars(args).items()},
         "evaluationSeeds": tasks.EVAL_SEEDS,
         "final": final,
-        "runtime": {"gpu": gpu, "torch": torch.__version__, "hip": torch.version.hip,
-                    "python": platform.python_version(), "commit": commit, "argv": sys.argv},
+        "runtime": {"gpu": gpu, "torch": torch.__version__, "hip": torch.version.hip, "cuda": torch.version.cuda,
+                    "cudnnBenchmark": torch.backends.cudnn.benchmark, "python": platform.python_version(),
+                    "commit": commit, "argv": sys.argv},
         "files": {"model-final.pt": sha256(model_path), "metrics.jsonl": sha256(log_path)},
     }
     (args.output / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")

@@ -23,7 +23,7 @@ class LatticeTests(unittest.TestCase):
         self.x = torch.rand(2, 3, 8, 8)
 
     def test_every_variant_reads_out_at_each_requested_tick(self):
-        for variant in ALL_VARIANTS:
+        for variant in [v for v, s in ALL_VARIANTS.items() if "arch" not in s]:  # the reference network: test_dtnet
             with self.subTest(variant=variant):
                 model = NeuroglialLattice(config_for(variant))
                 outputs, energy = model(self.x, (3, 6), record_energy=True)

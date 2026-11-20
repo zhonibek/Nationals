@@ -43,6 +43,16 @@ def consumed_ranges(path: Path = CONSUMED_SEEDS) -> list:
     return [(row["first"], row["last"], row["note"]) for row in record["ranges"]]
 
 
+def check_seed_range(first: int, last: int, consumed=None) -> None:
+    """Refuse training seeds that overlap the reserved final range, the shared evaluation seeds or a used range."""
+    forbidden = [(FINAL_RESERVED_SEEDS[0], FINAL_RESERVED_SEEDS[1], "reserved for the independent final evaluation")]
+    forbidden += [(seed, seed, f"shared {split} evaluation set") for split, seed in EVAL_SEEDS.items()]
+    forbidden += consumed_ranges() if consumed is None else list(consumed)
+    for used_first, used_last, note in forbidden:
+        if first <= used_last and used_first <= last:
+            raise ValueError(f"seeds {first}-{last} overlap {used_first}-{used_last} ({note})")
+
+
 def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: int, max_seconds: int,
          hourly_rate_usd: float, approved_max_cost_usd: float, variants=None, python: str = "python3",
          consumed=None, extra_args=(), study: str = "neuroglial-lattice-pilot-h1", parallel: int = 30,
@@ -73,12 +83,7 @@ def plan(*, output_root: Path, seeds_per_variant: int, base_seed: int, steps: in
         raise ValueError(f"estimated worst case {estimated_cost:.2f} USD exceeds the approved ceiling "
                          f"{approved_max_cost_usd:.2f} USD")
     first, last = base_seed, base_seed + runs_total - 1
-    forbidden = [(FINAL_RESERVED_SEEDS[0], FINAL_RESERVED_SEEDS[1], "reserved for the independent final evaluation")]
-    forbidden += [(seed, seed, f"shared {split} evaluation set") for split, seed in EVAL_SEEDS.items()]
-    forbidden += consumed_ranges() if consumed is None else list(consumed)
-    for used_first, used_last, note in forbidden:
-        if first <= used_last and used_first <= last:
-            raise ValueError(f"seeds {first}-{last} overlap {used_first}-{used_last} ({note})")
+    check_seed_range(first, last, consumed)
     # Seed-major order starts one run of every variant before the second seed of any, so a campaign cut short by
     # a deadline still has balanced arms. The default order is variant by variant, as in the pilot.
     order = ([variant for _ in range(seeds_per_variant) for variant in variants] if seed_major

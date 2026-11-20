@@ -59,7 +59,7 @@ DECISION_RULE = (
     "evaluated. Every other number, including all larger-maze results, is descriptive."
 )
 RUN_PATTERN = re.compile(r"^(?P<study>[a-z0-9-]+)/(?P<run>run-\d+)/(?P<file>run\.json|model-final\.pt)$")
-SOURCE_FILES = ("__init__.py", "tasks.py", "model.py", "variants.py", "heldout.py")
+SOURCE_FILES = ("__init__.py", "tasks.py", "model.py", "dtnet.py", "variants.py", "heldout.py")
 
 
 def label(factor: int) -> str:
@@ -159,7 +159,7 @@ def load_model(run_dir: Path, device):
     """(model, run record, checkpoint SHA-256). Raises ValueError when the checkpoint is not the recorded one."""
     import torch
 
-    from .model import LatticeConfig, NeuroglialLattice
+    from .dtnet import build_model, config_from_dict
 
     record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     path = run_dir / "model-final.pt"
@@ -168,13 +168,10 @@ def load_model(run_dir: Path, device):
     if actual != expected:
         raise ValueError(f"model-final.pt SHA-256 {actual} differs from run.json's {expected}")
     checkpoint = torch.load(path, map_location=device, weights_only=True)
-    settings = dict(checkpoint["config"])
-    settings["territory"] = tuple(settings["territory"])
-    config = LatticeConfig(**settings)
-    if config.to_dict() != LatticeConfig(**{**record["config"], "territory": tuple(record["config"]["territory"])}
-                                         ).to_dict():
+    config = config_from_dict(checkpoint["config"])  # a lattice, or the Deep Thinking reference network
+    if config.to_dict() != config_from_dict(record["config"]).to_dict():
         raise ValueError("the checkpoint's configuration differs from run.json's")
-    model = NeuroglialLattice(config).to(device)
+    model = build_model(config).to(device)
     model.load_state_dict(checkpoint["state_dict"], strict=True)
     return model, record, actual
 
