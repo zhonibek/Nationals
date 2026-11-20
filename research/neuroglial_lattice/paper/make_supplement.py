@@ -1,0 +1,119 @@
+"""Build the anonymous supplementary ZIP for the TMLR submission.
+
+    python paper/make_supplement.py --packet runs/colab-heldout/heldout-packet.zip \
+        --heldout runs/colab-heldout/results/heldout-results-5x5.zip runs/colab-heldout/results/heldout-results-7x7.zip
+
+Collects the code, tests, decision-rule log (commit dates and subjects, no author names), the per-run records and
+checkpoints of all 105 models and the held-out records; replaces strings that identify the author or their
+infrastructure; and refuses to write the archive if any identifying string is left in a text member.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import re
+import subprocess
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent  # research/neuroglial_lattice
+DENY = re.compile(r"kassi|kassym|kassimov|zhanibek|gmail|claude\.ai|roboproof|antigravity|129\.212|nationals|"
+                  r"imagine[- ]cup|shared-docker|droplet-2026", re.I)
+REPLACE = [
+    (re.compile(r"/shared-docker/Nationals"), "/workspace/repo"),
+    (re.compile(r"\(<https://claude\.ai/artifact/[^>]+>\)"), "(not included)"),
+    (re.compile(r"the private RoboProof"), "the private"),
+    (re.compile(r"runs/droplet-2026-11-13"), "runs/archive"),
+]
+TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex"}
+
+README = """# Supplementary material (anonymous)
+
+Code and records for "Slow Astrocyte-like Homeostasis Does Not Replace Normalization in a 3D Recurrent Lattice".
+
+- `code/nglattice/`: model, tasks, trainer, campaign planner, decision rules (`campaign.py` for the pilot and the
+  7x7 replication, `damping.py` for the damping study, `heldout.py` for the held-out evaluation), reports.
+- `code/tests/`: unit tests (`cd code && python -m unittest discover -s tests`; needs numpy and PyTorch).
+- `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU.
+- `code/paper/build.py`: builds every table, number and figure of the paper from `records/`
+  (`cd code && python paper/build.py --packet ../records --heldout ../records/heldout-5x5 ../records/heldout-7x7
+  --no-pdf`; needs numpy, matplotlib and markdown); `code/paper/data/` holds its per-model output.
+- `log/RESEARCH_LOG.md`: the project log in which every decision rule was written before its runs, with the results
+  appended afterwards. `log/commits.txt`: the commits that touched the project (UTC time and subject; author names
+  removed), so the order of rules and results can be checked.
+- `records/<study>/run-NN/`: `run.json` (configuration, runtime, final development evaluation, file hashes) and
+  `model-final.pt` for each of the 105 trained models. Studies: `pilot`, `h1-7x7`, `damping`, `progressive`.
+- `records/heldout-5x5/`, `records/heldout-7x7/`: per-model held-out records, run metadata and console logs.
+
+Anonymization: absolute paths in the run records and a few infrastructure names in the scripts and log were replaced;
+nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
+"""
+
+
+def scrub(text: str) -> str:
+    for pattern, replacement in REPLACE:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def commits() -> str:
+    out = subprocess.run(["git", "log", "--date=iso-strict-local", "--format=%h %ad %s", "--", "."], cwd=ROOT,
+                         capture_output=True, text=True, check=True, env={"TZ": "UTC", **__import__("os").environ,
+                                                                           "TZ": "UTC"}).stdout
+    return "Commits touching the project directory, newest first (UTC; author names removed).\n\n" + out
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--packet", type=Path, required=True)
+    parser.add_argument("--heldout", type=Path, nargs="+", required=True)
+    parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
+    args = parser.parse_args(argv)
+    members: dict[str, bytes] = {"README.md": README.encode()}
+    for path in sorted((ROOT / "nglattice").iterdir()):  # code and the seed ledger (consumed_seeds.json)
+        if path.is_file():
+            members[f"code/nglattice/{path.name}"] = path.read_bytes()
+    for path in sorted((ROOT / "tests").glob("*.py")):
+        members[f"code/tests/{path.name}"] = path.read_bytes()
+    for name in ("run_pilot.sh", "run_study.sh"):
+        members[f"code/{name}"] = (ROOT / name).read_bytes()
+    members["code/paper/build.py"] = (HERE / "build.py").read_bytes()
+    members["code/paper/data/per-model.csv"] = (HERE / "data" / "per-model.csv").read_bytes()
+    members["log/RESEARCH_LOG.md"] = (ROOT / "README.md").read_bytes()
+    members["log/commits.txt"] = commits().encode()
+    with zipfile.ZipFile(args.packet) as bundle:
+        for name in bundle.namelist():
+            m = re.match(r"^models/([a-z0-9-]+)/(run-\d+)/(run\.json|model-final\.pt)$", name)
+            if m:
+                members[f"records/{m.group(1)}/{m.group(2)}/{m.group(3)}"] = bundle.read(name)
+    for archive in args.heldout:
+        with zipfile.ZipFile(archive) as bundle:
+            for name in bundle.namelist():
+                m = re.match(r"^heldout-results-([57]x[57])/(.+)$", name)
+                if m and not name.endswith("/") and m.group(2) != "packet.json":
+                    members[f"records/heldout-{m.group(1)}/{m.group(2)}"] = bundle.read(name)
+    leaks = []
+    for name in list(members):
+        if Path(name).suffix in TEXT:
+            text = scrub(members[name].decode("utf-8"))
+            members[name] = text.encode("utf-8")
+            for match in DENY.finditer(text):
+                leaks.append((name, text[max(0, match.start() - 40): match.end() + 40].replace("\n", " ")))
+        if DENY.search(name):
+            leaks.append((name, "in the file name"))
+    if leaks:
+        for name, context in leaks[:30]:
+            print("LEAK", name, "|", context)
+        raise SystemExit(f"{len(leaks)} identifying strings left; nothing written")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(args.output, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+        for name in sorted(members):
+            bundle.writestr(name, members[name])
+    size = args.output.stat().st_size
+    print(f"{args.output}: {len(members)} files, {size / 1e6:.1f} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

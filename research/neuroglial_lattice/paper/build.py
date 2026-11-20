@@ -50,7 +50,14 @@ STUDY_DIR = {"pilot": "pilot", "h1-7x7": "h1-7x7", "damping": "damping", "progre
 # ------------------------------------------------------------------------------------------------------------ data
 
 def load_runs(packet: Path) -> list:
+    """From the held-out packet zip, or from a directory of <study>/run-NN/run.json (the supplementary records)."""
     runs = []
+    if Path(packet).is_dir():
+        for path in sorted(Path(packet).glob("*/run-*/run.json")):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            record["_study"], record["_run"] = path.parent.parent.name, path.parent.name
+            runs.append(record)
+        return runs
     with zipfile.ZipFile(packet) as bundle:
         for name in bundle.namelist():
             m = re.match(r"^models/([a-z0-9-]+)/(run-\d+)/run\.json$", name)
@@ -64,6 +71,9 @@ def load_runs(packet: Path) -> list:
 def load_heldout(archives) -> list:
     entries = []
     for archive in archives:
+        if Path(archive).is_dir():  # an unpacked held-out results directory
+            entries += [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(archive).glob("models/*/run-*.json"))]
+            continue
         with zipfile.ZipFile(archive) as bundle:
             for name in bundle.namelist():
                 if re.match(r"^heldout-results-[57]x[57]/models/[a-z0-9-]+/run-\d+\.json$", name):
