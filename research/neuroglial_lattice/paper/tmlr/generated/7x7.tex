@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Replication, $7\times7$ mazes, development sets, mean $\pm$ s.e. over 5 seeds.}
+\label{tab:7x7}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Variant} & \textbf{Seeds} & \textbf{Diverged} & \textbf{in@T} & \textbf{in@2T} & \textbf{in@4T} & \textbf{long@T} & \textbf{long@2T} & \textbf{long@4T} \\
+\midrule
+LayerNorm & 5 & 0 & 0.998 $\pm$ 0.002 & 0.996 $\pm$ 0.003 & 0.998 $\pm$ 0.001 & 0.976 $\pm$ 0.017 & 0.926 $\pm$ 0.034 & 0.925 $\pm$ 0.041 \\
+astrocyte (slow) & 5 & 0 & 0.980 $\pm$ 0.012 & 0.982 $\pm$ 0.015 & 0.967 $\pm$ 0.028 & 0.913 $\pm$ 0.037 & 0.830 $\pm$ 0.120 & 0.931 $\pm$ 0.019 \\
+astrocyte, no diffusion & 5 & 0 & 0.965 $\pm$ 0.029 & 0.941 $\pm$ 0.038 & 0.882 $\pm$ 0.094 & 0.858 $\pm$ 0.066 & 0.845 $\pm$ 0.081 & 0.739 $\pm$ 0.160 \\
+astrocyte, $\tau = 1$ & 5 & 0 & 0.596 $\pm$ 0.242 & 0.605 $\pm$ 0.240 & 0.604 $\pm$ 0.241 & 0.581 $\pm$ 0.238 & 0.591 $\pm$ 0.241 & 0.590 $\pm$ 0.241 \\
+no regulator & 5 & 0 & 1.000 $\pm$ 0.000 & 0.998 $\pm$ 0.001 & 0.997 $\pm$ 0.001 & 0.847 $\pm$ 0.068 & 0.955 $\pm$ 0.029 & 0.954 $\pm$ 0.027 \\
+ConvGRU & 5 & 0 & 0.727 $\pm$ 0.184 & 0.455 $\pm$ 0.222 & 0.403 $\pm$ 0.226 & 0.776 $\pm$ 0.195 & 0.398 $\pm$ 0.244 & 0.379 $\pm$ 0.233 \\
+\bottomrule
+\end{tabular}}
+\end{table}

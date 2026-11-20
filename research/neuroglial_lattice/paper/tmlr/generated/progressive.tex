@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Progressive-loss add-on, $5\times5$ mazes, development sets, 5 seeds per arm.}
+\label{tab:progressive}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Arm} & \textbf{Seeds} & \textbf{in@T} & \textbf{Extrapolation} & \textbf{Seeds $\geq$ 0.9} & \textbf{Seeds < 0.5} & \textbf{Energy range (decades)} \\
+\midrule
+LayerNorm & 5 & 1.000 $\pm$ 0.000 & 0.976 $\pm$ 0.015 & 5 & 0 & 0.09 $\pm$ 0.01 \\
+astrocyte (slow) & 5 & 0.999 $\pm$ 0.000 & 0.788 $\pm$ 0.083 & 2 & 0 & 1.09 $\pm$ 0.09 \\
+astrocyte + damping & 5 & 0.999 $\pm$ 0.000 & 0.618 $\pm$ 0.190 & 2 & 2 & 0.27 $\pm$ 0.05 \\
+\bottomrule
+\end{tabular}}
+\end{table}

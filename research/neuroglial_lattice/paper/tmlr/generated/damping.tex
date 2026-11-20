@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Damping study, $5\times5$ mazes, development sets, 10 seeds per arm. Energy range is $\log_{10}$ of max/min activity energy over ticks 16--128.}
+\label{tab:damping}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Arm} & \textbf{Seeds} & \textbf{in@T} & \textbf{Extrapolation} & \textbf{Seeds $\geq$ 0.9} & \textbf{Seeds < 0.5} & \textbf{Energy range (decades)} \\
+\midrule
+LayerNorm & 10 & 0.999 $\pm$ 0.000 & 0.881 $\pm$ 0.090 & 8 & 1 & 0.03 $\pm$ 0.01 \\
+astrocyte (slow) & 10 & 1.000 $\pm$ 0.000 & 0.664 $\pm$ 0.060 & 1 & 2 & 2.44 $\pm$ 0.12 \\
+astrocyte + damping & 10 & 0.995 $\pm$ 0.004 & 0.525 $\pm$ 0.134 & 4 & 5 & 0.48 $\pm$ 0.10 \\
+\bottomrule
+\end{tabular}}
+\end{table}

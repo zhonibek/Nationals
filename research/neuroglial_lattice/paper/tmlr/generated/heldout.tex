@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Held-out evaluation. Extrapolation on reserved-seed mazes of the training size; exact-match on larger mazes ($9\times9$ for $5\times5$ models, $13\times13$ for $7\times7$ models) at 4T and 8T; runs whose activity diverged on the larger mazes.}
+\label{tab:heldout}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Training} & \textbf{Variant} & \textbf{Seeds} & \textbf{Held-out extrapolation} & \textbf{Larger @4T} & \textbf{Larger @8T} & \textbf{Larger diverged} \\
+\midrule
+5$\times$5, naive & LayerNorm & 15 & 0.885 $\pm$ 0.063 & 0.597 $\pm$ 0.063 & 0.579 $\pm$ 0.068 & 0 \\
+5$\times$5, naive & astrocyte (slow) & 15 & 0.660 $\pm$ 0.053 & 0.504 $\pm$ 0.093 & 0.411 $\pm$ 0.062 & 0 \\
+5$\times$5, naive & astrocyte + damping & 10 & 0.522 $\pm$ 0.135 & 0.359 $\pm$ 0.117 & 0.354 $\pm$ 0.120 & 0 \\
+5$\times$5, naive & astrocyte, no diffusion & 5 & 0.417 $\pm$ 0.096 & 0.426 $\pm$ 0.138 & 0.382 $\pm$ 0.120 & 0 \\
+5$\times$5, naive & astrocyte, $\tau = 1$ & 5 & 0.362 $\pm$ 0.158 & 0.000 $\pm$ 0.000 & 0.000 $\pm$ 0.000 & 4 \\
+5$\times$5, naive & no regulator & 5 & 0.003 $\pm$ 0.002 & 0.000 $\pm$ 0.000 & 0.000 $\pm$ 0.000 & 5 \\
+5$\times$5, naive & ConvGRU & 5 & 0.459 $\pm$ 0.149 & 0.323 $\pm$ 0.168 & 0.177 $\pm$ 0.129 & 0 \\
+5$\times$5, progressive loss & LayerNorm & 5 & 0.973 $\pm$ 0.018 & 0.658 $\pm$ 0.084 & 0.654 $\pm$ 0.086 & 0 \\
+5$\times$5, progressive loss & astrocyte (slow) & 5 & 0.787 $\pm$ 0.083 & 0.411 $\pm$ 0.031 & 0.355 $\pm$ 0.020 & 0 \\
+5$\times$5, progressive loss & astrocyte + damping & 5 & 0.619 $\pm$ 0.186 & 0.358 $\pm$ 0.143 & 0.360 $\pm$ 0.148 & 0 \\
+7$\times$7 & LayerNorm & 5 & 0.951 $\pm$ 0.025 & 0.679 $\pm$ 0.066 & 0.683 $\pm$ 0.073 & 0 \\
+7$\times$7 & astrocyte (slow) & 5 & 0.915 $\pm$ 0.050 & 0.821 $\pm$ 0.056 & 0.768 $\pm$ 0.082 & 0 \\
+7$\times$7 & astrocyte, no diffusion & 5 & 0.822 $\pm$ 0.107 & 0.655 $\pm$ 0.138 & 0.653 $\pm$ 0.148 & 0 \\
+7$\times$7 & astrocyte, $\tau = 1$ & 5 & 0.596 $\pm$ 0.240 & 0.033 $\pm$ 0.020 & 0.000 $\pm$ 0.000 & 0 \\
+7$\times$7 & no regulator & 5 & 0.968 $\pm$ 0.020 & 0.804 $\pm$ 0.051 & 0.812 $\pm$ 0.056 & 0 \\
+7$\times$7 & ConvGRU & 5 & 0.394 $\pm$ 0.233 & 0.370 $\pm$ 0.224 & 0.189 $\pm$ 0.136 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}

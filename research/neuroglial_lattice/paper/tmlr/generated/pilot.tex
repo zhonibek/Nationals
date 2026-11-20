@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Pilot, $5\times5$ mazes, development sets. Exact-match accuracy, mean $\pm$ s.e. over 5 seeds; ``Diverged'' counts runs whose activity energy exceeded $10^6$ at evaluation.}
+\label{tab:pilot}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Variant} & \textbf{Seeds} & \textbf{Diverged} & \textbf{in@T} & \textbf{in@2T} & \textbf{in@4T} & \textbf{long@T} & \textbf{long@2T} & \textbf{long@4T} \\
+\midrule
+LayerNorm & 5 & 0 & 1.000 $\pm$ 0.000 & 0.976 $\pm$ 0.019 & 0.924 $\pm$ 0.067 & 0.749 $\pm$ 0.077 & 0.897 $\pm$ 0.066 & 0.842 $\pm$ 0.104 \\
+astrocyte (slow) & 5 & 0 & 1.000 $\pm$ 0.000 & 0.884 $\pm$ 0.113 & 0.675 $\pm$ 0.190 & 0.754 $\pm$ 0.051 & 0.695 $\pm$ 0.178 & 0.588 $\pm$ 0.177 \\
+astrocyte, no diffusion & 5 & 0 & 1.000 $\pm$ 0.000 & 0.548 $\pm$ 0.164 & 0.582 $\pm$ 0.168 & 0.712 $\pm$ 0.057 & 0.268 $\pm$ 0.183 & 0.404 $\pm$ 0.197 \\
+astrocyte, $\tau = 1$ & 5 & 0 & 1.000 $\pm$ 0.000 & 0.738 $\pm$ 0.172 & 0.246 $\pm$ 0.157 & 0.796 $\pm$ 0.067 & 0.630 $\pm$ 0.202 & 0.215 $\pm$ 0.160 \\
+no regulator & 5 & 4 & 0.999 $\pm$ 0.001 & 0.042 $\pm$ 0.028 & 0.004 $\pm$ 0.003 & 0.776 $\pm$ 0.039 & 0.000 $\pm$ 0.000 & 0.000 $\pm$ 0.000 \\
+ConvGRU & 5 & 0 & 0.737 $\pm$ 0.117 & 0.764 $\pm$ 0.123 & 0.545 $\pm$ 0.122 & 0.625 $\pm$ 0.190 & 0.552 $\pm$ 0.179 & 0.257 $\pm$ 0.186 \\
+\bottomrule
+\end{tabular}}
+\end{table}
