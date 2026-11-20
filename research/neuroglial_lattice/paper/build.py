@@ -81,6 +81,17 @@ def load_heldout(archives) -> list:
     return entries
 
 
+def load_reference(folder: Path) -> list:
+    """Unpacked Colab fit archives of the reference study: (run record, held-out entry) for every fit."""
+    pairs = []
+    for fit in sorted(Path(folder).glob("*/fit.json")):
+        runs = list(fit.parent.glob("models/*/run-*/run.json"))
+        held = list(fit.parent.glob("heldout/models/*/run-*.json"))
+        if runs and held:
+            pairs.append((json.loads(runs[0].read_text(encoding="utf-8")), json.loads(held[0].read_text(encoding="utf-8"))))
+    return pairs
+
+
 def dev_extrapolation(record) -> float:
     s = record["final"]["splits"]
     return st.fmean((s["in"]["exact"]["4T"], s["long"]["exact"]["2T"], s["long"]["exact"]["4T"]))
@@ -152,6 +163,33 @@ def table_heldout(entries) -> str:
             rows.append(f"| {title} | {LABEL[variant]} | {len(group)} | {fmt(heldout_extrapolation(e) for e in group)} | "
                         f"{larger('4T')} | {larger('8T')} | "
                         f"{sum(e['result']['sets']['larger']['diverged'] for e in group)} |")
+    return "\n".join(rows)
+
+
+REFERENCE_LABEL = {"dt-recall-w128": "Deep Thinking recall, width 128", "dt-recall-w20": "Deep Thinking recall, width 20"}
+
+
+def table_reference(runs, entries, reference) -> str:
+    """The reference network beside the lattice arms trained with the same task, budget and progressive loss."""
+    rows = ["| Network | Weights | Seeds | in@T | Extrapolation | Seeds ≥ 0.9 | Held-out extrapolation | Larger @4T | "
+            "Larger @8T | Diverged |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    held = {(e["study"], e["run"]): e for e in entries}
+    groups = [(f"Lattice, {LABEL[v]}", [(r, held[(r["_study"], r["_run"])]) for r in pick(runs, "progressive", v)])
+              for v in ("leaky-layernorm", "leaky-astro", "leaky-astro-pd")]
+    groups += [(REFERENCE_LABEL[v], sorted(((r, e) for r, e in reference if r["variant"] == v), key=lambda p: p[0]["seed"]))
+               for v in REFERENCE_LABEL]
+    for title, pairs in groups:
+        if not pairs:
+            continue
+        ex = [dev_extrapolation(r) for r, _ in pairs]
+        weights = sorted({r["parameters"] for r, _ in pairs})
+        larger = lambda h: fmt(e["result"]["sets"]["larger"]["exact"][h] for _, e in pairs)
+        diverged = sum(r["status"] == "diverged" or bool(r["final"].get("diverged")) or e["result"]["diverged"]
+                       for r, e in pairs)
+        rows.append(f"| {title} | {'–'.join(f'{w:,}' for w in weights)} | {len(pairs)} | "
+                    f"{fmt(r['final']['splits']['in']['exact']['T'] for r, _ in pairs)} | {fmt(ex)} | "
+                    f"{sum(x >= 0.9 for x in ex)} | {fmt(heldout_extrapolation(e) for _, e in pairs)} | "
+                    f"{larger('4T')} | {larger('8T')} | {diverged} |")
     return "\n".join(rows)
 
 
@@ -462,6 +500,12 @@ CAPTIONS = {
     "table_heldout": ("tab:heldout", "Held-out evaluation. Extrapolation on reserved-seed mazes of the training size; "
                       "exact-match on larger mazes ($9\\times9$ for $5\\times5$ models, $13\\times13$ for $7\\times7$ "
                       "models) at 4T and 8T; runs whose activity diverged on the larger mazes."),
+    "table_reference": ("tab:reference", r"Reference network: the Deep Thinking recall architecture of "
+                        r"\citet{bansal2022endtoend} trained on our task with the same budget and progressive loss as the "
+                        r"lattice arms of the add-on ($5\times5$ mazes, $T=32$, 10{,}000 steps, $\alpha=0.01$), with the "
+                        r"optimizer of their code. Development and held-out sets as in Tables~\ref{tab:progressive} and "
+                        r"\ref{tab:heldout}; mean $\pm$ s.e. over seeds; ``Diverged'' counts runs whose training or "
+                        r"evaluation diverged."),
 }
 
 
@@ -469,6 +513,8 @@ def write_latex(values: dict):
     out = HERE / "tmlr" / "generated"
     out.mkdir(parents=True, exist_ok=True)
     for key, (label, caption) in CAPTIONS.items():
+        if key not in values:  # e.g. the reference table when --reference is not given
+            continue
         (out / f"{key.removeprefix('table_')}.tex").write_text(markdown_table_to_tex(values[key], label, caption),
                                                                encoding="utf-8", newline="\n")
     macros = []
@@ -487,6 +533,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--packet", type=Path, required=True)
     parser.add_argument("--heldout", type=Path, nargs="+", required=True)
+    parser.add_argument("--reference", type=Path, default=None,
+                        help="folder of unpacked Colab fit archives of the Deep Thinking reference study")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -503,6 +551,8 @@ def main(argv=None) -> int:
     values.update(table_pilot=table_exact(runs, "pilot"), table_7x7=table_exact(runs, "h1-7x7"),
                   table_damping=table_arms(runs, "damping"), table_progressive=table_arms(runs, "progressive"),
                   table_heldout=table_heldout(entries))
+    if args.reference:
+        values["table_reference"] = table_reference(runs, entries, load_reference(args.reference))
     write_latex(values)
     out = HERE / "build"
     out.mkdir(exist_ok=True)
