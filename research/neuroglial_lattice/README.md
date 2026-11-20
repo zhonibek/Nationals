@@ -459,6 +459,68 @@ Results are downloaded, hash-checked on this computer and kept with the other
 archives. If the runtime disappears before that, the attempt is recorded as
 lost and repeated from the same packet; there is nothing to retrain.
 
+**Result (2026-11-20): `confirmed`.** All 105 models were evaluated on a
+Colab Tesla T4 (torch 2.14.1+cu130, numpy 2.4.6); every checkpoint matched the
+hash its run recorded, and the held-out sets' fingerprints matched the ones
+computed on this computer before the run.
+
+Primary comparison (naive training, pilot + damping seeds, 15 per arm):
+LayerNorm 0.885 ± 0.063, slow astrocyte 0.660 ± 0.053 held-out extrapolation;
+LayerNorm − astrocyte = +0.225, pooled s.e. 0.082 (2.75 s.e.). The table was
+recomputed from the 105 per-model records with a separate script and matches.
+
+Mean exact-match ± s.e. over seeds (`runs/colab-heldout/results`):
+
+| Study | Variant | Seeds | Held-out extrapolation | Larger @T | @2T | @4T | @8T | Larger diverged |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pilot | leaky-layernorm | 5 | 0.891 ± 0.075 | 0.311 | 0.593 | 0.585 | 0.527 | 0 |
+| pilot | leaky-astro | 5 | 0.652 ± 0.113 | 0.311 | 0.500 | 0.480 | 0.337 | 0 |
+| pilot | leaky-astro-nodiff | 5 | 0.417 ± 0.096 | 0.329 | 0.255 | 0.426 | 0.382 | 0 |
+| pilot | leaky-astro-fast | 5 | 0.362 ± 0.158 | 0.349 | 0.005 | 0.000 | 0.000 | 4 |
+| pilot | gru-none | 5 | 0.459 ± 0.149 | 0.184 | 0.391 | 0.323 | 0.177 | 0 |
+| pilot | leaky-none | 5 | 0.003 ± 0.002 | 0.240 | 0.001 | 0.000 | 0.000 | 5 |
+| damping | leaky-layernorm | 10 | 0.881 ± 0.089 | 0.303 | 0.550 | 0.604 | 0.605 | 0 |
+| damping | leaky-astro | 10 | 0.663 ± 0.060 | 0.359 | 0.494 | 0.516 | 0.448 | 0 |
+| damping | leaky-astro-pd | 10 | 0.522 ± 0.135 | 0.254 | 0.385 | 0.359 | 0.354 | 0 |
+| progressive | leaky-layernorm | 5 | 0.973 ± 0.018 | 0.374 | 0.630 | 0.658 | 0.654 | 0 |
+| progressive | leaky-astro | 5 | 0.787 ± 0.083 | 0.338 | 0.467 | 0.411 | 0.355 | 0 |
+| progressive | leaky-astro-pd | 5 | 0.619 ± 0.186 | 0.369 | 0.382 | 0.358 | 0.360 | 0 |
+| h1-7x7 | leaky-none | 5 | 0.968 ± 0.020 | 0.241 | 0.705 | 0.804 | 0.812 | 0 |
+| h1-7x7 | leaky-layernorm | 5 | 0.951 ± 0.025 | 0.132 | 0.629 | 0.679 | 0.683 | 0 |
+| h1-7x7 | leaky-astro | 5 | 0.915 ± 0.050 | 0.140 | 0.598 | 0.821 | 0.768 | 0 |
+| h1-7x7 | leaky-astro-nodiff | 5 | 0.822 ± 0.107 | 0.216 | 0.655 | 0.655 | 0.653 | 0 |
+| h1-7x7 | leaky-astro-fast | 5 | 0.596 ± 0.240 | 0.106 | 0.372 | 0.033 | 0.000 | 0 |
+| h1-7x7 | gru-none | 5 | 0.394 ± 0.233 | 0.081 | 0.296 | 0.370 | 0.189 | 0 |
+
+Larger mazes are 9×9 rooms for the 5×5 models and 13×13 for the 7×7 models.
+
+Descriptive, outside the rule:
+
+- The development sets were not special: for the same 105 models, held-out
+  minus development extrapolation is +0.0004 on average and at most 0.029 for
+  any model.
+- Size extrapolation is weak for every 5×5 model: the best is LayerNorm with
+  the progressive loss, 0.654 at 8T on 9×9 mazes (0.53–0.61 without it); the
+  slow astrocyte reaches 0.34–0.45. Bansal et al. report 97 % on much larger
+  mazes; this lattice, trained for 10,000 steps, is far from that.
+- No network with a slow astrocyte diverged on the larger mazes (0 of 50:
+  `astro`, `astro-nodiff` and `astro-pd` across all studies), while the
+  unregulated and the `τ = 1` lattices of the pilot did (5 of 5 and 4 of 5).
+- On the 7×7 task the order changes: the unregulated lattice is best on 13×13
+  mazes (0.812 at 8T) and the slow astrocyte (0.768 ± 0.082) is not below
+  LayerNorm (0.683 ± 0.073); with 5 seeds that difference is not resolved.
+
+**Attempt 1 lost.** A first run on 2026-11-18 stopped at model 53 of 105 when
+the runtime disconnected while the browser that held it was not reachable; no
+result file was retrieved, and its visible progress lines are kept in
+`runs/colab-heldout/attempt-1-lost.txt`. Attempt 2 (2026-11-20, 11:41–12:44
+UTC) ran the same packet in two parts (5×5 and 7×7 models) and downloaded each
+part as soon as it finished. All 53 models seen in attempt 1 gave identical
+numbers in attempt 2. Result archives: `heldout-results-5x5.zip` (SHA-256
+`4ebbd9fc…d4f6d4`) and `heldout-results-7x7.zip` (`d48e1aa8…6771f`), hashes
+printed on the runtime and recomputed on this computer; the runtime was then
+deleted.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
