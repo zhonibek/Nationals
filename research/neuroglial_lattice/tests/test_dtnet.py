@@ -92,6 +92,46 @@ class DTRecallTests(unittest.TestCase):
 
 
 @unittest.skipIf(torch is None, "PyTorch is not installed")
+class RecipeTests(unittest.TestCase):
+    def test_warmup_follows_their_epoch_schedule_mapped_onto_steps(self):
+        import math
+        self.assertAlmostEqual(train.dt_warmup_factor(1, 10000), 1 - math.exp(-0.1))
+        self.assertAlmostEqual(train.dt_warmup_factor(200, 10000), 1 - math.exp(-0.1))  # still epoch 0 of 50
+        self.assertAlmostEqual(train.dt_warmup_factor(201, 10000), 1 - math.exp(-0.2))
+        self.assertAlmostEqual(train.dt_warmup_factor(2000, 10000), 1 - math.exp(-1.0))  # epoch 9
+        self.assertEqual(train.dt_warmup_factor(2001, 10000), 1.0)
+        self.assertEqual(train.dt_warmup_factor(10000, 10000), 1.0)
+
+    def test_dt_recipe_throttles_the_recurrent_layers(self):
+        model = DTRecall(DTConfig(width=8))
+        args = argparse.Namespace(recipe="dt", lr=1e-3, ticks=32, steps=10000)
+        optimizer, schedule = train.make_optimizer(model, args)
+        self.assertIsInstance(optimizer, torch.optim.Adam)
+        recur, other = optimizer.param_groups
+        self.assertAlmostEqual(recur["lr"], 1e-3 / 32)
+        self.assertAlmostEqual(other["lr"], 1e-3)
+        self.assertEqual(recur["weight_decay"], 2e-4)
+        names = {id(p): n for n, p in model.named_parameters()}
+        self.assertTrue(all(names[id(p)].startswith("recur.") for p in recur["params"]))
+        self.assertEqual(len(recur["params"]) + len(other["params"]), len(names))
+        schedule(1)
+        self.assertAlmostEqual(other["lr"], 1e-3 * train.dt_warmup_factor(1, 10000))
+        schedule(5000)
+        self.assertAlmostEqual(recur["lr"], 1e-3 / 32)
+        lattice_opt, none = train.make_optimizer(model, argparse.Namespace(recipe="lattice", lr=1e-3))
+        self.assertIsNone(none)
+        self.assertIsInstance(lattice_opt, torch.optim.AdamW)
+
+    def test_dt_recipe_is_refused_for_lattice_variants(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "run"
+            with self.assertRaises(SystemExit):
+                train.main(["--approved-colab-t4", "--variant", "leaky-astro", "--recipe", "dt", "--seed", "9400000",
+                            "--output", str(output)])
+            self.assertFalse(output.exists())
+
+
+@unittest.skipIf(torch is None, "PyTorch is not installed")
 class DeviceFlagTests(unittest.TestCase):
     def test_needs_exactly_one_approval_flag(self):
         with tempfile.TemporaryDirectory() as tmp:

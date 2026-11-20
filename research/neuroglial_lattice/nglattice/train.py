@@ -31,6 +31,13 @@ from .model import ENERGY_LIMIT, LatticeConfig, parameter_count
 from .variants import ALL_VARIANTS
 
 HORIZONS = (("T", 1), ("2T", 2), ("4T", 4))
+RECIPES = ("lattice", "dt")
+# The "dt" recipe is the training code of Bansal et al. (2022) for mazes (aks2203/deep-thinking, mazes_default.yaml and
+# utils/tools.py): Adam with weight decay 2e-4, the recurrent layers' learning rate divided by the number of training
+# iterations ("lr_throttle"), exponential warm-up over the first 10 of 50 epochs, no gradient clipping. Our runs have
+# no epochs (fresh mazes every step), so the 50 epochs are mapped onto the run's steps in proportion.
+DT_WEIGHT_DECAY = 2e-4
+DT_EPOCHS, DT_WARMUP_EPOCHS = 50, 10
 
 
 def require_mi300x() -> str:
@@ -82,6 +89,30 @@ def parse_deadline(text: str | None) -> float | None:
     if moment.tzinfo is None:
         raise ValueError("the deadline needs a timezone, for example 2026-11-14T02:45:00Z")
     return moment.timestamp()
+
+
+def dt_warmup_factor(step: int, steps: int) -> float:
+    """ExponentialWarmup(warmup_period=10) of their code, stepped once per epoch; step is 1-based."""
+    epoch = (step - 1) * DT_EPOCHS // steps
+    return 1.0 - math.exp(-(epoch + 1) / DT_WARMUP_EPOCHS) if epoch < DT_WARMUP_EPOCHS else 1.0
+
+
+def make_optimizer(model, args):
+    """(optimizer, schedule or None); the schedule sets each group's learning rate before a step."""
+    if args.recipe == "lattice":
+        return torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0), None
+    named = list(model.named_parameters())
+    groups = [{"params": [p for n, p in named if "recur" in n], "lr": args.lr / args.ticks},
+              {"params": [p for n, p in named if "recur" not in n], "lr": args.lr}]
+    optimizer = torch.optim.Adam(groups, weight_decay=DT_WEIGHT_DECAY)
+    base = [group["lr"] for group in optimizer.param_groups]
+
+    def schedule(step: int) -> None:
+        factor = dt_warmup_factor(step, args.steps)
+        for group, lr in zip(optimizer.param_groups, base):
+            group["lr"] = lr * factor
+
+    return optimizer, schedule
 
 
 def progressive_split(rng, ticks: int) -> tuple[int, int]:
@@ -166,6 +197,8 @@ def main(argv=None) -> int:
     parser.add_argument("--log-every", type=int, default=100)
     parser.add_argument("--progressive", type=float, default=0.0,
                         help="weight alpha of the progressive loss of Bansal et al. 2022 (0 = off, the pilot's training)")
+    parser.add_argument("--recipe", choices=RECIPES, default="lattice",
+                        help="lattice: AdamW, clip --clip (every lattice run); dt: the Deep Thinking code's recipe")
     parser.add_argument("--deadline-utc", default=None,
                         help="stop training at this time (ISO with timezone) and still evaluate and save")
     args = parser.parse_args(argv)
@@ -182,6 +215,8 @@ def main(argv=None) -> int:
         parser.error(str(error))
     if not 0.0 <= args.progressive <= 1.0:
         parser.error("--progressive must be between 0 and 1")
+    if args.recipe == "dt" and ALL_VARIANTS[args.variant].get("arch") != "dt-recall":
+        parser.error("--recipe dt is the reference network's recipe; lattice variants train with --recipe lattice")
     gpu = require_mi300x() if args.approved_amd_mi300x else require_t4()
     device = torch.device("cuda")
     torch.backends.cudnn.benchmark = bool(args.approved_colab_t4)  # faster kernels on the T4; same model and data
@@ -194,7 +229,7 @@ def main(argv=None) -> int:
     split_rng = np.random.default_rng([args.seed, 1])  # separate stream: the mazes do not depend on --progressive
     config = build_config(args.variant, args)
     model = build_model(config).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0)
+    optimizer, schedule = make_optimizer(model, args)
 
     sets = {}
     for split in ("in", "long"):
@@ -225,11 +260,14 @@ def main(argv=None) -> int:
                 break
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
-            grad_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip))
+            limit = args.clip if args.recipe == "lattice" else math.inf  # inf: the norm is measured, nothing clipped
+            grad_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), limit))
+            if schedule is not None:
+                schedule(step)
             optimizer.step()
             elapsed = time.monotonic() - clock
             if step % args.log_every == 0 or step == 1:
-                write({"kind": "train", "step": step, "loss": float(loss), "gradNorm": grad_norm,
+                write({"kind": "train", "step": step, "loss": float(loss.detach()), "gradNorm": grad_norm,
                        "seconds": round(elapsed, 2)})
             if step % args.eval_every == 0:
                 last_eval = evaluate(model, sets, args.ticks, args.eval_chunk)
