@@ -6,7 +6,7 @@
 
 ## 1 Introduction
 
-Glial cells regulate neuronal activity on time scales much slower than spikes: an astrocyte covers a territory of synapses, integrates their activity and feeds back on it (Araque et al., 1999; Halassa & Haydon, 2010). Several recent models carry this idea into machine learning, for example by mapping astrocyte–neuron interactions onto attention (Kozachkov et al., 2023). A natural place to test whether such slow, local regulation is useful is a network whose activity actually needs regulating: a recurrent lattice run for many steps.
+Astrocytes respond to neuronal activity with intracellular calcium signals and feed back on synaptic transmission (Araque et al., 1999; Halassa & Haydon, 2010); each covers its own anatomical domain (Bushong et al., 2002), and neuron–astrocyte loops operate across many time scales (Kozachkov et al., 2023a). Several recent models carry these ideas into machine learning, for example by showing that neuron–astrocyte networks can perform the core computation of a Transformer (Kozachkov et al., 2023a). A natural place to test whether such slow, local regulation is useful is a network whose activity actually needs regulating: a recurrent lattice run for many steps.
 
 We built such a lattice. Its state is a stack of 2D grids; every cell reads itself and its 26 neighbours above, below and beside it at every tick, the input is injected into the bottom layer and the answer is read from the top. Without regulation the activity of a trained lattice can grow without bound when it is run longer than in training. The usual remedy is normalization (Ba et al., 2016). We asked whether astrocyte-like regulation — one slow unit per territory of cells, coupled to its neighbours by diffusion and setting a shared gain — can replace it, and whether it helps the lattice extrapolate to harder problems by thinking longer.
 
@@ -25,11 +25,11 @@ A descriptive add-on trained the three main arms with the progressive loss.
 
 ## 2 Related work
 
-**Glia in neural computation.** Astrocytes sense and modulate synaptic activity (the "tripartite synapse"; Araque et al., 1999) and act over territories and slower time scales than neurons (Halassa & Haydon, 2010). Homeostatic plasticity keeps firing rates in a working range (Turrigiano, 2008); analyses of homeostatic control loops show that their speed relative to the network's dynamics decides whether the regulated activity is stable (Harnack et al., 2015). Kozachkov et al. (2023) relate neuron–astrocyte networks to transformer attention. [Further astrocyte-in-ML work from the literature review, including a trainable 3D astrocyte lattice over a deep network (arXiv 2511.03993) and astrocyte-gated plasticity models, to be added after re-reading.]
+**Glia in neural computation.** Glia respond to neuronal activity with calcium elevations and release transmitters that feed back on neurons and synapses, which made astrocytes part of the "tripartite synapse" (Araque et al., 1999; Halassa & Haydon, 2010); protoplasmic astrocytes occupy separate anatomical domains (Bushong et al., 2002). Homeostatic plasticity keeps firing rates in a working range (Turrigiano, 2008). Harnack et al. (2015) show that homeostatic control that is stable for single neurons can drive a recurrent network into persistent oscillations, and that slowing the control prevents this, the more so the stronger the recurrence. In machine learning, neuron–astrocyte networks have been related to Transformers (Kozachkov et al., 2023a) and to dense associative memories (Kozachkov et al., 2023b); astrocyte-inspired mechanisms compress memory in long-context Transformers (Mia et al., 2026) and gate plasticity on slow time scales for continual learning in spiking networks (Dong & He, 2026); and a simulated multicellular astrocyte calcium network, with diffusion through gap junctions, has been coupled to a deep network for anomaly detection (Iskar & Barros, 2025). To our knowledge none places the astrocytes in the same lattice as the neurons they regulate, or tests them against normalization on a task that rewards running longer.
 
 **Normalization.** LayerNorm (Ba et al., 2016) normalizes each unit's pre-activations; divisive normalization is a canonical neural computation (Carandini & Heeger, 2012). Our regulator differs from both in being slow (a state with time constant τ ≥ 4 ticks), shared over a territory and spatially coupled.
 
-**Recurrent networks that think longer.** Convolutional recurrent networks trained on small mazes can solve larger ones when run for more iterations (Schwarzschild et al., 2021). Bansal et al. (2022) identify "overthinking" — degradation when iterating far beyond the training horizon — and remove it with input recall and a progressive loss, reaching 97 % on mazes much larger than the 9×9 training mazes. Lattices with bottom-up, lateral and top-down connections include horizontal gated recurrent units (Linsley et al., 2018) and Grid LSTMs (Kalchbrenner et al., 2016); our gated baseline is a 3D convolutional GRU (Ballas et al., 2016).
+**Recurrent networks that think longer.** Convolutional recurrent networks trained on small mazes can solve larger ones when run for more iterations (Schwarzschild et al., 2021). Bansal et al. (2022) identify "overthinking" — degradation when iterating far beyond the training horizon — and remove it with input recall and a progressive loss, reaching 97 % on mazes much larger than the 9×9 training mazes. Varying maze test data along more axes than size shows that these extrapolators fail in several ways (Knutson et al., 2024); other work decides per input how long to iterate (Tran Bao et al., 2025) or regularizes looped language models towards stable fixed points so that more iterations do not collapse performance (Yang et al., 2026). Lattices with bottom-up, lateral and top-down connections include horizontal gated recurrent units (Linsley et al., 2018), Grid LSTMs (Kalchbrenner et al., 2016) and recurrent convolutional networks that grow in breadth, depth and time under resource costs (Butkus et al., 2026); our gated baseline is a 3D convolutional GRU (Ballas et al., 2016).
 
 ## 3 Model
 
@@ -44,7 +44,7 @@ A descriptive add-on trained the three main arms with the progressive loss.
 
 `Δ` is the six-neighbour Laplacian between territories; `τ ≥ 4`, `0 ≤ D ≤ 1/6`, `κ > 0` and the target `ρ` are learned within these bounds, and the gain starts at 1. Ablations fix `D = 0` (no diffusion) or `τ = 1` (the astrocyte follows activity at once). The **damped** variant adds `−κ_f (ℓ − s₀)` to the exponent, with `ℓ` the current log energy and `κ_f ∈ (0, 1)`; since `ℓ − s₀ = τ ṡ₀`, this is derivative action on the slow loop. It adds one parameter.
 
-**Why the slow loop rings.** Linearize the lattice as a plant whose log energy grows at a rate that rises with the log gain, `ℓ̇ = a + b log g`. The astrocyte is a lagged proportional controller, so the loop is second order with natural period `2π√(τ/(bκ))` and damping ratio `1/(2√(bκτ))`: the slower the astrocyte, the less damped. The derivative term raises the damping ratio to `(bκ_f + 1/τ)/(2√(bκ/τ))` without moving the equilibrium. This sketch motivated the damping study; it is not a model of the trained network.
+**Why the slow loop rings.** Linearize the lattice as a plant whose log energy grows at a rate that rises with the log gain, `ℓ̇ = a + b log g`. The astrocyte is a lagged proportional controller, so the loop is second order with natural period `2π√(τ/(bκ))` and damping ratio `1/(2√(bκτ))`: the slower the astrocyte, the less damped. The derivative term raises the damping ratio to `(bκ_f + 1/τ)/(2√(bκ/τ))` without moving the equilibrium. This sketch motivated the damping study; it is not a model of the trained network. It differs from the rate networks of Harnack et al. (2015), where homeostasis that is too fast causes the oscillation; in our lattice the slow regulator oscillated and the fast one (`τ = 1`) failed differently, with activity growing instead (Figure 1a).
 
 ## 4 Task and protocol
 
@@ -151,18 +151,34 @@ Code, decision rules, seed ledgers and per-run records are in the project reposi
 - Ba, J. L., Kiros, J. R., & Hinton, G. E. (2016). Layer normalization. arXiv:1607.06450.
 - Ballas, N., Yao, L., Pal, C., & Courville, A. (2016). Delving deeper into convolutional networks for learning video representations. *ICLR*.
 - Bansal, A., Schwarzschild, A., Borgnia, E., Emam, Z., Huang, F., Goldblum, M., & Goldstein, T. (2022). End-to-end algorithm synthesis with recurrent networks: Logical extrapolation without overthinking. *NeurIPS*. arXiv:2202.05826.
+- Bushong, E. A., Martone, M. E., Jones, Y. Z., & Ellisman, M. H. (2002). Protoplasmic astrocytes in CA1 stratum radiatum occupy separate anatomical domains. *Journal of Neuroscience*, 22(1), 183–192.
+- Butkus, E., Garzón Gupta, K., & Kriegeskorte, N. (2026). Growing a neural network in breadth, depth, and time. arXiv:2605.25174.
 - Carandini, M., & Heeger, D. J. (2012). Normalization as a canonical neural computation. *Nature Reviews Neuroscience*, 13, 51–62.
+- Dong, Z., & He, W. (2026). Astrocyte-gated multi-timescale plasticity for online continual learning in deep spiking neural networks. *Frontiers in Neuroscience*, 19, 1768235.
 - Halassa, M. M., & Haydon, P. G. (2010). Integrated brain circuits: astrocytic networks modulate neuronal activity and behavior. *Annual Review of Physiology*, 72, 335–355.
 - Harnack, D., Pelko, M., Chaillet, A., Chitour, Y., & van Rossum, M. C. W. (2015). Stability of neuronal networks with homeostatic regulation. *PLoS Computational Biology*, 11(7), e1004357.
+- Iskar, B., & Barros, M. T. (2025). Multiscale astrocyte network calcium dynamics for biologically plausible intelligence in anomaly detection. arXiv:2511.03993.
 - Kalchbrenner, N., Danihelka, I., & Graves, A. (2016). Grid long short-term memory. *ICLR*.
-- Kozachkov, L., Kastanenka, K. V., & Krotov, D. (2023). Building transformers from neurons and astrocytes. *PNAS*, 120(34), e2219150120.
-- Linsley, D., Kim, J., Veerabadran, V., Windolf, C., & Serre, T. (2018). Learning long-range spatial dependencies with horizontal gated recurrent units. *NeurIPS*.
+- Knutson, B., Rabeendran, A. C., Ivanitskiy, M., Pettyjohn, J., Diniz-Behn, C., Wu Fung, S., & McKenzie, D. (2024). On logical extrapolation for mazes with recurrent and implicit networks. arXiv:2410.03020.
+- Kozachkov, L., Kastanenka, K. V., & Krotov, D. (2023a). Building transformers from neurons and astrocytes. *PNAS*, 120(34), e2219150120.
+- Kozachkov, L., Slotine, J.-J., & Krotov, D. (2023b). Neuron-astrocyte associative memory. arXiv:2311.08135.
+- Linsley, D., Kim, J., Veerabadran, V., & Serre, T. (2018). Learning long-range spatial dependencies with horizontal gated recurrent units. *NeurIPS*. arXiv:1805.08315.
 - Loshchilov, I., & Hutter, F. (2019). Decoupled weight decay regularization. *ICLR*.
+- Mia, M. Z. A., Bal, M., & Sengupta, A. (2026). RMAAT: Astrocyte-inspired memory compression and replay for efficient long-context Transformers. arXiv:2601.00426.
 - Schwarzschild, A., Borgnia, E., Gupta, A., Huang, F., Vishkin, U., Goldblum, M., & Goldstein, T. (2021). Can you learn an algorithm? Generalizing from easy to hard problems with recurrent networks. *NeurIPS*. arXiv:2106.04537.
+- Tran Bao, H., Nguyen, C. D., Nguyen, D. A., & Hoang, T.-T. (2025). Learning to stop overthinking at test time. arXiv:2502.10954. [Author names as listed on arXiv: Hieu Tran Bao, Nguyen Cong Dat, Nguyen Duc Anh, Hoang Thanh-Tung; check the order of family and given names.]
 - Turrigiano, G. G. (2008). The self-tuning neuron: synaptic scaling of excitatory synapses. *Cell*, 135(3), 422–435.
+- Yang, X.-W., Han, Z., Zhang, X.-H., Wei, W.-D., Shao, J.-J., Guo, L.-Z., & Li, Y.-F. (2026). Stabilizing recurrent dynamics for test-time scalable latent reasoning in looped language models. *ICML*. arXiv:2605.26733.
 
 ## Appendix A: revision notes (remove before submission)
 
-- Every reference above must be checked against its source before submission; Halassa & Haydon (2010), Harnack et al. (2015) and Kozachkov et al. (2023) are cited from memory of the papers, not re-read for this draft, and the claim attributed to Harnack et al. must be checked.
-- Add the astrocyte-in-ML and divisive-normalization works from the literature review (including arXiv 2511.03993 and Butkus et al.) after re-reading them.
-- Choose the venue, then port to its LaTeX template.
+- References checked on 2026-11-20: every arXiv entry against the arXiv API (titles, authors, dates), every journal
+  entry against Crossref (title, authors, volume, pages), and every statement about a cited work against its abstract
+  (Europe PMC or arXiv). Linsley et al. (2018) had a wrong co-author in draft 1; the claim about Halassa & Haydon
+  (2010) was replaced by one their abstract supports, with Bushong et al. (2002) for astrocyte domains.
+- Statements about the added works rest on their abstracts, not full texts. Bansal et al. (2022) was read in full.
+- Check the order of the Vietnamese author names of Tran Bao et al. (2025) on the paper itself.
+- Venue (checked 2026-11-20): TMLR accepts on rolling basis and judges whether claims are supported by evidence
+  and of interest, not novelty — the best fit for a careful negative result. ICLR 2027 workshops (26–30 April
+  2027; workshop decisions by 26 February 2027) are not listed yet; check for a negative-results or NeuroAI
+  workshop when the list appears. An arXiv preprint can go first; port to the chosen LaTeX template.
