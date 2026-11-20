@@ -33,6 +33,7 @@ from .variants import ALL_VARIANTS
 RESERVED_TRAIN_FLAGS = {"--approved-amd-mi300x", "--approved-colab-t4", "--variant", "--seed", "--steps",
                         "--max-seconds", "--output"}
 MAX_RUNS = 32
+PROGRESS_SECONDS = 60
 SOURCE_GLOB = "*.py"
 
 
@@ -144,7 +145,16 @@ def fit(root: Path, index: int, work: Path) -> Path:
         with (fit_dir / f"{name}.log").open("w", encoding="utf-8") as log:
             log.write("$ " + shlex.join(command) + "\n")
             log.flush()
-            code = subprocess.run(command, cwd=fit_dir, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
+            proc = subprocess.Popen(command, cwd=fit_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
+            while proc.poll() is None:  # progress for whoever watches the cell: the last training record
+                time.sleep(PROGRESS_SECONDS)
+                metrics = fit_dir / run_rel / "metrics.jsonl"
+                if name == "train" and metrics.exists():
+                    lines = metrics.read_text(encoding="utf-8").splitlines()
+                    last = json.loads(lines[-1]) if lines else {}
+                    print(f"  {name} {round(time.monotonic() - begin)} s: step {last.get('step')} "
+                          f"{last.get('kind')} loss {last.get('loss')}", flush=True)
+            code = proc.returncode
         record[name] = {"command": command, "exitCode": code, "seconds": round(time.monotonic() - begin, 1)}
         print(f"{name}: exit {code} after {record[name]['seconds']} s", flush=True)
         if code != 0:

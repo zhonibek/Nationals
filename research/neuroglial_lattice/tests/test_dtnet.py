@@ -151,6 +151,35 @@ class ColabPlanTests(unittest.TestCase):
             (root / "nglattice" / "dtnet.py").write_text("tampered")
             self.assertEqual(colab.verify(root), 1)
 
+    @unittest.skipIf(torch is None or torch.cuda.is_available(), "needs PyTorch on a host without a GPU")
+    def test_a_failed_fit_is_still_archived_with_its_log(self):
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            campaign = tmp / "campaign.json"
+            campaign.write_text(json.dumps(colab.plan(study="dt", variants=["dt-recall-w20"], seeds_per_variant=1,
+                                                      base_seed=9_400_000, steps=10, max_seconds=600, consumed=[])))
+            packet = tmp / "packet.zip"
+            colab.pack(campaign, packet, None)
+            root = tmp / "unpacked"
+            with zipfile.ZipFile(packet) as bundle:
+                bundle.extractall(root)
+            # The parent's device check is bypassed; the training subprocess still refuses, as it must on this host.
+            with mock.patch("nglattice.train.require_t4", return_value="test"), \
+                    mock.patch.object(colab, "PROGRESS_SECONDS", 0.2), mock.patch.object(colab, "gpu_identity", dict):
+                archive = colab.fit(root, 0, tmp / "work")
+                with self.assertRaises(FileExistsError):
+                    colab.fit(root, 0, tmp / "work")  # never twice into the same place
+            with zipfile.ZipFile(archive) as bundle:
+                names = bundle.namelist()
+                record = json.loads(bundle.read("dt-run-00/fit.json"))
+                log = bundle.read("dt-run-00/train.log").decode()
+            self.assertIn("dt-run-00/train.log", names)
+            self.assertNotEqual(record["train"]["exitCode"], 0)
+            self.assertNotIn("heldout", record, "nothing is evaluated after a failed training")
+            self.assertIn("refusing", log)
+
 
 if __name__ == "__main__":
     unittest.main()
