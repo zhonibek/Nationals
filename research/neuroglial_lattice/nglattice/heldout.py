@@ -45,6 +45,14 @@ HELDOUT_SETS = {
               ("same-long", 8_500_012, 7, 49, 96, 1024, (1, 2, 4)),
               ("larger", 8_500_013, 13, 2, 192, 512, (1, 2, 4, 8))),
 }
+# Fresh sets for the astrocyte tuning study's confirmation (predeclared 2026-11-23): no model was evaluated on them before.
+TUNING_SETS = {
+    (5, 24): (("same-in", 8_500_021, 5, 2, 24, 1024, (1, 2, 4)),
+              ("same-long", 8_500_022, 5, 25, 48, 1024, (1, 2, 4)),
+              ("larger", 8_500_023, 9, 2, 96, 512, (1, 2, 4, 8))),
+}
+FAMILIES = {"heldout-2026-11-17": HELDOUT_SETS, "tuning-2026-11-23": TUNING_SETS}
+DEFAULT_FAMILY = "heldout-2026-11-17"
 STUDIES = ("pilot", "h1-7x7", "damping", "progressive")  # archive names written by run_pilot.sh / run_study.sh
 PRIMARY_STUDIES = ("pilot", "damping")  # 5x5 mazes, T = 32, 10,000 steps, trained without the progressive loss
 REFERENCE, CANDIDATE = "leaky-layernorm", "leaky-astro"
@@ -67,16 +75,17 @@ def label(factor: int) -> str:
 
 
 def all_seeds() -> list:
-    return [entry[1] for sets in HELDOUT_SETS.values() for entry in sets]
+    return [entry[1] for family in FAMILIES.values() for sets in family.values() for entry in sets]
 
 
-def build_sets(train_cells: int, train_max_len: int, count_override: int | None = None) -> dict:
+def build_sets(train_cells: int, train_max_len: int, count_override: int | None = None,
+               family: str = DEFAULT_FAMILY) -> dict:
     """{name: (x, y, factors)} as numpy arrays; deterministic in the seed."""
     key = (int(train_cells), int(train_max_len))
-    if key not in HELDOUT_SETS:
-        raise ValueError(f"no held-out sets for training mazes {key}")
+    if key not in FAMILIES[family]:
+        raise ValueError(f"no held-out sets for training mazes {key} in {family}")
     sets = {}
-    for name, seed, cells, low, high, count, factors in HELDOUT_SETS[key]:
+    for name, seed, cells, low, high, count, factors in FAMILIES[family][key]:
         x, y, _ = tasks.make_batch(np.random.default_rng(seed), count_override or count, cells, low, high)
         sets[name] = (x, y, factors)
     return sets
@@ -89,11 +98,11 @@ def fingerprint(x: np.ndarray, y: np.ndarray) -> str:
     return digest.hexdigest()
 
 
-def describe_sets() -> dict:
+def describe_sets(family: str = DEFAULT_FAMILY) -> dict:
     """Every held-out set's definition and SHA-256 of its arrays."""
     out = {}
-    for (cells, max_len), entries in HELDOUT_SETS.items():
-        sets = build_sets(cells, max_len)
+    for (cells, max_len), entries in FAMILIES[family].items():
+        sets = build_sets(cells, max_len, family=family)
         out[f"{cells}x{cells}/L{max_len}"] = {
             name: {"seed": seed, "cells": c, "minLen": low, "maxLen": high, "count": count,
                    "horizons": [label(f) for f in factors], "sha256": fingerprint(*sets[name][:2])}
@@ -192,7 +201,7 @@ def require_t4() -> str:
     return name
 
 
-def run(models_root: Path, output: Path, chunk: int) -> dict:
+def run(models_root: Path, output: Path, chunk: int, family: str = DEFAULT_FAMILY) -> dict:
     import torch
 
     gpu = require_t4()
@@ -215,7 +224,7 @@ def run(models_root: Path, output: Path, chunk: int) -> dict:
             args = record["args"]
             key = (int(args["maze_cells"]), int(args["train_max_len"]))
             if key not in sets_cache:
-                sets_cache[key] = build_sets(*key)
+                sets_cache[key] = build_sets(*key, family=family)
             result = evaluate_sets(model, sets_cache[key], int(args["ticks"]), chunk, device)
             entry.update(variant=record["variant"], seed=record["seed"], status="evaluated", modelSha256=digest,
                          ticks=int(args["ticks"]), trainCells=key[0], trainMaxLen=key[1],
@@ -235,8 +244,9 @@ def run(models_root: Path, output: Path, chunk: int) -> dict:
         print(f"[{index}/{len(runs)}] {study}/{name} {entry.get('variant', '')} {entry['status']} "
               f"{entry['seconds']}s {brief}", flush=True)
     manifest = {"started": started.isoformat(), "finished": datetime.now(timezone.utc).isoformat(),
-                "seconds": round(time.monotonic() - clock, 2), "runtime": runtime, "rule": DECISION_RULE,
-                "sets": describe_sets(), "runs": statuses, "argv": sys.argv}
+                "seconds": round(time.monotonic() - clock, 2), "runtime": runtime,
+                "rule": DECISION_RULE if family == DEFAULT_FAMILY else None,
+                "family": family, "sets": describe_sets(family), "runs": statuses, "argv": sys.argv}
     (output / "heldout.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 
@@ -378,6 +388,7 @@ def main(argv=None) -> int:
     p.add_argument("--models", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--chunk", type=int, default=128)
+    p.add_argument("--sets", choices=sorted(FAMILIES), default=DEFAULT_FAMILY, help="which family of held-out sets")
     sub.add_parser("summarize").add_argument("output", type=Path)
     sub.add_parser("fingerprints")
     sub.add_parser("verify").add_argument("root", type=Path)
@@ -389,7 +400,7 @@ def main(argv=None) -> int:
     if args.command == "run":
         if not args.approved_colab_t4:
             parser.error("--approved-colab-t4 is required: the held-out evaluation runs only on the approved T4")
-        run(args.models, args.output, args.chunk)
+        run(args.models, args.output, args.chunk, args.sets)
         summary = summarize(args.output)
         print(json.dumps(summary["decision"], indent=2))
     elif args.command == "summarize":

@@ -50,7 +50,7 @@ def sha256_file(path: Path) -> str:
 
 
 def plan(*, study: str, variants, seeds_per_variant: int, base_seed: int, steps: int, max_seconds: int,
-         train_args=(), seed_major: bool = False, consumed=None) -> dict:
+         train_args=(), seed_major: bool = False, consumed=None, heldout_sets: str = "heldout-2026-11-17") -> dict:
     variants = list(variants)
     unknown = [name for name in variants if name not in ALL_VARIANTS]
     if unknown or len(set(variants)) != len(variants) or not variants:
@@ -62,6 +62,10 @@ def plan(*, study: str, variants, seeds_per_variant: int, base_seed: int, steps:
         raise ValueError("steps must be 1..1000000 and max-seconds 60..21600 (one Colab fit stays bounded)")
     if RESERVED_TRAIN_FLAGS & {arg.split("=")[0] for arg in train_args}:
         raise ValueError(f"extra training arguments may not set {sorted(RESERVED_TRAIN_FLAGS)}")
+    from .heldout import FAMILIES  # numpy only
+
+    if heldout_sets not in FAMILIES:
+        raise ValueError(f"unknown held-out set family {heldout_sets!r}; known: {sorted(FAMILIES)}")
     first, last = base_seed, base_seed + runs_total - 1
     check_seed_range(first, last, consumed)
     order = ([v for _ in range(seeds_per_variant) for v in variants] if seed_major
@@ -75,7 +79,7 @@ def plan(*, study: str, variants, seeds_per_variant: int, base_seed: int, steps:
     return {"study": study, "device": "approved Colab NVIDIA T4", "created": datetime.now(timezone.utc).isoformat(),
             "variants": variants, "seedsPerVariant": seeds_per_variant, "seedRange": {"first": first, "last": last},
             "steps": steps, "maxSecondsPerRun": max_seconds, "trainArgs": list(train_args), "seedMajor": seed_major,
-            "runs": runs}
+            "heldoutSets": heldout_sets, "runs": runs}
 
 
 def pack(campaign_path: Path, output: Path, commit: str | None) -> dict:
@@ -139,7 +143,8 @@ def fit(root: Path, index: int, work: Path) -> Path:
     steps = (("train", [sys.executable, "-m", "nglattice.train", "--approved-colab-t4", *entry["trainArgs"],
                         "--output", str(run_rel)]),
              ("heldout", [sys.executable, "-m", "nglattice.heldout", "run", "--approved-colab-t4",
-                          "--models", "models", "--output", "heldout"]))
+                          "--models", "models", "--output", "heldout",
+                          "--sets", campaign.get("heldoutSets", "heldout-2026-11-17")]))
     for name, command in steps:
         begin = time.monotonic()
         with (fit_dir / f"{name}.log").open("w", encoding="utf-8") as log:
@@ -244,6 +249,7 @@ def main(argv=None) -> int:
     p.add_argument("--max-seconds", type=int, default=3 * 3600)
     p.add_argument("--train-args", default="")
     p.add_argument("--seed-major", action="store_true")
+    p.add_argument("--heldout-sets", default="heldout-2026-11-17", help="held-out set family each fit is evaluated on")
     p.add_argument("--output", type=Path, required=True)
     p = sub.add_parser("pack")
     p.add_argument("--campaign", type=Path, required=True)
@@ -261,7 +267,8 @@ def main(argv=None) -> int:
         try:
             result = plan(study=args.study, variants=args.variants, seeds_per_variant=args.seeds_per_variant,
                           base_seed=args.base_seed, steps=args.steps, max_seconds=args.max_seconds,
-                          train_args=shlex.split(args.train_args), seed_major=args.seed_major)
+                          train_args=shlex.split(args.train_args), seed_major=args.seed_major,
+                          heldout_sets=args.heldout_sets)
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2

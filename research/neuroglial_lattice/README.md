@@ -666,6 +666,89 @@ Reading, as fixed in advance:
 
 None of this changes the confirmatory verdict.
 
+## Astrocyte tuning study (predeclared 2026-11-23, before any of its runs)
+
+**Why.** Every earlier study used one astrocyte configuration, chosen by hand
+and never tuned. A reviewer can fairly say that a tuned astrocyte might close
+the gap to LayerNorm. This study tunes the two fixed design choices on the
+development sets, then tests the chosen configuration against LayerNorm on
+fresh seeds and fresh mazes. Only the astrocyte is tuned: if it still loses, the
+claim is stronger, and if it does not, the paper must say so.
+
+**Candidates** (`TUNING_VARIANTS` in `nglattice/variants.py`). The lower bound
+on the time constant is τ_min ∈ {2, 4, 8}. The territory is 1×2×2 or 2×4×4
+cells (depth × height × width). Everything else is unchanged: four learned
+channels, diffusion, and τ, κ, ρ learned above their bounds. `t4-244` is the
+published configuration under its tuning name. Both territories divide every
+lattice used (depth 6, 12×12 training and 20×20 larger mazes).
+
+**Training.** Every run is trained like the naive arms of the pilot: 5×5
+mazes, paths up to 24, T = 32, 10,000 steps of 64 mazes, AdamW 1e-3, clip 1.0,
+no progressive loss (the `lattice` recipe). Runs go one at a time on the
+approved Colab T4 through `nglattice/colab.py`. Drive is mounted in the
+runtime, and every fit's archive is copied there by the runtime and checked by
+hash before the next fit starts.
+
+**Stage A: selection, development sets only.**
+
+- 6 candidates × 3 seeds, seeds 9,500,000–9,500,017, seed-major.
+- Rule (`SELECTION_RULE` in `nglattice/tuning.py`): the candidate with the
+  highest mean development extrapolation (in@4T, long@2T, long@4T) over its
+  preserved seeds is selected; a candidate needs at least 2 preserved seeds.
+- Ties (equal to 3 decimals) go to `t4-244`, then to the higher median, then to
+  alphabetical order.
+- Stage A fits are also evaluated on the 2026-11-17 held-out family (already
+  used, so this costs nothing). No stage A model is ever evaluated on the fresh
+  family.
+
+**Stage B: confirmation.**
+
+- The selected candidate and `leaky-layernorm`, 15 fresh seeds each, seeds
+  9,510,000–9,510,029, alternating.
+- Both arms are trained on the T4.
+- Evaluation uses the fresh held-out family `tuning-2026-11-23` in
+  `nglattice/heldout.py`, generated from reserved seeds 8,500,021–8,500,023,
+  with the same sizes as the 2026-11-17 sets.
+- SHA-256 of the arrays: same-in `37f70c85737c…`, same-long `9191d8abc024…`,
+  larger 9×9 `b4c75d8b6513…`.
+
+Rule (`DECISION_RULE` in `nglattice/tuning.py`): gap = mean held-out
+extrapolation of LayerNorm minus that of the selected candidate, with pooled
+standard error.
+
+- **gap-remains:** gap > 2 pooled s.e.
+- **tuned-better:** gap < −2 pooled s.e.
+- **not-resolved:** anything else.
+- **incomplete:** either arm has fewer than 13 preserved, evaluated seeds.
+
+Reported whatever the verdict, because outcomes are bimodal: the number of seeds
+at or above 0.9 in each arm, with a two-sided Fisher exact test.
+
+**Smoke and losses.**
+
+- A timing smoke of two 300-step runs (LayerNorm and `t4-244`, seeds
+  9,590,000–9,590,001) comes first. If a 10,000-step lattice run takes more
+  than 30 minutes on the T4, stage A uses 2 seeds per candidate (9,500,000–
+  9,500,011) instead of 3. Nothing else depends on the timing.
+- A fit lost with its runtime gets an exposure-loss marker, and its seed is
+  never reused. It is replaced once by the next unused seed from 9,500,100–
+  9,500,199 (stage A) or 9,510,100–9,510,199 (stage B). A replacement that is
+  also lost is not replaced.
+
+**How each outcome will be read, fixed now:**
+
+- **gap-remains:** the paper's claim holds for the best astrocyte in this grid,
+  and the limitation "never tuned" becomes "tuned over τ_min and territory".
+- **not-resolved:** the claim is narrowed to the untuned design; the paper
+  states that tuning may close the gap and gives these numbers.
+- **tuned-better:** the earlier gap was a tuning artefact, and the paper is
+  rewritten around that.
+- If `t4-244` itself is selected, stage B is a replication of the confirmatory
+  comparison on fresh seeds, fresh mazes and another GPU, and is reported as
+  that.
+- Stage A numbers are descriptive and are reported in full, whatever stage B
+  finds.
+
 From fit 7 on, the runtime itself also writes every archive to the Drive folder
 through Colab's Drive mount, which the user approved on 2026-11-23. A lost
 browser link therefore no longer loses a finished fit.

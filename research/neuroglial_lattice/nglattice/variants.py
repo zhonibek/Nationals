@@ -28,4 +28,15 @@ DT_VARIANTS: dict[str, dict] = {
     "dt-recall-w20": {"arch": "dt-recall", "width": 20},
 }
 
-ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS}
+# Astrocyte tuning study (predeclared 2026-11-23): the two fixed design choices of the slow astrocyte, the lower bound on
+# its time constant and its territory, on a 3 x 2 grid. t4-244 is the published configuration (leaky-astro) under a
+# tuning name. Territories divide every lattice used: depth 6 and padded mazes of 12 (5x5) and 20 (9x9) cells.
+TUNING_TAU_MIN = (2.0, 4.0, 8.0)
+TUNING_TERRITORIES = ((1, 2, 2), (2, 4, 4))
+TUNING_VARIANTS: dict[str, dict] = {
+    f"leaky-astro-t{int(tau)}-{''.join(map(str, territory))}": {
+        "cell": "leaky", "regulator": "astro", "astro_tau_min": tau, "territory": territory}
+    for tau in TUNING_TAU_MIN for territory in TUNING_TERRITORIES
+}
+
+ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS}
