@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Reference network: the Deep Thinking recall architecture of \citet{bansal2022endtoend} trained on our task with the same budget and progressive loss as the lattice arms of the add-on ($5\times5$ mazes, $T=32$, 10{,}000 steps, $\alpha=0.01$), with the optimizer of their code. Development and held-out sets as in Tables~\ref{tab:progressive} and \ref{tab:heldout}; mean $\pm$ s.e. over seeds; ``Diverged'' counts runs whose training or evaluation diverged.}
+\label{tab:reference}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Network} & \textbf{Weights} & \textbf{Seeds} & \textbf{in@T} & \textbf{Extrapolation} & \textbf{Seeds $\geq$ 0.9} & \textbf{Held-out extrapolation} & \textbf{Larger @4T} & \textbf{Larger @8T} & \textbf{Diverged} \\
+\midrule
+Lattice, LayerNorm & 27,905 & 5 & 1.000 $\pm$ 0.000 & 0.976 $\pm$ 0.015 & 5 & 0.973 $\pm$ 0.018 & 0.658 $\pm$ 0.084 & 0.654 $\pm$ 0.086 & 0 \\
+Lattice, astrocyte (slow) & 28,149 & 5 & 0.999 $\pm$ 0.000 & 0.788 $\pm$ 0.083 & 2 & 0.787 $\pm$ 0.083 & 0.411 $\pm$ 0.031 & 0.355 $\pm$ 0.020 & 0 \\
+Lattice, astrocyte + damping & 28,150 & 5 & 0.999 $\pm$ 0.000 & 0.618 $\pm$ 0.190 & 2 & 0.619 $\pm$ 0.186 & 0.358 $\pm$ 0.143 & 0.360 $\pm$ 0.148 & 0 \\
+Deep Thinking recall, width 128 & 783,432 & 4 & 0.953 $\pm$ 0.042 & 0.805 $\pm$ 0.026 & 0 & 0.802 $\pm$ 0.020 & 0.244 $\pm$ 0.072 & 0.236 $\pm$ 0.071 & 1 \\
+Deep Thinking recall, width 20 & 27,216 & 5 & 0.133 $\pm$ 0.009 & 0.013 $\pm$ 0.012 & 0 & 0.012 $\pm$ 0.012 & 0.000 $\pm$ 0.000 & 0.000 $\pm$ 0.000 & 4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

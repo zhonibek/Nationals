@@ -193,6 +193,26 @@ def table_reference(runs, entries, reference) -> str:
     return "\n".join(rows)
 
 
+def reference_numbers(runs, entries, reference) -> dict:
+    """Numbers quoted in the text about the reference network and the lattice arms it is set beside."""
+    held = {(e["study"], e["run"]): e for e in entries}
+    out = {}
+    for key, variant in (("wide", "dt-recall-w128"), ("narrow", "dt-recall-w20")):
+        pairs = [(r, e) for r, e in reference if r["variant"] == variant]
+        out[f"ref_{key}_n"] = str(len(pairs))
+        out[f"ref_{key}_weights"] = f"{pairs[0][0]['parameters']:,}"
+        out[f"ref_{key}_int"] = fmt(r["final"]["splits"]["in"]["exact"]["T"] for r, _ in pairs)
+        out[f"ref_{key}_extrap"] = fmt(dev_extrapolation(r) for r, _ in pairs)
+        out[f"ref_{key}_heldout"] = fmt(heldout_extrapolation(e) for _, e in pairs)
+        out[f"ref_{key}_larger_eight"] = fmt(e["result"]["sets"]["larger"]["exact"]["8T"] for _, e in pairs)
+    for key, variant in (("ln", "leaky-layernorm"), ("astro", "leaky-astro")):
+        group = pick(runs, "progressive", variant)
+        out[f"prog_{key}_extrap"] = fmt(dev_extrapolation(r) for r in group)
+        out[f"prog_{key}_larger_eight"] = fmt(held[(r["_study"], r["_run"])]["result"]["sets"]["larger"]["exact"]["8T"]
+                                              for r in group)
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------- figures
 
 def style(ax):
@@ -552,7 +572,9 @@ def main(argv=None) -> int:
                   table_damping=table_arms(runs, "damping"), table_progressive=table_arms(runs, "progressive"),
                   table_heldout=table_heldout(entries))
     if args.reference:
-        values["table_reference"] = table_reference(runs, entries, load_reference(args.reference))
+        reference = load_reference(args.reference)
+        values["table_reference"] = table_reference(runs, entries, reference)
+        values.update(reference_numbers(runs, entries, reference))
     write_latex(values)
     out = HERE / "build"
     out.mkdir(exist_ok=True)

@@ -43,7 +43,9 @@ slow loop's oscillation with a derivative term without improving extrapolation. 
 of all \numModels{} trained models on fresh mazes confirmed the comparison fixed in advance: LayerNorm
 \numHeldoutLn{} against slow astrocytes \numHeldoutAstro{} (difference \numHeldoutGap{}, \numHeldoutRatio{} pooled
 standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numBootHi{}). After training on
-$5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. We report the negative result,
+$5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. As a reference, the Deep Thinking recall
+network trained on our task with the same budget extrapolated to \numRefWideExtrap{}, below the lattice with
+LayerNorm. We report the negative result,
 the bimodal outcomes across seeds that make means a poor summary at these sample sizes, and the procedure that kept
 the comparisons honest.
 \end{abstract}
@@ -83,7 +85,8 @@ version-controlled log before its runs:
   \item \textbf{Held-out evaluation.} All trained models on fresh mazes from a reserved seed range, including larger
         mazes: the LayerNorm advantage was confirmed.
 \end{enumerate}
-A descriptive add-on trained the three main arms with the progressive loss.
+A descriptive add-on trained the three main arms with the progressive loss. A second descriptive study trained the
+published Deep Thinking recall network on our task with the same budget, as a reference for the absolute numbers.
 
 \paragraph{Contributions.} (i) A 3D lattice with glia-like territorial homeostasis living in the same grid as the
 neurons it regulates. (ii) A negative result with predeclared rules, a replication, a mechanism test and a held-out
@@ -243,7 +246,7 @@ Training reads the answer at tick 32, close to a peak; longer horizons read othe
   \label{fig:energy}
 \end{figure}
 
-\subsection{Replication on $7\times7$ mazes: the instability disappears}
+\subsection{Replication on \texorpdfstring{$7\times7$}{7x7} mazes: the instability disappears}
 
 On $7\times7$ mazes with $T=64$ and 12{,}000 training steps (Table~\ref{tab:7x7}) the verdict was again negative:
 astrocytes minus LayerNorm was $-0.032$, $-0.096$ and $+0.007$ on the three extrapolation cells, none beyond one pooled
@@ -310,6 +313,36 @@ not below LayerNorm there; with 5 seeds that difference is not resolved.
   \label{fig:larger}
 \end{figure}
 
+\subsection{Reference: the Deep Thinking recall network on our task}
+\label{sec:reference}
+
+The lattice numbers above have no external anchor. To give them one, we trained the recall network of
+\citet{bansal2022endtoend} on our task. We used their maze architecture as it appears in their code: a projection, a
+recall convolution over the current state and the input, two residual blocks per iteration and a three-layer head. The
+training budget was that of the progressive-loss add-on: $5\times5$ mazes, $T=32$, 10{,}000 steps of 64 fresh mazes and
+$\alpha=0.01$. The network's only change is the output, one logit per cell trained with binary cross-entropy as for the
+lattice. The optimizer follows their code: Adam with weight decay $2\cdot10^{-4}$, the recurrent layers at the learning
+rate divided by the number of iterations, a warm-up and no gradient clipping. We did not use the lattice's optimizer
+because under it the network diverged within five steps in a pilot fit.
+
+The study was predeclared as descriptive, with two arms: their maze width of 128 (\numRefWideWeights{} weights) and
+width 20 (\numRefNarrowWeights{} weights, matched to the lattices). Five seeds per arm ran on a free NVIDIA T4 cloud
+runtime. Two of the width-128 fits were lost with their runtime. Of two replacement seeds declared in the log before they
+ran, one completed and one was lost the same way, leaving \numRefWideN{} preserved width-128
+fits.\footnote{One of the lost fits had printed a development-set extrapolation of 0.969 before its archive was lost.
+That number cannot be checked against a file and is not included.} At width 20 the state grew without bound beyond the
+training horizon in 4 of 5 runs.
+
+Table~\ref{tab:reference} shows the result. At width 128 the network extrapolates to \numRefWideExtrap{}, or
+\numRefWideHeldout{} on the held-out sets. That is below the lattice with LayerNorm under the same training
+(\numProgLnExtrap{}) and close to the slow astrocyte (\numProgAstroExtrap{}). On $9\times9$ mazes at $8T$ it reaches
+\numRefWideLargerEight{}, against \numProgLnLargerEight{} for the lattice with LayerNorm. At the lattices' parameter
+count it does not even fit the training distribution (in@T \numRefNarrowInt{}). Their models were trained on larger
+mazes with more examples, so this does not contradict the 97\% they report on large mazes. It does show that, at this
+budget, the lattice arms compared in this paper are not weak models.
+
+\input{generated/reference.tex}
+
 \section{Seeds split rather than spread}
 \label{sec:seeds}
 
@@ -339,8 +372,9 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
   \item \textbf{Training.} Training was short (10{,}000--12{,}000 steps). The LayerNorm, slow-astrocyte and damped arms
         fit the training distribution (in@T $\geq 0.98$ in every study), but a slower regulator might need longer
         training to extrapolate; some ablations did not fit it (ConvGRU and the $\tau=1$ astrocyte). The progressive-loss weight
-        was taken from \citet{bansal2022endtoend} rather than tuned, and we did not run their recall architecture on our
-        mazes, so our absolute numbers are not comparable with theirs.
+        was taken from \citet{bansal2022endtoend} rather than tuned. Their recall architecture, trained on our task with
+        our budget (Section~\ref{sec:reference}), extrapolates less well than the lattice with LayerNorm. With their
+        maze sizes and training length it is reported to do much better, so absolute numbers remain incomparable across papers.
   \item \textbf{Horizons.} Stability was evaluated up to $4T$ on the development sets and $8T$ on the larger mazes; longer
         runs were not tested.
   \item \textbf{Predeclaration.} The rules were committed to the authors' own repository; commit times are recorded by
@@ -360,8 +394,8 @@ unavailable or harmful, or a role for glia that normalization does not play, suc
 network learns.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
-committed, the seed ledgers, the per-run records of all \numModels{} models and the script that builds every table and
-figure in this paper from those records.
+committed, the seed ledgers, the per-run records of all \numModels{} lattice models and of the reference fits, and the
+script that builds every table and figure in this paper from those records.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}

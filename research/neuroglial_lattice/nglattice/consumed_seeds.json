@@ -50,6 +50,16 @@
       "first": 9490002,
       "last": 9490003,
       "note": "dt-recall-smoke2 runs/colab-dt-smoke2, Colab T4, 2026-11-20 22:04-22:14 UTC, 1,000 steps, --recipe dt: both completed (pipeline and timing check only)"
+    },
+    {
+      "first": 9400000,
+      "last": 9400009,
+      "note": "dt-recall runs/colab-dt, Colab T4, 2026-11-21/23, 10,000 steps, --progressive 0.01 --recipe dt; fits 4 and 6 lost with their runtime (markers in runs/colab-dt), 8 preserved; descriptive"
+    },
+    {
+      "first": 9400010,
+      "last": 9400011,
+      "note": "dt-recall-replace runs/colab-dt-replace, Colab T4, 2026-11-23, replacement w128 fits declared before they ran; 9,400,010 preserved, 9,400,011 lost with its runtime (marker in runs/colab-dt-replace)"
     }
   ]
 }

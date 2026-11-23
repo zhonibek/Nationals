@@ -623,6 +623,49 @@ The decision follows from the losses and the planned count, not from any
 result. Both lost seeds stay consumed. If another fit is lost, there is no
 further replacement, and the arm is reported with the preserved seeds.
 
+**Result (2026-11-21 – 2026-11-23), descriptive.** Of the 12 fits, 9 were
+preserved and 3 were lost: fit 4, fit 6, and replacement fit 1 (seed
+9,400,011).
+
+The replacement fit's machine was reclaimed during training, after step 5,200,
+most likely at the end of the free GPU allowance. No file reached Drive; the
+marker is `runs/colab-dt-replace/fit-01-lost.txt`.
+
+Every preserved archive has the hash printed on the runtime, matching files
+inside, and a copy in the Drive folder. Fits 7–9 and replacement 0 were written
+there by the runtime itself, with a matching hash. The records are gathered in
+`runs/dt-reference/`, and `summary.json` there comes from
+`python -m nglattice.colab summarize runs/dt-reference`.
+
+Mean ± standard error over the preserved seeds, with the progressive-loss
+lattice arms of Experiment 4 for comparison (same task, budget and α):
+
+| Network | Weights | Seeds | in@T | Extrapolation | Held-out extrapolation | Larger @8T | Diverged |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lattice, LayerNorm | 27,905 | 5 | 1.000 ± 0.000 | 0.976 ± 0.015 | 0.973 ± 0.018 | 0.654 ± 0.086 | 0 |
+| Lattice, slow astrocyte | 28,149 | 5 | 0.999 ± 0.000 | 0.788 ± 0.083 | 0.787 ± 0.083 | 0.355 ± 0.020 | 0 |
+| `dt-recall-w128` | 783,432 | 4 | 0.953 ± 0.042 | 0.805 ± 0.026 | 0.802 ± 0.020 | 0.236 ± 0.071 | 1 |
+| `dt-recall-w20` | 27,216 | 5 | 0.133 ± 0.009 | 0.013 ± 0.012 | 0.012 ± 0.012 | 0.000 ± 0.000 | 4 |
+
+- **Per-seed extrapolation, `w128`:** 0.757, 0.879, 0.794 and 0.791 (seeds
+  9,400,000, 002, 008, 010). Lost fit 6 had printed 0.969, which is not
+  included.
+- **`w20`:** never fit the training distribution (in@T 0.11–0.16). In 4 of 5
+  seeds its state grew without bound beyond the training horizon (energy range
+  8–14 decades).
+
+Reading, as fixed in advance:
+
+- `w128` is far below 1.0, so our budget and setting are harder than theirs,
+  and absolute numbers stay incomparable across papers.
+- Also descriptive: at this budget the published network extrapolates below the
+  lattice with LayerNorm, about level with the slow astrocyte, and transfers
+  worse to 9×9 mazes than either.
+- `w20` shows that at the lattices' parameter count the published design does
+  not learn the task in 10,000 steps.
+
+None of this changes the confirmatory verdict.
+
 From fit 7 on, the runtime itself also writes every archive to the Drive folder
 through Colab's Drive mount, which the user approved on 2026-11-23. A lost
 browser link therefore no longer loses a finished fit.
