@@ -610,6 +610,23 @@ printed numbers (extrapolation 0.969) are kept in `runs/colab-dt/fit-06-lost.txt
 with screenshots and are reported separately, not pooled; the seed stays
 consumed.
 
+**Amendment (2026-11-23, before any run it adds).** Two of the five `w128` fits
+were lost (seeds 9,400,004 and 9,400,006). Two replacement fits restore five
+preserved seeds for that arm:
+
+- `dt-recall-w128` with new seeds 9,400,010 and 9,400,011;
+- study `dt-recall-replace`, `runs/colab-dt-replace/campaign.json`;
+- the same code and arguments as the main campaign;
+- run after fits 7–9.
+
+The decision follows from the losses and the planned count, not from any
+result. Both lost seeds stay consumed. If another fit is lost, there is no
+further replacement, and the arm is reported with the preserved seeds.
+
+From fit 7 on, the runtime itself also writes every archive to the Drive folder
+through Colab's Drive mount, which the user approved on 2026-11-23. A lost
+browser link therefore no longer loses a finished fit.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
