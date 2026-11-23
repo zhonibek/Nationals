@@ -576,6 +576,10 @@ def main(argv=None) -> int:
         values["table_reference"] = table_reference(runs, entries, reference)
         values.update(reference_numbers(runs, entries, reference))
     write_latex(values)
+    if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
+        print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))
+        print("tables, numbers and figures written; no draft.md, so no HTML or PDF draft")
+        return 0
     out = HERE / "build"
     out.mkdir(exist_ok=True)
     text = render(HERE / "draft.md", values)

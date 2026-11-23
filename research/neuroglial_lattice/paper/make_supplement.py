@@ -1,7 +1,9 @@
 """Build the anonymous supplementary ZIP for the TMLR submission.
 
     python paper/make_supplement.py --packet runs/colab-heldout/heldout-packet.zip \
-        --heldout runs/colab-heldout/results/heldout-results-5x5.zip runs/colab-heldout/results/heldout-results-7x7.zip
+        --heldout runs/colab-heldout/results/heldout-results-5x5.zip runs/colab-heldout/results/heldout-results-7x7.zip \
+        --reference runs/dt-reference --lost runs/colab-dt/fit-04-lost.txt runs/colab-dt/fit-06-lost.txt \
+        runs/colab-dt-replace/fit-01-lost.txt
 
 Collects the code, tests, decision-rule log (commit dates and subjects, no author names), the per-run records and
 checkpoints of all 105 models and the held-out records; replaces strings that identify the author or their
@@ -25,12 +27,13 @@ REPLACE = [
     (re.compile(r"\(<https://claude\.ai/artifact/[^>]+>\)"), "(not included)"),
     (re.compile(r"the private RoboProof"), "the private"),
     (re.compile(r"runs/droplet-2026-11-13"), "runs/archive"),
+    (re.compile(r"RoboProof/"), ""),
 ]
 TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex"}
 
 README = """# Supplementary material (anonymous)
 
-Code and records for "Slow Astrocyte-like Homeostasis Does Not Replace Normalization in a 3D Recurrent Lattice".
+Code and records for "Slow Astrocyte-like Gain Control Does Not Replace LayerNorm in a 3D Recurrent Lattice".
 
 - `code/nglattice/`: model, tasks, trainer, campaign planner, decision rules (`campaign.py` for the pilot and the
   7x7 replication, `damping.py` for the damping study, `heldout.py` for the held-out evaluation), reports.
@@ -38,13 +41,18 @@ Code and records for "Slow Astrocyte-like Homeostasis Does Not Replace Normaliza
 - `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU.
 - `code/paper/build.py`: builds every table, number and figure of the paper from `records/`
   (`cd code && python paper/build.py --packet ../records --heldout ../records/heldout-5x5 ../records/heldout-7x7
-  --no-pdf`; needs numpy, matplotlib and markdown); `code/paper/data/` holds its per-model output.
+  --reference ../records/reference --no-pdf`; needs numpy, matplotlib and markdown); `code/paper/data/` holds its
+  per-model output.
 - `log/RESEARCH_LOG.md`: the project log in which every decision rule was written before its runs, with the results
   appended afterwards. `log/commits.txt`: the commits that touched the project (UTC time and subject; author names
   removed), so the order of rules and results can be checked.
 - `records/<study>/run-NN/`: `run.json` (configuration, runtime, final development evaluation, file hashes) and
   `model-final.pt` for each of the 105 trained models. Studies: `pilot`, `h1-7x7`, `damping`, `progressive`.
 - `records/heldout-5x5/`, `records/heldout-7x7/`: per-model held-out records, run metadata and console logs.
+- `records/reference/<fit>/`: the preserved fits of the Deep Thinking reference study (Section 6.5), one folder per
+  fit as written on the training GPU: `fit.json` (GPU identity, commands, exit codes, SHA-256 of every file),
+  training and held-out logs, the run record and checkpoint under `models/`, and the held-out record under `heldout/`.
+- `records/reference/lost/`: the markers of the three fits whose runtime was lost before their archive was kept.
 
 Anonymization: absolute paths in the run records and a few infrastructure names in the scripts and log were replaced;
 nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
@@ -68,6 +76,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--packet", type=Path, required=True)
     parser.add_argument("--heldout", type=Path, nargs="+", required=True)
+    parser.add_argument("--reference", type=Path, required=True, help="unpacked fit archives of the reference study")
+    parser.add_argument("--lost", type=Path, nargs="*", default=[], help="exposure-loss markers of lost fits")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
     members: dict[str, bytes] = {"README.md": README.encode()}
@@ -93,6 +103,12 @@ def main(argv=None) -> int:
                 m = re.match(r"^heldout-results-([57]x[57])/(.+)$", name)
                 if m and not name.endswith("/") and m.group(2) != "packet.json":
                     members[f"records/heldout-{m.group(1)}/{m.group(2)}"] = bundle.read(name)
+    for path in sorted(p for p in args.reference.rglob("*") if p.is_file()):
+        rel = path.relative_to(args.reference).as_posix()
+        if "/" in rel:  # files inside a fit folder; summary.json is rebuilt by `nglattice.colab summarize`
+            members[f"records/reference/{rel}"] = path.read_bytes()
+    for path in args.lost:
+        members[f"records/reference/lost/{path.parent.name}-{path.name}"] = path.read_bytes()
     leaks = []
     for name in list(members):
         if Path(name).suffix in TEXT:
