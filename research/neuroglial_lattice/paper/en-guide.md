@@ -61,6 +61,8 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 
 **Larger mazes.** Trained on 5×5, every model does poorly on 9×9 mazes: the best is 0.654 (LayerNorm with the progressive loss). None of the 50 slow-astrocyte models diverged; 5 of 5 unregulated and 4 of 5 τ = 1 pilot models did. On 7×7 → 13×13 the best is the unregulated lattice (0.812); astrocytes (0.768) are not below LayerNorm (0.683), but with 5 seeds the difference is not resolved.
 
+**5.6 Reference: the Deep Thinking network on our mazes** (descriptive; Section 6.5 and Table 6). The recall network of Bansal et al. (2022) was trained on our task with the budget of experiment 5.4 and the optimizer of their code. At width 128 (783,432 weights, 4 preserved seeds) it extrapolates to 0.805 ± 0.026, 0.802 on the held-out sets and 0.236 on 9×9 mazes at 8T. That is below the lattice with LayerNorm (0.976 and 0.654) and about level with the slow astrocyte (0.788). At width 20, with as many weights as the lattice, it does not even learn the training mazes (in@T 0.13). Three of the 12 fits were lost with the free Colab runtime; they are recorded in the log, and their seeds are never reused.
+
 ## 6. What the paper does not claim
 
 - That astrocytes are useless in general: one design, one task and one lattice size were tested.
@@ -90,7 +92,7 @@ No, neither the astrocyte's nor LayerNorm's; all variants were trained the same 
 That is the question: can slow, territorial regulation replace fast normalization? A fast astrocyte (τ = 1) was also tested and did worse.
 
 **4. Why no Deep Thinking (recall) baseline on your mazes?**
-We tested their key method, the progressive loss, and our lattice already re-injects the input. We did not run their full architecture, so our absolute numbers are not comparable with their 97%; the limitations say so. It can be added if a reviewer asks.
+Now there is one: Section 6.5 and Table 6. Their architecture, trained on our task with the same budget and their optimizer, extrapolates to 0.805, below the lattice with LayerNorm (0.976). At the lattice's parameter count it does not learn the task. Their 97% comes from larger mazes and longer training, so absolute numbers remain incomparable; the limitations say so.
 
 **5. The "preregistration" lives in your own repository. Why trust it?**
 We do not call it preregistration in an external registry; the paper says the commit history has to be taken on trust. The commit list with dates and the rule log are in the supplementary material.
