@@ -590,6 +590,18 @@ test compares the reference network with a lattice arm.
   absolute numbers stay incomparable across papers, as the paper already says.
 - `w20` shows how the published design does at the lattices' parameter count.
 
+**Run log.** Packet `runs/colab-dt/packet3.zip` (SHA-256 `f617e8d6…4843`, commit
+3f8548a), verified on the runtime before the first fit. Fits 0–3 (seeds
+9,400,000–9,400,003) completed on 2026-11-21 between 03:16 and 05:58 local
+(UTC+5). Each archive's SHA-256 was printed on the runtime, recomputed on this
+computer, and every file inside matched `fit.json`. Each archive was copied to
+the private Drive folder `RoboProof/neuroglial-lattice-dt-recall-t4-20261121`
+before the next fit started. **Fit 4 (`w128`, seed 9,400,004) was lost.** It
+started at 05:59 and was last seen training normally at 06:39. Its archive never
+arrived, and by 2026-11-23 Chrome had been restarted and the runtime no longer
+existed. The seed stays consumed and is not reused; the marker is
+`runs/colab-dt/fit-04-lost.txt`.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
