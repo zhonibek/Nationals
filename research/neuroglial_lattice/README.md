@@ -599,8 +599,16 @@ the private Drive folder `RoboProof/neuroglial-lattice-dt-recall-t4-20261121`
 before the next fit started. **Fit 4 (`w128`, seed 9,400,004) was lost.** It
 started at 05:59 and was last seen training normally at 06:39. Its archive never
 arrived, and by 2026-11-23 Chrome had been restarted and the runtime no longer
-existed. The seed stays consumed and is not reused; the marker is
-`runs/colab-dt/fit-04-lost.txt`.
+existed; Windows logged a restart at 06:52. The seed stays consumed and is not
+reused; the marker is `runs/colab-dt/fit-04-lost.txt`. On 2026-11-23 a new T4
+runtime (same packet, verified again) ran fit 5 (preserved like fits 0–3). **Fit 6
+(`w128`, seed 9,400,006) was also lost**, after it had finished: the runtime
+printed exit 0, the archive hash (`06a26302…3052`) and its development-set
+numbers, but the download never arrived while the browser extension was
+disconnected, and the runtime was recycled before it could be fetched again. The
+printed numbers (extrapolation 0.969) are kept in `runs/colab-dt/fit-06-lost.txt`
+with screenshots and are reported separately, not pooled; the seed stays
+consumed.
 
 ## Execution policy
 
