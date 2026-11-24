@@ -762,6 +762,15 @@ at or above 0.9 in each arm, with a two-sided Fisher exact test.
 - Smoke archives: SHA-256 `84db970d…bd03` and `cc4a8fc7…0ef4`, each printed on
   the runtime, recomputed here, and copied to Drive with a matching hash.
 
+**Stage A run log.**
+
+- **2026-11-24: fit 0 (`t2-122`, seed 9,500,000) was lost.** The runtime
+  disconnected about 30 minutes into training, near step 7,300. Reconnecting
+  asked Colab for a new machine, which never came. That is the same pattern as
+  the end of the free GPU allowance on 2026-11-23.
+- The marker is `runs/colab-tuning/a-00-lost.txt`. The seed is consumed, and
+  its replacement, decided by the predeclared rule, is seed 9,500,100.
+
 From fit 7 on, the runtime itself also writes every archive to the Drive folder
 through Colab's Drive mount, which the user approved on 2026-11-23. A lost
 browser link therefore no longer loses a finished fit.
