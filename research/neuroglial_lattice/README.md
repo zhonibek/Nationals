@@ -771,6 +771,34 @@ at or above 0.9 in each arm, with a two-sided Fisher exact test.
 - The marker is `runs/colab-tuning/a-00-lost.txt`. The seed is consumed, and
   its replacement, decided by the predeclared rule, is seed 9,500,100.
 
+**Amendment (2026-11-24, before any run on Kaggle): the study moves to
+Kaggle.** The free Colab allowance gave between 40 minutes and 3.5 hours a day,
+and it lost four fits in three days. The study needs about 28 GPU-hours. On
+2026-11-24 the user approved Kaggle Notebooks on the free tier as a training
+platform.
+
+- **What stays the same.** The GPU model (NVIDIA T4; the notebook's
+  accelerator is "GPU T4 ×2"), the training and evaluation code, the
+  campaigns, the seeds and the rules. The device guard still refuses any GPU
+  that is not a T4.
+- **How the runs go.** Fits run as Kaggle batch jobs ("Save & Run All"), which
+  finish on Kaggle's servers without a browser.
+  `python -m nglattice.colab batch` runs the planned fits, two at a time, one
+  per T4 (`CUDA_VISIBLE_DEVICES`). Each fit is still its own process on one
+  GPU, so no fit's computation changes.
+- **Preservation.** Each archive is written to the notebook's saved output
+  (`/kaggle/working`) when its fit ends. It is then downloaded here, checked
+  against the hash printed in the job log and inside the archive, and copied to
+  the Drive folder.
+- **Order.** The remaining stage A fits are 1–11 of the stage A campaign, plus
+  the replacement of fit 0 (`t2-122`, seed 9,500,100,
+  `runs/colab-tuning/stage-a-replace/campaign.json`). They run in two jobs of
+  about two hours each.
+- **Code changes.** The commit that adds this amendment adds a
+  platform-neutral `--approved-t4` flag, records the platform in every
+  `fit.json`, and adds the `batch` runner. Nothing that trains or evaluates
+  changed.
+
 From fit 7 on, the runtime itself also writes every archive to the Drive folder
 through Colab's Drive mount, which the user approved on 2026-11-23. A lost
 browser link therefore no longer loses a finished fit.
@@ -779,10 +807,11 @@ browser link therefore no longer loses a finished fit.
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
 
-- Training runs **only** on an approved AMD Instinct MI300X or, since
-  2026-11-21, the approved Colab NVIDIA T4. `train.py` needs exactly one of
-  `--approved-amd-mi300x` and `--approved-colab-t4`, and it refuses to start
-  unless the device reports that GPU. There is no CPU fallback.
+- Training runs **only** on an approved AMD Instinct MI300X or an approved
+  NVIDIA T4: Colab since 2026-11-21, and Kaggle since 2026-11-24. `train.py`
+  needs exactly one of `--approved-amd-mi300x` and `--approved-t4` (alias
+  `--approved-colab-t4`), and it refuses to start unless the device reports
+  that GPU. There is no CPU fallback.
 - Locally: code editing and the unit tests in `tests/` only.
 - Every run is predeclared in `campaign.json`; seeds are checked against
   `nglattice/consumed_seeds.json`. The pilot uses development evaluation seeds

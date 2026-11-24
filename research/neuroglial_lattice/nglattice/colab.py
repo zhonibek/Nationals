@@ -30,7 +30,7 @@ from pathlib import Path
 from .campaign import check_seed_range
 from .variants import ALL_VARIANTS
 
-RESERVED_TRAIN_FLAGS = {"--approved-amd-mi300x", "--approved-colab-t4", "--variant", "--seed", "--steps",
+RESERVED_TRAIN_FLAGS = {"--approved-amd-mi300x", "--approved-colab-t4", "--approved-t4", "--variant", "--seed", "--steps",
                         "--max-seconds", "--output"}
 MAX_RUNS = 32
 PROGRESS_SECONDS = 60
@@ -117,6 +117,9 @@ def gpu_identity() -> dict:
         out["nvidiaSmi"] = f"unavailable: {error}"
     import torch
 
+    env = __import__("os").environ
+    out["platform"] = ("kaggle" if "KAGGLE_KERNEL_RUN_TYPE" in env else "colab" if "COLAB_RELEASE_TAG" in env
+                       else "other")
     out.update(cuda=torch.cuda.is_available(), torch=torch.__version__, cudaVersion=torch.version.cuda,
                device=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)
     return out
@@ -140,9 +143,9 @@ def fit(root: Path, index: int, work: Path) -> Path:
     record = {"study": campaign["study"], "index": index, "variant": entry["variant"], "seed": entry["seed"],
               "started": datetime.now(timezone.utc).isoformat(), "gpu": gpu, "identity": gpu_identity()}
     env = {**__import__("os").environ, "PYTHONPATH": str(root)}
-    steps = (("train", [sys.executable, "-m", "nglattice.train", "--approved-colab-t4", *entry["trainArgs"],
+    steps = (("train", [sys.executable, "-m", "nglattice.train", "--approved-t4", *entry["trainArgs"],
                         "--output", str(run_rel)]),
-             ("heldout", [sys.executable, "-m", "nglattice.heldout", "run", "--approved-colab-t4",
+             ("heldout", [sys.executable, "-m", "nglattice.heldout", "run", "--approved-t4",
                           "--models", "models", "--output", "heldout",
                           "--sets", campaign.get("heldoutSets", "heldout-2026-11-17")]))
     for name, command in steps:
@@ -184,6 +187,45 @@ def fit(root: Path, index: int, work: Path) -> Path:
                       "train": record.get("train", {}).get("exitCode"), "heldout": record.get("heldout", {}).get("exitCode"),
                       "status": record.get("trainingStatus"), "final": record.get("final")}), flush=True)
     return archive
+
+
+def batch(root: Path, indices, work: Path, gpus: int, poll: float = 30.0, launch=None) -> list:
+    """Run several planned fits, at most one per GPU at a time, each exactly as `fit` runs it.
+
+    Each fit is its own process that sees one GPU (CUDA_VISIBLE_DEVICES), so a fit on GPU 1 is the same computation as
+    a fit alone. Console output goes to <work>/console-NN.log; <work>/batch.json is rewritten after every fit.
+    """
+    import os
+
+    root, work = Path(root).resolve(), Path(work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+
+    def default_launch(index: int, gpu: int):
+        log = (work / f"console-{index:02d}.log").open("w", encoding="utf-8")
+        env = {**os.environ, "PYTHONPATH": str(root), "CUDA_VISIBLE_DEVICES": str(gpu)}
+        return subprocess.Popen([sys.executable, "-u", "-m", "nglattice.colab", "fit", "--approved-t4", "--root",
+                                 str(root), "--index", str(index), "--work", str(work)],
+                                cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
+
+    launch = launch or default_launch
+    pending, running, done = list(indices), {}, []
+    clock = time.monotonic()
+    while pending or running:
+        for gpu in range(gpus):
+            if pending and gpu not in running:
+                index = pending.pop(0)
+                running[gpu] = (index, launch(index, gpu), time.monotonic())
+                print(f"[{round(time.monotonic() - clock)} s] fit {index} started on GPU {gpu}", flush=True)
+        time.sleep(poll)
+        for gpu, (index, proc, begin) in list(running.items()):
+            code = proc.poll()
+            if code is None:
+                continue
+            del running[gpu]
+            done.append({"index": index, "gpu": gpu, "exitCode": code, "seconds": round(time.monotonic() - begin, 1)})
+            print(f"[{round(time.monotonic() - clock)} s] fit {index} on GPU {gpu} ended with exit {code}", flush=True)
+            (work / "batch.json").write_text(json.dumps({"done": done, "pending": pending}, indent=2), encoding="utf-8")
+    return done
 
 
 # ------------------------------------------------------------------------------------------------- local, stdlib only
@@ -257,12 +299,29 @@ def main(argv=None) -> int:
     p.add_argument("--commit", default=None)
     sub.add_parser("verify").add_argument("root", type=Path)
     p = sub.add_parser("fit")
-    p.add_argument("--approved-colab-t4", action="store_true", help="confirm the approved Colab T4; required")
+    p.add_argument("--approved-colab-t4", "--approved-t4", dest="approved_colab_t4", action="store_true",
+                   help="confirm the approved T4 (Colab or Kaggle); required")
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--index", type=int, required=True)
     p.add_argument("--work", type=Path, required=True)
+    p = sub.add_parser("batch", help="several planned fits, at most one per GPU at a time")
+    p.add_argument("--approved-t4", dest="approved_colab_t4", action="store_true",
+                   help="confirm the approved T4 (Colab or Kaggle); required")
+    p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--indices", type=int, nargs="+", required=True)
+    p.add_argument("--work", type=Path, required=True)
+    p.add_argument("--gpus", type=int, default=1)
     sub.add_parser("summarize").add_argument("folder", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "batch":
+        if not args.approved_colab_t4:
+            parser.error("--approved-t4 is required: fits run only on the approved T4")
+        from .train import require_t4
+
+        require_t4()  # the parent checks the GPU too, before any fit starts
+        done = batch(args.root, args.indices, args.work, args.gpus)
+        print(json.dumps(done, indent=2))
+        return 0 if all(d["exitCode"] == 0 for d in done) else 1
     if args.command == "plan":
         try:
             result = plan(study=args.study, variants=args.variants, seeds_per_variant=args.seeds_per_variant,
@@ -283,7 +342,7 @@ def main(argv=None) -> int:
         return verify(args.root)
     elif args.command == "fit":
         if not args.approved_colab_t4:
-            parser.error("--approved-colab-t4 is required: fits run only on the approved T4")
+            parser.error("--approved-t4 is required: fits run only on the approved T4")
         fit(args.root, args.index, args.work)
     else:
         print(json.dumps(summarize(args.folder), indent=2))

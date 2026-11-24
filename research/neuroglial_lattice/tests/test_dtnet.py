@@ -152,6 +152,39 @@ class DeviceFlagTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
 
+class BatchTests(unittest.TestCase):
+    def test_runs_every_index_with_at_most_one_fit_per_gpu(self):
+        import subprocess
+        import sys
+        import time
+
+        live, peak, seen = set(), [0], []
+
+        class Proc:
+            def __init__(self, index, gpu):
+                self.index, self.gpu, self.p = index, gpu, subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.15)"])
+                live.add(gpu)
+                peak[0] = max(peak[0], len(live))
+                seen.append((index, gpu))
+
+            def poll(self):
+                code = self.p.poll()
+                if code is not None:
+                    live.discard(self.gpu)
+                return code
+
+        with tempfile.TemporaryDirectory() as tmp:
+            done = colab.batch(Path(tmp), [3, 5, 7, 9, 11], Path(tmp) / "work", gpus=2, poll=0.05,
+                               launch=lambda index, gpu: Proc(index, gpu))
+            record = json.loads((Path(tmp) / "work" / "batch.json").read_text())
+        self.assertEqual(sorted(d["index"] for d in done), [3, 5, 7, 9, 11])
+        self.assertTrue(all(d["exitCode"] == 0 for d in done))
+        self.assertLessEqual(peak[0], 2)
+        self.assertTrue(all(gpu in (0, 1) for _, gpu in seen))
+        self.assertEqual(len(record["done"]), 5)
+        self.assertEqual(record["pending"], [])
+
+
 class ColabPlanTests(unittest.TestCase):
     def test_plan_orders_seeds_and_refuses_overlaps(self):
         result = colab.plan(study="dt-recall", variants=["dt-recall-w128", "dt-recall-w20"], seeds_per_variant=2,

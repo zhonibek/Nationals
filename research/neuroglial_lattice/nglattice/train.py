@@ -176,7 +176,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--approved-amd-mi300x", action="store_true",
                         help="confirm this runs on the approved MI300X allocation; required")
-    parser.add_argument("--approved-colab-t4", action="store_true",
+    parser.add_argument("--approved-colab-t4", "--approved-t4", dest="approved_colab_t4", action="store_true",
                         help="confirm this runs on the approved Colab NVIDIA T4; the alternative to --approved-amd-mi300x")
     parser.add_argument("--variant", choices=sorted(ALL_VARIANTS), required=True)
     parser.add_argument("--seed", type=int, required=True)

@@ -384,7 +384,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("run")
-    p.add_argument("--approved-colab-t4", action="store_true", help="confirm the approved Colab T4; required")
+    p.add_argument("--approved-colab-t4", "--approved-t4", dest="approved_colab_t4", action="store_true",
+                   help="confirm the approved T4 (Colab or Kaggle); required")
     p.add_argument("--models", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--chunk", type=int, default=128)
