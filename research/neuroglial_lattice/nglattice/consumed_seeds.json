@@ -69,12 +69,17 @@
     {
       "first": 9500000,
       "last": 9500000,
-      "note": "astro-tuning-a fit 0 (leaky-astro-t2-122), Colab T4, 2026-11-24, lost with its runtime near step 7,300 (marker runs/colab-tuning/a-00-lost.txt); replaced by 9,500,100"
+      "note": "astro-tuning-a fit 0 (leaky-astro-t2-122), Colab T4, 2026-11-24, 10,000 steps, completed; first marked lost (runs/colab-tuning/a-00-lost.txt), its archive was found on Drive on 2026-11-25 and verified against fit.json (runs/colab-tuning/recovered)"
     },
     {
       "first": 9500001,
       "last": 9500006,
       "note": "astro-tuning-a fits 1-6, Kaggle T4 x2 job 1, 2026-11-24/25, 10,000 steps, all 6 completed and preserved (runs/kaggle-tuning/archives/job1)"
+    },
+    {
+      "first": 9500100,
+      "last": 9500100,
+      "note": "astro-tuning-a-replace fit 0, declared 2026-11-24 as the replacement of seed 9,500,000, withdrawn 2026-11-25 before it ran because fit 0 was preserved; never used, listed so it is never planned again"
     }
   ]
 }

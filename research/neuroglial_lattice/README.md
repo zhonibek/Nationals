@@ -880,6 +880,25 @@ The rule for this archive, fixed before its contents are read:
   `fit.json` and its arrival in a folder that only the runtime writes to. The
   paper will say so.
 
+**Outcome (2026-11-25): fit 0 is preserved, and the replacement is
+withdrawn.**
+
+- **The checks passed.** The archive unpacks, and all 11 files match
+  `fit.json`. Training ran 10,000 steps with exit 0 (2,263 s), and the
+  evaluation exited 0.
+- **The machine.** It ran on the same Colab T4 as the marker
+  (`GPU-c34aec9b…`), from 11:23:59 to 12:02:17 UTC on 2026-11-24.
+- **Why the marker was wrong.** The fit had finished 20 minutes before the
+  marker said it was lost. Drive had not been checked before the marker was
+  written.
+- **Records.**
+  - The marker keeps its text, with the resolution added.
+  - Seed 9,500,100 never ran. It is listed in `nglattice/consumed_seeds.json`,
+    so that it is never planned again.
+  - Job 2 runs only fits 7–11: `runs/kaggle-tuning/cells/job2.line`, SHA-256
+    `7d40995a…`.
+  - The withdrawn cell is kept as `job2-withdrawn-replacement.line`.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
