@@ -60,6 +60,21 @@
       "first": 9400010,
       "last": 9400011,
       "note": "dt-recall-replace runs/colab-dt-replace, Colab T4, 2026-11-23, replacement w128 fits declared before they ran; 9,400,010 preserved, 9,400,011 lost with its runtime (marker in runs/colab-dt-replace)"
+    },
+    {
+      "first": 9590000,
+      "last": 9590001,
+      "note": "astro-tuning-smoke runs/colab-tuning/smoke, Colab T4, 2026-11-24, 300 steps, LayerNorm and leaky-astro-t4-244, both completed (timing check; set stage A to 2 seeds per candidate)"
+    },
+    {
+      "first": 9500000,
+      "last": 9500000,
+      "note": "astro-tuning-a fit 0 (leaky-astro-t2-122), Colab T4, 2026-11-24, lost with its runtime near step 7,300 (marker runs/colab-tuning/a-00-lost.txt); replaced by 9,500,100"
+    },
+    {
+      "first": 9500001,
+      "last": 9500006,
+      "note": "astro-tuning-a fits 1-6, Kaggle T4 x2 job 1, 2026-11-24/25, 10,000 steps, all 6 completed and preserved (runs/kaggle-tuning/archives/job1)"
     }
   ]
 }

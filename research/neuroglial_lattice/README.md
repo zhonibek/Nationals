@@ -623,6 +623,10 @@ The decision follows from the losses and the planned count, not from any
 result. Both lost seeds stay consumed. If another fit is lost, there is no
 further replacement, and the arm is reported with the preserved seeds.
 
+From fit 7 on, the runtime itself also writes every archive to the Drive folder
+through Colab's Drive mount, which the user approved on 2026-11-23. A lost
+browser link therefore no longer loses a finished fit.
+
 **Result (2026-11-21 – 2026-11-23), descriptive.** Of the 12 fits, 9 were
 preserved and 3 were lost: fit 4, fit 6, and replacement fit 1 (seed
 9,400,011).
@@ -799,9 +803,48 @@ platform.
   `fit.json`, and adds the `batch` runner. Nothing that trains or evaluates
   changed.
 
-From fit 7 on, the runtime itself also writes every archive to the Drive folder
-through Colab's Drive mount, which the user approved on 2026-11-23. A lost
-browser link therefore no longer loses a finished fit.
+**Kaggle job 1 (2026-11-24/25): stage A fits 1–6, all six preserved.**
+
+- **Run.** A private Kaggle notebook, version 1, "Save & Run All" with the
+  "GPU T4 ×2" accelerator. It ran for 9,032 s and ended "Successfully ran".
+- **The cell.** It was the prepared one-liner
+  `runs/kaggle-tuning/cells/job1.line`. Before the run the notebook was
+  downloaded from Kaggle, and its cell matched that file exactly (SHA-256
+  `11f43195…`).
+- **Checks on the machine, before any training.**
+  - Both packets matched `packet.json`, with 13 files each and no mismatch, at
+    commit 9eb62da: `packet-a2` (`packet.json` SHA-256 `077cf9c4…2659`) and
+    `packet-ar` (`037b9381…b515`).
+  - `nvidia-smi` listed two Tesla T4s (`GPU-f19cf85d…`, `GPU-2096a6bb…`). The
+    framework was torch 2.11.0+cu130.
+- **Fits 1–6 (seeds 9,500,001–9,500,006).** They ran two at a time, one per T4.
+  - Each trained the full 10,000 steps (2,783–2,991 s) and then ran the
+    development-set evaluation (33–37 s). Every exit code was 0.
+  - `batch.json` records which GPU each fit used. `nvidia-smi` inside a fit
+    lists both cards, because it ignores `CUDA_VISIBLE_DEVICES`.
+- **Preservation.**
+  - The notebook's whole output was downloaded here as
+    `runs/kaggle-tuning/job1-results.zip` (SHA-256 `28c8f0c3…f1d7`).
+  - `runs/kaggle-tuning/check_kaggle.py` checked each archive. Its SHA-256
+    equals the `ARCHIVE` line in the job log and the line its own fit printed.
+    Every file inside matches its `fit.json`. Each records the platform
+    `kaggle` and a Tesla T4.
+  - The archives are in `runs/kaggle-tuning/archives/job1/`:
+
+| Fit | Variant | Seed | Archive SHA-256 |
+| --- | --- | --- | --- |
+| 1 | `leaky-astro-t2-244` | 9,500,001 | `7e6496d2…d786` |
+| 2 | `leaky-astro-t4-122` | 9,500,002 | `e35337b1…d981` |
+| 3 | `leaky-astro-t4-244` | 9,500,003 | `8d000a8e…ddfd` |
+| 4 | `leaky-astro-t8-122` | 9,500,004 | `d01b2978…9260` |
+| 5 | `leaky-astro-t8-244` | 9,500,005 | `f8612f65…cd9f` |
+| 6 | `leaky-astro-t2-122` | 9,500,006 | `8f5503b0…03d1` |
+
+- **Drive copy: not made yet.** On 2026-11-25 Chrome stopped responding before
+  the upload. The output also stays saved on Kaggle with the notebook version.
+  Job 2 will start only after the copy is made and its hashes are checked.
+
+Their numbers will be reported with the rest of stage A, as fixed above.
 
 ## Execution policy
 
