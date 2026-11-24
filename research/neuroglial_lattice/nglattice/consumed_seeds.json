@@ -80,6 +80,16 @@
       "first": 9500100,
       "last": 9500100,
       "note": "astro-tuning-a-replace fit 0, declared 2026-11-24 as the replacement of seed 9,500,000, withdrawn 2026-11-25 before it ran because fit 0 was preserved; never used, listed so it is never planned again"
+    },
+    {
+      "first": 9500007,
+      "last": 9500011,
+      "note": "astro-tuning-a fits 7-11, Kaggle T4 x2 job 2, 2026-11-25, 10,000 steps, all 5 completed and preserved (runs/kaggle-tuning/archives/job2)"
+    },
+    {
+      "first": 9500012,
+      "last": 9500017,
+      "note": "astro-tuning-a third seeds, dropped by the predeclared timing rule on 2026-11-24 before any stage A run; never used, listed so they are never planned again"
     }
   ]
 }

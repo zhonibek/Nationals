@@ -902,6 +902,69 @@ withdrawn.**
     `7d40995a…`.
   - The withdrawn cell is kept as `job2-withdrawn-replacement.line`.
 
+**Kaggle job 2 (2026-11-25): stage A fits 7–11, all five preserved.**
+
+- **Run.** Notebook version 2 (`scriptVersionId` 373647029), checked in the
+  same way: the cell matches `job2.line`. Both packets matched at commit
+  9eb62da. This time the machine had two other T4s (`GPU-ffaa43af…`,
+  `GPU-0746b857…`). The job ran for 8,699 s.
+- **Fits 7–11 (seeds 9,500,007–9,500,011).** Each trained 10,000 steps
+  (2,817–2,855 s) and was evaluated (33–35 s). Every exit code was 0.
+- **Preservation.** The checks were those of job 1, and all passed:
+  - the output is in `runs/kaggle-tuning/job2-results.zip` (SHA-256
+    `2d6f44f4…9495`);
+  - `check_kaggle.py` passed every archive;
+  - the archives are in `runs/kaggle-tuning/archives/job2/`.
+
+| Fit | Variant | Seed | Archive SHA-256 |
+| --- | --- | --- | --- |
+| 7 | `leaky-astro-t2-244` | 9,500,007 | `ac7fb612…f0da` |
+| 8 | `leaky-astro-t4-122` | 9,500,008 | `683dace1…2f07` |
+| 9 | `leaky-astro-t4-244` | 9,500,009 | `8f02f697…4f73` |
+| 10 | `leaky-astro-t8-122` | 9,500,010 | `664d1b87…3b60` |
+| 11 | `leaky-astro-t8-244` | 9,500,011 | `113b426c…20cf` |
+
+- **Drive.** The files went to the Drive folder. The whole folder (20 files)
+  was then downloaded back, and every file matches the copy here by SHA-256.
+
+**Stage A result (2026-11-25), descriptive; selected: `t2-244`.**
+
+- **Completeness.** All 12 planned fits (2 seeds per candidate) were
+  preserved. Fit 0 ran on Colab and fits 1–11 on Kaggle, all on T4s.
+- **Held-out sets.** Every fit was evaluated on the 2026-11-17 family only, as
+  predeclared. No stage A model has seen the fresh family `tuning-2026-11-23`.
+- **Selection.** `python -m nglattice.tuning select runs/tuning-stage-a` (output
+  in `runs/tuning-stage-a/selection.json`) selects `leaky-astro-t2-244`, with no
+  tie.
+- **Table.** It lists mean ± standard error over the 2 seeds, sorted by the
+  selection criterion. "Larger @8T" is the 9×9 held-out set at 8T.
+
+| Candidate | Fits | in@T | Dev. extrapolation | Per seed | Held-out extrapolation (2026-11-17) | Larger @8T | Diverged |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `t2-244` | 1, 7 | 0.994 ± 0.006 | **0.414 ± 0.179** | 0.592, 0.235 | 0.410 ± 0.186 | 0.200 ± 0.149 | 0 |
+| `t4-244` (published) | 3, 9 | 0.993 ± 0.007 | 0.335 ± 0.003 | 0.338, 0.332 | 0.331 ± 0.001 | 0.324 ± 0.018 | 0 |
+| `t4-122` | 2, 8 | 1.000 ± 0.000 | 0.325 ± 0.218 | 0.107, 0.544 | 0.318 ± 0.206 | 0.037 ± 0.037 | 0 |
+| `t8-122` | 4, 10 | 0.982 ± 0.018 | 0.150 ± 0.122 | 0.028, 0.273 | 0.140 ± 0.117 | 0.013 ± 0.001 | 0 |
+| `t8-244` | 5, 11 | 1.000 ± 0.000 | 0.132 ± 0.129 | 0.004, 0.261 | 0.128 ± 0.124 | 0.024 ± 0.024 | 0 |
+| `t2-122` | 0, 6 | 1.000 ± 0.000 | 0.023 ± 0.021 | 0.044, 0.003 | 0.023 ± 0.022 | 0.003 ± 0.003 | 0 |
+
+Reading, descriptive only:
+
+- **The selection is noisy.** With 2 seeds the spread within a candidate is
+  as large as the differences between candidates. `t2-244` leads on one strong
+  seed (0.592), and `t4-244` and `t4-122` are close behind.
+- **What may be suggested, not shown.** The larger territory (2×4×4) and the
+  shorter time constants do better. This is exactly why stage B tests the
+  choice on fresh seeds and fresh mazes.
+- **The published configuration came out lower than before.** `t4-244` is
+  `leaky-astro`: its defaults are territory 2×4×4 and τ_min = 4.
+  - On the 2026-11-17 held-out family it scored 0.331 here.
+  - Its naive arms in the pilot and the damping study scored 0.660 ± 0.053 (15
+    seeds, MI300X).
+  - Two T4 seeds cannot tell seed variance from a platform difference.
+  - Stage B trains both of its arms on the T4, so its comparison does not
+    depend on this. It will also show where LayerNorm lands on the T4.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
