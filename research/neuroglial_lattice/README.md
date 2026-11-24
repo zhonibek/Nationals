@@ -846,6 +846,40 @@ platform.
 
 Their numbers will be reported with the rest of stage A, as fixed above.
 
+**Amendment (2026-11-25 00:40 local, before job 2 and before anyone opened
+the archive): fit 0 may not be lost.**
+
+- **What turned up.** The Drive folder holds `astro-tuning-a-run-00.zip`, dated
+  2026-11-24. The marker had said that no archive reached Drive.
+- **Likely explanation.** The Colab runtime kept running after the browser lost
+  its connection. It finished the fit, and its cell copied the archive to Drive.
+  Only that cell writes to this folder.
+- **What was lost.** The cell's output went with the connection, including the
+  hash it printed and the result of its Drive hash check.
+- **The file.** It was downloaded unopened to
+  `runs/colab-tuning/recovered/astro-tuning-a-run-00.zip` (SHA-256
+  `e961051f…995c`).
+
+The rule for this archive, fixed before its contents are read:
+
+- **If the archive is a complete fit, fit 0 counts as preserved.** Complete
+  means:
+  - it unpacks;
+  - every file matches its `fit.json`;
+  - training ran all 10,000 steps;
+  - training and evaluation exited 0;
+  - the runtime was a Tesla T4.
+- **Then the replacement is withdrawn before it runs.** That is seed 9,500,100.
+  It is not used for anything else.
+- **Why withdraw it.** The replacement exists only because of the loss. Keeping
+  the planned seed keeps 2 seeds per candidate, as fixed. Neither choice depends
+  on any result.
+- **Otherwise fit 0 stays lost**, and the replacement runs in job 2 as planned.
+- **A weaker check than usual.** No hash was printed on the runtime, so there is
+  nothing to compare the archive against. The checks are the hashes in its
+  `fit.json` and its arrival in a folder that only the runtime writes to. The
+  paper will say so.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
