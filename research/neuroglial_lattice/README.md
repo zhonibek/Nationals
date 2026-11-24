@@ -840,9 +840,12 @@ platform.
 | 5 | `leaky-astro-t8-244` | 9,500,005 | `f8612f65…cd9f` |
 | 6 | `leaky-astro-t2-122` | 9,500,006 | `8f5503b0…03d1` |
 
-- **Drive copy: not made yet.** On 2026-11-25 Chrome stopped responding before
-  the upload. The output also stays saved on Kaggle with the notebook version.
-  Job 2 will start only after the copy is made and its hashes are checked.
+- **Drive copy.** The Drive copy waited for an hour on 2026-11-25, while Chrome
+  did not respond. Then it was made:
+  - the six archives, the whole output and the job log went to the Drive
+    folder;
+  - the folder was downloaded back, and all 12 files in it, including fit 0
+    and the smoke archives, match the copies here by SHA-256.
 
 Their numbers will be reported with the rest of stage A, as fixed above.
 
