@@ -749,6 +749,19 @@ at or above 0.9 in each arm, with a two-sided Fisher exact test.
 - Stage A numbers are descriptive and are reported in full, whatever stage B
   finds.
 
+**Smoke result and the seed count (2026-11-24, before any stage A run).**
+
+- Runtime: Colab T4, GPU-c34aec9b-4a88-5aba-b2b5-3003f175bc29. Packets were
+  verified on it (commit a48ccc3), and Drive was mounted.
+- LayerNorm took 0.19 s per step (57 s for 300 steps), and `t4-244` took
+  0.22 s per step (66 s). A 10,000-step run therefore takes about 31 and
+  36 minutes, plus its evaluations.
+- That is over 30 minutes, so by the rule above stage A uses 2 seeds per
+  candidate: fits 0–11 of `runs/colab-tuning/stage-a/campaign.json`, seeds
+  9,500,000–9,500,011. Seeds 9,500,012–9,500,017 are never used.
+- Smoke archives: SHA-256 `84db970d…bd03` and `cc4a8fc7…0ef4`, each printed on
+  the runtime, recomputed here, and copied to Drive with a matching hash.
+
 From fit 7 on, the runtime itself also writes every archive to the Drive folder
 through Colab's Drive mount, which the user approved on 2026-11-23. A lost
 browser link therefore no longer loses a finished fit.
