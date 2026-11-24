@@ -965,6 +965,30 @@ Reading, descriptive only:
   - Stage B trains both of its arms on the T4, so its comparison does not
     depend on this. It will also show where LayerNorm lands on the T4.
 
+**Stage B plan (2026-11-25, before any stage B run).** As predeclared, with
+`t2-244` filled in:
+
+- **Campaign.** `runs/kaggle-tuning/stage-b/campaign.json` (SHA-256
+  `22282686…bfde5`).
+  - Study `astro-tuning-b`.
+  - `leaky-astro-t2-244` and `leaky-layernorm`, alternating, 15 seeds each.
+  - Seeds 9,510,000–9,510,029: even indices are `t2-244`, odd are LayerNorm.
+  - 10,000 steps, no extra training arguments.
+  - Held-out family `tuning-2026-11-23`. Its array hashes, recomputed here,
+    match the ones above.
+- **Packet.** `runs/kaggle-tuning/packet-b.zip`: SHA-256 `b415775b…f908`,
+  `packet.json` SHA-256 `bfa013e0…2b80`, commit 9103120. The training and
+  evaluation code is unchanged since 9eb62da.
+- **Runs.** Three Kaggle jobs of 10 fits each (indices 0–9, 10–19 and 20–29),
+  two at a time, about 4 hours per job. The cells are `cells/jobB1.line`,
+  `jobB2.line` and `jobB3.line`. They are job 1's cell with only the packet
+  name pattern and the list of fits changed.
+- **Before each job.** The previous job is downloaded, checked like stage A, and
+  copied to Drive.
+- **Losses.** The predeclared rule applies: a lost fit is replaced once from
+  9,510,100–9,510,199, and a missing arm counts toward "incomplete".
+- **Verdict.** `python -m nglattice.tuning decide`, after all three jobs.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
