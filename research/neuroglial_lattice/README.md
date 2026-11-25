@@ -1037,6 +1037,15 @@ Reading, descriptive only:
   - in the Drive folder, downloaded back, all 45 files match the copies here.
 - **Results.** Still unread.
 
+**Stage B job 3 (started 2026-11-26 about 01:11 local): fits 20–29.**
+
+- **Run.** Notebook version 5 (`scriptVersionId` 374110810).
+- **The cell.** It matches `jobB3.line` (SHA-256 `bd51b379…`).
+- **Checks on the machine.** All three packets matched, with stage B at commit
+  9103120. The machine had two T4s (`GPU-605753f2…`, `GPU-04ba15c0…`), and
+  fits 20 and 21 started.
+- **Pending.** The record is completed when the job ends.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
