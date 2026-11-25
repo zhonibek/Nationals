@@ -989,6 +989,34 @@ Reading, descriptive only:
   9,510,100–9,510,199, and a missing arm counts toward "incomplete".
 - **Verdict.** `python -m nglattice.tuning decide`, after all three jobs.
 
+**Stage B job 1 (2026-11-25): fits 0–9, all ten preserved.**
+
+- **Run.** Notebook version 3, started about 04:13 local. It ran 14,295 s and
+  ended "Successfully ran".
+- **Inputs and checks.**
+  - The cell matches `jobB1.line` (SHA-256 `1cb70c0c…`).
+  - The stage B packet is a private Kaggle dataset. It matched on the machine
+    (`packet.json` `bfa013e0…2b80`, commit 9103120).
+  - The machine had two T4s (`GPU-de1218e3…`, `GPU-394addcd…`).
+- **Fits.** Each trained 10,000 steps (2,660–2,940 s) and was evaluated in
+  31–33 s. Every exit code was 0.
+- **Checks on this computer.** `check_kaggle.py --blind` checked each archive
+  against the job log and its fit's own line, and each file against its
+  `fit.json`. It also confirmed for each fit:
+  - the T4;
+  - all 10,000 steps;
+  - an evaluation on `tuning-2026-11-23` with the three predeclared array hashes.
+
+  The `--blind` mode prints no result numbers, so the stage B results stay
+  unread until all 30 fits are in.
+- **Preservation.**
+  - The output is in `runs/kaggle-tuning/jobB1-results.zip` (SHA-256
+    `987093a4…c3b8`).
+  - The archives are in `runs/kaggle-tuning/archives/jobB1/` (SHA-256 in
+    `jobB1-log.txt`).
+  - All files are in the Drive folder. The folder was downloaded back, and all
+    32 files in it match the copies here.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
