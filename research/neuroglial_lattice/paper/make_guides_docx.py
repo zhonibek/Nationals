@@ -60,7 +60,7 @@ def style_document(doc, lang):
     holder = type("Holder", (), {"get_or_add_rPr": lambda self: rpr_default})()
     set_font(holder, lang)
 
-    for name in ("Normal", "Heading 1", "Heading 2", "List Bullet", "List Number", "Table Grid"):
+    for name in ("Normal", "Heading 1", "Heading 2", "List Bullet", "List Bullet 2", "List Number", "Table Grid"):
         st = doc.styles[name]
         st.font.name = FONT
         st.font.size = SIZE
@@ -170,6 +170,10 @@ def convert(src, dst, lang):
             flush()
             par = doc.add_paragraph(style="List Bullet")
             add_inline(par, line[2:].strip())
+        elif line.startswith("  - "):  # a nested point
+            flush()
+            par = doc.add_paragraph(style="List Bullet 2")
+            add_inline(par, line[4:].strip())
         elif re.match(r"\d+\. ", line):
             flush()
             num, text = line.split(". ", 1)

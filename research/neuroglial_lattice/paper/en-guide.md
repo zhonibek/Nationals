@@ -63,6 +63,25 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 
 **5.6 Reference: the Deep Thinking network on our mazes** (descriptive; Section 6.5 and Table 6). The recall network of Bansal et al. (2022) was trained on our task with the budget of experiment 5.4 and the optimizer of their code. At width 128 (783,432 weights, 4 preserved seeds) it extrapolates to 0.805 ± 0.026, 0.802 on the held-out sets and 0.236 on 9×9 mazes at 8T. That is below the lattice with LayerNorm (0.976 and 0.654) and about level with the slow astrocyte (0.788). At width 20, with as many weights as the lattice, it does not even learn the training mazes (in@T 0.13). Three of the 12 fits were lost with the free Colab runtime; they are recorded in the log, and their seeds are never reused.
 
+**5.7 Tuning the astrocyte (running now, no verdict yet).** This answers the expected objection that the astrocyte was never tuned. Every rule was written in the log (README, section "Astrocyte tuning study") before the first run. The paper does not have this section yet; it will be written once there is a verdict.
+
+- **Stage A: selection.** Six variants: τ_min ∈ {2, 4, 8} and a territory of 1×2×2 or 2×4×4, 2 seeds each, naive training. The criterion is the mean extrapolation on the development sets.
+  - The selected variant is `t2-244` (τ_min = 2, territory 2×4×4): 0.414 ± 0.179, from seeds of 0.592 and 0.235.
+  - Next come the published configuration `t4-244` (0.335) and `t4-122` (0.325).
+  - The worst is `t2-122` (0.023).
+  - The selection is noisy: with 2 seeds the spread within a variant is as large as the differences between variants. That is why the choice is tested again.
+- **A surprise.** On the held-out sets the published configuration scored 0.331 on the T4. In the earlier experiments on the MI300X it scored 0.660 (15 seeds). Two seeds cannot tell chance from a platform effect. Stage B is not affected, because both of its arms train on the T4.
+- **Stage B: confirmation.** `t2-244` against LayerNorm, 15 fresh seeds each, evaluated on a family of held-out mazes not used before. The rule:
+  - "gap remains" if LayerNorm is ahead by more than 2 pooled standard errors;
+  - "tuned better" if it is behind by more than 2;
+  - "not resolved" otherwise.
+- **Where it stands.** 10 of 30 fits are done. The job with fits 10–19 is running, and fits 20–29 come next. Stage B numbers stay unread until all 30 are in.
+- **What happens to the paper is fixed in advance:**
+  - "gap remains": the limitation "never tuned" becomes "tuned over τ_min and territory";
+  - "not resolved": the claim narrows to the untuned design, and the paper says plainly that tuning may close the gap;
+  - "tuned better": the paper is rewritten around that.
+- **How it runs.** The fits run on free T4s on Kaggle (fit 0 ran on Colab). Every archive is checked by hash and copied to Google Drive. Fit 0 was first recorded as lost; then its archive turned up on Drive. The rule for that case was written before the archive was opened.
+
 ## 6. What the paper does not claim
 
 - That astrocytes are useless in general: one design, one task and one lattice size were tested.
@@ -86,7 +105,7 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 The task is an established benchmark for "thinking longer" (Schwarzschild 2021, Bansal 2022). Glia-inspired ideas are gaining ground in machine learning, and an honest test with rules fixed in advance shows where a simple version fails. TMLR judges whether claims are supported, not whether the method is new.
 
 **2. Did you tune the astrocyte's hyperparameters?**
-No, neither the astrocyte's nor LayerNorm's; all variants were trained the same way. This is listed as a limitation. Tuning might help the astrocyte; we claim only what the tested design does.
+Not in the version being submitted: all variants were trained the same way, and this is listed as a limitation (Section 8). A predeclared tuning study is running now (Section 5.7 of this guide). Six settings of τ_min and territory are compared, and the best is tested against LayerNorm on fresh seeds and fresh mazes. If the gap remains, the answer becomes "we tuned it, and it did not help". If it does not remain, the claim is narrowed or the paper is rewritten. Both cases are also fixed in advance.
 
 **3. The comparison is unfair: LayerNorm is fast and per cell, the astrocyte slow and per territory.**
 That is the question: can slow, territorial regulation replace fast normalization? A fast astrocyte (τ = 1) was also tested and did worse.
@@ -137,7 +156,7 @@ We did not compare with 2D. The conclusions concern regulators inside this 3D la
 Roughly: 27,841–28,150 for the lattices and 27,483 for the ConvGRU.
 
 **19. Could a different territory size or diffusion change the conclusion?**
-Without diffusion the result was worse (there is an ablation); territory size was not varied, which is listed as a limitation.
+Without diffusion the result was worse (there is an ablation). Territory size (1×2×2 and 2×4×4) and the lower bound on τ are being tested now, in the tuning study of Section 5.7. Until it ends, the paper lists them as a limitation.
 
 **20. Are the code and data available?**
 Yes: the supplementary material contains the code, tests, seed ledger, records and weights of all 105 models, and the script that builds every table and figure.
@@ -148,7 +167,7 @@ If asked, answer honestly. TMLR policy allows language models as a tool and does
 ## 9. Replying to reviews in TMLR
 
 - Reviews and discussion happen openly on OpenReview. Reply point by point, politely and briefly: for each comment, say what was done and where in the paper (section, table).
-- If a reviewer asks for an experiment we can run (more seeds, tuning τ, the Deep Thinking architecture), agree, give a date and run it on Colab; the models are small.
+- If a reviewer asks for an experiment we can run (more seeds, tuning τ, the Deep Thinking architecture), agree, give a date and run it on free T4s (Kaggle or Colab); the models are small.
 - If a comment is right but the experiment is impossible, narrow the claim (TMLR explicitly encourages this) and add it to the limitations.
 - Upload the revised version with a note of what changed.
 
