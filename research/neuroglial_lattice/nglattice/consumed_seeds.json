@@ -95,6 +95,11 @@
       "first": 9510000,
       "last": 9510009,
       "note": "astro-tuning-b fits 0-9 (t2-244 even, leaky-layernorm odd), Kaggle T4 x2 stage B job 1, 2026-11-25, 10,000 steps, all 10 completed and preserved (runs/kaggle-tuning/archives/jobB1)"
+    },
+    {
+      "first": 9510010,
+      "last": 9510019,
+      "note": "astro-tuning-b fits 10-19 (t2-244 even, leaky-layernorm odd), Kaggle T4 x2 stage B job 2, 2026-11-25, 10,000 steps, all 10 completed and preserved (runs/kaggle-tuning/archives/jobB2)"
     }
   ]
 }

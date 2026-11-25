@@ -1027,7 +1027,15 @@ Reading, descriptive only:
 - **Checks on the machine.** All three packets matched, with stage B at commit
   9103120. The machine had two T4s (`GPU-2ca98b88…`, `GPU-6748b1b5…`), and
   fits 10 and 11 started.
-- **Pending.** The record is completed when the job ends.
+- **Result.** The job ran 13,622 s and ended "Successfully ran". Fits 10–19
+  each trained 10,000 steps (2,525–2,801 s), and every exit code was 0.
+- **Checks and preservation.** The same blind checks as job 1 all passed:
+  - the output is in `runs/kaggle-tuning/jobB2-results.zip` (SHA-256
+    `1d9fa05d…d4b1`);
+  - the archives are in `runs/kaggle-tuning/archives/jobB2/`, with their SHA-256
+    in `jobB2-log.txt`;
+  - in the Drive folder, downloaded back, all 45 files match the copies here.
+- **Results.** Still unread.
 
 ## Execution policy
 
