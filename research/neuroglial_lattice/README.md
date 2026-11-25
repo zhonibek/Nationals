@@ -1017,6 +1017,18 @@ Reading, descriptive only:
   - All files are in the Drive folder. The folder was downloaded back, and all
     32 files in it match the copies here.
 
+**Stage B job 2 (started 2026-11-25 about 14:15 local): fits 10–19.**
+
+- **Run.** Notebook version 4 (`scriptVersionId` 373876681).
+- **The cell.** It matches `jobB2.line` (SHA-256 `1b818d0e…`). The browser
+  extension disconnected while the cell was being typed. The notebook was
+  downloaded after it reconnected, and the cell was complete and identical, so
+  it was not typed again.
+- **Checks on the machine.** All three packets matched, with stage B at commit
+  9103120. The machine had two T4s (`GPU-2ca98b88…`, `GPU-6748b1b5…`), and
+  fits 10 and 11 started.
+- **Pending.** The record is completed when the job ends.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
