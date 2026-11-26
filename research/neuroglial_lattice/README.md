@@ -1044,7 +1044,81 @@ Reading, descriptive only:
 - **Checks on the machine.** All three packets matched, with stage B at commit
   9103120. The machine had two T4s (`GPU-605753f2…`, `GPU-04ba15c0…`), and
   fits 20 and 21 started.
-- **Pending.** The record is completed when the job ends.
+- **Result.** The job ran 14,251 s and ended "Successfully ran". Fits 20–29
+  each trained 10,000 steps (2,637–2,892 s), and every exit code was 0.
+- **Checks and preservation.** The same blind checks as jobs 1 and 2 all
+  passed:
+  - the output is in `runs/kaggle-tuning/jobB3-results.zip` (SHA-256
+    `0e3b87b3…1bb3`);
+  - the archives are in `runs/kaggle-tuning/archives/jobB3/`, with their
+    SHA-256 in `jobB3-log.txt`;
+  - the 13 new files went to the Drive folder, which now holds 58 files. A
+    download of the whole folder stalled, so the 13 new files were downloaded
+    back on their own, and all 13 match the copies here. The other 45 had
+    been checked the same way after job 2.
+
+**Stage B verdict (2026-11-26): gap-remains.**
+
+- **Inputs.** All 30 fits were preserved, so each arm has 15 seeds and none was
+  replaced. They were gathered unchanged in `runs/tuning-stage-b/`, and all 330
+  files match their `fit.json`.
+- **Command.** `python -m nglattice.tuning decide runs/tuning-stage-b
+  --selected leaky-astro-t2-244`. The output is in
+  `runs/tuning-stage-b/decision.json` (SHA-256 `c9b89aad…5738`).
+- **The predeclared comparison** (held-out extrapolation on the fresh family
+  `tuning-2026-11-23`):
+  - LayerNorm 0.887 ± 0.046 (median 0.951);
+  - `t2-244` 0.571 ± 0.099 (median 0.611);
+  - gap 0.317, pooled s.e. 0.109, so 2.91 pooled s.e. That is above 2, so the
+    verdict is **gap-remains**.
+- **Reported whatever the verdict.** Seeds at or above 0.9: 11 of 15 for
+  LayerNorm against 4 of 15 for `t2-244`. The two-sided Fisher exact test gives
+  p = 0.027.
+- **Descriptive, from the same records.**
+  - in@T: 0.997 ± 0.001 for LayerNorm and 0.998 ± 0.002 for `t2-244` (lowest
+    seed 0.977). Both arms fit the training distribution.
+  - Development extrapolation: 0.886 ± 0.046 and 0.576 ± 0.099. Held-out and
+    development agree, as in the 2026-11-17 evaluation.
+  - 9×9 mazes at 8T: 0.564 ± 0.051 and 0.361 ± 0.087. No run diverged, in
+    training or on the larger mazes.
+  - LayerNorm on the T4 (0.887) matches its 15 naive MI300X seeds, which
+    scored 0.885 on the 2026-11-17 held-out sets.
+- **Per seed** (held-out extrapolation, by Kaggle job):
+
+| Job | Fits | LayerNorm | `t2-244` |
+| --- | --- | --- | --- |
+| B1 | 0–9 | 0.971, 0.976, 0.973, 0.308, 0.997 | 0.942, 0.982, 0.992, 0.719, 0.871 |
+| B2 | 10–19 | 0.797, 0.731, 0.973, 0.890, 0.908 | 0.866, 0.110, 0.542, 0.993, 0.596 |
+| B3 | 20–29 | 0.951, 0.965, 0.933, 0.947, 0.987 | 0.611, 0.016, 0.000, 0.192, 0.125 |
+
+**Reading, as fixed before the study.** The paper's claim holds for the best
+astrocyte of this grid. The limitation "never tuned" becomes "tuned over τ_min
+and territory".
+
+**A caution found after the verdict (post hoc, not part of any rule).** The
+`t2-244` outcomes cluster by Kaggle job.
+
+- **The pattern.** Its job means are 0.901, 0.621 and 0.189, with 3, 1 and 0
+  seeds at or above 0.9. A Kruskal–Wallis test across the three jobs, with
+  100,000 permutations, gives p = 0.013. LayerNorm's job means are 0.845, 0.860
+  and 0.957 (p = 0.17). These are two tests chosen after seeing the data, with
+  no correction.
+- **What the verdict leans on.** Jobs B1 and B2 alone (10 seeds per arm) give a
+  gap of 0.091, 0.82 pooled s.e., which would be "not resolved". Job B3 alone
+  gives 0.768. The predeclared verdict uses all 30 fits and stands; it rests
+  largely on job B3.
+- **What was the same in every job.** The packet, code, seeds plan, torch
+  2.11.0+cu130, driver 580.178.04 and the GPU model.
+- **What differed.** Each job ran on another machine with its own pair of T4s.
+  T4 runs set `cudnn.benchmark`, so the kernels chosen can differ between
+  machines and runs. These records cannot tell seed-to-seed chance from a
+  machine effect.
+- **A related earlier sign.** In stage A the published configuration scored
+  0.331 on the T4 against 0.660 on the MI300X, as noted above. Together these
+  suggest that the astrocyte arm may be more sensitive than LayerNorm to
+  numerical details, but nothing here shows it.
+- **For the paper.** It reports the verdict as predeclared, together with this
+  clustering and the fact that the verdict depends on job B3.
 
 ## Execution policy
 
