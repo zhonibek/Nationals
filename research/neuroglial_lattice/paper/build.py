@@ -213,6 +213,113 @@ def reference_numbers(runs, entries, reference) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------------------------------- tuning study
+# Stage A selects among the astrocyte settings on the development sets; stage B confirms the selected one against
+# LayerNorm on a fresh held-out family. Both read unpacked fit archives (fit.json, models/, heldout/) and the
+# selection.json / decision.json that `python -m nglattice.tuning` wrote into the same folders.
+PUBLISHED_TUNING = "leaky-astro-t4-244"  # the astrocyte of every earlier study, under its tuning name
+
+
+def load_tuning(folder: Path) -> list:
+    """Every preserved, evaluated fit: {"index", "run", "held", "machine"}; machine = the GPU UUIDs of its job."""
+    fits = []
+    for path in sorted(Path(folder).glob("*/fit.json")):
+        fit = json.loads(path.read_text(encoding="utf-8"))
+        runs = list(path.parent.glob("models/*/run-*/run.json"))
+        held = list(path.parent.glob("heldout/models/*/run-*.json"))
+        if not (runs and held):
+            continue
+        machine = tuple(sorted(set(re.findall(r"GPU-[0-9a-f-]+", str(fit["identity"].get("nvidiaSmi", ""))))))
+        fits.append({"index": int(re.search(r"run-(\d+)$", path.parent.name).group(1)),
+                     "run": json.loads(runs[0].read_text(encoding="utf-8")),
+                     "held": json.loads(held[0].read_text(encoding="utf-8")), "machine": machine})
+    return fits
+
+
+def tuning_label(variant: str) -> str:
+    if variant == "leaky-layernorm":
+        return "LayerNorm"
+    tau, a, b, c = re.fullmatch(r"leaky-astro-t(\d+)-(\d)(\d)(\d)", variant).groups()
+    return f"astrocyte, τ_min = {tau}, {a}×{b}×{c}"
+
+
+def table_tuning(stage_a, stage_b, selected: str) -> str:
+    rows = ["| Stage | Regulator | Seeds | in@T | Extrapolation | Held-out extrapolation | Seeds ≥ 0.9 | Larger @8T | "
+            "Diverged |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for stage, fits in (("A", stage_a), ("B", stage_b)):
+        variants = sorted({f["run"]["variant"] for f in fits})
+        groups = {v: [f for f in fits if f["run"]["variant"] == v] for v in variants}
+        # Stage A in the order of its selection criterion; stage B with LayerNorm first.
+        key = (lambda v: -st.fmean(dev_extrapolation(f["run"]) for f in groups[v])) if stage == "A" else \
+            (lambda v: v != "leaky-layernorm")
+        for v in sorted(variants, key=key):
+            group = groups[v]
+            name = tuning_label(v) + (" (selected)" if v == selected else "") + \
+                (" (published)" if v == PUBLISHED_TUNING else "")
+            held = [heldout_extrapolation(f["held"]) for f in group]
+            diverged = sum(bool(f["run"]["final"].get("diverged")) or bool(f["held"]["result"]["diverged"])
+                           for f in group)
+            rows.append(f"| {stage} | {name} | {len(group)} | "
+                        f"{fmt(f['run']['final']['splits']['in']['exact']['T'] for f in group)} | "
+                        f"{fmt(dev_extrapolation(f['run']) for f in group)} | {fmt(held)} | "
+                        f"{sum(x >= 0.9 for x in held)} | "
+                        f"{fmt(f['held']['result']['sets']['larger']['exact']['8T'] for f in group)} | {diverged} |")
+    return "\n".join(rows)
+
+
+def kruskal_wallis_p(groups, perms=100000, seed=20261126) -> float:
+    """Permutation p of the Kruskal-Wallis H statistic (mid-ranks for ties)."""
+    values = np.concatenate([np.asarray(g, float) for g in groups])
+    sizes = np.cumsum([len(g) for g in groups])[:-1]
+
+    def h(x):
+        ranks = np.empty(x.size)
+        ranks[x.argsort(kind="mergesort")] = np.arange(1, x.size + 1)
+        for value in np.unique(x):
+            tied = x == value
+            ranks[tied] = ranks[tied].mean()
+        n = x.size
+        return 12 / (n * (n + 1)) * sum(r.size * r.mean() ** 2 for r in np.split(ranks, sizes)) - 3 * (n + 1)
+
+    observed, rng = h(values), np.random.default_rng(seed)
+    extreme = sum(h(rng.permutation(values)) >= observed - 1e-12 for _ in range(perms))
+    return (extreme + 1) / (perms + 1)
+
+
+def tuning_numbers(stage_a, stage_b, decision: dict) -> dict:
+    """The predeclared stage B comparison (from decision.json, rechecked here) and the post-hoc look at jobs."""
+    selected = decision["selected"]
+    arm = lambda fits, v: [heldout_extrapolation(f["held"]) for f in fits if f["run"]["variant"] == v]
+    ln, astro = arm(stage_b, "leaky-layernorm"), arm(stage_b, selected)
+    (ml, sl), (ma, sa) = ms(ln), ms(astro)
+    pooled = math.hypot(sl, sa)
+    if abs((ml - ma) - decision["gap"]) > 1e-9 or abs(pooled - decision["pooledSe"]) > 1e-9:
+        raise SystemExit("stage B records do not reproduce decision.json")
+    out = {"tune_selected": tuning_label(selected), "tune_verdict": decision["verdict"],
+           "tune_ln": f"{ml:.3f} ± {sl:.3f}", "tune_astro": f"{ma:.3f} ± {sa:.3f}", "tune_gap": f"{ml - ma:+.3f}",
+           "tune_pooled": f"{pooled:.3f}", "tune_ratio": f"{(ml - ma) / pooled:.2f}",
+           "tune_count_ln": f"{sum(x >= 0.9 for x in ln)} of {len(ln)}",
+           "tune_count_astro": f"{sum(x >= 0.9 for x in astro)} of {len(astro)}",
+           "tune_fisher_p": f"{decision['fisherP']:.3f}", "tune_fits": str(len(stage_a) + len(stage_b)),
+           "tune_published_a": fmt(arm(stage_a, PUBLISHED_TUNING))}
+    # Post hoc: stage B ran as jobs of ten fits, each on its own machine; group the fits by machine, in run order.
+    machines = []
+    for f in sorted(stage_b, key=lambda f: f["index"]):
+        if f["machine"] not in machines:
+            machines.append(f["machine"])
+    by_job = lambda v: [[heldout_extrapolation(f["held"]) for f in stage_b if f["machine"] == m
+                         and f["run"]["variant"] == v] for m in machines]
+    jobs_ln, jobs_astro = by_job("leaky-layernorm"), by_job(selected)
+    out.update(tune_jobs=str(len(machines)),
+               tune_jobs_ln=", ".join(f"{st.fmean(g):.2f}" for g in jobs_ln),
+               tune_jobs_astro=", ".join(f"{st.fmean(g):.2f}" for g in jobs_astro),
+               tune_kw_ln=f"{kruskal_wallis_p(jobs_ln):.2f}", tune_kw_astro=f"{kruskal_wallis_p(jobs_astro):.3f}")
+    early_ln, early_astro = sum(jobs_ln[:-1], []), sum(jobs_astro[:-1], [])
+    (el, esl), (ea, esa) = ms(early_ln), ms(early_astro)
+    out.update(tune_early_gap=f"{el - ea:+.3f}", tune_early_ratio=f"{(el - ea) / math.hypot(esl, esa):.1f}")
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------- figures
 
 def style(ax):
@@ -493,7 +600,8 @@ def build_pdf(html: Path, pdf: Path) -> bool:
 
 
 def tex_cell(text: str) -> str:
-    out = str(text).replace("±", r"$\pm$").replace("×", r"$\times$").replace("≥", r"$\geq$")
+    out = str(text).replace("τ_min", r"$\tau_{\min}$").replace("±", r"$\pm$").replace("×", r"$\times$")
+    out = out.replace("≥", r"$\geq$")
     out = out.replace("τ = 1", r"$\tau = 1$").replace("−", "$-$").replace("%", r"\%")
     return out
 
@@ -526,6 +634,11 @@ CAPTIONS = {
                         r"optimizer of their code. Development and held-out sets as in Tables~\ref{tab:progressive} and "
                         r"\ref{tab:heldout}; mean $\pm$ s.e. over seeds; ``Diverged'' counts runs whose training or "
                         r"evaluation diverged."),
+    "table_tuning": ("tab:tuning", r"Tuning study, $5\times5$ mazes, naive training, NVIDIA T4. Stage A (2 seeds per "
+                     r"setting) selects on development extrapolation; its held-out columns use the sets of "
+                     r"Table~\ref{tab:heldout}. Stage B (15 fresh seeds per arm) is evaluated on a fresh held-out "
+                     r"family generated for this study. Mean $\pm$ s.e. over seeds; ``Seeds $\geq$ 0.9'' counts held-out "
+                     r"extrapolation; ``Diverged'' counts runs that diverged in training or on the larger mazes."),
 }
 
 
@@ -555,6 +668,10 @@ def main(argv=None) -> int:
     parser.add_argument("--heldout", type=Path, nargs="+", required=True)
     parser.add_argument("--reference", type=Path, default=None,
                         help="folder of unpacked Colab fit archives of the Deep Thinking reference study")
+    parser.add_argument("--tuning-a", type=Path, default=None,
+                        help="folder of unpacked stage A fit archives of the tuning study, with selection.json")
+    parser.add_argument("--tuning-b", type=Path, default=None,
+                        help="folder of unpacked stage B fit archives of the tuning study, with decision.json")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -575,6 +692,14 @@ def main(argv=None) -> int:
         reference = load_reference(args.reference)
         values["table_reference"] = table_reference(runs, entries, reference)
         values.update(reference_numbers(runs, entries, reference))
+    if args.tuning_a and args.tuning_b:
+        stage_a, stage_b = load_tuning(args.tuning_a), load_tuning(args.tuning_b)
+        selection = json.loads((args.tuning_a / "selection.json").read_text(encoding="utf-8"))
+        decision = json.loads((args.tuning_b / "decision.json").read_text(encoding="utf-8"))
+        if decision["selected"] != selection["selected"]:
+            raise SystemExit("stage B did not test the configuration stage A selected")
+        values["table_tuning"] = table_tuning(stage_a, stage_b, selection["selected"])
+        values.update(tuning_numbers(stage_a, stage_b, decision))
     write_latex(values)
     if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
         print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))

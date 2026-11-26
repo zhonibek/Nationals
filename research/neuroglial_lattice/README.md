@@ -936,6 +936,10 @@ withdrawn.**
 - **Selection.** `python -m nglattice.tuning select runs/tuning-stage-a` (output
   in `runs/tuning-stage-a/selection.json`) selects `leaky-astro-t2-244`, with no
   tie.
+  - On 2026-11-26 the paper build found that file damaged: a shorter copy of
+    the result, without the rule text, had been written over the full file,
+    leaving extra bytes at its end. The same command rewrote it. The selection,
+    the candidates and every number are unchanged; only the rule text is back.
 - **Table.** It lists mean ± standard error over the 2 seeds, sorted by the
   selection criterion. "Larger @8T" is the 9×9 held-out set at 8T.
 

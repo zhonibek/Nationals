@@ -16,7 +16,7 @@
 
 \newcommand{\figdir}{../figures}
 
-\title{Slow Astrocyte-like Gain Control Does Not Replace LayerNorm in a 3D Recurrent Lattice: Four Predeclared Experiments on Maze Extrapolation}
+\title{Slow Astrocyte-like Gain Control Does Not Replace LayerNorm in a 3D Recurrent Lattice: Five Predeclared Experiments on Maze Extrapolation}
 
 % Hidden by tmlr.sty in submission mode (no option): the PDF shows "Anonymous authors". Shown with [preprint] or
 % [accepted]. Affiliation and contact to be filled in by the author before a preprint or the camera-ready version.
@@ -42,7 +42,10 @@ slow loop's oscillation with a derivative term without improving extrapolation. 
 \citet{bansal2022endtoend} (15 runs) improved every arm but left their order unchanged. Finally, a held-out evaluation
 of all \numModels{} trained models on fresh mazes confirmed the comparison fixed in advance: LayerNorm
 \numHeldoutLn{} against slow astrocytes \numHeldoutAstro{} (difference \numHeldoutGap{}, \numHeldoutRatio{} pooled
-standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numBootHi{}). After training on
+standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numBootHi{}). A fifth study tuned the
+astrocyte's time-constant bound and territory size and confirmed the gap on 15 fresh seeds per arm and fresh mazes
+(difference \numTuneGap{}, \numTuneRatio{} pooled standard errors); after the verdict we found that the tuned arm's
+outcomes clustered by the machine each batch of runs used, so that verdict rests largely on one batch. After training on
 $5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. As a reference, the Deep Thinking recall
 network trained on our task with the same budget extrapolated to \numRefWideExtrap{}, below the lattice with
 LayerNorm. We report the negative result,
@@ -73,7 +76,7 @@ ticks or larger mazes than in training. \citet{bansal2022endtoend} showed that s
 degrade when iterated far beyond training---and proposed a recall architecture and a progressive training loss as
 remedies. Our lattice re-injects the input at every tick, the first of those remedies; we test the second as an add-on.
 
-\paragraph{What we did and found.} We ran four experiments, each with a decision rule written into the project's
+\paragraph{What we did and found.} We ran five experiments, each with a decision rule written into the project's
 version-controlled log before its runs:
 \begin{enumerate}
   \item \textbf{Pilot.} Six variants, 5 seeds each. Astrocytes prevented the divergence of the unregulated lattice but
@@ -84,13 +87,16 @@ version-controlled log before its runs:
         the oscillation and did not improve extrapolation: the mechanism we had proposed was not supported.
   \item \textbf{Held-out evaluation.} All trained models on fresh mazes from a reserved seed range, including larger
         mazes: the LayerNorm advantage was confirmed.
+  \item \textbf{Tuning.} Six settings of the astrocyte's time-constant bound and territory size, then the best of them
+        against LayerNorm on fresh seeds and fresh mazes: the gap remained, although the verdict rests largely on one
+        of three batches of runs.
 \end{enumerate}
 A descriptive add-on trained the three main arms with the progressive loss. A second descriptive study trained the
 published Deep Thinking recall network on our task with the same budget, as a reference for the absolute numbers.
 
 \paragraph{Contributions.} (i) A 3D lattice with glia-like territorial homeostasis living in the same grid as the
-neurons it regulates. (ii) A negative result with predeclared rules, a replication, a mechanism test and a held-out
-confirmation. (iii) Two cautions: the instability that motivates a regulator can vanish when the task changes, and
+neurons it regulates. (ii) A negative result with predeclared rules, a replication, a mechanism test, a held-out
+confirmation and a tuning study. (iii) Two cautions: the instability that motivates a regulator can vanish when the task changes, and
 outcomes across seeds are bimodal, so means with standard errors over 5--15 seeds summarize them poorly.
 
 \section{Related work}
@@ -188,12 +194,14 @@ every cell of the padded grid is right. \emph{Extrapolation} is the mean exact-m
 planner checks before any launch. All 105 runs completed their planned number of steps. Training ran on one AMD
 Instinct MI300X, up to 30 runs sharing the GPU (about 13.5 hours of wall-clock time for the four campaigns); the held-out
 evaluation took about one hour on an NVIDIA T4, and every checkpoint was matched to the hash recorded when its training
-ended. The pilot and the damping study were trained from different commits of the same code; between them only
+ended. The tuning study (Section~\ref{sec:tuning}) trained \numTuneFits{} further lattices on free NVIDIA T4 GPUs
+(Colab and Kaggle), one GPU per run; the training script refuses to start on any other GPU. The pilot and the damping study were trained from different commits of the same code; between them only
 options that are switched off for the LayerNorm and slow-astrocyte arms were added (the damping term and the progressive
 loss), so the computation of those arms is unchanged and their seeds are pooled in the held-out comparison. We call
 models trained without the progressive loss \emph{naive}.
 
 \section{Predeclared decision rules}
+\label{sec:rules}
 
 Every rule below was written into the project's version-controlled log, and committed, before any run of its
 experiment; the log and the commit list are in the supplementary material. Means are over seeds and the pooled
@@ -210,6 +218,12 @@ standard error is $\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$.
   \item \textbf{Held-out evaluation.} For the models trained without the progressive loss in the pilot and the damping
         study (15 seeds per arm), confirmed if LayerNorm's held-out extrapolation exceeds the slow astrocyte's by more
         than 2 pooled s.e.; everything else descriptive.
+  \item \textbf{Tuning.} Stage A selects the setting with the highest mean development extrapolation over at least 2
+        preserved seeds. Stage B compares it with LayerNorm on 15 fresh seeds each and a fresh held-out family:
+        \emph{gap remains} if LayerNorm's held-out extrapolation exceeds the setting's by more than 2 pooled s.e.,
+        \emph{tuned better} if it falls below by more than 2, \emph{not resolved} otherwise, and \emph{incomplete} if
+        an arm has fewer than 13 seeds. The count of seeds at or above 0.9, with Fisher's exact test, is reported
+        whatever the verdict. How each verdict would change this paper was also fixed in advance.
 \end{itemize}
 These are fixed thresholds, not tests with a multiplicity correction; we report effect sizes with their standard
 errors throughout. Before the damping study we computed from the pilot's spread that 10 seeds per arm detect, with 80\%
@@ -219,7 +233,10 @@ gap---so a negative P2 means ``no gain above about 0.3'', not ``no gain''.
 Deviations, all recorded before the affected results existed: 60 concurrent trainers failed in the GPU library during a
 smoke test, so campaigns ran at most 30 at a time; the $7\times7$ plan was cut from 10 seeds in two waves to 5 seeds in
 one wave after the pilot's speed was measured; and a first held-out run was lost when its runtime disconnected at model
-53 of 105 (the repeat reproduced those 53 models exactly).
+53 of 105 (the repeat reproduced those 53 models exactly). In the tuning study the free Colab allowance proved too short
+and unstable, so the study moved to Kaggle with the same GPU model, code and rules; a timing rule fixed in advance cut stage A from 3
+seeds per setting to 2; and one stage A run recorded as lost was later found preserved, under a rule written before
+its archive was opened.
 
 \section{Results}
 
@@ -313,6 +330,40 @@ not below LayerNorm there; with 5 seeds that difference is not resolved.
   \label{fig:larger}
 \end{figure}
 
+\subsection{Tuning the astrocyte does not close the gap}
+\label{sec:tuning}
+
+The astrocyte above was not tuned, which leaves open whether a better setting would close the gap. A fifth predeclared
+study tuned the two settings we judged most likely to matter: the lower bound on the time constant,
+$\tau_{\min} \in \{2, 4, 8\}$, and the territory, $1\times2\times2$ or $2\times4\times4$ cells; $\tau_{\min} = 4$ with
+$2\times4\times4$ is the design above. Stage A trained each of the six settings with 2 seeds and selected the one with
+the highest mean development extrapolation. Stage B trained the selected setting and LayerNorm with 15 fresh seeds each
+and evaluated them on a fresh held-out family, generated for this study from a reserved seed range; the rule of
+Section~\ref{sec:rules} decided the outcome. All \numTuneFits{} runs trained naively for 10{,}000 steps on $5\times5$
+mazes on NVIDIA T4 GPUs; all were preserved, and none diverged.
+
+Stage A selected $\tau_{\min} = 2$ with the larger territory (Table~\ref{tab:tuning}). With two seeds per setting the
+spread within a setting was as large as the differences between settings, which is why stage B retested the choice. In
+stage B the predeclared comparison came out as \emph{gap remains}: LayerNorm \numTuneLn{} against the tuned astrocyte
+\numTuneAstro{}, a difference of \numTuneGap{} with pooled s.e.\ \numTunePooled{} (\numTuneRatio{} s.e.).
+\numTuneCountLn{} LayerNorm seeds and \numTuneCountAstro{} tuned-astrocyte seeds reached 0.9 (Fisher's exact test,
+$p = \numTuneFisherP{}$). Both arms fit the training distribution.
+
+\input{generated/tuning.tex}
+
+\paragraph{A caution found after the verdict.} Stage B ran in \numTuneJobs{} batch jobs of ten runs, each on its own
+machine with two T4s, and the tuned astrocyte's outcomes clustered by job. Its mean held-out extrapolation in the three
+jobs was \numTuneJobsAstro{} (Kruskal--Wallis permutation test, $p = \numTuneKwAstro{}$), against \numTuneJobsLn{} for
+LayerNorm ($p = \numTuneKwLn{}$); both tests were chosen after seeing the data. Without the third job the gap would be
+\numTuneEarlyGap{} (\numTuneEarlyRatio{} pooled s.e.), which the rule would call not resolved. The code, the software
+versions, the driver and the GPU model were the same in every job, but cuDNN chose its kernels anew in each run, so the
+arithmetic may have differed between machines; the records cannot separate chance across seeds from an effect of the
+machine. There is a related sign. On the T4, LayerNorm matched its MI300X result (\numTuneLn{} against \numHeldoutLn{},
+on different held-out families), whereas the published astrocyte setting reached \numTunePublishedA{} in stage A,
+against \numHeldoutAstro{} on the MI300X on the same held-out sets (2 seeds against 15). The predeclared verdict stands,
+but it rests largely on one job, and the astrocyte may be more sensitive than LayerNorm to small numerical differences;
+we did not test that.
+
 \subsection{Reference: the Deep Thinking recall network on our task}
 \label{sec:reference}
 
@@ -362,13 +413,17 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 \section{Limitations}
 
 \begin{itemize}
-  \item \textbf{Scope.} One task family, two maze sizes, one lattice size ($C=32$, $Z=6$) and 5--15 seeds per arm; gains
+  \item \textbf{Scope.} One task family, two maze sizes, one lattice size ($C=32$, $Z=6$) and 5--15 seeds per arm (2 per setting in the tuning selection); gains
         below about 0.3 in extrapolation could not have been detected by the damping study. We did not compare with a
         2D lattice, so the conclusions concern regulators inside this 3D lattice, not the value of the third dimension.
-  \item \textbf{One astrocyte design.} Slow, territorial, diffusively coupled gain control with fixed territory size
-        ($2\times4\times4$), lower bound on the time constant ($\tau \geq 4$) and four learned channels. None of these were
-        tuned, for the astrocyte or for LayerNorm; other glial functions, such as gating plasticity rather than
-        activity, were not tested.
+  \item \textbf{Astrocyte design and tuning.} Slow, territorial, diffusively coupled gain control with four learned
+        channels. Its time-constant bound and territory size were tuned over six settings (Section~\ref{sec:tuning}),
+        with only 2 seeds per setting for the selection; its other settings and LayerNorm were not tuned. Other glial
+        functions, such as gating plasticity rather than activity, were not tested.
+  \item \textbf{Compute platform.} The first four studies trained on an AMD MI300X, and the tuning study on NVIDIA T4s
+        with autotuned cuDNN kernels. LayerNorm reached about the same held-out extrapolation on both, whereas the
+        astrocyte scored lower on the T4 and its tuned arm clustered by machine (Section~\ref{sec:tuning}). Whether
+        astrocyte-like gain control is more sensitive than normalization to such numerical details was not tested.
   \item \textbf{Training.} Training was short (10{,}000--12{,}000 steps). The LayerNorm, slow-astrocyte and damped arms
         fit the training distribution (in@T $\geq 0.98$ in every study), but a slower regulator might need longer
         training to extrapolate; some ablations did not fit it (ConvGRU and the $\tau=1$ astrocyte). The progressive-loss weight
@@ -388,13 +443,15 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 
 On a task built to reward thinking longer, slow astrocyte-like homeostasis kept a 3D recurrent lattice stable but did
 not let it extrapolate as well as LayerNorm, before or after its oscillation was damped, with or without the
-progressive loss, on development or held-out mazes. When the task changed, the instability that motivated the regulator
+progressive loss, on development or held-out mazes. Tuning its time-constant bound and territory size did not close
+the gap, although that verdict rests largely on one of three batches of runs. When the task changed, the instability that motivated the regulator
 disappeared. For glia-like regulation to earn its place, the next test should be a setting where normalization is
 unavailable or harmful, or a role for glia that normalization does not play, such as regulating where and how fast the
 network learns.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
-committed, the seed ledgers, the per-run records of all \numModels{} lattice models and of the reference fits, and the
+committed, the seed ledgers, the per-run records of all \numModels{} lattice models, of the \numTuneFits{} tuning runs
+and of the reference fits, and the
 script that builds every table and figure in this paper from those records.
 
 \bibliography{refs}

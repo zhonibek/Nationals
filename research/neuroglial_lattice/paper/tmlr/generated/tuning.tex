@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Tuning study, $5\times5$ mazes, naive training, NVIDIA T4. Stage A (2 seeds per setting) selects on development extrapolation; its held-out columns use the sets of Table~\ref{tab:heldout}. Stage B (15 fresh seeds per arm) is evaluated on a fresh held-out family generated for this study. Mean $\pm$ s.e. over seeds; ``Seeds $\geq$ 0.9'' counts held-out extrapolation; ``Diverged'' counts runs that diverged in training or on the larger mazes.}
+\label{tab:tuning}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Stage} & \textbf{Regulator} & \textbf{Seeds} & \textbf{in@T} & \textbf{Extrapolation} & \textbf{Held-out extrapolation} & \textbf{Seeds $\geq$ 0.9} & \textbf{Larger @8T} & \textbf{Diverged} \\
+\midrule
+A & astrocyte, $\tau_{\min}$ = 2, 2$\times$4$\times$4 (selected) & 2 & 0.994 $\pm$ 0.006 & 0.414 $\pm$ 0.179 & 0.410 $\pm$ 0.186 & 0 & 0.200 $\pm$ 0.149 & 0 \\
+A & astrocyte, $\tau_{\min}$ = 4, 2$\times$4$\times$4 (published) & 2 & 0.993 $\pm$ 0.007 & 0.335 $\pm$ 0.003 & 0.331 $\pm$ 0.001 & 0 & 0.324 $\pm$ 0.018 & 0 \\
+A & astrocyte, $\tau_{\min}$ = 4, 1$\times$2$\times$2 & 2 & 1.000 $\pm$ 0.000 & 0.325 $\pm$ 0.218 & 0.318 $\pm$ 0.206 & 0 & 0.037 $\pm$ 0.037 & 0 \\
+A & astrocyte, $\tau_{\min}$ = 8, 1$\times$2$\times$2 & 2 & 0.982 $\pm$ 0.018 & 0.150 $\pm$ 0.122 & 0.140 $\pm$ 0.117 & 0 & 0.013 $\pm$ 0.001 & 0 \\
+A & astrocyte, $\tau_{\min}$ = 8, 2$\times$4$\times$4 & 2 & 1.000 $\pm$ 0.000 & 0.132 $\pm$ 0.129 & 0.128 $\pm$ 0.124 & 0 & 0.024 $\pm$ 0.024 & 0 \\
+A & astrocyte, $\tau_{\min}$ = 2, 1$\times$2$\times$2 & 2 & 1.000 $\pm$ 0.000 & 0.023 $\pm$ 0.021 & 0.023 $\pm$ 0.022 & 0 & 0.003 $\pm$ 0.003 & 0 \\
+B & LayerNorm & 15 & 0.997 $\pm$ 0.001 & 0.886 $\pm$ 0.046 & 0.887 $\pm$ 0.046 & 11 & 0.564 $\pm$ 0.051 & 0 \\
+B & astrocyte, $\tau_{\min}$ = 2, 2$\times$4$\times$4 (selected) & 15 & 0.998 $\pm$ 0.002 & 0.576 $\pm$ 0.099 & 0.571 $\pm$ 0.099 & 4 & 0.361 $\pm$ 0.087 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
