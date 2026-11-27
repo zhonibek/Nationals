@@ -658,16 +658,20 @@ def tex_cell(text: str) -> str:
     return out
 
 
-def markdown_table_to_tex(table: str, label: str, caption: str) -> str:
+def markdown_table_to_tex(table: str, label: str, caption: str, stretch: bool = True) -> str:
+    """stretch: scale the table to the line width (wide tables); False keeps a narrow table at its natural size."""
     rows = [r.strip().strip("|").split("|") for r in table.strip().splitlines()]
     header, body = rows[0], rows[2:]
     cols = "l" + "c" * (len(header) - 1)
     lines = [r"\begin{table}[t]", r"\centering", r"\small", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
-             r"\resizebox{\linewidth}{!}{%", rf"\begin{{tabular}}{{{cols}}}", r"\toprule",
+             r"\resizebox{\linewidth}{!}{%" if stretch else "{%", rf"\begin{{tabular}}{{{cols}}}", r"\toprule",
              " & ".join(rf"\textbf{{{tex_cell(h.strip())}}}" for h in header) + r" \\", r"\midrule"]
     lines += [" & ".join(tex_cell(c.strip()) for c in row) + r" \\" for row in body]
     lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
     return "\n".join(lines) + "\n"
+
+
+NARROW_TABLES = {"table_repro"}
 
 
 CAPTIONS = {
@@ -692,9 +696,9 @@ CAPTIONS = {
                      r"family generated for this study. Mean $\pm$ s.e. over seeds; ``Seeds $\geq$ 0.9'' counts held-out "
                      r"extrapolation; ``Diverged'' counts runs that diverged in training or on the larger mazes."),
     "table_repro": ("tab:repro", r"Reproduction check: the selected astrocyte's stage B seeds from the first and the "
-                    r"third job (B1, B3) trained again together on one new machine from the unchanged packet. Held-out "
-                    r"extrapolation on the fresh family of Table~\ref{tab:tuning}, for the stage B run and the rerun of "
-                    r"each seed."),
+                    r"third job (B1, B3) trained again together on one new machine from the unchanged code and "
+                    r"configuration. Held-out extrapolation on the fresh family of Table~\ref{tab:tuning}, for the stage B "
+                    r"run and the rerun of each seed."),
 }
 
 
@@ -704,8 +708,8 @@ def write_latex(values: dict):
     for key, (label, caption) in CAPTIONS.items():
         if key not in values:  # e.g. the reference table when --reference is not given
             continue
-        (out / f"{key.removeprefix('table_')}.tex").write_text(markdown_table_to_tex(values[key], label, caption),
-                                                               encoding="utf-8", newline="\n")
+        tex = markdown_table_to_tex(values[key], label, caption, stretch=key not in NARROW_TABLES)
+        (out / f"{key.removeprefix('table_')}.tex").write_text(tex, encoding="utf-8", newline="\n")
     macros = []
     for key, value in values.items():
         if key.startswith("table_"):

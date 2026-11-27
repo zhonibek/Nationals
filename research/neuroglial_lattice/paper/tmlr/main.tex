@@ -44,8 +44,9 @@ of all \numModels{} trained models on fresh mazes confirmed the comparison fixed
 \numHeldoutLn{} against slow astrocytes \numHeldoutAstro{} (difference \numHeldoutGap{}, \numHeldoutRatio{} pooled
 standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numBootHi{}). A fifth study tuned the
 astrocyte's time-constant bound and territory size and confirmed the gap on 15 fresh seeds per arm and fresh mazes
-(difference \numTuneGap{}, \numTuneRatio{} pooled standard errors); after the verdict we found that the tuned arm's
-outcomes clustered by the machine each batch of runs used, so that verdict rests largely on one batch. After training on
+(difference \numTuneGap{}, \numTuneRatio{} pooled standard errors). After the verdict we found that the tuned arm's
+outcomes clustered by batch of runs, each batch on its own machine; rerunning two batches' seeds together on one new
+machine reproduced the split, so the verdict rests largely on five seeds that did poorly. After training on
 $5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. As a reference, the Deep Thinking recall
 network trained on our task with the same budget extrapolated to \numRefWideExtrap{}, below the lattice with
 LayerNorm. We report the negative result,
@@ -88,8 +89,8 @@ version-controlled log before its runs:
   \item \textbf{Held-out evaluation.} All trained models on fresh mazes from a reserved seed range, including larger
         mazes: the LayerNorm advantage was confirmed.
   \item \textbf{Tuning.} Six settings of the astrocyte's time-constant bound and territory size, then the best of them
-        against LayerNorm on fresh seeds and fresh mazes: the gap remained, although the verdict rests largely on one
-        of three batches of runs.
+        against LayerNorm on fresh seeds and fresh mazes: the gap remained, although the verdict rests largely on five
+        seeds that did poorly; a rerun on another machine showed that their outcomes followed the seeds.
 \end{enumerate}
 A descriptive add-on trained the three main arms with the progressive loss. A second descriptive study trained the
 published Deep Thinking recall network on our task with the same budget, as a reference for the absolute numbers.
@@ -194,8 +195,8 @@ every cell of the padded grid is right. \emph{Extrapolation} is the mean exact-m
 planner checks before any launch. All 105 runs completed their planned number of steps. Training ran on one AMD
 Instinct MI300X, up to 30 runs sharing the GPU (about 13.5 hours of wall-clock time for the four campaigns); the held-out
 evaluation took about one hour on an NVIDIA T4, and every checkpoint was matched to the hash recorded when its training
-ended. The tuning study (Section~\ref{sec:tuning}) trained \numTuneFits{} further lattices on free NVIDIA T4 GPUs
-(Colab and Kaggle), one GPU per run; the training script refuses to start on any other GPU. The pilot and the damping study were trained from different commits of the same code; between them only
+ended. The tuning study (Section~\ref{sec:tuning}) trained \numTuneFits{} further lattices, and retrained ten of them
+in a reproduction check, on free NVIDIA T4 GPUs (Colab and Kaggle), one GPU per run; the training script refuses to start on any other GPU. The pilot and the damping study were trained from different commits of the same code; between them only
 options that are switched off for the LayerNorm and slow-astrocyte arms were added (the damping term and the progressive
 loss), so the computation of those arms is unchanged and their seeds are pooled in the held-out comparison. We call
 models trained without the progressive loss \emph{naive}.
@@ -224,6 +225,11 @@ standard error is $\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$.
         \emph{tuned better} if it falls below by more than 2, \emph{not resolved} otherwise, and \emph{incomplete} if
         an arm has fewer than 13 seeds. The count of seeds at or above 0.9, with Fisher's exact test, is reported
         whatever the verdict. How each verdict would change this paper was also fixed in advance.
+  \item \textbf{Reproduction check.} Declared after the tuning verdict, once the clustering by batch reported in
+        Section~\ref{sec:tuning} had been seen, and before any rerun: the tuned setting's five seeds from the first
+        batch and its five from the third are trained again together on one new machine. With $D$ the difference
+        between the two groups' mean held-out extrapolation in the reruns, the clustering \emph{follows the seed} if
+        $D$ exceeds 2 pooled s.e.\ and does not otherwise. The reruns never enter the tuning verdict.
 \end{itemize}
 These are fixed thresholds, not tests with a multiplicity correction; we report effect sizes with their standard
 errors throughout. Before the damping study we computed from the pilot's spread that 10 seeds per arm detect, with 80\%
@@ -357,12 +363,26 @@ jobs was \numTuneJobsAstro{} (Kruskal--Wallis permutation test, $p = \numTuneKwA
 LayerNorm ($p = \numTuneKwLn{}$); both tests were chosen after seeing the data. Without the third job the gap would be
 \numTuneEarlyGap{} (\numTuneEarlyRatio{} pooled s.e.), which the rule would call not resolved. The code, the software
 versions, the driver and the GPU model were the same in every job, but cuDNN chose its kernels anew in each run, so the
-arithmetic may have differed between machines; the records cannot separate chance across seeds from an effect of the
-machine. There is a related sign. On the T4, LayerNorm matched its MI300X result (\numTuneLn{} against \numHeldoutLn{},
-on different held-out families), whereas the published astrocyte setting reached \numTunePublishedA{} in stage A,
-against \numHeldoutAstro{} on the MI300X on the same held-out sets (2 seeds against 15). The predeclared verdict stands,
-but it rests largely on one job, and the astrocyte may be more sensitive than LayerNorm to small numerical differences;
-we did not test that.
+arithmetic may have differed between machines; these records alone cannot separate chance across seeds from an
+effect of the machine.
+
+\paragraph{A reproduction check.} To tell these apart we declared a further check after the verdict
+(Section~\ref{sec:rules}): the tuned astrocyte's five seeds of the first job and its five seeds of the third job were
+trained again together on one new machine, from the unchanged code and configuration (Table~\ref{tab:repro}). The
+first job's seeds again did better: \numReproJobOne{} against \numReproJobThree{}, a difference of \numReproD{}
+(\numReproRatio{} pooled s.e.; \numReproOriginalD{} in stage B), which the declared rule reads as following the seed.
+The clustering therefore came from which seeds fell in which job, not from the machines, and the verdict rests largely
+on five seeds that did poorly: seed variance of the astrocyte arm. Training was not bitwise repeatable: the final
+development metrics matched the original's exactly in \numReproDevIdentical{} reruns, and a seed's held-out
+extrapolation moved by \numReproAbsChange{} on average between its two runs. Still, \numReproCrossNine{} seeds crossed
+0.9 and \numReproCrossHalf{} crossed 0.5. The reruns do not enter the verdict, which stands as predeclared.
+
+\input{generated/repro.tex}
+
+One platform difference remains unexplained. On the T4, LayerNorm matched its MI300X result (\numTuneLn{} against
+\numHeldoutLn{}, on different held-out families), whereas the published astrocyte setting reached \numTunePublishedA{}
+in stage A, against \numHeldoutAstro{} on the MI300X on the same held-out sets. With 2 seeds against 15 this may be seed
+chance as well; the check above compared machines with the same GPU model and does not address it.
 
 \subsection{Reference: the Deep Thinking recall network on our task}
 \label{sec:reference}
@@ -422,8 +442,10 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
         functions, such as gating plasticity rather than activity, were not tested.
   \item \textbf{Compute platform.} The first four studies trained on an AMD MI300X, and the tuning study on NVIDIA T4s
         with autotuned cuDNN kernels. LayerNorm reached about the same held-out extrapolation on both, whereas the
-        astrocyte scored lower on the T4 and its tuned arm clustered by machine (Section~\ref{sec:tuning}). Whether
-        astrocyte-like gain control is more sensitive than normalization to such numerical details was not tested.
+        published astrocyte setting scored lower on the T4 (2 seeds). The tuned arm's clustering by machine followed
+        the seeds when they were rerun on one machine (Section~\ref{sec:tuning}), but training on the T4 was not
+        bitwise repeatable, and whether astrocyte-like gain control is more sensitive than normalization to such
+        numerical details was not tested.
   \item \textbf{Training.} Training was short (10{,}000--12{,}000 steps). The LayerNorm, slow-astrocyte and damped arms
         fit the training distribution (in@T $\geq 0.98$ in every study), but a slower regulator might need longer
         training to extrapolate; some ablations did not fit it (ConvGRU and the $\tau=1$ astrocyte). The progressive-loss weight
@@ -444,13 +466,14 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 On a task built to reward thinking longer, slow astrocyte-like homeostasis kept a 3D recurrent lattice stable but did
 not let it extrapolate as well as LayerNorm, before or after its oscillation was damped, with or without the
 progressive loss, on development or held-out mazes. Tuning its time-constant bound and territory size did not close
-the gap, although that verdict rests largely on one of three batches of runs. When the task changed, the instability that motivated the regulator
+the gap, although that verdict rests largely on five seeds that did poorly, as a rerun on another machine
+reproduced. When the task changed, the instability that motivated the regulator
 disappeared. For glia-like regulation to earn its place, the next test should be a setting where normalization is
 unavailable or harmful, or a role for glia that normalization does not play, such as regulating where and how fast the
 network learns.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
-committed, the seed ledgers, the per-run records of all \numModels{} lattice models, of the \numTuneFits{} tuning runs
+committed, the seed ledgers, the per-run records of all \numModels{} lattice models, of the \numTuneFits{} tuning runs and their ten reruns
 and of the reference fits, and the
 script that builds every table and figure in this paper from those records.
 
