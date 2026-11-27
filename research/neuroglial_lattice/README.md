@@ -1171,6 +1171,16 @@ any rerun).** The user approved it on 2026-11-27.
   earlier job, and `check_kaggle.py` runs in `--blind` mode until all ten
   reruns are in.
 
+**Reproduction job (started 2026-11-27 about 22:14 local).**
+
+- **Run.** Notebook version 6 (`scriptVersionId` 374926530). The cell matches
+  `jobR.line` (SHA-256 `60d9203e…`).
+- **Checks on the machine.** All three packets matched, with stage B at commit
+  9103120. The machine had two T4s that no earlier job had used
+  (`GPU-f3e3a70e…`, `GPU-05da0d5a…`), with the same driver (580.178.04) and
+  torch (2.11.0+cu130). Fits 0 and 20 started.
+- **Pending.** The record is completed when the job ends.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
@@ -1220,13 +1230,3 @@ nglattice/dtnet.py       the Deep Thinking recall network of Bansal et al. (2022
 nglattice/colab.py       plan, pack and run T4 training fits one at a time, each archived with hashes
 tests/                   unit tests (task tests need only numpy)
 ```
-
-**Reproduction job (started 2026-11-27 about 22:14 local).**
-
-- **Run.** Notebook version 6 (`scriptVersionId` 374926530). The cell matches
-  `jobR.line` (SHA-256 `60d9203e…`).
-- **Checks on the machine.** All three packets matched, with stage B at commit
-  9103120. The machine had two T4s that no earlier job had used
-  (`GPU-f3e3a70e…`, `GPU-05da0d5a…`), with the same driver (580.178.04) and
-  torch (2.11.0+cu130). Fits 0 and 20 started.
-- **Pending.** The record is completed when the job ends.
