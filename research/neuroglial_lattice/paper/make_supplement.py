@@ -4,7 +4,7 @@
         --heldout runs/colab-heldout/results/heldout-results-5x5.zip runs/colab-heldout/results/heldout-results-7x7.zip \
         --reference runs/dt-reference --lost runs/colab-dt/fit-04-lost.txt runs/colab-dt/fit-06-lost.txt \
         runs/colab-dt-replace/fit-01-lost.txt --tuning-a runs/tuning-stage-a --tuning-b runs/tuning-stage-b \
-        --tuning-notes runs/colab-tuning/a-00-lost.txt
+        --tuning-notes runs/colab-tuning/a-00-lost.txt --tuning-repro runs/tuning-repro
 
 Collects the code, tests, decision-rule log (commit dates and subjects, no author names), the per-run records and
 checkpoints of all 105 models and the held-out records; replaces strings that identify the author or their
@@ -43,7 +43,7 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Replace LayerNor
 - `code/paper/build.py`: builds every table, number and figure of the paper from `records/`
   (`cd code && python paper/build.py --packet ../records --heldout ../records/heldout-5x5 ../records/heldout-7x7
   --reference ../records/reference --tuning-a ../records/tuning-stage-a --tuning-b ../records/tuning-stage-b
-  --no-pdf`; needs numpy, matplotlib and markdown); `code/paper/data/` holds its
+  --tuning-repro ../records/tuning-repro --no-pdf`; needs numpy, matplotlib and markdown); `code/paper/data/` holds its
   per-model output.
 - `log/RESEARCH_LOG.md`: the project log in which every decision rule was written before its runs, with the results
   appended afterwards. `log/commits.txt`: the commits that touched the project (UTC time and subject; author names
@@ -59,6 +59,9 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Replace LayerNor
   study (Section 6.5), in the same layout, with `selection.json` and `decision.json` as written by
   `python -m nglattice.tuning select|decide`. `records/tuning-stage-a/notes/` holds the loss marker of stage A fit 0
   and its resolution (the fit was later found preserved).
+- `records/tuning-repro/<fit>/`: the reruns of the reproduction check (Section 6.5), same layout, with
+  `reproduction.json` as written by `python -m nglattice.tuning reproduce`. They reuse stage B seeds and fit numbers
+  and are not part of the stage B verdict.
 
 Anonymization: absolute paths in the run records and a few infrastructure names in the scripts and log were replaced;
 nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
@@ -87,6 +90,7 @@ def main(argv=None) -> int:
     parser.add_argument("--tuning-a", type=Path, default=None, help="unpacked stage A fits of the tuning study")
     parser.add_argument("--tuning-b", type=Path, default=None, help="unpacked stage B fits of the tuning study")
     parser.add_argument("--tuning-notes", type=Path, nargs="*", default=[], help="markers and notes of the tuning study")
+    parser.add_argument("--tuning-repro", type=Path, default=None, help="unpacked reruns of the reproduction check")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
     members: dict[str, bytes] = {"README.md": README.encode()}
@@ -118,12 +122,13 @@ def main(argv=None) -> int:
             members[f"records/reference/{rel}"] = path.read_bytes()
     for path in args.lost:
         members[f"records/reference/lost/{path.parent.name}-{path.name}"] = path.read_bytes()
-    for stage, folder in (("tuning-stage-a", args.tuning_a), ("tuning-stage-b", args.tuning_b)):
+    for stage, folder in (("tuning-stage-a", args.tuning_a), ("tuning-stage-b", args.tuning_b),
+                          ("tuning-repro", args.tuning_repro)):
         if folder is None:
             continue
         for path in sorted(p for p in folder.rglob("*") if p.is_file()):
             rel = path.relative_to(folder).as_posix()
-            if "/" in rel or rel in ("selection.json", "decision.json"):
+            if "/" in rel or rel in ("selection.json", "decision.json", "reproduction.json"):
                 members[f"records/{stage}/{rel}"] = path.read_bytes()
     for path in args.tuning_notes:
         members[f"records/tuning-stage-a/notes/{path.name}"] = path.read_bytes()

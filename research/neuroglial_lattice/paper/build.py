@@ -320,6 +320,58 @@ def tuning_numbers(stage_a, stage_b, decision: dict) -> dict:
     return out
 
 
+REPRO_GROUPS = {"B1": (0, 2, 4, 6, 8), "B3": (20, 22, 24, 26, 28)}  # as in nglattice.tuning, declared 2026-11-27
+
+
+def repro_rows(stage_b, reruns) -> list:
+    """(group, fit, seed, original, rerun) for every preserved rerun, in fit order."""
+    original = {f["index"]: f for f in stage_b}
+    rows = []
+    for f in sorted(reruns, key=lambda f: f["index"]):
+        o = original[f["index"]]
+        if f["run"]["seed"] != o["run"]["seed"] or f["run"]["variant"] != o["run"]["variant"]:
+            raise SystemExit(f"rerun {f['index']} is not the same configuration and seed as its original")
+        group = next(g for g, indices in REPRO_GROUPS.items() if f["index"] in indices)
+        rows.append((group, f["index"], f["run"]["seed"], heldout_extrapolation(o["held"]),
+                     heldout_extrapolation(f["held"])))
+    return rows
+
+
+def table_repro(stage_b, reruns) -> str:
+    lines = ["| Group | Fit | Seed | Stage B run | Rerun | Change |", "| --- | --- | --- | --- | --- | --- |"]
+    for group, index, seed, before, after in repro_rows(stage_b, reruns):
+        change = f"{after - before:+.3f}".replace("-", "−")  # a typographic minus; tex_cell turns it into $-$
+        lines.append(f"| {group} | {index} | {seed:,} | {before:.3f} | {after:.3f} | {change} |")
+    return "\n".join(lines)
+
+
+def repro_numbers(stage_b, reruns, reproduction: dict) -> dict:
+    """The predeclared reproduction check (from reproduction.json, rechecked here from the records)."""
+    rows = repro_rows(stage_b, reruns)
+    after = {g: [r[4] for r in rows if r[0] == g] for g in REPRO_GROUPS}
+    before = {g: [r[3] for r in rows if r[0] == g] for g in REPRO_GROUPS}
+    out = {"repro_reading": reproduction["reading"], "repro_preserved": f"{len(rows)} of "
+           f"{sum(len(v) for v in REPRO_GROUPS.values())}",
+           "repro_job_one": fmt(after["B1"]), "repro_job_three": fmt(after["B3"]),
+           "repro_job_one_before": fmt(before["B1"]), "repro_job_three_before": fmt(before["B3"]),
+           "repro_original_d": f"{st.fmean(before['B1']) - st.fmean(before['B3']):+.3f}"}
+    if reproduction["reading"] != "incomplete":
+        (m1, s1), (m3, s3) = ms(after["B1"]), ms(after["B3"])
+        d, pooled = m1 - m3, math.hypot(s1, s3)
+        if abs(d - reproduction["D"]) > 1e-9 or abs(pooled - reproduction["pooledSe"]) > 1e-9:
+            raise SystemExit("rerun records do not reproduce reproduction.json")
+        out.update(repro_d=f"{d:+.3f}", repro_pooled=f"{pooled:.3f}", repro_ratio=f"{d / pooled:.2f}")
+    kept = [r for r in reproduction["rows"] if r["preserved"]]
+    count = lambda key: f"{sum(bool(r[key]) for r in kept)} of {len(kept)}"
+    steps = sorted(r["firstLossDifferenceStep"] for r in kept if r.get("firstLossDifferenceStep") is not None)
+    out.update(repro_cross_nine=count("crosses09"), repro_cross_half=count("crosses05"),
+               repro_dev_identical=count("developmentIdentical"), repro_checkpoint_identical=count("checkpointIdentical"),
+               repro_loss_split=(f"{steps[0]:,}–{steps[-1]:,}" if steps[0] != steps[-1] else f"{steps[0]:,}")
+               if steps else "never",
+               repro_abs_change=f"{st.fmean(abs(r[4] - r[3]) for r in rows):.3f}")
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------- figures
 
 def style(ax):
@@ -639,6 +691,10 @@ CAPTIONS = {
                      r"Table~\ref{tab:heldout}. Stage B (15 fresh seeds per arm) is evaluated on a fresh held-out "
                      r"family generated for this study. Mean $\pm$ s.e. over seeds; ``Seeds $\geq$ 0.9'' counts held-out "
                      r"extrapolation; ``Diverged'' counts runs that diverged in training or on the larger mazes."),
+    "table_repro": ("tab:repro", r"Reproduction check: the selected astrocyte's stage B seeds from the first and the "
+                    r"third job (B1, B3) trained again together on one new machine from the unchanged packet. Held-out "
+                    r"extrapolation on the fresh family of Table~\ref{tab:tuning}, for the stage B run and the rerun of "
+                    r"each seed."),
 }
 
 
@@ -672,6 +728,8 @@ def main(argv=None) -> int:
                         help="folder of unpacked stage A fit archives of the tuning study, with selection.json")
     parser.add_argument("--tuning-b", type=Path, default=None,
                         help="folder of unpacked stage B fit archives of the tuning study, with decision.json")
+    parser.add_argument("--tuning-repro", type=Path, default=None,
+                        help="folder of unpacked reruns of the reproduction check, with reproduction.json")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -700,6 +758,13 @@ def main(argv=None) -> int:
             raise SystemExit("stage B did not test the configuration stage A selected")
         values["table_tuning"] = table_tuning(stage_a, stage_b, selection["selected"])
         values.update(tuning_numbers(stage_a, stage_b, decision))
+        if args.tuning_repro:
+            reruns = load_tuning(args.tuning_repro)
+            reproduction = json.loads((args.tuning_repro / "reproduction.json").read_text(encoding="utf-8"))
+            if reproduction["selected"] != selection["selected"]:
+                raise SystemExit("the reproduction check did not rerun the selected configuration")
+            values["table_repro"] = table_repro(stage_b, reruns)
+            values.update(repro_numbers(stage_b, reruns, reproduction))
     write_latex(values)
     if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
         print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))
