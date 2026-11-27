@@ -1124,6 +1124,53 @@ and territory".
 - **For the paper.** It reports the verdict as predeclared, together with this
   clustering and the fact that the verdict depends on job B3.
 
+**Reproduction check (declared 2026-11-27, after the stage B verdict and before
+any rerun).** The user approved it on 2026-11-27.
+
+- **The question.** Does the tuned astrocyte's outcome follow its seed, or does
+  the same seed give another outcome when it is trained again on another
+  machine?
+- **What runs.** Ten stage B fits of `t2-244` are retrained in one Kaggle job,
+  on whatever machine that job gets:
+  - the five seeds of job B1: fits 0, 2, 4, 6, 8 (seeds 9,510,000–9,510,008,
+    even);
+  - the five seeds of job B3: fits 20, 22, 24, 26, 28 (seeds 9,510,020–9,510,028,
+    even).
+  - They run from the unchanged stage B packet (`packet.json` `bfa013e0…2b80`,
+    commit 9103120), so code, configuration and seeds are those of the
+    original fits. The order is 0, 20, 2, 22, 4, 24, 6, 26, 8, 28, so that each
+    pair running together holds one seed of each group.
+  - No LayerNorm fit is rerun.
+- **What these runs are.** Reproductions of seeds already used, labelled as
+  such. They never enter the stage B verdict, which stands as recorded. The
+  seeds are already in `nglattice/consumed_seeds.json`. A lost rerun is not
+  replaced.
+- **The measure.** Held-out extrapolation on `tuning-2026-11-23`, as in the
+  verdict. D = mean of the five reruns of the B1 seeds minus mean of the five
+  reruns of the B3 seeds, with pooled s.e. over those ten reruns. In the
+  original runs D was 0.901 − 0.189 = 0.712.
+- **Reading, fixed now:**
+  - **Follows the seed** if D > 2 pooled s.e. The B1 seeds still beat the B3
+    seeds when both run on one machine, so the job clustering came from which
+    seeds fell in which job. The paper says so, and the caution becomes "the
+    verdict rests largely on five seeds that did poorly", which is seed
+    variance.
+  - **Does not follow the seed** if D ≤ 2 pooled s.e. The same seeds no longer
+    split as before, so the outcome depends on more than the seed: on the
+    machine or on run-to-run numerical differences. The paper then says that
+    the stage B verdict may partly reflect such variation and that its standard
+    error may understate the uncertainty.
+  - **Incomplete** if fewer than 4 reruns of either group are preserved; then
+    the reruns are reported only descriptively.
+- **Reported whatever the reading.** Each seed's original and rerun values; how
+  many seeds cross 0.9 or 0.5 between their two runs; and whether any rerun's
+  final development metrics are identical to the original's.
+- **How.** One Kaggle job, `runs/kaggle-tuning/cells/jobR.line` (SHA-256
+  `60d9203e…`), job B3's cell with only the list of fits changed, about 4
+  hours. It is checked, preserved and copied to a Drive subfolder like every
+  earlier job, and `check_kaggle.py` runs in `--blind` mode until all ten
+  reruns are in.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
