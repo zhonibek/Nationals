@@ -1233,7 +1233,69 @@ any rerun).** The user approved it on 2026-11-27.
     final development metrics are identical (\numReproDevIdentical{}). If none
     is identical, it says that training on the T4 is not bitwise reproducible
     across machines, so single runs are not exactly repeatable.
-- **Pending.** The record is completed when the job ends.
+- **Result.** The job ran 14,458 s and ended "Successfully ran". All ten
+  reruns trained 10,000 steps (2,729–2,854 s), and every exit code was 0.
+- **Checks and preservation.**
+  - The blind checks all passed (`check_kaggle.py jobR-output jobR-log.txt
+    jobR --blind --fits fits-repro`).
+  - The output is in `runs/kaggle-tuning/jobR-results.zip` (SHA-256
+    `1aa7c2b0…26a4`). The archives are in `runs/kaggle-tuning/archives/jobR/`,
+    with their SHA-256 in `jobR-log.txt`.
+  - The reruns are unpacked in `runs/kaggle-tuning/fits-repro/` and gathered
+    in `runs/tuning-repro/`. Each one's fit, variant and seed match its
+    original.
+  - The originals are untouched: all 660 files of the 30 stage B fits, in
+    `runs/tuning-stage-b/` and `runs/kaggle-tuning/fits/`, still match their
+    `fit.json`, and `decision.json` is unchanged.
+  - The 13 new files went to the Drive subfolder `repro-2026-11-27`.
+    Downloaded back, all 13 match the copies here.
+- **The rule** (`python -m nglattice.tuning reproduce runs/tuning-repro
+  --originals runs/tuning-stage-b --selected leaky-astro-t2-244`; output
+  `runs/tuning-repro/reproduction.json`, SHA-256 `6568b828…a66c`):
+  - B1 seeds rerun: 0.841 ± 0.087 (median 0.959);
+  - B3 seeds rerun: 0.118 ± 0.062 (median 0.100);
+  - D = 0.722, pooled s.e. 0.107, so 6.76 pooled s.e. That is above 2, so the
+    reading is **follows the seed**. In the original runs D was 0.712.
+- **Reported whatever the reading.**
+  - No seed crossed 0.9 between its two runs. One crossed 0.5: fit 20, from
+    0.611 to 0.349.
+  - None of the ten reruns has final development metrics identical to its
+    original.
+- **Per seed** (held-out extrapolation, original → rerun):
+
+| Group | Fit | Seed | Stage B run | Rerun | Change |
+| --- | --- | --- | --- | --- | --- |
+| B1 | 0 | 9,510,000 | 0.942 | 0.989 | +0.047 |
+| B1 | 2 | 9,510,002 | 0.982 | 0.959 | −0.024 |
+| B1 | 4 | 9,510,004 | 0.992 | 0.997 | +0.006 |
+| B1 | 6 | 9,510,006 | 0.719 | 0.609 | −0.109 |
+| B1 | 8 | 9,510,008 | 0.871 | 0.648 | −0.223 |
+| B3 | 20 | 9,510,020 | 0.611 | 0.349 | −0.262 |
+| B3 | 22 | 9,510,022 | 0.016 | 0.021 | +0.005 |
+| B3 | 24 | 9,510,024 | 0.000 | 0.000 | +0.000 |
+| B3 | 26 | 9,510,026 | 0.192 | 0.123 | −0.069 |
+| B3 | 28 | 9,510,028 | 0.125 | 0.100 | −0.025 |
+
+- **Also recorded, outside the rule.**
+  - No rerun has identical held-out results or an identical `model-final.pt`.
+  - The configuration, arguments and evaluation seeds of each rerun equal its
+    original's. The training losses already differ at the first logged step
+    after step 1 (step 100) in nine reruns. In fit 8 they differ at step 1
+    itself, in the seventh significant digit (0.6955195 against 0.6955196).
+    Training on the T4 is therefore not bitwise repeatable, as expected with
+    `cudnn.benchmark`.
+  - The mean absolute change per seed is 0.077 (largest 0.262).
+- **Reading, as fixed before the reruns.** The B1 seeds still beat the B3
+  seeds when both run on one machine. So the job clustering came from which
+  seeds fell in which job, not from the machines. The caution in the paper
+  becomes: the stage B verdict rests largely on five seeds that did poorly,
+  which is seed variance of the astrocyte arm. The verdict itself is unchanged
+  (the reruns never enter it).
+- **Not settled by this check, said here so it is not overread.**
+  - Runs of one seed differ by up to 0.26 between machines, so a single run
+    is not an exact replicate.
+  - The stage A difference between the T4 and the MI300X for the published
+    setting is a different question, and this check does not answer it.
 
 ## Execution policy
 

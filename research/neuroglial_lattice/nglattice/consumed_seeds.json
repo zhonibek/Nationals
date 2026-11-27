@@ -94,7 +94,7 @@
     {
       "first": 9510000,
       "last": 9510009,
-      "note": "astro-tuning-b fits 0-9 (t2-244 even, leaky-layernorm odd), Kaggle T4 x2 stage B job 1, 2026-11-25, 10,000 steps, all 10 completed and preserved (runs/kaggle-tuning/archives/jobB1)"
+      "note": "astro-tuning-b fits 0-9 (t2-244 even, leaky-layernorm odd), Kaggle T4 x2 stage B job 1, 2026-11-25, 10,000 steps, all 10 completed and preserved (runs/kaggle-tuning/archives/jobB1); the t2-244 seeds 9510000-9510008 (even) were trained once more in the reproduction check, Kaggle job R, 2026-11-27/28, not part of any verdict (runs/kaggle-tuning/archives/jobR)"
     },
     {
       "first": 9510010,
@@ -104,7 +104,7 @@
     {
       "first": 9510020,
       "last": 9510029,
-      "note": "astro-tuning-b fits 20-29 (t2-244 even, leaky-layernorm odd), Kaggle T4 x2 stage B job 3, 2026-11-26, 10,000 steps, all 10 completed and preserved (runs/kaggle-tuning/archives/jobB3)"
+      "note": "astro-tuning-b fits 20-29 (t2-244 even, leaky-layernorm odd), Kaggle T4 x2 stage B job 3, 2026-11-26, 10,000 steps, all 10 completed and preserved (runs/kaggle-tuning/archives/jobB3); the t2-244 seeds 9510020-9510028 (even) were trained once more in the reproduction check, Kaggle job R, 2026-11-27/28, not part of any verdict (runs/kaggle-tuning/archives/jobR)"
     }
   ]
 }
