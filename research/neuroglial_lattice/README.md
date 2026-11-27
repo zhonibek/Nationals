@@ -1179,6 +1179,27 @@ any rerun).** The user approved it on 2026-11-27.
   9103120. The machine had two T4s that no earlier job had used
   (`GPU-f3e3a70e…`, `GPU-05da0d5a…`), with the same driver (580.178.04) and
   torch (2.11.0+cu130). Fits 0 and 20 started.
+- **Analysis code, committed before any rerun result was read** (2026-11-28,
+  while fits 8 and 28 were still running):
+  - `python -m nglattice.tuning reproduce runs/tuning-repro --originals
+    runs/tuning-stage-b --selected leaky-astro-t2-244` writes
+    `reproduction.json`. It matches each rerun to its original by fit index
+    and refuses a rerun whose fit, variant or seed is not in the plan. It
+    applies the reading above and lists the items reported whatever the
+    reading. "Final development metrics identical" means the whole final
+    evaluation in `run.json` is equal.
+  - It also records, descriptively and outside the rule: whether the
+    held-out results and the `model-final.pt` hashes are identical; the first
+    logged training step at which the two loss curves differ; and the GPUs of
+    both runs.
+  - Dry run with the ten originals given as their own reruns: D = 0.712,
+    pooled s.e. 0.122, "follows the seed", every metric identical. This
+    reproduces the original split and shows only that the code reads the
+    records as intended.
+  - The reruns are unpacked to `runs/kaggle-tuning/fits-repro/` (the
+    `--fits` option of `check_kaggle.py`, which also refuses to unpack over a
+    folder holding a different fit), so the originals in `fits/` and
+    `runs/tuning-stage-b/` stay untouched.
 - **Pending.** The record is completed when the job ends.
 
 ## Execution policy

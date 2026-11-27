@@ -85,5 +85,74 @@ class DecideTests(unittest.TestCase):
         self.assertAlmostEqual(tuning.fisher_two_sided(12, 15, 2, 15), 0.000679, places=6)
 
 
+class ReproduceTests(unittest.TestCase):
+    SEL = "leaky-astro-t2-244"
+
+    def fits(self, values, gpu="GPU-aaaa", checkpoint="c0", dev=0.5):
+        """values: {fit index: held-out extrapolation}."""
+        out = []
+        for index, v in values.items():
+            record = {"index": index, "variant": self.SEL, "seed": 9510000 + index,
+                      "identity": {"nvidiaSmi": f"Tesla T4, 15360 MiB, 580.178.04, {gpu}"},
+                      "files": {f"models/astro-tuning-b/run-{index:02d}/model-final.pt": f"{checkpoint}{index}"}}
+            out.append((record, run_record(self.SEL, 9510000 + index, dev), held_entry(v)))
+        return out
+
+    def originals(self):
+        b1 = dict(zip(tuning.REPRO_GROUPS["B1"], [0.94, 0.98, 0.99, 0.72, 0.87]))
+        b3 = dict(zip(tuning.REPRO_GROUPS["B3"], [0.61, 0.02, 0.00, 0.19, 0.13]))
+        return self.fits({**b1, **b3})
+
+    def test_identical_reruns_follow_the_seed(self):
+        result = tuning.reproduce(self.originals(), self.originals(), self.SEL)
+        self.assertEqual(result["reading"], "follows-seed")
+        self.assertAlmostEqual(result["D"], result["originalD"])
+        self.assertAlmostEqual(result["originalD"], 0.900 - 0.190)
+        self.assertEqual((result["crossings09"], result["crossings05"]), (0, 0))
+        self.assertEqual((result["developmentIdentical"], result["checkpointIdentical"], result["preserved"]),
+                         (10, 10, 10))
+
+    def test_reruns_that_no_longer_split_do_not_follow_the_seed(self):
+        mixed = {i: v for i, v in zip(sum(tuning.REPRO_GROUPS.values(), ()),
+                                      [0.2, 0.92, 0.45, 0.1, 0.95, 0.92, 0.3, 0.97, 0.2, 0.6])}
+        result = tuning.reproduce(self.originals(), self.fits(mixed, gpu="GPU-bbbb", checkpoint="c1", dev=0.4),
+                                  self.SEL)
+        self.assertEqual(result["reading"], "does-not-follow-seed")
+        self.assertLessEqual(result["D"], 2 * result["pooledSe"])
+        self.assertEqual(result["developmentIdentical"], 0)
+        self.assertEqual(result["checkpointIdentical"], 0)
+        row = next(r for r in result["rows"] if r["index"] == 0)
+        self.assertAlmostEqual(row["original"], 0.94)
+        self.assertAlmostEqual(row["rerun"], 0.2)
+        self.assertEqual((row["crosses09"], row["crosses05"]), (True, True))
+        self.assertEqual((row["originalGpus"], row["rerunGpus"]), (["GPU-aaaa"], ["GPU-bbbb"]))
+        original = {r[0]["index"]: tuning.extrapolation(r[2]["result"]) for r in self.originals()}
+        for threshold, key in ((0.9, "crossings09"), (0.5, "crossings05")):
+            expected = sum((original[i] >= threshold) != (v >= threshold) for i, v in mixed.items())
+            self.assertEqual(result[key], expected)
+        self.assertEqual((result["crossings09"], result["crossings05"]), (5, 5))
+
+    def test_too_few_reruns_is_incomplete_and_lost_reruns_are_not_replaced(self):
+        keep = {i: 0.5 for i in tuning.REPRO_GROUPS["B1"]}
+        keep.update({i: 0.5 for i in tuning.REPRO_GROUPS["B3"][:3]})
+        result = tuning.reproduce(self.originals(), self.fits(keep), self.SEL)
+        self.assertEqual(result["reading"], "incomplete")
+        self.assertNotIn("D", result)
+        self.assertEqual(result["preserved"], 8)
+
+    def test_rejects_reruns_that_do_not_match_the_plan(self):
+        with self.assertRaises(ValueError):
+            tuning.reproduce(self.originals(), self.fits({1: 0.5}), self.SEL)  # fit 1 is LayerNorm, not planned
+        wrong_seed = self.fits({0: 0.5})
+        wrong_seed[0][0]["seed"] = 1
+        with self.assertRaises(ValueError):
+            tuning.reproduce(self.originals(), wrong_seed, self.SEL)
+
+    def test_first_loss_difference(self):
+        a = [(1, 0.5), (100, 0.2), (200, 0.1)]
+        self.assertIsNone(tuning.first_loss_difference(a, list(a)))
+        self.assertEqual(tuning.first_loss_difference(a, [(1, 0.5), (100, 0.21), (200, 0.1)]), 100)
+
+
 if __name__ == "__main__":
     unittest.main()

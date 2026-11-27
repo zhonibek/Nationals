@@ -3,6 +3,7 @@ held-out mazes. The rules below were fixed on 2026-11-23, before any run of the 
 
     python -m nglattice.tuning select <folder of unpacked stage-A fit archives>    # writes selection.json there
     python -m nglattice.tuning decide <folder of unpacked stage-B fit archives> --selected <variant>
+    python -m nglattice.tuning reproduce <folder of unpacked reruns> --originals <stage-B folder> --selected <variant>
 
 Stage A trains every candidate in TUNING_VARIANTS with 3 seeds; stage B trains the selected candidate and LayerNorm
 with 15 fresh seeds each and evaluates them on the held-out family "tuning-2026-11-23", whose mazes no model has seen.
@@ -12,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -107,6 +109,108 @@ def decide(fits, selected: str) -> dict:
     return result
 
 
+REPRO_GROUPS = {"B1": (0, 2, 4, 6, 8), "B3": (20, 22, 24, 26, 28)}  # stage B fits of the selected configuration
+MIN_REPRO_SEEDS = 4
+REPRO_RULE = (
+    "Reproduction check (declared 2026-11-27, after the stage B verdict and before any rerun): the selected "
+    "configuration's stage B fits 0, 2, 4, 6, 8 (job B1) and 20, 22, 24, 26, 28 (job B3) are trained again in one "
+    "Kaggle job from the unchanged stage B packet. D = mean held-out extrapolation of the B1 reruns - mean of the B3 "
+    "reruns; pooled s.e. = sqrt(se1^2 + se2^2) over those reruns. Readings: follows-seed if D > 2 pooled s.e.; "
+    "does-not-follow-seed if D <= 2 pooled s.e.; incomplete if fewer than 4 reruns of either group are preserved and "
+    "evaluated (then descriptive only). Reported whatever the reading: each seed's original and rerun values, how many "
+    "seeds cross 0.9 or 0.5 between their two runs, and whether any rerun's final development metrics are identical to "
+    "the original's. The reruns never enter the stage B verdict and a lost rerun is not replaced."
+)
+
+
+def _gpus(record) -> list:
+    return sorted(set(re.findall(r"GPU-[0-9a-f-]+", str(record.get("identity", {}).get("nvidiaSmi", "")))))
+
+
+def _checkpoint(record):
+    return next((digest for path, digest in record.get("files", {}).items() if path.endswith("/model-final.pt")), None)
+
+
+def first_loss_difference(a, b):
+    """First logged training step at which two loss curves differ ((step, loss) lists); None if they never do."""
+    for (step_a, loss_a), (step_b, loss_b) in zip(a, b):
+        if step_a != step_b or loss_a != loss_b:
+            return min(step_a, step_b)
+    return None if len(a) == len(b) else min(len(a), len(b))
+
+
+def reproduce(originals, reruns, selected: str, losses=None) -> dict:
+    """originals, reruns: (fit record, run record or None, held-out entry or None) as colab.load_fits returns them.
+    losses (optional): {fit index: (original curve, rerun curve)}, each a list of (step, training loss)."""
+    group_of = {index: group for group, indices in REPRO_GROUPS.items() for index in indices}
+    by_index = {}
+    for record, run, held in originals:
+        if record.get("index") in group_of:
+            by_index[record["index"]] = (record, run, held)
+    rows, values = [], {group: [] for group in REPRO_GROUPS}
+    for record, run, held in sorted(reruns, key=lambda fit: fit[0].get("index", -1)):
+        index = record.get("index")
+        if index not in group_of:
+            raise ValueError(f"fit {index} is not one of the planned reruns")
+        if index not in by_index:
+            raise ValueError(f"fit {index} has no original record")
+        o_record, o_run, o_held = by_index[index]
+        if record.get("variant") != selected or o_record.get("variant") != selected:
+            raise ValueError(f"fit {index} is not the selected configuration {selected!r}")
+        if record.get("seed") != o_record.get("seed"):
+            raise ValueError(f"fit {index}: rerun seed {record.get('seed')} differs from the original")
+        ok = bool(run) and run.get("status") == "completed" and bool(held) and held.get("status") == "evaluated"
+        row = {"index": index, "seed": record["seed"], "group": group_of[index], "preserved": ok,
+               "original": extrapolation(o_held["result"]), "originalGpus": _gpus(o_record), "rerunGpus": _gpus(record)}
+        if ok:
+            row.update(rerun=extrapolation(held["result"]),
+                       developmentIdentical=run["final"] == o_run["final"],
+                       heldoutIdentical=held["result"]["sets"] == o_held["result"]["sets"],
+                       checkpointIdentical=_checkpoint(record) is not None and _checkpoint(record) == _checkpoint(o_record))
+            row["change"] = row["rerun"] - row["original"]
+            for threshold, key in ((0.9, "crosses09"), (0.5, "crosses05")):
+                row[key] = (row["original"] >= threshold) != (row["rerun"] >= threshold)
+            if losses and index in losses:
+                row["firstLossDifferenceStep"] = first_loss_difference(*losses[index])
+            values[row["group"]].append(row["rerun"])
+        rows.append(row)
+    groups = {group: describe(v) for group, v in values.items()}
+    originals_d = {group: describe([extrapolation(by_index[i][2]["result"]) for i in indices
+                                    if i in by_index and by_index[i][2]]) for group, indices in REPRO_GROUPS.items()}
+    kept = [row for row in rows if row["preserved"]]
+    result = {"rule": REPRO_RULE, "selected": selected, "rows": rows, "reruns": groups,
+              "originals": originals_d, "originalD": originals_d["B1"]["mean"] - originals_d["B3"]["mean"]
+              if originals_d["B1"] and originals_d["B3"] else None,
+              "crossings09": sum(row["crosses09"] for row in kept), "crossings05": sum(row["crosses05"] for row in kept),
+              "developmentIdentical": sum(row["developmentIdentical"] for row in kept),
+              "heldoutIdentical": sum(row["heldoutIdentical"] for row in kept),
+              "checkpointIdentical": sum(row["checkpointIdentical"] for row in kept), "preserved": len(kept),
+              "planned": sum(len(indices) for indices in REPRO_GROUPS.values())}
+    if any(groups[group] is None or groups[group]["n"] < MIN_REPRO_SEEDS for group in REPRO_GROUPS):
+        result["reading"] = "incomplete"
+        return result
+    d = groups["B1"]["mean"] - groups["B3"]["mean"]
+    pooled = math.hypot(groups["B1"]["se"], groups["B3"]["se"])
+    result.update(D=d, pooledSe=pooled, ratio=d / pooled if pooled else math.copysign(math.inf, d),
+                  reading="follows-seed" if d > 2 * pooled else "does-not-follow-seed")
+    return result
+
+
+def load_losses(folder: Path) -> dict:
+    """{fit index: [(step, training loss), ...]} from every unpacked fit's metrics.jsonl."""
+    out = {}
+    for fit_json in sorted(Path(folder).glob("*/fit.json")):
+        record = json.loads(fit_json.read_text(encoding="utf-8"))
+        curve = []
+        for path in fit_json.parent.glob("models/*/run-*/metrics.jsonl"):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                entry = json.loads(line) if line.strip() else {}
+                if entry.get("kind") == "train":
+                    curve.append((entry["step"], entry["loss"]))
+        out[record["index"]] = curve
+    return out
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -114,11 +218,20 @@ def main(argv=None) -> int:
     p = sub.add_parser("decide")
     p.add_argument("folder", type=Path)
     p.add_argument("--selected", required=True)
+    p = sub.add_parser("reproduce")
+    p.add_argument("folder", type=Path, help="unpacked rerun fit archives")
+    p.add_argument("--originals", type=Path, required=True, help="unpacked stage B fit archives")
+    p.add_argument("--selected", required=True)
     args = parser.parse_args(argv)
     fits = load_fits(args.folder)
     if args.command == "select":
         result = select(fits)
         (args.folder / "selection.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    elif args.command == "reproduce":
+        old, new = load_losses(args.originals), load_losses(args.folder)
+        losses = {index: (old.get(index, []), curve) for index, curve in new.items()}
+        result = reproduce(load_fits(args.originals), fits, args.selected, losses)
+        (args.folder / "reproduction.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     else:
         result = decide(fits, args.selected)
         (args.folder / "decision.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
