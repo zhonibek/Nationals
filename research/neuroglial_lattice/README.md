@@ -1200,6 +1200,39 @@ any rerun).** The user approved it on 2026-11-27.
     `--fits` option of `check_kaggle.py`, which also refuses to unpack over a
     folder holding a different fit), so the originals in `fits/` and
     `runs/tuning-stage-b/` stay untouched.
+- **Paper text for each reading, drafted before any rerun result was read.**
+  The numbers come from the `\numRepro…` macros of `paper/build.py`. The
+  paragraph goes after "A caution found after the verdict" in Section 6.5,
+  with Table `tab:repro`.
+  - Shared opening: "To tell these apart we declared a further check after
+    the verdict: the tuned astrocyte's five seeds of the first job and its
+    five seeds of the third job were trained again together on one new
+    machine, from the unchanged packet (Table~\ref{tab:repro}). The reruns
+    do not enter the verdict."
+  - *Follows the seed:* "The first job's seeds again did better:
+    \numReproJobOne{} against \numReproJobThree{}, a difference of
+    \numReproD{} (\numReproRatio{} pooled s.e.; \numReproOriginalD{} in stage
+    B), which the declared rule reads as following the seed. The clustering
+    came from which seeds fell in which job, not from the machines; the
+    verdict rests largely on five seeds that did poorly, which is seed
+    variance of the astrocyte arm." Abstract and "Compute platform": the
+    clustering followed the seeds in a declared rerun.
+  - *Does not follow the seed:* "The two groups no longer split as before:
+    \numReproJobOne{} against \numReproJobThree{}, a difference of
+    \numReproD{} (\numReproRatio{} pooled s.e., against \numReproOriginalD{}
+    in stage B), which the declared rule reads as not following the seed. The
+    same code and seed gave a different outcome on another machine, so the
+    tuned astrocyte's outcome depends on more than its seed: on the machine or
+    on run-to-run numerical differences. The stage B verdict may partly
+    reflect such variation, and its standard error may understate the
+    uncertainty." Abstract, "Compute platform" and the conclusion say so.
+  - *Incomplete:* the reruns are reported only in Table `tab:repro`, with no
+    reading.
+  - Whatever the reading, the paragraph also gives the seeds crossing 0.9
+    (\numReproCrossNine{}) and 0.5 (\numReproCrossHalf{}) and the reruns whose
+    final development metrics are identical (\numReproDevIdentical{}). If none
+    is identical, it says that training on the T4 is not bitwise reproducible
+    across machines, so single runs are not exactly repeatable.
 - **Pending.** The record is completed when the job ends.
 
 ## Execution policy
