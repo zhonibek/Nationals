@@ -1397,6 +1397,19 @@ before the first of its runs started.
     next one starts. `check_kaggle.py` runs with `--blind`, and no result
     number is read before all three jobs are in.
 
+**Job P1 (started 2026-12-01).**
+
+- **Run.** Notebook version 7 (`scriptVersionId` 376690246), GPU T4 ×2. The
+  cell matches `cells/jobP1.line` (SHA-256 `87158557…`), checked in the
+  downloaded notebook. A first save from an editor tab that had stalled never
+  reached Kaggle: no version and no event appeared. That tab's network was
+  cut before this version was saved.
+- **Checks on the machine.** The packet matched (`packet.json` `de82e79a…`,
+  commit e64058c). The machine had two T4s not used before (`GPU-e6ce74a6…`,
+  `GPU-e2c92829…`), with driver 580.178.04 and torch 2.11.0+cu130. Fits 0 and
+  1 started.
+- **Pending.** The record is completed when the job ends.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
