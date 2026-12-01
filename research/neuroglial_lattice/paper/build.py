@@ -372,6 +372,88 @@ def repro_numbers(stage_b, reruns, reproduction: dict) -> dict:
     return out
 
 
+PLATFORM_ARMS = (("astro", "leaky-astro", "astrocyte (slow)"), ("ln", "leaky-layernorm", "LayerNorm"))
+
+
+def platform_rows(entries, reruns, platform: dict) -> list:
+    """(variant, original run, seed, MI300X, T4 or None, valid) per planned rerun, rebuilt from the records and checked
+    against platform.json (written by `python -m nglattice.platform_check decide`)."""
+    held = {(e["study"], e["run"]): e for e in entries}
+    fits = {f["index"]: f for f in reruns}
+    rows = []
+    for row in platform["rows"]:
+        study, run = row["original"].split("/")
+        original = held[(study, run)]
+        if (original["variant"], original["seed"]) != (row["variant"], row["seed"]):
+            raise SystemExit(f"platform.json row {row['index']} does not match the held-out record of {study}/{run}")
+        mi300x = heldout_extrapolation(original)
+        fit = fits.get(row["index"])
+        t4 = heldout_extrapolation(fit["held"]) if fit else None
+        if fit and (fit["run"]["variant"], fit["run"]["seed"]) != (row["variant"], row["seed"]):
+            raise SystemExit(f"rerun {row['index']} is not the planned variant and seed")
+        if abs(mi300x - row["mi300x"]) > 1e-12 or (t4 is not None and abs(t4 - row["t4"]) > 1e-12):
+            raise SystemExit("platform.json does not match the records")
+        rows.append((row["variant"], row["original"], row["seed"], mi300x, t4, row["valid"]))
+    return rows
+
+
+def table_platform(entries, reruns, platform: dict) -> str:
+    rows = platform_rows(entries, reruns, platform)
+    lines = ["| Regulator | Valid pairs | MI300X | T4 rerun | Difference (paired) | Mean absolute difference | "
+             "Seeds ≥ 0.9 (MI300X / T4) |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for _, variant, label in PLATFORM_ARMS:
+        valid = [r for r in rows if r[0] == variant and r[5]]
+        d = [r[3] - r[4] for r in valid]
+        lines.append(f"| {label} | {len(valid)} of {sum(r[0] == variant for r in rows)} | {fmt(r[3] for r in valid)} | "
+                     f"{fmt(r[4] for r in valid)} | {fmt(d)} | {st.fmean(abs(x) for x in d):.3f} | "
+                     f"{sum(r[3] >= 0.9 for r in valid)} / {sum(r[4] >= 0.9 for r in valid)} |")
+    return "\n".join(lines)
+
+
+def table_platform_seeds(entries, reruns, platform: dict) -> str:
+    lines = ["| Regulator | Original run | Seed | MI300X | T4 rerun | Difference |", "| --- | --- | --- | --- | --- | --- |"]
+    labels = {variant: label for _, variant, label in PLATFORM_ARMS}
+    for variant, original, seed, mi300x, t4, valid in sorted(platform_rows(entries, reruns, platform),
+                                                             key=lambda r: (r[0] != "leaky-astro", r[1])):
+        rerun = "lost" if t4 is None else f"{t4:.3f}" + ("" if valid else " (excluded)")
+        change = "" if t4 is None or not valid else f"{mi300x - t4:+.3f}".replace("-", "−")
+        lines.append(f"| {labels[variant]} | {original} | {seed:,} | {mi300x:.3f} | {rerun} | {change} |")
+    return "\n".join(lines)
+
+
+def platform_numbers(entries, reruns, platform: dict) -> dict:
+    """The predeclared platform check, rechecked here from the records."""
+    rows = platform_rows(entries, reruns, platform)
+    out, stats = {}, {}
+    for key, variant, _ in PLATFORM_ARMS:
+        valid = [r for r in rows if r[0] == variant and r[5]]
+        d = [r[3] - r[4] for r in valid]
+        m, se = ms(d)
+        name = "astrocyte" if key == "astro" else "layernorm"
+        recorded = platform["regulators"][name]["delta"]
+        if abs(m - recorded["mean"]) > 1e-9 or abs(se - recorded["se"]) > 1e-9:
+            raise SystemExit("the rerun records do not reproduce platform.json")
+        stats[key] = (m, se, [r[4] for r in valid])
+        out.update({f"plat_{key}_pairs": f"{len(valid)} of {sum(r[0] == variant for r in rows)}",
+                    f"plat_{key}_original": fmt(r[3] for r in valid), f"plat_{key}_rerun": fmt(r[4] for r in valid),
+                    f"plat_{key}_delta": f"{m:+.3f}", f"plat_{key}_se": f"{se:.3f}",
+                    f"plat_{key}_ratio": f"{m / se:.1f}" if se else "inf",
+                    f"plat_{key}_abs": f"{st.fmean(abs(x) for x in d):.3f}",
+                    f"plat_{key}_reading": platform["readings"][f"q1-{name}"],
+                    f"plat_{key}_cross_nine": f"{sum((r[3] >= 0.9) != (r[4] >= 0.9) for r in valid)} of {len(valid)}",
+                    f"plat_{key}_cross_half": f"{sum((r[3] >= 0.5) != (r[4] >= 0.5) for r in valid)} of {len(valid)}"})
+    out["plat_inter_reading"] = platform["readings"]["q2"]
+    out["plat_repl_reading"] = platform["readings"]["q3"]
+    if "interaction" in platform:
+        i, se = stats["astro"][0] - stats["ln"][0], math.hypot(stats["astro"][1], stats["ln"][1])
+        (ml, sl), (ma, sa) = ms(stats["ln"][2]), ms(stats["astro"][2])
+        gap, pooled = ml - ma, math.hypot(sl, sa)
+        out.update(plat_inter=f"{i:+.3f}", plat_inter_se=f"{se:.3f}",
+                   plat_inter_ratio=f"{i / se:.1f}" if se else "inf",
+                   plat_repl_gap=f"{gap:+.3f}", plat_repl_pooled=f"{pooled:.3f}", plat_repl_ratio=f"{gap / pooled:.2f}")
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------- figures
 
 def style(ax):
@@ -671,7 +753,7 @@ def markdown_table_to_tex(table: str, label: str, caption: str, stretch: bool = 
     return "\n".join(lines) + "\n"
 
 
-NARROW_TABLES = {"table_repro"}
+NARROW_TABLES = {"table_repro", "table_platform_seeds"}
 
 
 CAPTIONS = {
@@ -699,6 +781,12 @@ CAPTIONS = {
                     r"third job (B1, B3) trained again together on one new machine from the unchanged code and "
                     r"configuration. Held-out extrapolation on the fresh family of Table~\ref{tab:tuning}, for the stage B "
                     r"run and the rerun of each seed."),
+    "table_platform": ("tab:platform", r"Platform check: the naive models of the held-out comparison "
+                       r"(Table~\ref{tab:heldout}) retrained on NVIDIA T4s with their MI300X seeds, data and initial "
+                       r"weights. Held-out extrapolation on the sets of Table~\ref{tab:heldout}, mean $\pm$ s.e. over the "
+                       r"valid pairs; the difference is MI300X minus T4, with the paired s.e."),
+    "table_platform_seeds": ("tab:platform-seeds", r"Platform check per seed: held-out extrapolation of each MI300X "
+                             r"model and of its T4 rerun (same seed, data and initial weights)."),
 }
 
 
@@ -734,6 +822,8 @@ def main(argv=None) -> int:
                         help="folder of unpacked stage B fit archives of the tuning study, with decision.json")
     parser.add_argument("--tuning-repro", type=Path, default=None,
                         help="folder of unpacked reruns of the reproduction check, with reproduction.json")
+    parser.add_argument("--platform", type=Path, default=None,
+                        help="folder of unpacked reruns of the platform check, with platform.json")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -769,6 +859,12 @@ def main(argv=None) -> int:
                 raise SystemExit("the reproduction check did not rerun the selected configuration")
             values["table_repro"] = table_repro(stage_b, reruns)
             values.update(repro_numbers(stage_b, reruns, reproduction))
+    if args.platform:
+        reruns = load_tuning(args.platform)
+        platform = json.loads((args.platform / "platform.json").read_text(encoding="utf-8"))
+        values["table_platform"] = table_platform(entries, reruns, platform)
+        values["table_platform_seeds"] = table_platform_seeds(entries, reruns, platform)
+        values.update(platform_numbers(entries, reruns, platform))
     write_latex(values)
     if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
         print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))
