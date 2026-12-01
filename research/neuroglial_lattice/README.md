@@ -1427,6 +1427,10 @@ before the first of its runs started.
 **Job P2 (started 2026-12-01 about 23:47 local).** Notebook version 8, cell
 `cells/jobP2.line` (SHA-256 `b92bf15d…`), checked in the downloaded notebook.
 Kaggle first queued it behind a GPU job of another project on the same account.
+It started running about 00:36 (`scriptVersionId` 376820232). The packet
+matched (`de82e79a…`, commit e64058c), on another new pair of T4s
+(`GPU-6c8bc67a…`, `GPU-53f047f5…`) with the same driver and torch. Fits 10 and
+11 started.
 
 ## Execution policy
 
