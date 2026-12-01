@@ -1297,6 +1297,106 @@ any rerun).** The user approved it on 2026-11-27.
   - The stage A difference between the T4 and the MI300X for the published
     setting is a different question, and this check does not answer it.
 
+## Platform check: the held-out comparison retrained on the T4 (predeclared 2026-12-01, before any of its runs)
+
+The user chose this follow-up on 2026-12-01. Every rule below was committed
+before the first of its runs started.
+
+- **The question.** The published astrocyte setting scored 0.331 ± 0.001 on
+  the T4 in stage A (2 seeds), against 0.660 ± 0.053 for its 15 naive MI300X
+  seeds on the same held-out sets. LayerNorm scored about the same on both
+  platforms, but on different seeds and held-out families. Does training on
+  the T4 lower the astrocyte's extrapolation, and does it lower it more than
+  LayerNorm's?
+- **Why a paired design works.** The trainer draws the mazes from numpy on the
+  CPU and builds the initial weights on the CPU after `torch.manual_seed`. A
+  seed therefore fixes the data and the initialization, whatever the GPU.
+  - Checked on 2026-12-01 with one forward and backward pass on the CPU (no
+    training), using the current code.
+  - Seed 9,100,010 (astrocyte) gives a step-1 loss of 0.6469192 and gradient
+    norm 4.13310; the MI300X run logged 0.6469193 and 4.13316.
+  - Seed 9,100,005 (LayerNorm) gives 0.5237528 and 7.08710, against 0.5237527
+    and 7.08706. Seed 9,300,001 (astrocyte) gives 0.6164594 and 4.20661,
+    against 0.6164595 and 4.20663.
+  - So retraining an MI300X seed on the T4 changes only the platform: the GPU,
+    its kernels (`cudnn.benchmark` on the T4) and the torch build (2.14 with
+    ROCm against 2.11 with CUDA).
+- **What runs.** The 30 naive models of the held-out comparison are retrained
+  on Kaggle T4s, one rerun per seed:
+  - 15 `leaky-astro` seeds: pilot 9,100,010–014 and damping 9,300,001,
+    9,300,004, … 9,300,028;
+  - 15 `leaky-layernorm` seeds: pilot 9,100,005–009 and damping 9,300,000,
+    9,300,003, … 9,300,027.
+  - Same variants and training arguments as on the MI300X (10,000 steps,
+    batch 64, T = 32, 5×5 mazes, AdamW, clip 1.0, no progressive loss);
+    `--max-seconds` 10,800 only bounds the wall clock.
+  - Each rerun is evaluated in its fit on the 2026-11-17 held-out family, the
+    sets of the MI300X numbers.
+  - Study `platform-t4`, fits 0–29. Fit 2k is the k-th astrocyte seed and fit
+    2k+1 the k-th LayerNorm seed (pilot first, then damping in run order). The
+    pairs that run together therefore hold one seed of each regulator.
+  - Three Kaggle jobs of ten fits: P1 = fits 0–9, P2 = 10–19, P3 = 20–29.
+    That is about 12 of the week's 30 GPU hours (0 used on 2026-12-01).
+  - The seeds are already consumed. These runs are labelled reruns, and a lost
+    rerun is not replaced.
+- **Validity of a pair, checked before any number is read.** A rerun counts
+  only if all of these hold:
+  - its configuration and computing arguments equal the original's;
+  - it completed 10,000 steps;
+  - its step-1 training loss is within 1e-4 and its step-1 gradient norm
+    within 1e-3 (relative) of the original's;
+  - its held-out sets carry the 2026-11-17 SHA-256s.
+  - Failing pairs are reported and left out.
+- **The measures.** For each seed, d = held-out extrapolation of the MI300X
+  original − that of its T4 rerun. For each regulator: Δ = mean d, with
+  paired s.e. = sd(d)/√n.
+- **Readings, fixed now.**
+  - **Q1, for each regulator.** *T4-lower* if Δ > 2 s.e.; *T4-higher* if
+    Δ < −2 s.e.; *no difference detected* otherwise.
+  - **Q2, is the astrocyte more affected?** I = Δ(astrocyte) − Δ(LayerNorm),
+    s.e. = √(s.e.₁² + s.e.₂²). *Astrocyte more affected* if I > 2 s.e.;
+    *LayerNorm more affected* if I < −2 s.e.; *not shown* otherwise.
+  - **Q3, does the held-out verdict replicate on the T4?** It uses the T4
+    reruns only: LayerNorm mean − astrocyte mean, with pooled s.e. as in the
+    2026-11-17 rule. *Replicated* if the gap is above 2 pooled s.e.; *not
+    replicated* otherwise.
+  - **Incomplete.** A regulator with fewer than 12 valid pairs makes every
+    reading that uses it incomplete. Those readings are then descriptive only.
+- **Reported whatever the readings.**
+  - Each seed's MI300X and T4 values, and d.
+  - Mean |d| per regulator, a measure of sensitivity, next to the 0.077 that
+    two T4 machines gave in the reproduction check.
+  - How many seeds cross 0.9 and 0.5 between platforms.
+  - The same Δ on development extrapolation.
+- **What each outcome changes in the paper, fixed now.**
+  - *Astrocyte T4-lower and astrocyte more affected:* the paper states that
+    the astrocyte's extrapolation depends on the platform more than
+    LayerNorm's. The tuning study's astrocyte numbers are T4 numbers and
+    would be higher on the MI300X. Comparisons within one platform, which all
+    the verdicts are, stand. The abstract and the limitation "Compute
+    platform" say this.
+  - *Astrocyte T4-lower, not shown to be more affected:* both regulators shift
+    with the platform. The paper reports a platform shift that is not specific
+    to the astrocyte.
+  - *No difference detected for the astrocyte:* the stage A value was seed
+    chance. The sentence on an unexplained platform difference goes, and the
+    limitation gives the measured bound (Δ ± s.e.).
+  - *T4-higher:* reported as found.
+  - *Q3 replicated or not:* the paper says whether the held-out verdict holds
+    on a second platform with the same seeds.
+  - In every case: a short subsection in Section 6 with a per-seed table, and
+    the records in the supplement.
+- **How.**
+  - Plan and decision: `nglattice/platform_check.py`. `plan` writes the
+    campaign from the MI300X records, with each original's step-1 loss and
+    gradient norm; `decide` applies the rules above and writes
+    `platform.json`.
+  - The fits run as `nglattice.colab batch` on Kaggle T4 ×2, like the tuning
+    study.
+  - Each job is checked, preserved and copied to a Drive subfolder before the
+    next one starts. `check_kaggle.py` runs with `--blind`, and no result
+    number is read before all three jobs are in.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
