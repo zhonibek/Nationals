@@ -1408,7 +1408,25 @@ before the first of its runs started.
   commit e64058c). The machine had two T4s not used before (`GPU-e6ce74a6…`,
   `GPU-e2c92829…`), with driver 580.178.04 and torch 2.11.0+cu130. Fits 0 and
   1 started.
-- **Pending.** The record is completed when the job ends.
+- **Result.** The job ran 14,612 s and ended "Successfully ran". Fits 0–9 each
+  trained 10,000 steps (2,662–2,969 s), and every exit code was 0.
+- **Checks and preservation** (blind: no result number was printed or read).
+  - `check_kaggle.py ../kaggle-platform/jobP1-output
+    ../kaggle-platform/jobP1-log.txt jobP1 --blind --family
+    heldout-2026-11-17 --fits fits-platform` passed for all ten archives.
+    That covers the archive hashes, every file against its `fit.json`, Kaggle
+    T4, the exit codes, the 2026-11-17 held-out set hashes and 10,000 steps.
+  - The output is in `runs/kaggle-platform/jobP1-results.zip` (SHA-256
+    `c8e953fb…3f08`). The archives are in `runs/kaggle-tuning/archives/jobP1/`,
+    with their SHA-256 in `jobP1-log.txt`. The fits are gathered in
+    `runs/platform-t4/` with `campaign.json`.
+  - 15 files (the ten archives, the log, the start lines, `campaign.json`,
+    `packet-p.zip`, the output) went to the Drive subfolder
+    `platform-check-2026-12-01`. Downloaded back, all 15 match.
+
+**Job P2 (started 2026-12-01 about 23:47 local).** Notebook version 8, cell
+`cells/jobP2.line` (SHA-256 `b92bf15d…`), checked in the downloaded notebook.
+Kaggle first queued it behind a GPU job of another project on the same account.
 
 ## Execution policy
 
