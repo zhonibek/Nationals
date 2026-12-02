@@ -1424,13 +1424,37 @@ before the first of its runs started.
     `packet-p.zip`, the output) went to the Drive subfolder
     `platform-check-2026-12-01`. Downloaded back, all 15 match.
 
-**Job P2 (started 2026-12-01 about 23:47 local).** Notebook version 8, cell
-`cells/jobP2.line` (SHA-256 `b92bf15d…`), checked in the downloaded notebook.
-Kaggle first queued it behind a GPU job of another project on the same account.
-It started running about 00:36 (`scriptVersionId` 376820232). The packet
-matched (`de82e79a…`, commit e64058c), on another new pair of T4s
-(`GPU-6c8bc67a…`, `GPU-53f047f5…`) with the same driver and torch. Fits 10 and
-11 started.
+**Job P2 (saved 2026-12-01 about 23:47 local).**
+
+- **Run.** Notebook version 8, cell `cells/jobP2.line` (SHA-256
+  `b92bf15d…`), checked in the downloaded notebook. Kaggle first queued it
+  behind a GPU job of another project on the same account. It started running
+  2026-12-02 about 00:36 (`scriptVersionId` 376820232).
+- **Checks on the machine.** The packet matched (`de82e79a…`, commit
+  e64058c). It ran on another new pair of T4s (`GPU-6c8bc67a…`,
+  `GPU-53f047f5…`) with the same driver and torch.
+- **Result.** The job ran 13,835 s and ended "Successfully ran". Fits 10–19
+  each trained 10,000 steps (2,556–2,816 s), and every exit code was 0.
+- **Checks and preservation** (blind, as for P1).
+  - `check_kaggle.py ../kaggle-platform/jobP2-output
+    ../kaggle-platform/jobP2-log.txt jobP2 --blind --family
+    heldout-2026-11-17 --fits fits-platform` passed for all ten archives.
+  - The seeds are the planned ones. The astrocyte fits use damping runs 01,
+    04, 07, 10 and 13; the LayerNorm fits use damping runs 00, 03, 06, 09
+    and 12.
+  - The output is in `runs/kaggle-platform/jobP2-results.zip` (SHA-256
+    `7391407c…6282`). The archives are in `runs/kaggle-tuning/archives/jobP2/`,
+    and the fits are gathered in `runs/platform-t4/`.
+  - 13 files (the ten archives, the log, the start lines, the output) went to
+    the Drive subfolder `platform-check-2026-12-01`. Downloaded back, all 13
+    match.
+
+**Job P3 (started 2026-12-02 about 05:04 local).** Notebook version 9
+(`scriptVersionId` 376908217), cell `cells/jobP3.line` (SHA-256
+`41f2b81a…`), checked in the downloaded notebook. It started at once, with no
+queue. The packet matched (`de82e79a…`, commit e64058c), on a fourth new pair
+of T4s (`GPU-ae5cf237…`, `GPU-c2e6525e…`) with the same driver and torch.
+Fits 20 and 21 started.
 
 ## Execution policy
 
