@@ -4,7 +4,7 @@
 
 ## 1. The point in one paragraph
 
-We built a three-dimensional recurrent lattice: stacked layers of cells, each cell receiving signals from its 26 neighbours at every tick. Run longer than in training, its activity can grow without bound; the usual remedy is normalization (LayerNorm). We asked whether astrocyte-like regulation can replace it: one slow unit per territory of cells that tracks their activity and sets a shared gain. The answer is **no**. Astrocytes kept the activity bounded but solved mazes "beyond training" (thinking longer, or on longer paths) worse than LayerNorm. This held in five experiments with decision rules written down in advance, including a check on fresh mazes and a tuning of the astrocyte's settings (the tuning has an important caution, see 5.7). The paper is an honest negative result with a careful procedure.
+We built a three-dimensional recurrent lattice: stacked layers of cells, each cell receiving signals from its 26 neighbours at every tick. Run longer than in training, its activity can grow without bound; the usual remedy is normalization (LayerNorm). We asked whether astrocyte-like regulation can replace it: one slow unit per territory of cells that tracks their activity and sets a shared gain. The answer is **no**. Astrocytes kept the activity bounded but solved mazes "beyond training" (thinking longer, or on longer paths) worse than LayerNorm. This held in five experiments with decision rules written down in advance, including a check on fresh mazes and a tuning of the astrocyte's settings (the tuning has an important caution, see 5.7). A last check retrained the main comparison on a second GPU platform with the same seeds: the means did not move, but the margin fell below the bar (see 5.8). The paper is an honest negative result with a careful procedure.
 
 ## 2. Glossary
 
@@ -55,13 +55,13 @@ Result: damping removed the oscillation (energy range 2.44 → 0.48 decades) but
 **5.4 Progressive loss** (descriptive, 5 seeds each). Every arm improved (LayerNorm 0.976, astrocytes 0.788, damped 0.618); the order did not change.
 
 **5.5 Held-out evaluation.** All 105 trained models re-evaluated, without retraining, on fresh mazes. Rule: LayerNorm above slow astrocytes by more than 2 s.e. (15 seeds each: 5 from the pilot, 10 from the damping study).
-Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.e. — confirmed.** The held-out sets gave the same numbers as the development sets (+0.0004 on average, at most 0.029 per model).
+Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.e. — confirmed.** The held-out sets gave the same numbers as the development sets (+0.0004 on average, at most 0.029 per model). Retrained on NVIDIA T4s with the same seeds, the gap was 0.163 = 1.88 s.e.: the same direction, but below the bar (5.8).
 
 **Robustness checks** (chosen after the result and labelled so in the paper): bootstrap interval for the difference +0.059 to +0.369; permutation test p = 0.0098; Mann–Whitney p = 0.0011; seeds with extrapolation ≥ 0.9: 12 of 15 for LayerNorm against 2 of 15 for astrocytes (Fisher p = 0.0007). The conclusion does not depend on how it is computed.
 
 **Larger mazes.** Trained on 5×5, every model does poorly on 9×9 mazes: the best is 0.654 (LayerNorm with the progressive loss). None of the 50 slow-astrocyte models diverged; 5 of 5 unregulated and 4 of 5 τ = 1 pilot models did. On 7×7 → 13×13 the best is the unregulated lattice (0.812); astrocytes (0.768) are not below LayerNorm (0.683), but with 5 seeds the difference is not resolved.
 
-**5.6 Reference: the Deep Thinking network on our mazes** (descriptive; Section 6.6 and Table 8). The recall network of Bansal et al. (2022) was trained on our task with the budget of experiment 5.4 and the optimizer of their code. At width 128 (783,432 weights, 4 preserved seeds) it extrapolates to 0.805 ± 0.026, 0.802 on the held-out sets and 0.236 on 9×9 mazes at 8T. That is below the lattice with LayerNorm (0.976 and 0.654) and about level with the slow astrocyte (0.788). At width 20, with as many weights as the lattice, it does not even learn the training mazes (in@T 0.13). Three of the 12 fits were lost with the free Colab runtime; they are recorded in the log, and their seeds are never reused.
+**5.6 Reference: the Deep Thinking network on our mazes** (descriptive; Section 6.7 and Table 10). The recall network of Bansal et al. (2022) was trained on our task with the budget of experiment 5.4 and the optimizer of their code. At width 128 (783,432 weights, 4 preserved seeds) it extrapolates to 0.805 ± 0.026, 0.802 on the held-out sets and 0.236 on 9×9 mazes at 8T. That is below the lattice with LayerNorm (0.976 and 0.654) and about level with the slow astrocyte (0.788). At width 20, with as many weights as the lattice, it does not even learn the training mazes (in@T 0.13). Three of the 12 fits were lost with the free Colab runtime; they are recorded in the log, and their seeds are never reused.
 
 **5.7 Tuning the astrocyte** (Section 6.5 and Table 6). This answers the expected objection that the astrocyte was never tuned. Every rule was written in the log (README, section "Astrocyte tuning study") before the first run.
 
@@ -87,8 +87,23 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
   - So the clustering came from which seeds fell in which job, not from the machines. The verdict rests largely on five seeds that did poorly: seed variance of the astrocyte arm.
   - Also reported: training is not bitwise repeatable. No rerun matched its original exactly, and a seed's value moved by 0.077 on average (at most 0.262, fit 20: 0.611 → 0.349). No seed crossed 0.9, and one crossed 0.5.
   - The reruns do not enter the verdict.
-- **What remains unexplained.** On the T4 LayerNorm matched the MI300X (0.887 and 0.885), while the published astrocyte scored 0.331 in stage A against 0.660 on the MI300X. With 2 seeds against 15 this may be seed chance too; the check compared machines with the same GPU and does not answer this.
+- **One question left open here.** On the T4 LayerNorm matched the MI300X (0.887 and 0.885), while the published astrocyte scored 0.331 in stage A (2 seeds) against 0.660 on the MI300X. The reproduction check compared machines with the same GPU and could not answer this. The platform check (5.8) did: it was seed chance.
 - **How it ran.** Fit 0 ran on Colab and the other 41 on free T4s on Kaggle. Every archive was checked by hash and copied to Google Drive (58 files there, plus 13 for the reruns in a subfolder, all checked). Fit 0 was first recorded as lost; then its archive turned up on Drive. The rule for that case was written before the archive was opened.
+
+**5.8 The platform check: the held-out comparison on the T4** (Section 6.6 and Tables 8–9). Every rule was written in the log (README, "Platform check") before the first of its runs.
+
+- **Why.** The first four studies trained on an AMD MI300X, the tuning study on NVIDIA T4s. The published astrocyte setting scored 0.331 on the T4 (2 seeds) against 0.660 on the MI300X. Does the T4 lower the astrocyte, and more than LayerNorm?
+- **The design: pairs.** The 30 naive models of the held-out comparison (15 astrocyte, 15 LayerNorm seeds) were each retrained once on Kaggle T4s with the same seed. The trainer draws the mazes and the initial weights on the CPU from the seed, so a pair differs only in the GPU, its kernels and the PyTorch build. All 30 pairs were valid: their first training step agreed to within 2·10⁻⁷ in the loss and 4·10⁻⁵ in the gradient norm.
+- **The rules.** d = MI300X − T4 for each seed. Q1: a regulator is "T4-lower" if mean d > 2 paired s.e., "T4-higher" if below −2, otherwise "no difference". Q2: the astrocyte is "more affected" if its mean d exceeds LayerNorm's by more than 2 s.e. Q3: the held-out verdict "replicates" if, on the T4 reruns alone, LayerNorm beats the astrocyte by more than 2 pooled s.e.
+- **Result.**
+  - Q1: **no difference** for either. Astrocyte: MI300X 0.660, T4 0.710, d = −0.050 ± 0.078. LayerNorm: 0.885 and 0.873, d = +0.011 ± 0.078.
+  - Q2: **not shown** (−0.062 ± 0.110).
+  - Q3: **not replicated**. On the T4, LayerNorm − astrocyte = 0.163, or 1.88 pooled s.e. (2.75 on the MI300X with the same seeds).
+- **What it means.**
+  - The stage A value of 0.331 was seed chance, not the platform. The old sentence on an "unexplained platform difference" left the paper. The limitation now gives the measured bound: −0.050 ± 0.078.
+  - Means are stable, single runs are not. A seed's result changed by 0.27 (astrocyte) and 0.17 (LayerNorm) on average between platforms: 2–3.5 times the 0.077 between two T4 machines. 7 of 15 astrocyte seeds and 6 of 15 LayerNorm seeds crossed 0.9. Tiny arithmetic differences grow over 10,000 steps into different outcomes.
+  - The main verdict keeps its direction but loses its margin on the second platform. The paper says so in the abstract, the introduction, Section 6.6, the limitations and the conclusion.
+- **How it ran.** Three Kaggle jobs of 10 fits (P1–P3, 2026-12-01/02), each checked blind and copied to Drive (subfolder `platform-check-2026-12-01`, 41 files, all checked). The numbers were read only after all 30 reruns were in.
 
 ## 6. What the paper does not claim
 
@@ -104,7 +119,9 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 - **Table 5:** the held-out evaluation; 4T and 8T on larger mazes; the last column counts runs that diverged.
 - **Table 6:** the astrocyte tuning: stage A (6 variants, 2 seeds each) and stage B (15 seeds each). "Seeds ≥ 0.9" counts held-out extrapolation.
 - **Table 7:** the reproduction check: per seed, the stage B run and the rerun on one new machine.
-- **Table 8:** the Deep Thinking reference network beside lattices trained with the same budget.
+- **Table 8:** the platform check: per regulator, MI300X against T4 rerun, the paired difference, the mean absolute change per seed and the seeds ≥ 0.9 on each platform.
+- **Table 9:** the platform check per seed: each MI300X model, its T4 rerun and the difference.
+- **Table 10:** the Deep Thinking reference network beside lattices trained with the same budget.
 - **Figure 1:** energy per tick on a log scale. Unregulated: a straight line up (exponential growth); astrocytes: waves; LayerNorm: flat.
 - **Figure 2:** one point per seed; no link between less oscillation and better extrapolation.
 - **Figure 3:** accuracy on larger mazes against the number of ticks.
@@ -122,13 +139,13 @@ Yes, in a predeclared study (Section 6.5): six settings of the τ bound and the 
 That is the question: can slow, territorial regulation replace fast normalization? A fast astrocyte (τ = 1) was also tested and did worse.
 
 **4. Why no Deep Thinking (recall) baseline on your mazes?**
-Now there is one: Section 6.6 and Table 8. Their architecture, trained on our task with the same budget and their optimizer, extrapolates to 0.805, below the lattice with LayerNorm (0.976). At the lattice's parameter count it does not learn the task. Their 97% comes from larger mazes and longer training, so absolute numbers remain incomparable; the limitations say so.
+Now there is one: Section 6.7 and Table 10. Their architecture, trained on our task with the same budget and their optimizer, extrapolates to 0.805, below the lattice with LayerNorm (0.976). At the lattice's parameter count it does not learn the task. Their 97% comes from larger mazes and longer training, so absolute numbers remain incomparable; the limitations say so.
 
 **5. The "preregistration" lives in your own repository. Why trust it?**
 We do not call it preregistration in an external registry; the paper says the commit history has to be taken on trust. The commit list with dates and the rule log are in the supplementary material.
 
 **6. 5–15 seeds is too few.**
-Yes, and the paper says so: the damping study could only detect an effect above about 0.3 (power computed in advance). The main comparison is 15 against 15 and holds under every method of counting (bootstrap, permutation, Mann–Whitney, Fisher).
+Yes, and the paper says so: the damping study could only detect an effect above about 0.3 (power computed in advance). The main comparison is 15 against 15 and holds under every method of counting (bootstrap, permutation, Mann–Whitney, Fisher). But retrained on a second GPU platform with the same seeds it fell to 1.88 s.e. (Section 6.6): at this sample size the margin is fragile, and the paper says so.
 
 **7. Means and standard errors are wrong for a bimodal distribution.**
 Agreed, hence Section 7 and the non-parametric checks; they give the same conclusion.
@@ -170,13 +187,16 @@ Roughly: 27,841–28,150 for the lattices and 27,483 for the ConvGRU.
 Without diffusion the result was worse (there is an ablation). Territory size (1×2×2 and 2×4×4) and the lower bound on τ (2, 4, 8) were tuned in Section 6.5, and the best combination did not close the gap. The larger territory did better on average, but with 2 seeds per variant that is only a hint.
 
 **20. Are the code and data available?**
-Yes: the supplementary material contains the code, tests, seed ledger, records and weights of all 105 models, the 42 tuning fits and their 10 reruns, and the script that builds every table and figure.
+Yes: the supplementary material contains the code, tests, seed ledger, records and weights of all 105 models, the 42 tuning fits and their 10 reruns, the 30 platform-check reruns, and the script that builds every table and figure.
 
 **21. Was AI used?**
 If asked, answer honestly. TMLR policy allows language models as a tool and does not require disclosure, but the authors are fully responsible for the content.
 
 **22. Why did the tuned astrocyte barely extrapolate in the third job? Is this an artefact?**
 No: it follows the seeds. We checked this with a rule written before any rerun (Section 6.5, paragraph "A reproduction check", and Table 7). The five seeds of job 1 and the five of job 3 were trained again together on one new machine. They split as before (0.841 against 0.118; D = 0.722, 6.76 s.e.). So those five seeds simply did poorly: this is seed variance, not the machine. The verdict uses all 30 fits and is unchanged, but it rests largely on those five seeds, and the paper says so. Training on the T4 is not bitwise repeatable (seed values moved by 0.077 on average between runs), which the paper also reports.
+
+**23. Your models trained on two different GPU platforms. Does the result depend on the hardware?**
+We tested this with a predeclared check (Section 6.6, Tables 8–9). The 30 models of the held-out comparison were retrained on NVIDIA T4s with the same seeds, data and initial weights. The means did not move: −0.050 ± 0.078 for the astrocyte and +0.011 ± 0.078 for LayerNorm, so the low T4 value of the published astrocyte (0.331, 2 seeds) was seed chance. But single seeds moved by 0.17–0.27 on average, and on the T4 the gap was 1.88 s.e. instead of 2.75, below our bar. Say it plainly: the direction is the same on both platforms, the margin is not robust at 15 seeds per arm, and per-seed outcomes depend on floating-point details. The paper reports this as a limitation, not as a confirmation.
 
 ## 9. Replying to reviews in TMLR
 
