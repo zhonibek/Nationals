@@ -1456,6 +1456,64 @@ queue. The packet matched (`de82e79a…`, commit e64058c), on a fourth new pair
 of T4s (`GPU-ae5cf237…`, `GPU-c2e6525e…`) with the same driver and torch.
 Fits 20 and 21 started.
 
+- **Result.** The job ran 13,766 s and ended "Successfully ran". Fits 20–29
+  each trained 10,000 steps (2,571–2,792 s), and every exit code was 0.
+- **Checks and preservation** (blind, as for P1 and P2).
+  - `check_kaggle.py … jobP3 --blind --family heldout-2026-11-17 --fits
+    fits-platform` passed for all ten archives. The seeds are the planned
+    ones: damping runs 16, 19, 22, 25 and 28 for the astrocyte, and 15, 18,
+    21, 24 and 27 for LayerNorm.
+  - The output is in `runs/kaggle-platform/jobP3-results.zip` (SHA-256
+    `8925b4ab…6040`). The archives are in `runs/kaggle-tuning/archives/jobP3/`,
+    and all 30 fits are gathered in `runs/platform-t4/`.
+  - 13 files went to the Drive subfolder `platform-check-2026-12-01`.
+    Downloaded back, all 13 match.
+
+### Platform check result (decided 2026-12-02, after all 30 reruns)
+
+`python -m nglattice.platform_check decide runs/platform-t4 --campaign
+runs/platform-t4/campaign.json --runs runs/colab-heldout/heldout-packet.zip
+--heldout runs/colab-heldout/results/heldout-results-5x5.zip` wrote
+`runs/platform-t4/platform.json`.
+
+- **Validity.** All 30 pairs are valid, 15 per regulator.
+  - Every configuration and computing argument equals the original's, and
+    every run completed 10,000 steps on the 2026-11-17 sets.
+  - The largest step-1 difference from the MI300X original is 1.8e-7
+    (relative) in the loss and 3.6e-5 in the gradient norm. So each pair
+    starts from the same data and weights.
+- **Held-out extrapolation.** d = MI300X − T4, mean ± paired s.e.
+
+| Regulator | MI300X | T4 rerun | Δ (paired) | Δ / s.e. | Mean abs(d) | Cross 0.9 | Cross 0.5 |
+|---|---|---|---|---|---|---|---|
+| astrocyte | 0.660 ± 0.053 | 0.710 ± 0.069 | −0.050 ± 0.078 | −0.64 | 0.271 | 7 of 15 | 5 of 15 |
+| LayerNorm | 0.885 ± 0.063 | 0.873 ± 0.053 | +0.011 ± 0.078 | +0.15 | 0.168 | 6 of 15 | 2 of 15 |
+
+- **Readings.**
+  - **Q1.** No difference detected for either regulator. The astrocyte's T4
+    mean is in fact 0.050 *higher* than on the MI300X, but within 1 s.e.
+  - **Q2.** Not shown: I = −0.062 ± 0.110 (−0.56 s.e.).
+  - **Q3.** Not replicated. On the T4 reruns, LayerNorm − astrocyte = 0.163
+    with pooled s.e. 0.087, which is 1.88 s.e. The rule needs more than 2.
+    On the MI300X the same seeds gave 0.225 = 2.75 s.e.
+  - **Development extrapolation** agrees: Δ = −0.044 ± 0.077 (astrocyte) and
+    +0.007 ± 0.077 (LayerNorm).
+- **What this means.**
+  - The stage A value of 0.331 for the astrocyte on the T4 was seed chance,
+    not the platform: 15 T4 retrains of the MI300X seeds average 0.710. By the
+    predeclared consequence, the sentence on an unexplained platform
+    difference leaves the paper. The limitation gives the measured bound:
+    the astrocyte's platform shift is −0.050 ± 0.078.
+  - The average does not move, but single runs do. A seed's result on the
+    other platform differs by 0.27 (astrocyte) and 0.17 (LayerNorm) on
+    average. That is 2–3.5 times the 0.077 between two T4 machines in the
+    reproduction check. Nearly half the astrocyte seeds cross 0.9 between
+    platforms, and a third cross 0.5.
+  - The held-out ranking keeps its direction on the T4, but at 1.88 pooled
+    s.e. it does not pass the predeclared threshold there. The paper says
+    so: its held-out verdict holds on the MI300X and is weaker, not
+    reversed, on a second platform with the same seeds.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -14,7 +14,7 @@
     {
       "first": 9100000,
       "last": 9100029,
-      "note": "neuroglial-lattice-pilot-h1 runs/pilot, 2026-11-13, 10,000 steps, all 30 completed, verdict no-go"
+      "note": "neuroglial-lattice-pilot-h1 runs/pilot, 2026-11-13, 10,000 steps, all 30 completed, verdict no-go; seeds 9100005-9100014 were trained once more on Kaggle T4s in the platform check (study platform-t4, jobs P1-P3, 2026-12-01/02, runs/platform-t4)"
     },
     {
       "first": 9200000,
@@ -34,7 +34,7 @@
     {
       "first": 9300000,
       "last": 9300029,
-      "note": "neuroglial-lattice-damping runs/damping, 2026-11-13, 10,000 steps, all 30 completed, verdict mechanism-not-supported"
+      "note": "neuroglial-lattice-damping runs/damping, 2026-11-13, 10,000 steps, all 30 completed, verdict mechanism-not-supported; the leaky-layernorm seeds 9300000, 9300003, ... 9300027 and the leaky-astro seeds 9300001, 9300004, ... 9300028 were trained once more on Kaggle T4s in the platform check (study platform-t4, jobs P1-P3, 2026-12-01/02, runs/platform-t4)"
     },
     {
       "first": 9310000,
