@@ -46,7 +46,11 @@ standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numB
 astrocyte's time-constant bound and territory size and confirmed the gap on 15 fresh seeds per arm and fresh mazes
 (difference \numTuneGap{}, \numTuneRatio{} pooled standard errors). After the verdict we found that the tuned arm's
 outcomes clustered by batch of runs, each batch on its own machine; rerunning two batches' seeds together on one new
-machine reproduced the split, so the verdict rests largely on five seeds that did poorly. After training on
+machine reproduced the split, so the verdict rests largely on five seeds that did poorly. Retrained on NVIDIA T4s
+with the same seeds, data and initial weights, the 30 models of the held-out comparison kept their means (astrocyte
+shift $\numPlatAstroDelta \pm \numPlatAstroSe$), but single seeds moved by \numPlatLnAbs{}--\numPlatAstroAbs{} on
+average, and the held-out gap there was \numPlatReplRatio{} pooled standard errors, short of the bar fixed in advance.
+After training on
 $5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. As a reference, the Deep Thinking recall
 network trained on our task with the same budget extrapolated to \numRefWideExtrap{}, below the lattice with
 LayerNorm. We report the negative result,
@@ -87,7 +91,8 @@ version-controlled log before its runs:
   \item \textbf{Mechanism (damping) study.} The slow astrocyte loop oscillates. Adding a derivative term removed most of
         the oscillation and did not improve extrapolation: the mechanism we had proposed was not supported.
   \item \textbf{Held-out evaluation.} All trained models on fresh mazes from a reserved seed range, including larger
-        mazes: the LayerNorm advantage was confirmed.
+        mazes: the LayerNorm advantage was confirmed. Retrained on a second GPU platform with the same seeds, it kept
+        its direction but not its margin.
   \item \textbf{Tuning.} Six settings of the astrocyte's time-constant bound and territory size, then the best of them
         against LayerNorm on fresh seeds and fresh mazes: the gap remained, although the verdict rests largely on five
         seeds that did poorly; a rerun on another machine showed that their outcomes followed the seeds.
@@ -195,8 +200,10 @@ every cell of the padded grid is right. \emph{Extrapolation} is the mean exact-m
 planner checks before any launch. All 105 runs completed their planned number of steps. Training ran on one AMD
 Instinct MI300X, up to 30 runs sharing the GPU (about 13.5 hours of wall-clock time for the four campaigns); the held-out
 evaluation took about one hour on an NVIDIA T4, and every checkpoint was matched to the hash recorded when its training
-ended. The tuning study (Section~\ref{sec:tuning}) trained \numTuneFits{} further lattices, and retrained ten of them
-in a reproduction check, on free NVIDIA T4 GPUs (Colab and Kaggle), one GPU per run; the training script refuses to start on any other GPU. The pilot and the damping study were trained from different commits of the same code; between them only
+ended. The tuning study (Section~\ref{sec:tuning}) trained \numTuneFits{} further lattices and retrained ten of them
+in a reproduction check, and a platform check (Section~\ref{sec:platform}) retrained the 30 naive models of the
+held-out comparison; all of these ran on free NVIDIA T4 GPUs (Colab and Kaggle), one GPU per run, and the training
+script refuses to start on any other GPU. The pilot and the damping study were trained from different commits of the same code; between them only
 options that are switched off for the LayerNorm and slow-astrocyte arms were added (the damping term and the progressive
 loss), so the computation of those arms is unchanged and their seeds are pooled in the held-out comparison. We call
 models trained without the progressive loss \emph{naive}.
@@ -230,6 +237,15 @@ standard error is $\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$.
         batch and its five from the third are trained again together on one new machine. With $D$ the difference
         between the two groups' mean held-out extrapolation in the reruns, the clustering \emph{follows the seed} if
         $D$ exceeds 2 pooled s.e.\ and does not otherwise. The reruns never enter the tuning verdict.
+  \item \textbf{Platform check.} Declared after the reproduction check and before any of its runs: the 30 naive models
+        of the held-out comparison are retrained on T4s, one rerun per seed. A pair counts only if the rerun has the
+        original's configuration, completes its steps, and matches the original's first-step loss and gradient norm to
+        within $10^{-4}$ and $10^{-3}$ (relative). With $d$ the MI300X minus the T4 held-out extrapolation of a seed, a
+        regulator is \emph{T4-lower} if the mean $d$ exceeds 2 paired s.e., \emph{T4-higher} if it is below $-2$,
+        and shows \emph{no difference} otherwise; the astrocyte is \emph{more affected} if its mean $d$ exceeds
+        LayerNorm's by more than 2 s.e.; and the held-out verdict \emph{replicates} if, on the reruns alone, LayerNorm
+        exceeds the astrocyte by more than 2 pooled s.e. What each outcome would change in this paper was fixed with the
+        rule.
 \end{itemize}
 These are fixed thresholds, not tests with a multiplicity correction; we report effect sizes with their standard
 errors throughout. Before the damping study we computed from the pilot's spread that 10 seeds per arm detect, with 80\%
@@ -310,7 +326,8 @@ progressive loss was the strongest configuration in this study, all five seeds a
 All \numModels{} trained models were evaluated, without retraining, on fresh mazes from a seed range reserved since the
 start of the project. The confirmatory comparison came out as predeclared: LayerNorm \numHeldoutLn{} against slow
 astrocytes \numHeldoutAstro{}, a difference of \numHeldoutGap{} with pooled s.e.\ \numHeldoutPooled{}
-(\numHeldoutRatio{} s.e.; confirmed). For the same models, held-out minus development extrapolation was
+(\numHeldoutRatio{} s.e.; confirmed). The same seeds retrained on another GPU platform gave a gap in the same direction
+that did not pass the bar (Section~\ref{sec:platform}). For the same models, held-out minus development extrapolation was
 \numDevHeldoutMean{} on average and at most \numDevHeldoutMax{} for any model, so the development sets were not special.
 
 \paragraph{Robustness (post hoc).} The rule compares means with standard errors, which assumes roughly normal
@@ -379,10 +396,37 @@ extrapolation moved by \numReproAbsChange{} on average between its two runs. Sti
 
 \input{generated/repro.tex}
 
-One platform difference remains unexplained. On the T4, LayerNorm matched its MI300X result (\numTuneLn{} against
-\numHeldoutLn{}, on different held-out families), whereas the published astrocyte setting reached \numTunePublishedA{}
-in stage A, against \numHeldoutAstro{} on the MI300X on the same held-out sets. With 2 seeds against 15 this may be seed
-chance as well; the check above compared machines with the same GPU model and does not address it.
+\subsection{The held-out comparison on a second platform}
+\label{sec:platform}
+
+The tuning study left one difference between platforms. On the T4, LayerNorm matched its MI300X result (\numTuneLn{}
+against \numHeldoutLn{}, on different held-out families), whereas the published astrocyte setting reached
+\numTunePublishedA{} in stage A (2 seeds), against \numHeldoutAstro{} for 15 seeds on the MI300X on the same held-out
+sets. The reproduction check compared machines with the same GPU model and could not address this. A platform check,
+predeclared before its runs (Section~\ref{sec:rules}), retrained the 30 naive models of the held-out comparison
+(Table~\ref{tab:heldout}) on Kaggle T4s, one rerun per seed, and evaluated each on the same held-out sets. The trainer
+draws the mazes and the initial weights on the CPU from the seed, so a rerun differs from its original only in the GPU,
+its kernels and the PyTorch build. All 30 pairs were valid; their first training steps agreed to within
+$2\cdot10^{-7}$ in the loss and $4\cdot10^{-5}$ in the gradient norm (relative).
+
+Neither mean moved (Table~\ref{tab:platform}). The MI300X minus the T4 result was
+$\numPlatAstroDelta \pm \numPlatAstroSe$ for the astrocyte and $\numPlatLnDelta \pm \numPlatLnSe$ for LayerNorm
+(paired s.e.), which the rule reads as no difference for both; the difference between the two,
+$\numPlatInter \pm \numPlatInterSe$, does not show the astrocyte to be more affected. The low stage A value was
+therefore seed chance, not the platform. Single runs did not carry over, however (Table~\ref{tab:platform-seeds}). A
+seed's held-out extrapolation changed by \numPlatAstroAbs{} (astrocyte) and \numPlatLnAbs{} (LayerNorm) on average
+between platforms, two to three and a half times the \numReproAbsChange{} between two T4 machines in the reproduction
+check, and \numPlatAstroCrossNine{} astrocyte seeds and \numPlatLnCrossNine{} LayerNorm seeds landed on the other side
+of 0.9. Arithmetic differences too small to see at the first step grew over 10{,}000 steps into different outcomes.
+
+On the T4 reruns alone, LayerNorm exceeded the astrocyte by $\numPlatReplGap$ with pooled s.e.\ \numPlatReplPooled{}
+(\numPlatReplRatio{} s.e.), against \numHeldoutGap{} (\numHeldoutRatio{} s.e.) for the same seeds on the MI300X. The
+direction held, but the gap did not pass the predeclared bar of 2 pooled s.e., so the held-out verdict is not
+replicated on the second platform. At 15 seeds per arm, with outcomes that split between a few modes, the platform
+alone moves the margin of that verdict across the bar.
+
+\input{generated/platform.tex}
+\input{generated/platform_seeds.tex}
 
 \subsection{Reference: the Deep Thinking recall network on our task}
 \label{sec:reference}
@@ -441,11 +485,12 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
         with only 2 seeds per setting for the selection; its other settings and LayerNorm were not tuned. Other glial
         functions, such as gating plasticity rather than activity, were not tested.
   \item \textbf{Compute platform.} The first four studies trained on an AMD MI300X, and the tuning study on NVIDIA T4s
-        with autotuned cuDNN kernels. LayerNorm reached about the same held-out extrapolation on both, whereas the
-        published astrocyte setting scored lower on the T4 (2 seeds). The tuned arm's clustering by machine followed
-        the seeds when they were rerun on one machine (Section~\ref{sec:tuning}), but training on the T4 was not
-        bitwise repeatable, and whether astrocyte-like gain control is more sensitive than normalization to such
-        numerical details was not tested.
+        with autotuned cuDNN kernels. Training was not bitwise repeatable. Retrained on T4s with the same seeds, the
+        held-out comparison's means did not shift: the measured platform shift of the astrocyte is
+        $\numPlatAstroDelta \pm \numPlatAstroSe$, and it was not shown to exceed LayerNorm's
+        (Section~\ref{sec:platform}). Single seeds, however, moved by \numPlatLnAbs{}--\numPlatAstroAbs{} on average,
+        and the held-out verdict did not reach its 2-s.e.\ bar there. Per-seed outcomes are therefore not reproducible
+        across platforms, and comparisons of means at 15 seeds per arm carry that variance.
   \item \textbf{Training.} Training was short (10{,}000--12{,}000 steps). The LayerNorm, slow-astrocyte and damped arms
         fit the training distribution (in@T $\geq 0.98$ in every study), but a slower regulator might need longer
         training to extrapolate; some ablations did not fit it (ConvGRU and the $\tau=1$ astrocyte). The progressive-loss weight
@@ -467,14 +512,15 @@ On a task built to reward thinking longer, slow astrocyte-like homeostasis kept 
 not let it extrapolate as well as LayerNorm, before or after its oscillation was damped, with or without the
 progressive loss, on development or held-out mazes. Tuning its time-constant bound and territory size did not close
 the gap, although that verdict rests largely on five seeds that did poorly, as a rerun on another machine
-reproduced. When the task changed, the instability that motivated the regulator
+reproduced. Retrained on a second platform with the same seeds, the held-out comparison kept its direction and its
+means, but not its margin. When the task changed, the instability that motivated the regulator
 disappeared. For glia-like regulation to earn its place, the next test should be a setting where normalization is
 unavailable or harmful, or a role for glia that normalization does not play, such as regulating where and how fast the
 network learns.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
-committed, the seed ledgers, the per-run records of all \numModels{} lattice models, of the \numTuneFits{} tuning runs and their ten reruns
-and of the reference fits, and the
+committed, the seed ledgers, the per-run records of all \numModels{} lattice models, of the \numTuneFits{} tuning runs and their ten reruns,
+of the 30 platform-check reruns and of the reference fits, and the
 script that builds every table and figure in this paper from those records.
 
 \bibliography{refs}

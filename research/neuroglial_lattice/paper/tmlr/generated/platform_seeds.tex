@@ -1,0 +1,43 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Platform check per seed: held-out extrapolation of each MI300X model and of its T4 rerun (same seed, data and initial weights).}
+\label{tab:platform-seeds}
+{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Regulator} & \textbf{Original run} & \textbf{Seed} & \textbf{MI300X} & \textbf{T4 rerun} & \textbf{Difference} \\
+\midrule
+astrocyte (slow) & damping/run-01 & 9,300,001 & 0.896 & 0.954 & $-$0.058 \\
+astrocyte (slow) & damping/run-04 & 9,300,004 & 0.807 & 0.371 & +0.436 \\
+astrocyte (slow) & damping/run-07 & 9,300,007 & 0.377 & 0.666 & $-$0.289 \\
+astrocyte (slow) & damping/run-10 & 9,300,010 & 0.406 & 0.844 & $-$0.438 \\
+astrocyte (slow) & damping/run-13 & 9,300,013 & 0.642 & 0.558 & +0.084 \\
+astrocyte (slow) & damping/run-16 & 9,300,016 & 0.967 & 0.804 & +0.163 \\
+astrocyte (slow) & damping/run-19 & 9,300,019 & 0.613 & 0.933 & $-$0.320 \\
+astrocyte (slow) & damping/run-22 & 9,300,022 & 0.672 & 0.969 & $-$0.298 \\
+astrocyte (slow) & damping/run-25 & 9,300,025 & 0.648 & 0.227 & +0.422 \\
+astrocyte (slow) & damping/run-28 & 9,300,028 & 0.604 & 0.978 & $-$0.374 \\
+astrocyte (slow) & pilot/run-10 & 9,100,010 & 0.660 & 0.984 & $-$0.324 \\
+astrocyte (slow) & pilot/run-11 & 9,100,011 & 0.258 & 0.394 & $-$0.135 \\
+astrocyte (slow) & pilot/run-12 & 9,100,012 & 0.692 & 0.863 & $-$0.171 \\
+astrocyte (slow) & pilot/run-13 & 9,100,013 & 0.686 & 0.335 & +0.351 \\
+astrocyte (slow) & pilot/run-14 & 9,100,014 & 0.966 & 0.770 & +0.196 \\
+LayerNorm & damping/run-00 & 9,300,000 & 0.934 & 0.999 & $-$0.064 \\
+LayerNorm & damping/run-03 & 9,300,003 & 0.987 & 0.531 & +0.456 \\
+LayerNorm & damping/run-06 & 9,300,006 & 0.089 & 0.989 & $-$0.901 \\
+LayerNorm & damping/run-09 & 9,300,009 & 0.999 & 0.979 & +0.020 \\
+LayerNorm & damping/run-12 & 9,300,012 & 0.992 & 0.856 & +0.136 \\
+LayerNorm & damping/run-15 & 9,300,015 & 0.999 & 0.996 & +0.003 \\
+LayerNorm & damping/run-18 & 9,300,018 & 0.863 & 0.981 & $-$0.118 \\
+LayerNorm & damping/run-21 & 9,300,021 & 0.967 & 0.983 & $-$0.016 \\
+LayerNorm & damping/run-24 & 9,300,024 & 0.998 & 0.613 & +0.385 \\
+LayerNorm & damping/run-27 & 9,300,027 & 0.983 & 1.000 & $-$0.017 \\
+LayerNorm & pilot/run-05 & 9,100,005 & 0.977 & 0.877 & +0.100 \\
+LayerNorm & pilot/run-06 & 9,100,006 & 0.959 & 0.972 & $-$0.013 \\
+LayerNorm & pilot/run-07 & 9,100,007 & 0.594 & 0.349 & +0.246 \\
+LayerNorm & pilot/run-08 & 9,100,008 & 0.937 & 0.981 & $-$0.044 \\
+LayerNorm & pilot/run-09 & 9,100,009 & 0.990 & 0.993 & $-$0.003 \\
+\bottomrule
+\end{tabular}}
+\end{table}

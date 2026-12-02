@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Platform check: the naive models of the held-out comparison (Table~\ref{tab:heldout}) retrained on NVIDIA T4s with their MI300X seeds, data and initial weights. Held-out extrapolation on the sets of Table~\ref{tab:heldout}, mean $\pm$ s.e. over the valid pairs; the difference is MI300X minus T4, with the paired s.e. ``Mean abs.\ diff.'' is the mean over seeds of the absolute difference, and the last column counts the seeds at or above 0.9 on each platform.}
+\label{tab:platform}
+{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Regulator} & \textbf{Pairs} & \textbf{MI300X} & \textbf{T4 rerun} & \textbf{Difference} & \textbf{Mean abs. diff.} & \textbf{$\geq$ 0.9 (MI300X / T4)} \\
+\midrule
+astrocyte (slow) & 15 of 15 & 0.660 $\pm$ 0.053 & 0.710 $\pm$ 0.069 & $-$0.050 $\pm$ 0.078 & 0.271 & 2 / 5 \\
+LayerNorm & 15 of 15 & 0.885 $\pm$ 0.063 & 0.873 $\pm$ 0.053 & +0.011 $\pm$ 0.078 & 0.168 & 12 / 10 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -399,13 +399,15 @@ def platform_rows(entries, reruns, platform: dict) -> list:
 
 def table_platform(entries, reruns, platform: dict) -> str:
     rows = platform_rows(entries, reruns, platform)
-    lines = ["| Regulator | Valid pairs | MI300X | T4 rerun | Difference (paired) | Mean absolute difference | "
-             "Seeds ≥ 0.9 (MI300X / T4) |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    lines = ["| Regulator | Pairs | MI300X | T4 rerun | Difference | Mean abs. diff. | "
+             "≥ 0.9 (MI300X / T4) |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for _, variant, label in PLATFORM_ARMS:
         valid = [r for r in rows if r[0] == variant and r[5]]
         d = [r[3] - r[4] for r in valid]
+        m, se = ms(d)
+        signed = f"{m:+.3f}".replace("-", "−") + f" ± {se:.3f}"
         lines.append(f"| {label} | {len(valid)} of {sum(r[0] == variant for r in rows)} | {fmt(r[3] for r in valid)} | "
-                     f"{fmt(r[4] for r in valid)} | {fmt(d)} | {st.fmean(abs(x) for x in d):.3f} | "
+                     f"{fmt(r[4] for r in valid)} | {signed} | {st.fmean(abs(x) for x in d):.3f} | "
                      f"{sum(r[3] >= 0.9 for r in valid)} / {sum(r[4] >= 0.9 for r in valid)} |")
     return "\n".join(lines)
 
@@ -753,7 +755,7 @@ def markdown_table_to_tex(table: str, label: str, caption: str, stretch: bool = 
     return "\n".join(lines) + "\n"
 
 
-NARROW_TABLES = {"table_repro", "table_platform_seeds"}
+NARROW_TABLES = {"table_repro", "table_platform", "table_platform_seeds"}
 
 
 CAPTIONS = {
@@ -784,7 +786,9 @@ CAPTIONS = {
     "table_platform": ("tab:platform", r"Platform check: the naive models of the held-out comparison "
                        r"(Table~\ref{tab:heldout}) retrained on NVIDIA T4s with their MI300X seeds, data and initial "
                        r"weights. Held-out extrapolation on the sets of Table~\ref{tab:heldout}, mean $\pm$ s.e. over the "
-                       r"valid pairs; the difference is MI300X minus T4, with the paired s.e."),
+                       r"valid pairs; the difference is MI300X minus T4, with the paired s.e. ``Mean abs.\ diff.'' is the "
+                       r"mean over seeds of the absolute difference, and the last column counts the seeds at or above "
+                       r"0.9 on each platform."),
     "table_platform_seeds": ("tab:platform-seeds", r"Platform check per seed: held-out extrapolation of each MI300X "
                              r"model and of its T4 rerun (same seed, data and initial weights)."),
 }
