@@ -217,4 +217,4 @@ The title is about the 5×5 task, where every confirmatory comparison was run. T
 4. Choose action editors from the TMLR list.
 5. Upload `paper/tmlr/main.pdf` and `paper/build/supplement.zip`.
 6. Check the order of author names of Tran Bao et al. (2025) against the paper itself.
-7. Decide whether to keep the title or narrow it (question 24).
+7. Title: kept as it is (decided 2026-12-07). If a reviewer calls it too strong, answer with question 24.
