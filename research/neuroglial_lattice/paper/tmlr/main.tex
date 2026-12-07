@@ -43,12 +43,12 @@ slow loop's oscillation with a derivative term without improving extrapolation. 
 of all \numModels{} trained models on fresh mazes confirmed the comparison fixed in advance: LayerNorm
 \numHeldoutLn{} against slow astrocytes \numHeldoutAstro{} (difference \numHeldoutGap{}, \numHeldoutRatio{} pooled
 standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numBootHi{}). A fifth study tuned the
-astrocyte's time-constant bound and territory size and confirmed the gap on 15 fresh seeds per arm and fresh mazes
+astrocyte's time-constant bound and territory size, and its predeclared rule found the gap again on 15 fresh seeds per arm and fresh mazes
 (difference \numTuneGap{}, \numTuneRatio{} pooled standard errors). After the verdict we found that the tuned arm's
 outcomes clustered by batch of runs, each batch on its own machine; rerunning two batches' seeds together on one new
 machine reproduced the split, so the verdict rests largely on five seeds that did poorly. Retrained on NVIDIA T4s
-with the same seeds, data and initial weights, the 30 models of the held-out comparison kept their means (astrocyte
-shift $\numPlatAstroDelta \pm \numPlatAstroSe$), but single seeds moved by \numPlatLnAbs{}--\numPlatAstroAbs{} on
+with the same seeds, data and initial weights, the 30 models of the held-out comparison kept their means (MI300X minus
+T4: $\numPlatAstroDelta \pm \numPlatAstroSe$ for the astrocyte), but single seeds moved by \numPlatLnAbs{}--\numPlatAstroAbs{} on
 average, and the held-out gap there was \numPlatReplRatio{} pooled standard errors, short of the bar fixed in advance.
 After training on
 $5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. As a reference, the Deep Thinking recall
@@ -102,8 +102,10 @@ published Deep Thinking recall network on our task with the same budget, as a re
 
 \paragraph{Contributions.} (i) A 3D lattice with glia-like territorial homeostasis living in the same grid as the
 neurons it regulates. (ii) A negative result with predeclared rules, a replication, a mechanism test, a held-out
-confirmation and a tuning study. (iii) Two cautions: the instability that motivates a regulator can vanish when the task changes, and
-outcomes across seeds are bimodal, so means with standard errors over 5--15 seeds summarize them poorly.
+confirmation and a tuning study. (iii) Three cautions: the instability that motivates a regulator can vanish when the task
+changes; outcomes across seeds are bimodal, so means with standard errors over 5--15 seeds summarize them poorly; and
+which mode a seed lands in can change with the GPU platform, so a margin near a predeclared bar can cross it when the
+same seeds are trained again elsewhere.
 
 \section{Related work}
 
@@ -138,6 +140,14 @@ update rule over a grid of cells \citep{mordvintsev2020growing}; and adaptive co
 recurrent network takes \citep{graves2016adaptive}. Our gated baseline is a 3D convolutional GRU
 \citep{ballas2016delving}; the exploding activity of an unregulated recurrent map is the forward-pass counterpart of the
 exploding gradients analysed by \citet{pascanu2013difficulty}.
+
+\paragraph{Run-to-run variation.} Training a network twice with the same seed need not give the same model.
+\citet{summers2021nondeterminism} find that every source of nondeterminism they isolate has a similar effect on the
+diversity of the trained models, and that even a one-bit change in the initial weights leads to very different
+models. \citet{zhuang2022randomness} find that nondeterminism from the hardware and software stack leaves top-line
+accuracy almost unchanged while performance on parts of the data distribution is far more sensitive. Our platform
+check (Section~\ref{sec:platform}) shows the same pattern in a small recurrent model: means that do not move, and
+single runs that do.
 
 \section{Model}
 
@@ -201,8 +211,9 @@ planner checks before any launch. All 105 runs completed their planned number of
 Instinct MI300X, up to 30 runs sharing the GPU (about 13.5 hours of wall-clock time for the four campaigns); the held-out
 evaluation took about one hour on an NVIDIA T4, and every checkpoint was matched to the hash recorded when its training
 ended. The tuning study (Section~\ref{sec:tuning}) trained \numTuneFits{} further lattices and retrained ten of them
-in a reproduction check, and a platform check (Section~\ref{sec:platform}) retrained the 30 naive models of the
-held-out comparison; all of these ran on free NVIDIA T4 GPUs (Colab and Kaggle), one GPU per run, and the training
+in a reproduction check, a platform check (Section~\ref{sec:platform}) retrained the 30 naive models of the
+held-out comparison, and the reference study (Section~\ref{sec:reference}) trained the networks of
+Table~\ref{tab:reference}; all of these ran on free NVIDIA T4 GPUs (Colab and Kaggle), one GPU per run, and the training
 script refuses to start on any other GPU. The pilot and the damping study were trained from different commits of the same code; between them only
 options that are switched off for the LayerNorm and slow-astrocyte arms were added (the damping term and the progressive
 loss), so the computation of those arms is unchanged and their seeds are pooled in the held-out comparison. We call
@@ -343,8 +354,10 @@ slow astrocyte (Fisher's exact test, $p = \numFisherP{}$).
 Larger mazes are harder for every regulator (Figure~\ref{fig:larger}). Trained on $5\times5$ mazes, no arm passes 0.66
 on $9\times9$ mazes; the best is LayerNorm with the progressive loss. None of the \numSlowModels{} lattices with a slow
 astrocyte diverged on the larger mazes (\numSlowDiverged{} of \numSlowModels{}), whereas every unregulated pilot lattice
-did, and so did four of the five pilot lattices whose astrocyte had $\tau=1$. On the $7\times7$ task the unregulated lattice is again the best on $13\times13$ mazes, and the slow astrocyte is
-not below LayerNorm there; with 5 seeds that difference is not resolved.
+did, and so did four of the five pilot lattices whose astrocyte had $\tau=1$. On the $7\times7$ task the order of
+the $5\times5$ task is reversed on $13\times13$ mazes: the slow astrocyte and the unregulated lattice both score above
+LayerNorm at $4T$ and at $8T$ (Table~\ref{tab:heldout}). No rule covered this comparison, and with 5 seeds per arm it
+is not resolved.
 
 \begin{figure}[t]
   \centering
@@ -412,18 +425,22 @@ $2\cdot10^{-7}$ in the loss and $4\cdot10^{-5}$ in the gradient norm (relative).
 Neither mean moved (Table~\ref{tab:platform}). The MI300X minus the T4 result was
 $\numPlatAstroDelta \pm \numPlatAstroSe$ for the astrocyte and $\numPlatLnDelta \pm \numPlatLnSe$ for LayerNorm
 (paired s.e.), which the rule reads as no difference for both; the difference between the two,
-$\numPlatInter \pm \numPlatInterSe$, does not show the astrocyte to be more affected. The low stage A value was
-therefore seed chance, not the platform. Single runs did not carry over, however (Table~\ref{tab:platform-seeds}). A
+$\numPlatInter \pm \numPlatInterSe$, does not show the astrocyte to be more affected. The low stage A value therefore
+came from chance across runs, not from the platform: the 2-s.e.\ interval of the astrocyte's shift ends at
+\numPlatAstroHi{}, far short of the difference between stage A and the MI300X. Single runs did not carry over, however (Table~\ref{tab:platform-seeds}). A
 seed's held-out extrapolation changed by \numPlatAstroAbs{} (astrocyte) and \numPlatLnAbs{} (LayerNorm) on average
 between platforms, two to three and a half times the \numReproAbsChange{} between two T4 machines in the reproduction
 check, and \numPlatAstroCrossNine{} astrocyte seeds and \numPlatLnCrossNine{} LayerNorm seeds landed on the other side
-of 0.9. Arithmetic differences too small to see at the first step grew over 10{,}000 steps into different outcomes.
+of 0.9. Arithmetic differences too small to see at the first step grew over 10{,}000 steps into different outcomes,
+in line with the instability of training that \citet{summers2021nondeterminism} describe.
 
 On the T4 reruns alone, LayerNorm exceeded the astrocyte by $\numPlatReplGap$ with pooled s.e.\ \numPlatReplPooled{}
 (\numPlatReplRatio{} s.e.), against \numHeldoutGap{} (\numHeldoutRatio{} s.e.) for the same seeds on the MI300X. The
 direction held, but the gap did not pass the predeclared bar of 2 pooled s.e., so the held-out verdict is not
-replicated on the second platform. At 15 seeds per arm, with outcomes that split between a few modes, the platform
-alone moves the margin of that verdict across the bar.
+replicated on the second platform. The miss is weak evidence either way: had the MI300X gap been the true one, a
+comparison with the T4 reruns' pooled s.e.\ would have passed the bar with a probability of about \numPlatReplPower{}
+(normal approximation, computed after the result). At 15 seeds per arm, with outcomes that split between a few modes,
+training the same seeds again on another platform is enough to move the margin of the verdict across the bar.
 
 \input{generated/platform.tex}
 \input{generated/platform_seeds.tex}
@@ -464,7 +481,10 @@ budget, the lattice arms compared in this paper are not weak models.
 Figure~\ref{fig:seeds} shows held-out extrapolation per seed. Outcomes are bimodal: a run either learns something that
 extrapolates or it does not. Thirteen of 15 naive LayerNorm seeds are above 0.85, one is at 0.59 and one at 0.09; the
 damped astrocyte arm has four seeds near 0.97 and five below 0.35. A mean with a standard error describes such a mixture
-poorly, and at 5--15 seeds per arm a single failed seed moves the mean by 0.06--0.2. The rules we fixed were stated on
+poorly, and at 5--15 seeds per arm a single failed seed moves the mean by 0.06--0.2. Which mode a run lands in is
+not fixed by its seed alone: on the same GPU model the reruns of the reproduction check stayed on their side of 0.9
+(Section~\ref{sec:tuning}), but on another platform \numPlatAstroCrossNine{} astrocyte seeds and
+\numPlatLnCrossNine{} LayerNorm seeds changed sides (Section~\ref{sec:platform}). The rules we fixed were stated on
 means and their verdicts stand; a follow-up should predeclare the count of seeds that extrapolate as well.
 
 \begin{figure}[t]
@@ -484,16 +504,17 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
         channels. Its time-constant bound and territory size were tuned over six settings (Section~\ref{sec:tuning}),
         with only 2 seeds per setting for the selection; its other settings and LayerNorm were not tuned. Other glial
         functions, such as gating plasticity rather than activity, were not tested.
-  \item \textbf{Compute platform.} The first four studies trained on an AMD MI300X, and the tuning study on NVIDIA T4s
-        with autotuned cuDNN kernels. Training was not bitwise repeatable. Retrained on T4s with the same seeds, the
-        held-out comparison's means did not shift: the measured platform shift of the astrocyte is
-        $\numPlatAstroDelta \pm \numPlatAstroSe$, and it was not shown to exceed LayerNorm's
+  \item \textbf{Compute platform.} The pilot, the replication, the damping study and the progressive add-on trained on
+        an AMD MI300X; the tuning study, the two checks and the reference network trained on NVIDIA T4s with autotuned
+        cuDNN kernels. Training was not bitwise repeatable. Retrained on T4s with the same seeds, the
+        held-out comparison's means did not shift: the measured platform shift of the astrocyte
+        (MI300X minus T4) is $\numPlatAstroDelta \pm \numPlatAstroSe$, and it was not shown to exceed LayerNorm's
         (Section~\ref{sec:platform}). Single seeds, however, moved by \numPlatLnAbs{}--\numPlatAstroAbs{} on average,
         and the held-out verdict did not reach its 2-s.e.\ bar there. Per-seed outcomes are therefore not reproducible
         across platforms, and comparisons of means at 15 seeds per arm carry that variance.
   \item \textbf{Training.} Training was short (10{,}000--12{,}000 steps). The LayerNorm, slow-astrocyte and damped arms
         fit the training distribution (in@T $\geq 0.98$ in every study), but a slower regulator might need longer
-        training to extrapolate; some ablations did not fit it (ConvGRU and the $\tau=1$ astrocyte). The progressive-loss weight
+        training to extrapolate; some ablations did not fit it (the ConvGRU, and the $\tau=1$ astrocyte on $7\times7$ mazes). The progressive-loss weight
         was taken from \citet{bansal2022endtoend} rather than tuned. Their recall architecture, trained on our task with
         our budget (Section~\ref{sec:reference}), extrapolates less well than the lattice with LayerNorm. With their
         maze sizes and training length it is reported to do much better, so absolute numbers remain incomparable across papers.
@@ -508,13 +529,13 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 
 \section{Conclusion}
 
-On a task built to reward thinking longer, slow astrocyte-like homeostasis kept a 3D recurrent lattice stable but did
-not let it extrapolate as well as LayerNorm, before or after its oscillation was damped, with or without the
-progressive loss, on development or held-out mazes. Tuning its time-constant bound and territory size did not close
+On $5\times5$ mazes, a task built to reward thinking longer, slow astrocyte-like homeostasis kept a 3D recurrent
+lattice stable but did not let it extrapolate as well as LayerNorm, before or after its oscillation was damped, with
+or without the progressive loss, on development or held-out mazes of the training size. Tuning its time-constant bound and territory size did not close
 the gap, although that verdict rests largely on five seeds that did poorly, as a rerun on another machine
 reproduced. Retrained on a second platform with the same seeds, the held-out comparison kept its direction and its
-means, but not its margin. When the task changed, the instability that motivated the regulator
-disappeared. For glia-like regulation to earn its place, the next test should be a setting where normalization is
+means, but not its margin. On $7\times7$ mazes the instability that motivated the regulator disappeared, and
+astrocytes, LayerNorm and no regulator at all were level on mazes of the training size. For glia-like regulation to earn its place, the next test should be a setting where normalization is
 unavailable or harmful, or a role for glia that normalization does not play, such as regulating where and how fast the
 network learns.
 

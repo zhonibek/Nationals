@@ -399,8 +399,8 @@ def platform_rows(entries, reruns, platform: dict) -> list:
 
 def table_platform(entries, reruns, platform: dict) -> str:
     rows = platform_rows(entries, reruns, platform)
-    lines = ["| Regulator | Pairs | MI300X | T4 rerun | Difference | Mean abs. diff. | "
-             "≥ 0.9 (MI300X / T4) |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    lines = ["| Regulator | Pairs | MI300X | T4 | Difference | Abs. diff. | Seeds ≥ 0.9 |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
     for _, variant, label in PLATFORM_ARMS:
         valid = [r for r in rows if r[0] == variant and r[5]]
         d = [r[3] - r[4] for r in valid]
@@ -435,8 +435,9 @@ def platform_numbers(entries, reruns, platform: dict) -> dict:
         recorded = platform["regulators"][name]["delta"]
         if abs(m - recorded["mean"]) > 1e-9 or abs(se - recorded["se"]) > 1e-9:
             raise SystemExit("the rerun records do not reproduce platform.json")
-        stats[key] = (m, se, [r[4] for r in valid])
+        stats[key] = (m, se, [r[4] for r in valid], [r[3] for r in valid])
         out.update({f"plat_{key}_pairs": f"{len(valid)} of {sum(r[0] == variant for r in rows)}",
+                    f"plat_{key}_hi": f"{m + 2 * se:+.3f}",
                     f"plat_{key}_original": fmt(r[3] for r in valid), f"plat_{key}_rerun": fmt(r[4] for r in valid),
                     f"plat_{key}_delta": f"{m:+.3f}", f"plat_{key}_se": f"{se:.3f}",
                     f"plat_{key}_ratio": f"{m / se:.1f}" if se else "inf",
@@ -450,9 +451,14 @@ def platform_numbers(entries, reruns, platform: dict) -> dict:
         i, se = stats["astro"][0] - stats["ln"][0], math.hypot(stats["astro"][1], stats["ln"][1])
         (ml, sl), (ma, sa) = ms(stats["ln"][2]), ms(stats["astro"][2])
         gap, pooled = ml - ma, math.hypot(sl, sa)
+        # Post hoc, descriptive: the chance that the T4 reruns pass the 2-s.e. bar if the MI300X gap of the same seeds
+        # were the true one and the T4 pooled s.e. its sampling error (normal approximation).
+        mi300x_gap = st.fmean(stats["ln"][3]) - st.fmean(stats["astro"][3])
+        power = 0.5 * (1 + math.erf((mi300x_gap / pooled - 2) / math.sqrt(2))) if pooled else float("nan")
         out.update(plat_inter=f"{i:+.3f}", plat_inter_se=f"{se:.3f}",
                    plat_inter_ratio=f"{i / se:.1f}" if se else "inf",
-                   plat_repl_gap=f"{gap:+.3f}", plat_repl_pooled=f"{pooled:.3f}", plat_repl_ratio=f"{gap / pooled:.2f}")
+                   plat_repl_gap=f"{gap:+.3f}", plat_repl_pooled=f"{pooled:.3f}", plat_repl_ratio=f"{gap / pooled:.2f}",
+                   plat_repl_power=f"{power:.2f}")
     return out
 
 
@@ -786,9 +792,9 @@ CAPTIONS = {
     "table_platform": ("tab:platform", r"Platform check: the naive models of the held-out comparison "
                        r"(Table~\ref{tab:heldout}) retrained on NVIDIA T4s with their MI300X seeds, data and initial "
                        r"weights. Held-out extrapolation on the sets of Table~\ref{tab:heldout}, mean $\pm$ s.e. over the "
-                       r"valid pairs; the difference is MI300X minus T4, with the paired s.e. ``Mean abs.\ diff.'' is the "
+                       r"valid pairs; the difference is MI300X minus T4, with the paired s.e. ``Abs.\ diff.'' is the "
                        r"mean over seeds of the absolute difference, and the last column counts the seeds at or above "
-                       r"0.9 on each platform."),
+                       r"0.9 on the MI300X and on the T4."),
     "table_platform_seeds": ("tab:platform-seeds", r"Platform check per seed: held-out extrapolation of each MI300X "
                              r"model and of its T4 rerun (same seed, data and initial weights)."),
 }
