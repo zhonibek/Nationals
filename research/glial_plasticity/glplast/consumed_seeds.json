@@ -1,0 +1,4 @@
+{
+  "note": "Training seeds already used by glial-plasticity (H3) fits. Add a launched campaign's seeds in the commit that records its results; the planner refuses any overlap with this file and with the first paper's ledger.",
+  "ranges": []
+}

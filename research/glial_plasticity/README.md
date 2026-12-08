@@ -1,7 +1,11 @@
-# Glial plasticity gating (H3): prior-art check and draft design
+# Glial plasticity gating (H3)
 
-Status: **draft, 2026-12-07. Not predeclared. No code and no runs yet.** Nothing below is a decision rule until a
-later commit marks it as one; until then any part may change.
+Status: **decision rules predeclared 2026-12-08, before any run** (section "Decision rules"). The prior-art check
+and the design draft of 2026-12-07 are kept below as they were written; where the rules differ from the draft, the
+rules hold. Results are appended to the log at the end, never edited into the rules.
+
+Code: `glplast/` (tasks, territory lattice, training, jobs, decisions), tests in `tests/`
+(`python -m unittest discover -s tests`, CPU only, about 10 s).
 
 ## Question
 
@@ -70,3 +74,85 @@ reported for their modules), which can be measured by knocking out territories.
   the line stops, as the first paper's did.
 - **Size:** 5 seeds per sequential arm, 3 for joint training, about 25 fits on Kaggle T4; a smoke fit first, to
   measure time per fit and to check that fine-tuning forgets and joint training learns both tasks.
+
+## Decision rules (predeclared 2026-12-08, before any run)
+
+The code that applies these rules is `glplast/decide.py`, committed with them; its constants are the numbers
+below. Every fit runs `glplast.train` on an approved NVIDIA T4 through `glplast.jobs`, which refuses used seeds.
+
+### Model, tasks and arms
+
+- **Lattice.** $6\times12\times12$ cells, 32 channels, leak 0.5, LayerNorm over channels (no affine parameters).
+  Every territory of $2\times4\times4$ cells (27 in all) owns its $3\times3\times3$ kernel and bias; the 9 bottom
+  territories own the input encoder of their columns, the 9 top territories the read-out. About 0.75 M parameters.
+  Initialisation as PyTorch's convolutions, independently per territory.
+- **Tasks.** Task 1: maze path ($5\times5$ rooms, path length 2 to 24). Task 2: flood fill (inner cells walls with
+  probability 0.40, region of at least 8 cells reaching at most 24 steps from the seed, no goal marker). Batch 64,
+  read-out and loss (binary cross-entropy) at tick 32, AdamW at $10^{-3}$, no weight decay, gradient-norm clip 1.0,
+  a fresh optimizer for each task.
+- **Sequential fit.** Task 1 is learned once from the seed; then every arm starts from that same model and learns
+  task 2 from the same task-2 data. The arms differ only in task 2:
+  - `finetune`: everything plastic;
+  - `random:q`: $k = \mathrm{round}(27q)$ territories frozen, chosen by a permutation fixed by the seed;
+  - `glia:q`: $k$ territories frozen, chosen by the glial units: each territory's importance is the loss reduction
+    its own parameters produced during task 1, $\sum_{\text{steps}} \sum_{\theta \in \text{territory}}
+    -g_\theta\,\Delta\theta$ (the path integral of Zenke et al. 2017, with the unclipped gradient), smoothed by one
+    diffusion step between face-neighbouring territories at rate $1/6$; the $k$ most important are frozen;
+  - `ewc:lambda`: everything plastic, with the penalty $\frac{\lambda}{2}\sum F(\theta-\theta_1)^2$, $F$ the
+    empirical Fisher of task 1 from 256 single-example gradients.
+  Frozen means a zero gradient for every parameter the territory owns; the fit checks that those parameters end
+  exactly where task 1 left them.
+- **Joint fit (reference).** Both tasks at once, 32 + 32 examples per batch, twice the steps of one task.
+- **Measures.** Exact-match at tick 32 on fixed sets of 1,024 mazes (seed 8,700,001) and 1,024 flood fields
+  (8,700,002): *task 1 after task 1*, *retained* (task 1 after task 2) and *learned* (task 2 after task 2).
+  Descriptive: exact-match at tick 64, curves every 1,000 steps on 256 of each, the importance map, and a knock-out
+  map (exact-match with each territory silenced, 512 of each set).
+
+### Stage 0: timing (seeds 9,700,000 sequential and 9,700,001 joint)
+
+200 steps per task; arms `finetune random:0.5 glia:0.5 ewc:100`. A pipeline check: only seconds per step are read
+(wall-clock of the fit divided by its training steps, evaluations included). The steps per task are 10,000 if
+$5 \times 10{,}000$ steps of the slowest timing fit take at most 5.5 hours, else 5,000 if those do, else the study
+stops for a dated amendment before any further run. No accuracy of stage 0 enters any decision.
+
+### Stage 1: calibration (seeds 9,700,010 sequential and 9,700,011 joint)
+
+Steps per task from stage 0. Sequential arms: `finetune`, `random:q` for $q \in \{1/3, 1/2, 2/3\}$ and `ewc:lambda`
+for $\lambda \in \{1, 10, 10^2, 10^3, 10^4, 10^5\}$. The glial arm does not run in stage 1.
+
+- F1: task 1 after task 1 must reach 0.9. Otherwise stop for a dated amendment.
+- F2: fine-tuning must leave retained task 1 at or below 0.5, or there is too little forgetting to test. Otherwise
+  stop and redesign.
+- F3 (descriptive): whether the joint fit reaches 0.9 on both tasks.
+- $q$ is the largest fraction at which the random-territory arm still learns task 2 to 0.9, and $\lambda$ the
+  largest value at which EWC does. Both are chosen on task-2 learning alone, never on retention. If no $q$ or no
+  $\lambda$ qualifies, stop and redesign.
+
+### Stage 2: the kill test (sequential seeds 9,710,000 to 9,710,004; joint seeds 9,710,100 to 9,710,102)
+
+Arms `finetune`, `random:q`, `glia:q`, `ewc:lambda` with stage 1's $q$ and $\lambda$. A seed is valid if task 1
+reached 0.9 and all four arms completed; fewer than 4 valid seeds is **incomplete** (declared replacement seeds from
+9,710,010 on, written here before they run). Over the valid seeds, with paired differences and their standard
+errors:
+
+- P1: retained(glia) − retained(finetune) above 2 paired s.e.;
+- P2: retained(glia) − retained(random) above 2 paired s.e.;
+- P3: mean learned task 2 of the glial arm at least 0.9.
+
+**H3 survives** if P1, P2 and P3 all hold; otherwise **no-go**. Descriptive, whatever the verdict: glia − EWC on
+retained and on learned (paired, with s.e.), the joint fits, the importance and knock-out maps, and the prediction
+stated above (territorial gating as a coarse EWC: better than fine-tuning, worse than EWC).
+
+What each verdict means for the project, fixed now: **survives** → a full study with its own predeclared rule (more
+seeds, a standard continual-learning benchmark, SI and XdG as further baselines, the no-diffusion ablation);
+**no-go** → the H3 line stops and the result is written up as a negative result.
+
+### Preservation
+
+As for the first paper: every fit's archive is kept with its SHA-256, copied to the computer and to the private
+Drive folder before the next job; a fit lost with its runtime keeps a marker and its seed stays consumed; seeds are
+added to `glplast/consumed_seeds.json` in the commit that records the results.
+
+## Log
+
+- 2026-12-08: rules above committed before any run.
