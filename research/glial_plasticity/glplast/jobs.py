@@ -220,9 +220,54 @@ def batch(root: Path, indices, work: Path, gpus: int, poll: float = 30.0, launch
     return done
 
 
+CELL = """import glob, hashlib, json, os, shutil, subprocess, sys, zipfile
+W = '/kaggle/working'
+for z in glob.glob('/kaggle/input/**/packet-*.zip', recursive=True):  # if the dataset kept the zip files
+    print('zip', z, hashlib.sha256(open(z, 'rb').read()).hexdigest(), flush=True)
+    zipfile.ZipFile(z).extractall(W + '/unz-' + os.path.basename(z)[:-4])
+root = None
+for pj in glob.glob('/kaggle/input/**/packet.json', recursive=True) + glob.glob(W + '/unz-*/packet.json'):
+    src = os.path.dirname(pj)
+    if json.load(open(os.path.join(src, 'campaign.json')))['study'] != {study!r} or root:
+        continue
+    root = W + '/pk-' + {study!r}
+    shutil.copytree(src, root)
+    r = subprocess.run([sys.executable, '-m', 'glplast.jobs', 'verify', root], cwd=root, capture_output=True, text=True)
+    print({study!r}, src, 'packet.json', hashlib.sha256(open(pj, 'rb').read()).hexdigest(), 'verify', r.returncode, r.stdout.strip(), r.stderr[-2000:], flush=True)
+    assert r.returncode == 0, 'packet does not match packet.json'
+assert root, 'no packet for study ' + {study!r}
+print(subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total,driver_version,uuid', '--format=csv,noheader'], capture_output=True, text=True).stdout, flush=True)
+import torch
+print('torch', torch.__version__, torch.version.cuda, [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())], flush=True)
+r = subprocess.run([sys.executable, '-u', '-m', 'glplast.jobs', 'batch', '--approved-t4', '--root', root, '--indices', *{indices!r}, '--work', W + '/fits-' + {study!r}, '--gpus', '2'], cwd=root, env={{**os.environ, 'PYTHONPATH': root}})
+print('batch', {study!r}, {indices!r}, 'exit', r.returncode, flush=True)
+for f in sorted(glob.glob(W + '/fits-*/*.zip')):
+    print('ARCHIVE', os.path.basename(f), hashlib.sha256(open(f, 'rb').read()).hexdigest(), os.path.getsize(f), flush=True)
+"""
+
+
+def cell(study: str, indices) -> str:
+    """The one-line Kaggle cell that verifies the study's packet and runs the listed fits on two T4s."""
+    import base64
+
+    source = CELL.format(study=study, indices=[str(i) for i in indices])
+    return f"exec(__import__('base64').b64decode('{base64.b64encode(source.encode()).decode()}'))"
+
+
+def notebook(line: str) -> dict:
+    return {"cells": [{"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [],
+                       "source": [line]}],
+            "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
+            "nbformat": 4, "nbformat_minor": 4}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("cell", help="write the one-line Kaggle cell and a notebook holding it")
+    p.add_argument("--study", required=True)
+    p.add_argument("--indices", type=int, nargs="+", required=True)
+    p.add_argument("--output", type=Path, required=True, help="the .ipynb to write; the line goes next to it")
     p = sub.add_parser("plan")
     p.add_argument("--study", required=True)
     p.add_argument("--fit", action="append", required=True)
@@ -260,6 +305,12 @@ def main(argv=None) -> int:
         return 0
     if args.command == "verify":
         return verify(args.root)
+    if args.command == "cell":
+        line = cell(args.study, args.indices)
+        args.output.with_suffix(".line").write_text(line, encoding="utf-8")
+        args.output.write_text(json.dumps(notebook(line), indent=1), encoding="utf-8")
+        print(f"{args.output}: cell sha256 {sha256_bytes(line.encode())}")
+        return 0
     if not args.approved_t4:
         parser.error("--approved-t4 is required: fits run only on the approved T4")
     from .train import require_t4
