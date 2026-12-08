@@ -108,3 +108,31 @@ class JobTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CollectTests(unittest.TestCase):
+    def test_archives_are_checked_against_the_log(self):
+        from glplast import collect
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out, dest = Path(tmp) / "out", Path(tmp) / "dest"
+            fit_dir = Path(tmp) / "build" / "s-fit-00"
+            (fit_dir / "run").mkdir(parents=True)
+            (fit_dir / "run" / "metrics.jsonl").write_text("{}\n", encoding="utf-8")
+            run = {"mode": "joint", "final": {"maze": {"T": 1.0}},
+                   "files": {"metrics.jsonl": collect.sha256(fit_dir / "run" / "metrics.jsonl")}}
+            (fit_dir / "run" / "run.json").write_text(json.dumps(run), encoding="utf-8")
+            files = {f"run/{n}": collect.sha256(fit_dir / "run" / n) for n in ("metrics.jsonl", "run.json")}
+            (fit_dir / "fit.json").write_text(json.dumps({"train": {"exitCode": 0}, "status": "completed",
+                                                          "files": files}), encoding="utf-8")
+            out.mkdir()
+            archive = out / "s-fit-00.zip"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                for p in sorted(fit_dir.rglob("*")):
+                    if p.is_file():
+                        bundle.write(p, f"s-fit-00/{p.relative_to(fit_dir)}".replace("\\", "/"))
+            line = f"ARCHIVE s-fit-00.zip {collect.sha256(archive)} {archive.stat().st_size}"
+            self.assertTrue(collect.check(out, line, dest)["ok"])
+            wrong = f"ARCHIVE s-fit-00.zip {'0' * 64} {archive.stat().st_size}"
+            self.assertFalse(collect.check(out, wrong, Path(tmp) / "dest2")["ok"])
+            self.assertFalse(collect.check(out, line + "\nARCHIVE s-fit-01.zip " + "1" * 64 + " 5", dest)["ok"])
