@@ -155,4 +155,8 @@ added to `glplast/consumed_seeds.json` in the commit that records the results.
 
 ## Log
 
-- 2026-12-08: rules above committed before any run.
+- 2026-12-08: rules above committed before any run (36f858a).
+- 2026-12-08: stage 0 (timing) started. Campaign `runs/h3-timing/campaign.json` (study h3-timing; fit 0 sequential
+  seed 9,700,000, fit 1 joint seed 9,700,001; 200 steps per task), packet `packet-h3-timing.zip` (sha256
+  1a2b1cb2…fbd1f, code commit 32575d8), private Kaggle dataset `glplast-h3-packets`, notebook
+  `notebookcf4d1eac5b` Version 1 with GPU T4 x2 (cell sha256 da8b5920…8693, checked by downloading the notebook).
