@@ -166,3 +166,9 @@ added to `glplast/consumed_seeds.json` in the commit that records the results.
 - 2026-12-08 23:55 local: Version 2 still queued after 43 minutes. A one-minute interactive GPU request on the same
   notebook reported "position in the queue is 1459" and was cancelled at once: Kaggle's T4 pool is saturated, not
   the account (GPU quota used 0 of 30 h, phone verified). Version 2 stays queued and runs unattended when a T4 frees.
+- 2026-12-09 01:00 local: Version 2 still queued (about 1 h 50 min). Kaggle's product-feedback thread 757624
+  ("Notebook Sessions Stuck in Queue") has reports of the same symptom from other users, posted 1 and 7 hours
+  earlier, one with GPU quota almost untouched; no staff answer there yet. That report also says some sessions start
+  with no GPU attached: the job then stops before training (`require_t4` refuses a missing or non-T4 device), so no
+  seed would be exposed. The plan stays on Kaggle T4; the platform is not changed while it waits, because the first
+  paper found differences between platforms.
