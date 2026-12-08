@@ -163,3 +163,6 @@ added to `glplast/consumed_seeds.json` in the commit that records the results.
 - 2026-12-08 23:10 local: Version 1 had stayed "Queued" for about 10.5 hours without starting (output 0 B, GPU
   quota untouched); it was stopped and the same cell, checked again, was saved as Version 2. Nothing had run, so the
   seeds and packet are unchanged.
+- 2026-12-08 23:55 local: Version 2 still queued after 43 minutes. A one-minute interactive GPU request on the same
+  notebook reported "position in the queue is 1459" and was cancelled at once: Kaggle's T4 pool is saturated, not
+  the account (GPU quota used 0 of 30 h, phone verified). Version 2 stays queued and runs unattended when a T4 frees.
