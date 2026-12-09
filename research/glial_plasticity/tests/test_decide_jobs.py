@@ -20,11 +20,40 @@ def sequential(seed, task1, arms, seconds=500.0):
 class TimingTests(unittest.TestCase):
     def test_steps_follow_the_budget(self):
         fast = sequential(1, 0.0, {"finetune": arm(0, 0)}, seconds=200 * 0.3)  # 0.3 s per step over 200 steps
-        self.assertEqual(decide.timing([fast])["stepsPerTask"], 10_000)
+        self.assertEqual(decide.timing_v1([fast])["stepsPerTask"], 10_000)
         slow = sequential(1, 0.0, {"finetune": arm(0, 0)}, seconds=200 * 0.6)
-        self.assertEqual(decide.timing([slow])["stepsPerTask"], 5_000)
+        self.assertEqual(decide.timing_v1([slow])["stepsPerTask"], 5_000)
         too_slow = sequential(1, 0.0, {"finetune": arm(0, 0)}, seconds=200 * 0.9)
-        self.assertIsNone(decide.timing([too_slow])["stepsPerTask"])
+        self.assertIsNone(decide.timing_v1([too_slow])["stepsPerTask"])
+
+    @staticmethod
+    def timing_fits(rate, fixed_per_arm, joint_fixed):
+        def log(phase, start):
+            return [{"kind": "train", "phase": phase, "step": s, "seconds": start + 5.0 + rate * s}
+                    for s in (1, 100, 200)]
+
+        arms = {spec: dict(arm(0, 0), stepsCompleted=200) for spec in ("finetune", "random:0.5", "glia:0.5",
+                                                                        "ewc:100")}
+        metrics = log("task1", 0.0) + [m for spec in arms for m in log(f"task2 {spec}", 0.0)]
+        seq = sequential(9_700_002, 0.0, arms, seconds=5 * 200 * rate + 4 * fixed_per_arm)
+        seq["task1"]["stepsCompleted"] = 200
+        seq["_metrics"] = metrics
+        joint = {"mode": "joint", "seed": 9_700_003, "stepsCompleted": 400, "seconds": 400 * rate + joint_fixed,
+                 "_metrics": log("joint", 0.0)}
+        return [seq, joint]
+
+    def test_amended_projection(self):
+        good = decide.timing(self.timing_fits(rate=0.5, fixed_per_arm=300.0, joint_fixed=300.0))
+        self.assertAlmostEqual(good["worst"], 0.5)
+        self.assertAlmostEqual(good["fixedSecondsPerArm"], 300.0)
+        self.assertAlmostEqual(good["projectedHours"]["stage2Sequential"], (25_000 * 0.5 + 2 * 4 * 300) / 3600)
+        self.assertTrue(good["reading"].startswith("go: 5000"))
+        slow = decide.timing(self.timing_fits(rate=1.05, fixed_per_arm=360.0, joint_fixed=340.0))
+        self.assertTrue(slow["reading"].startswith("stop"))
+        # fine for stage 2 but a stage 1 fit would pass the 11-hour limit
+        stage1 = decide.timing(self.timing_fits(rate=0.7, fixed_per_arm=100.0, joint_fixed=100.0))
+        self.assertLess(stage1["projectedHours"]["stage2Sequential"], 5.5)
+        self.assertTrue(stage1["reading"].startswith("stop"))
 
 
 class CalibrationTests(unittest.TestCase):

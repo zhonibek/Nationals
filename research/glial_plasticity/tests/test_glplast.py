@@ -171,6 +171,20 @@ class FitTests(unittest.TestCase):
             record = run(self.tiny(Path(tmp) / "j", mode="joint", knockout_count=0), torch.device("cpu"), "cpu")
             self.assertEqual(record["status"], "completed")
             self.assertEqual(record["stepsCompleted"], 6)
+            self.assertIsNone(record["compiled"])  # eager on the CPU; compile only on a CUDA device
+
+    def test_compiled_layer_is_checked_against_the_eager_one(self):
+        from unittest import mock
+
+        from glplast.train import compile_layer
+
+        model = TerritoryLattice(TerritoryConfig(channels=2))
+        with mock.patch("torch.compile", lambda fn: fn):  # the bookkeeping, without a compiler on this machine
+            report = compile_layer(model, torch.device("cpu"))
+        self.assertEqual(report["relativeDifference"], {"output": 0.0, "kernelGradient": 0.0})
+        model = TerritoryLattice(TerritoryConfig(channels=2))
+        with mock.patch("torch.compile", lambda fn: (lambda h: fn(h) * 1.01)), self.assertRaises(SystemExit):
+            compile_layer(model, torch.device("cpu"))
 
     def test_argument_checks(self):
         parser = build_parser()

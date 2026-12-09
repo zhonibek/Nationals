@@ -153,6 +153,32 @@ As for the first paper: every fit's archive is kept with its SHA-256, copied to 
 Drive folder before the next job; a fit lost with its runtime keeps a marker and its seed stays consumed; seeds are
 added to `glplast/consumed_seeds.json` in the commit that records the results.
 
+## Amendment 1 (2026-12-09, after the stage 0 reading, before any further run)
+
+Stage 0 read "stop: too slow, amend the design" (see the log). Nothing about the hypothesis was seen: no accuracy of
+stage 0 was read. The causes were speed, not design: the territory layer trains at 1.05 s per step in plain PyTorch,
+and the rule divided each arm's fixed evaluation and knock-out time (about 6 minutes) by only 200 steps. Changes:
+
+1. **Steps per task: 5,000**, chosen by the author on 2026-12-09: the fallback the first rule named. Stages 1 and
+   2 run 5,000 steps per task (10,000 for joint fits); curves stay every 1,000 steps.
+2. **The layer runs under `torch.compile` on the GPU** (`glplast.train --compile auto`, the default). The function
+   is unchanged; before any training each fit compares the compiled layer with the eager one on a fixed random state
+   (its own generator) and refuses to train unless output and kernel gradient agree to $10^{-4}$ relative; the check
+   is written to `run.json` ("compiled"). Measured on the T4: 0.48 to 0.53 s per step instead of 1.00.
+3. **Stage 0b replaces the timing reading** (seeds 9,700,002 sequential and 9,700,003 joint; the same arms and 200
+   steps as stage 0, on the compiled code). Read by `python -m glplast.decide timing` (the first rule stays as
+   `timing-v1`): training seconds per step is the slowest phase's rate between its last two logged steps (after
+   compiling), and the fixed time is what each timing fit spent beyond its training steps (per arm for the
+   sequential fit), counted twice. Projected at 5,000 steps: a stage 2 sequential fit
+   ($5 \times 5{,}000$ steps and 4 arms' fixed time) and a joint fit ($10{,}000$ steps) must each fit 5.5 hours, and
+   a stage 1 sequential fit ($11 \times 5{,}000$ steps and 10 arms' fixed time) must end before the fit's 11-hour
+   limit. Then **go**; otherwise stop for a further dated amendment. No accuracy of stage 0b enters any decision.
+4. **Stage 1 fits run without knock-out maps** (`--knockout-count 0`): no stage 1 reading uses them, and they cost
+   about 4 minutes per arm. Stage 2 keeps them.
+5. **Platform.** Any approved NVIDIA T4 (Kaggle or Colab), as the rules already said; a fit runs where a session
+   long enough for it is available (a stage 1 fit needs about 9 to 10 hours, so Kaggle). Stage 0's two fits stay
+   consumed and are not used again.
+
 ## Log
 
 - 2026-12-08: rules above committed before any run (36f858a).
@@ -195,3 +221,4 @@ added to `glplast/consumed_seeds.json` in the commit that records the results.
   1.37; the packet's layer under `torch.compile` 0.48–0.53, the shifted form compiled 0.60. Compiling the whole
   model had not finished compiling after five minutes and was stopped. The amendment the rule asks for is not yet
   written.
+- 2026-12-09: the author chose 5,000 steps per task; Amendment 1 above written and committed before stage 0b.

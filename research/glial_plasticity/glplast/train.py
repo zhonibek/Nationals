@@ -139,6 +139,31 @@ def knockout(model, sets: dict, ticks: int, chunk: int, count: int) -> dict:
     return {"count": count, "intact": {task: base[task]["T"] for task in sets}, "silenced": maps}
 
 
+def compile_layer(model, device, tolerance: float = 1e-4) -> dict:
+    """Amendment 1 (2026-12-09): the territory layer runs under torch.compile, the same function computed faster.
+
+    Before any training, the compiled layer is compared with the eager one on a fixed random state (its own
+    generator, so the fit's random streams are untouched): output and kernel gradient must agree to `tolerance`
+    relative to their largest magnitude, or the fit refuses to train."""
+    generator = torch.Generator(device=device).manual_seed(0)
+    c, depth, size = model.config.channels, model.config.depth, model.config.size
+    h = torch.randn(8, c, depth, size, size, generator=generator, device=device)
+
+    def output_and_grad(layer):
+        out = layer(h)
+        return out.detach(), torch.autograd.grad(out.pow(2).sum(), model.kernel)[0]
+
+    eager = output_and_grad(model.neighbours)
+    model.neighbours = torch.compile(model.neighbours)
+    compiled = output_and_grad(model.neighbours)
+    differences = [float((a - b).abs().max() / b.abs().max().clamp_min(1e-12)) for a, b in zip(compiled, eager)]
+    if not all(d <= tolerance for d in differences):
+        raise SystemExit(f"the compiled layer differs from the eager one ({differences}); refusing to train")
+    return {"layer": "torch.compile(neighbours)", "relativeDifference": {"output": differences[0],
+                                                                         "kernelGradient": differences[1]},
+            "tolerance": tolerance}
+
+
 def batch_tensors(task: str, rng, size: int, device):
     x, y = tasks.make_batch(task, rng, size)
     return torch.from_numpy(x).to(device), torch.from_numpy(y).to(device)
@@ -237,7 +262,9 @@ def run(args, device: torch.device, gpu: str) -> dict:
     files = {}
     record = {"mode": args.mode, "seed": args.seed, "config": config.to_dict(), "parameters": parameter_count(model),
               "territories": model.territories, "grid": list(config.grid()), "evaluationSeeds": tasks.EVAL_SEEDS,
-              "started": started.isoformat()}
+              "started": started.isoformat(), "compiled": None}
+    if args.compile == "auto" and device.type == "cuda":
+        record["compiled"] = compile_layer(model, device)
 
     def save(name: str, net) -> None:
         path = out / name
@@ -351,6 +378,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--eval-chunk", type=int, default=128)
     parser.add_argument("--knockout-count", type=int, default=512)
     parser.add_argument("--log-every", type=int, default=100)
+    parser.add_argument("--compile", choices=("auto", "off"), default="auto",
+                        help="auto: on a CUDA device the territory layer runs under torch.compile, checked against "
+                             "the eager layer first (amendment 1); off: eager everywhere")
     return parser
 
 

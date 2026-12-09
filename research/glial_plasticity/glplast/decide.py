@@ -1,6 +1,7 @@
 """The predeclared readings of the H3 study (README, "Decision rules"), applied to unpacked fits. Standard library only.
 
-    python -m glplast.decide timing <folder>        # stage 0: seconds per step and the steps per task it fixes
+    python -m glplast.decide timing <folder>        # stage 0b (amendment 1): projected fit times at 5,000 steps
+    python -m glplast.decide timing-v1 <folder>     # stage 0 as first declared (read 2026-12-09: too slow)
     python -m glplast.decide calibrate <folder>     # stage 1: feasibility, the frozen fraction q and EWC lambda
     python -m glplast.decide pilot <folder>         # stage 2: the kill-test verdict
 
@@ -19,6 +20,12 @@ from pathlib import Path
 STEP_CHOICES = (10_000, 5_000)      # steps per task, the first whose sequential pilot fit fits the budget
 SEQUENTIAL_PHASES = 5               # task 1 once, then task 2 for four arms
 FIT_BUDGET_SECONDS = 5.5 * 3600     # one sequential pilot fit must fit this on one T4
+# Stage 0b, amendment 1 (2026-12-09, after the stage 0 reading, before any further run) --------------------------
+STEPS_PER_TASK = 5_000              # chosen by the author: the fallback the first rule named
+STAGE1_PHASES, STAGE1_ARMS = 11, 10 # task 1, then fine-tuning, three random and six EWC arms
+STAGE2_ARMS = 4
+FIXED_FACTOR = 2.0                  # evaluation and knock-out time counts double (curves, variation, compiling)
+FIT_LIMIT_SECONDS = 11 * 3600       # glplast.train --max-seconds: a stage 1 fit must end before it
 # Stage 1 -------------------------------------------------------------------------------------------------------
 LEARN_BAR = 0.9                     # exact-match at T on the held-out set that counts as "learned"
 FORGET_BAR = 0.5                    # fine-tuning must leave task 1 at or below this, or there is nothing to protect
@@ -30,7 +37,14 @@ SE_BAR = 2.0
 
 
 def load(folder: Path) -> list:
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(folder).rglob("run.json"))]
+    runs = []
+    for path in sorted(Path(folder).rglob("run.json")):
+        run = json.loads(path.read_text(encoding="utf-8"))
+        metrics = path.with_name("metrics.jsonl")
+        run["_metrics"] = ([json.loads(line) for line in metrics.read_text(encoding="utf-8").splitlines() if line]
+                           if metrics.exists() else [])
+        runs.append(run)
+    return runs
 
 
 def mean_se(values) -> tuple:
@@ -44,8 +58,8 @@ def fmt(spec_value: float) -> str:
     return f"{spec_value:g}" if spec_value >= 1 or spec_value == 0 else f"{spec_value:.4f}".rstrip("0")
 
 
-def timing(runs: list) -> dict:
-    """Seconds per training step from the timing fits; the steps per task are the first choice that fits."""
+def timing_v1(runs: list) -> dict:
+    """Stage 0 as first declared: whole fit time over training steps; the steps per task are the first that fit."""
     seconds_per_step = []
     for run in runs:
         steps = run.get("stepsCompleted") or 0
@@ -57,6 +71,55 @@ def timing(runs: list) -> dict:
     chosen = next((s for s in STEP_CHOICES if worst * SEQUENTIAL_PHASES * s <= FIT_BUDGET_SECONDS), None)
     return {"secondsPerStep": seconds_per_step, "worst": worst, "stepsPerTask": chosen,
             "reading": "stop: too slow, amend the design" if chosen is None else f"steps per task {chosen}"}
+
+
+def training_rates(metrics: list) -> dict:
+    """Seconds per training step of each phase, between its last two logged training steps (past any warm-up)."""
+    points = {}
+    for row in metrics:
+        if row.get("kind") == "train":
+            points.setdefault(row["phase"], []).append((row["step"], row["seconds"]))
+    rates = {}
+    for phase, rows in points.items():
+        if len(rows) >= 2:
+            (s0, t0), (s1, t1) = sorted(rows)[-2:]
+            rates[phase] = (t1 - t0) / (s1 - s0)
+    return rates
+
+
+def timing(runs: list) -> dict:
+    """Amendment 1: project full-length fits at 5,000 steps per task from the timing fits (no accuracy is read).
+
+    Training time is the slowest phase rate times the steps; the fixed time (evaluations, knock-outs, compiling) is
+    what the timing fit spent beyond its training steps, counted double. Go if a stage 2 sequential fit and a joint
+    fit fit the 5.5-hour budget and a stage 1 fit ends before the 11-hour fit limit."""
+    sequential = [r for r in runs if r["mode"] == "sequential"]
+    joint = [r for r in runs if r["mode"] == "joint"]
+    if not sequential or not joint:
+        raise SystemExit("timing needs a sequential and a joint fit")
+    rates = {}
+    for run in runs:
+        for phase, rate in training_rates(run["_metrics"]).items():
+            rates[f"{run['seed']} {phase}"] = rate
+    worst = max(rates.values())
+    per_arm_fixed, joint_fixed = [], []
+    for run in sequential:
+        own = training_rates(run["_metrics"])
+        trained = own["task1"] * run["task1"]["stepsCompleted"] + sum(
+            own[f"task2 {spec}"] * arm["stepsCompleted"] for spec, arm in run["arms"].items())
+        per_arm_fixed.append((run["seconds"] - trained) / len(run["arms"]))
+    for run in joint:
+        joint_fixed.append(run["seconds"] - training_rates(run["_metrics"])["joint"] * run["stepsCompleted"])
+    arm_fixed, j_fixed = max(per_arm_fixed), max(joint_fixed)
+    s = STEPS_PER_TASK
+    projected = {"stage2Sequential": SEQUENTIAL_PHASES * s * worst + FIXED_FACTOR * STAGE2_ARMS * arm_fixed,
+                 "joint": 2 * s * worst + FIXED_FACTOR * j_fixed,
+                 "stage1Sequential": STAGE1_PHASES * s * worst + FIXED_FACTOR * STAGE1_ARMS * arm_fixed}
+    go = (projected["stage2Sequential"] <= FIT_BUDGET_SECONDS and projected["joint"] <= FIT_BUDGET_SECONDS
+          and projected["stage1Sequential"] <= FIT_LIMIT_SECONDS)
+    return {"stepsPerTask": s, "trainingSecondsPerStep": rates, "worst": worst, "fixedSecondsPerArm": arm_fixed,
+            "fixedSecondsJoint": j_fixed, "projectedHours": {k: v / 3600 for k, v in projected.items()},
+            "reading": f"go: {s} steps per task" if go else "stop: too slow, amend the design"}
 
 
 def calibrate(runs: list) -> dict:
@@ -130,6 +193,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("timing").add_argument("folder", type=Path)
+    sub.add_parser("timing-v1").add_argument("folder", type=Path)
     sub.add_parser("calibrate").add_argument("folder", type=Path)
     p = sub.add_parser("pilot")
     p.add_argument("folder", type=Path)
@@ -137,8 +201,8 @@ def main(argv=None) -> int:
     p.add_argument("--lam", type=float, required=True)
     args = parser.parse_args(argv)
     runs = load(args.folder)
-    result = (timing(runs) if args.command == "timing" else calibrate(runs) if args.command == "calibrate"
-              else pilot(runs, args.q, args.lam))
+    result = (timing(runs) if args.command == "timing" else timing_v1(runs) if args.command == "timing-v1"
+              else calibrate(runs) if args.command == "calibrate" else pilot(runs, args.q, args.lam))
     print(json.dumps(result, indent=2))
     return 0
 
