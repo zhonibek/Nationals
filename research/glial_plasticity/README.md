@@ -172,3 +172,26 @@ added to `glplast/consumed_seeds.json` in the commit that records the results.
   with no GPU attached: the job then stops before training (`require_t4` refuses a missing or non-T4 device), so no
   seed would be exposed. The plan stays on Kaggle T4; the platform is not changed while it waits, because the first
   paper found differences between platforms.
+- 2026-12-09 10:35 local: Version 2 still queued after about 11.5 hours; stopped (Cancelled, output 0 B, never
+  started, so no seed was exposed). Stage 0 moved to Google Colab, whose free T4 the rules above already allow
+  ("an approved NVIDIA T4"); same packet (sha256 1a2b1cb2…fbd1f), one fit at a time, each preserved before the next.
+- 2026-12-09, stage 0 on Colab (notebook `Untitled4.ipynb`, runtime "T4 GPU"; device checked in the runtime: Tesla T4,
+  15360 MiB, driver 580.82.07, GPU-7960e3c7…8321; torch 2.14.1+cu130; packet verified, 7 files, commit 32575d8).
+  One-line cells generated from the packet's cell code with the Colab paths (`runs/h3-timing/colab/fit-0N.line`,
+  sha256 b0433e11… and c2137033…, checked in the editor before running). Fit 0 (sequential, seed 9,700,000): exit 0,
+  completed, 2,500 s, archive `h3-timing-fit-00.zip` sha256 3e82542c…89cd. Fit 1 (joint, seed 9,700,001): exit 0,
+  completed, 766 s, archive sha256 3fc45f92…467c. `glplast.collect` (blind) matched both archives and every file
+  inside them. Copies: this computer (`runs/h3-timing/out`) and the private Drive folder
+  `RoboProof/glial-plasticity-h3-timing-t4-20261209` (fit 0 in two parts with a hash manifest, because the upload
+  tool takes at most 10 MB; both copies downloaded back and matched). The runtime was then deleted.
+- 2026-12-09, **stage 0 reading** (`python -m glplast.decide timing`): seconds per step 2.494 (sequential) and
+  1.907 (joint); worst 2.494, so $5 \times 5{,}000$ steps would take about 17 hours: **stop: too slow, amend the
+  design.** No accuracy of stage 0 was looked at. Where the time goes (from the training log, no accuracy): training
+  1.05 s per step in every phase, and about 343 s per arm of fixed cost (final evaluation and the 27-territory
+  knock-out); spread over only 200 steps, that fixed cost more than doubles the per-step figure the rule reads.
+- 2026-12-09, speed check on the same T4 before deleting the runtime (random weights and inputs, no planned seed, no
+  task data; `runs/h3-timing/colab/bench*.py`), seconds per training step at batch 64 and 32 ticks: the packet's layer
+  1.00; one grouped conv3d per territory (same function, 1.57 GB instead of 6.85 GB) 1.51; 27 shifted 32×32 products
+  1.37; the packet's layer under `torch.compile` 0.48–0.53, the shifted form compiled 0.60. Compiling the whole
+  model had not finished compiling after five minutes and was stopped. The amendment the rule asks for is not yet
+  written.

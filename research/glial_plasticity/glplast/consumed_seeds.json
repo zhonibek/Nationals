@@ -1,4 +1,10 @@
 {
   "note": "Training seeds already used by glial-plasticity (H3) fits. Add a launched campaign's seeds in the commit that records its results; the planner refuses any overlap with this file and with the first paper's ledger.",
-  "ranges": []
+  "ranges": [
+    {
+      "first": 9700000,
+      "last": 9700001,
+      "note": "stage 0 timing (h3-timing), Colab T4, 2026-12-09"
+    }
+  ]
 }
