@@ -261,3 +261,16 @@ function, the check and everything else stay as in Amendment 1. **Stage 0d** rep
 - 2026-12-11: stage 0d is replaced by **stage 0e**, the same fits and reading on seeds 9,700,008 (sequential) and
   9,700,009 (joint), code unchanged. Each fit cell now starts the browser download of its own archive as soon as the
   fit ends, so no fit waits in a runtime for a later step.
+- 2026-12-11, stage 0e on Colab (packet `packet-h3-timing-e.zip` sha256 18f379e4…5cf0, code commit f113988, the same
+  code as stage 0d; Tesla T4 GPU-e5018204…e7d8; torch 2.14.1+cu130; packet verified, 8 files; cells
+  `runs/h3-timing-e/colab/fit-0N.line`, sha256 4cf0ccb4… and 72adc25f…, checked in the editor; each cell downloads its
+  archive when the fit ends). Fit 0 (sequential, seed 9,700,008): exit 0, completed, 1,618 s, archive sha256
+  c109507a…2987. Fit 1 (joint, seed 9,700,009): exit 0, completed, 452 s, archive sha256 a03db257…1d36. The archive
+  lines were read from the notebook output and match the downloaded files; blind `glplast.collect` matched every
+  file. Copies: `runs/h3-timing-e/out` and the private Drive folder `RoboProof/glial-plasticity-h3-timing-e-t4-20261211`
+  (fit 0 in two parts with a manifest; both downloaded back and matched); fit 0 was preserved on both before fit 1
+  started. The runtime was then deleted.
+- 2026-12-11, **stage 0e reading** (`python -m glplast.decide timing`): training 0.466 to 0.478 s per step; fixed time
+  284 s per arm and 259 s for the joint fit; projected at 5,000 steps per task: stage 2 sequential 3.95 h, joint
+  1.47 h, stage 1 sequential 8.89 h: **go: 5,000 steps per task.** No accuracy was looked at. Stage 1 is next; its
+  sequential fit (about 7.5 to 9 hours) needs a session longer than a free Colab one.
