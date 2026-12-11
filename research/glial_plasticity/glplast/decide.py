@@ -44,7 +44,35 @@ def load(folder: Path) -> list:
         run["_metrics"] = ([json.loads(line) for line in metrics.read_text(encoding="utf-8").splitlines() if line]
                            if metrics.exists() else [])
         runs.append(run)
-    return runs
+    return merge_continuations(runs)
+
+
+def merge_continuations(runs: list) -> list:
+    """Amendment 3: the arms of a continuation fit (task 1 loaded from an earlier fit) join that earlier fit's record,
+    but only if the loaded model is byte for byte the task-1 model the earlier fit saved."""
+    primary = {}
+    for run in runs:
+        if run["mode"] == "sequential" and run.get("task1", {}).get("status") != "loaded":
+            if run["seed"] in primary:
+                raise SystemExit(f"two fits trained task 1 for seed {run['seed']}")
+            primary[run["seed"]] = run
+    merged = []
+    for run in runs:
+        if run["mode"] != "sequential" or run.get("task1", {}).get("status") != "loaded":
+            merged.append(run)
+            continue
+        base = primary.get(run["seed"])
+        if base is None:
+            raise SystemExit(f"a continuation of seed {run['seed']} has no fit that trained its task 1")
+        if run["task1"].get("sha256") != base.get("files", {}).get("model-task1.pt"):
+            raise SystemExit(f"a continuation of seed {run['seed']} loaded another task-1 model")
+        for spec, arm in run["arms"].items():
+            if spec in base["arms"]:
+                raise SystemExit(f"arm {spec} of seed {run['seed']} appears in two fits")
+            base["arms"][spec] = arm
+        base.setdefault("continuations", []).append({"seconds": run.get("seconds"), "arms": list(run["arms"])})
+        base["status"] = "completed" if base.get("status") == run.get("status") == "completed" else "incomplete"
+    return merged
 
 
 def mean_se(values) -> tuple:

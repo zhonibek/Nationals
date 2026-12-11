@@ -290,6 +290,17 @@ def run(args, device: torch.device, gpu: str) -> dict:
         if args.knockout_count:
             record["knockout"] = knockout(model, sets, args.ticks, args.eval_chunk, args.knockout_count)
         save("model-joint.pt", model)
+    elif args.task1_from is not None:  # amendment 3: the arms continue from the task-1 model of an earlier fit
+        saved = torch.load(args.task1_from, map_location=device)
+        if saved["config"] != config.to_dict():
+            raise SystemExit("the saved task-1 model has another configuration; refusing to continue from it")
+        model.load_state_dict(saved["state_dict"])
+        after1 = evaluate(model, sets, args.ticks, args.eval_chunk)
+        log({"kind": "eval", "phase": "task1 (loaded)", **after1})
+        phase1 = {"status": "completed", "steps": 0, "importance": None}
+        importance = None
+        record["task1"] = {"status": "loaded", "source": str(args.task1_from), "sha256": sha256(Path(args.task1_from)),
+                           "stepsCompleted": 0, "eval": after1, "importance": None, "importanceDiffused": None}
     else:
         maze_rng = np.random.default_rng([args.seed, 1])
         phase1 = train_phase(model, phase="task1", steps=args.steps_per_task,
@@ -302,6 +313,7 @@ def run(args, device: torch.device, gpu: str) -> dict:
         record["task1"] = {"status": phase1["status"], "stepsCompleted": phase1["steps"], "eval": after1,
                            "importance": phase1["importance"],
                            "importanceDiffused": diffuse(importance, config.grid(), args.diffusion).tolist()}
+    if args.mode == "sequential":
         task1_state = copy.deepcopy(model.state_dict())
         arms = [parse_arm(spec) for spec in args.arms]
         anchor_weights = None
@@ -380,6 +392,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--eval-chunk", type=int, default=128)
     parser.add_argument("--knockout-count", type=int, default=512)
     parser.add_argument("--log-every", type=int, default=100)
+    parser.add_argument("--task1-from", type=Path, default=None,
+                        help="sequential only: skip task 1 and start every arm from this saved task-1 model of an "
+                             "earlier fit with the same seed (amendment 3); glial arms need that fit's importance")
     parser.add_argument("--compile", choices=("auto", "off"), default="auto",
                         help="auto: on a CUDA device the territory layer runs under torch.compile, checked against "
                              "the eager layer first (amendment 1); off: eager everywhere")
@@ -401,6 +416,11 @@ def check_args(parser, args) -> None:
         parser.error("an arm is listed twice")
     if not 0.0 <= args.diffusion <= 1.0 / 6.0:
         parser.error("--diffusion must be in [0, 1/6]")
+    if args.task1_from is not None:
+        if args.mode != "sequential":
+            parser.error("--task1-from needs a sequential fit")
+        if any(parse_arm(spec)["kind"] == "glia" for spec in args.arms):
+            parser.error("a glial arm needs the task-1 importance, so it cannot start from a saved task-1 model")
 
 
 def main(argv=None) -> int:

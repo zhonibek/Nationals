@@ -118,6 +118,35 @@ class JobTests(unittest.TestCase):
         result = jobs.plan("t", ["sequential 9700020 --arms finetune glia:0.5", "joint 9700021"], consumed)
         self.assertEqual([f["fit"] for f in result["fits"]], ["fit-00", "fit-01"])
 
+    def test_continuation_fits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "model-task1.pt"
+            model.write_bytes(b"task-1 weights")
+            source = model.as_posix()  # fit specs are split like a shell line: forward slashes
+            consumed = [(9_700_010, 9_700_011, "stage 1 part A")]
+            spec = f"sequential 9700010 --task1-from {source} --arms ewc:1 ewc:10"
+            result = jobs.plan("t", [spec, f"sequential 9700010 --task1-from={source} --arms ewc:100"], consumed)
+            packed = result["fits"][0]["trainArgs"][result["fits"][0]["trainArgs"].index("--task1-from") + 1]
+            self.assertTrue(packed.startswith("task1/9700010-"))
+            self.assertEqual(result["fits"][1]["trainArgs"][-3], packed)  # both parts load the same packed file
+            self.assertEqual(list(result["task1Files"]), [packed])
+            with self.assertRaises(ValueError):
+                jobs.plan("t", [spec], [])  # no recorded fit used the seed
+            with self.assertRaises(ValueError):
+                jobs.plan("t", [spec, "sequential 9700010 --arms finetune"], [])  # fresh and continued at once
+            with self.assertRaises(ValueError):
+                jobs.plan("t", [f"sequential 9700010 --task1-from {source} --arms glia:0.5"], consumed)
+            campaign = Path(tmp) / "campaign.json"
+            campaign.write_text(json.dumps(result), encoding="utf-8")
+            packet = Path(tmp) / "packet.zip"
+            jobs.pack(campaign, packet, "abc")
+            root = Path(tmp) / "root"
+            zipfile.ZipFile(packet).extractall(root)
+            self.assertEqual((root / packed).read_bytes(), b"task-1 weights")
+            self.assertEqual(jobs.verify(root), 0)
+            (root / packed).write_bytes(b"other weights")
+            self.assertEqual(jobs.verify(root), 1)
+
     def test_the_first_papers_ledger_is_read(self):
         notes = " ".join(note for _, _, note in jobs.consumed_ranges())
         self.assertIn("nglattice", notes)

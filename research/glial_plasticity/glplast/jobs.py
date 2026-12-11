@@ -68,7 +68,9 @@ def parse_fit(text: str, index: int) -> dict:
     words = shlex.split(text)
     if len(words) < 2 or words[0] not in ("sequential", "joint"):
         raise ValueError(f"a fit is 'sequential|joint <seed> [train arguments]', not {text!r}")
-    mode, seed, extra = words[0], int(words[1]), words[2:]
+    mode, seed, extra = words[0], int(words[1]), []
+    for word in words[2:]:  # "--task1-from=PATH" is spelt as two words, so its value can be replaced when packed
+        extra += word.split("=", 1) if word.startswith("--task1-from=") else [word]
     if RESERVED_FLAGS & {w.split("=")[0] for w in extra}:
         raise ValueError(f"train arguments may not set {sorted(RESERVED_FLAGS)}")
     from .train import build_parser, check_args  # torch is needed here, but plan runs where the code is tested
@@ -79,22 +81,45 @@ def parse_fit(text: str, index: int) -> dict:
         check_args(parser, args)
     except SystemExit:
         raise ValueError(f"fit {index} ({text!r}) has invalid train arguments (see the message above)") from None
-    return {"index": index, "mode": mode, "seed": seed, "fit": f"fit-{index:02d}",
-            "trainArgs": ["--mode", mode, "--seed", str(seed), *extra]}
+    entry = {"index": index, "mode": mode, "seed": seed, "fit": f"fit-{index:02d}",
+             "trainArgs": ["--mode", mode, "--seed", str(seed), *extra]}
+    if args.task1_from is not None:
+        entry["task1Source"] = str(args.task1_from)
+    return entry
 
 
 def plan(study: str, fits, consumed=None) -> dict:
+    """Fresh fits need unused, distinct seeds. A continuation fit (--task1-from, amendment 3) instead reuses the seed
+    of the recorded fit whose task-1 model it loads; the model file goes into the packet under task1/ by its hash."""
     fits = [parse_fit(text, i) for i, text in enumerate(fits)]
     if not 1 <= len(fits) <= MAX_FITS:
         raise ValueError(f"plan 1..{MAX_FITS} fits")
-    seeds = [f["seed"] for f in fits]
-    if len(set(seeds)) != len(seeds):
-        raise ValueError("two fits share a seed")
     consumed = consumed_ranges() if consumed is None else consumed
-    for seed in seeds:
+    fresh = [f["seed"] for f in fits if "task1Source" not in f]
+    if len(set(fresh)) != len(fresh):
+        raise ValueError("two fits share a seed")
+    for seed in fresh:
         check_seed(seed, consumed)
-    return {"study": study, "device": "approved NVIDIA T4 (Kaggle or Colab)",
-            "created": datetime.now(timezone.utc).isoformat(), "fits": fits}
+    task1_files = {}
+    for f in fits:
+        if "task1Source" not in f:
+            continue
+        if f["seed"] in fresh:
+            raise ValueError(f"fit {f['index']} continues seed {f['seed']}, which another fit here trains afresh")
+        if not any(first <= f["seed"] <= last for first, last, _ in consumed):
+            raise ValueError(f"fit {f['index']} continues seed {f['seed']}, but no recorded fit used that seed")
+        source = Path(f["task1Source"])
+        digest = sha256_file(source)
+        packed = f"task1/{f['seed']}-{digest[:16]}-model-task1.pt"
+        task1_files[packed] = {"source": str(source), "sha256": digest}
+        args = f["trainArgs"]
+        args[args.index("--task1-from") + 1] = packed
+        f["task1Sha256"] = digest
+    record = {"study": study, "device": "approved NVIDIA T4 (Kaggle or Colab)",
+              "created": datetime.now(timezone.utc).isoformat(), "fits": fits}
+    if task1_files:
+        record["task1Files"] = task1_files
+    return record
 
 
 def pack(campaign_path: Path, output: Path, commit: str | None) -> dict:
@@ -107,6 +132,12 @@ def pack(campaign_path: Path, output: Path, commit: str | None) -> dict:
         data = Path(campaign_path).read_bytes()
         bundle.writestr("campaign.json", data)
         files["campaign.json"] = sha256_bytes(data)
+        for packed, info in json.loads(data).get("task1Files", {}).items():
+            model = Path(info["source"]).read_bytes()
+            if sha256_bytes(model) != info["sha256"]:
+                raise ValueError(f"{info['source']} changed since the campaign was planned")
+            bundle.writestr(packed, model)
+            files[packed] = info["sha256"]
         manifest = {"commit": commit, "created": datetime.now(timezone.utc).isoformat(), "files": files}
         bundle.writestr("packet.json", json.dumps(manifest, indent=2))
     return manifest
@@ -151,7 +182,11 @@ def fit(root: Path, index: int, work: Path) -> Path:
     fit_dir.mkdir(parents=True, exist_ok=False)  # a fit never runs twice into the same place
     record = {"study": campaign["study"], "index": index, "mode": entry["mode"], "seed": entry["seed"],
               "started": datetime.now(timezone.utc).isoformat(), "gpu": gpu, "identity": gpu_identity()}
-    command = [sys.executable, "-u", "-m", "glplast.train", "--approved-t4", *entry["trainArgs"], "--output", "run"]
+    train_args = list(entry["trainArgs"])
+    if "--task1-from" in train_args:  # a packed task-1 model, relative to the packet root
+        at = train_args.index("--task1-from") + 1
+        train_args[at] = str(root / train_args[at])
+    command = [sys.executable, "-u", "-m", "glplast.train", "--approved-t4", *train_args, "--output", "run"]
     begin = time.monotonic()
     with (fit_dir / "train.log").open("w", encoding="utf-8") as log:
         log.write("$ " + shlex.join(command) + "\n")

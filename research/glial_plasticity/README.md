@@ -189,6 +189,25 @@ is compiled with static shapes (`torch.compile(..., dynamic=False)`), so each ba
 function, the check and everything else stay as in Amendment 1. **Stage 0d** repeats the timing fits on this code
 (seeds 9,700,006 sequential and 9,700,007 joint) and is read by the same rule (`glplast.decide timing`).
 
+## Amendment 3 (written 2026-12-11, before any stage 1 fit ran; takes effect only if the Kaggle stage 1 job has not started by 2026-12-12 09:00 local)
+
+Stage 1's sequential fit needs 8 to 9 hours on one T4; Kaggle, which allows such sessions, has not started a GPU job
+since 2026-12-08, and a free Colab session is shorter. Then stage 1 runs in parts that compute the same thing:
+
+1. **Part A** (study h3-calib-a): the sequential fit of seed 9,700,010 with the arm `finetune` only (it trains task 1
+   and saves its model), and the joint fit of seed 9,700,011. About 1.4 hours each.
+2. **Part B** (study h3-calib-b), after part A is preserved: three continuation fits of seed 9,700,010 that load part
+   A's saved task-1 model (`glplast.train --task1-from`, packed into the packet by its hash) instead of training task
+   1: `random:0.3333 random:0.5 random:0.6667`; `ewc:1 ewc:10 ewc:100`; `ewc:1000 ewc:10000 ewc:100000`. About 2.1
+   hours each. Everything an arm uses is unchanged: the task-1 weights, the frozen sets (from the seed), the task-2
+   data (from the seed) and the Fisher (recomputed from the same model and seed). On the CPU the parts give exactly
+   the results of one whole fit (tested); on a GPU they differ only by floating-point rounding, as reruns do.
+3. **Reading.** `glplast.decide` merges each continuation into the fit that trained its task 1, only if the loaded
+   model is byte for byte the model that fit saved, and applies the stage 1 rules unchanged to the merged fit.
+4. The queued Kaggle job (`notebook6aa49c56bc` Version 1, which never started) is stopped first, so seeds 9,700,010
+   and 9,700,011 are exposed only by these parts. All other stage 1 settings (5,000 steps per task, no knock-out
+   maps) and the stage 1 rules stay as they are. Each part is preserved (computer and Drive) before the next starts.
+
 ## Log
 
 - 2026-12-08: rules above committed before any run (36f858a).
@@ -282,3 +301,5 @@ function, the check and everything else stay as in Amendment 1. **Stage 0d** rep
   (cell sha256 57573615…8e7d, checked by downloading the notebook).
 - 2026-12-11 15:10 local: stage 1 Version 1 still "Queued" after about 1.5 hours (output 0 B, GPU quota untouched);
   Kaggle's T4 queue has not recovered since 2026-12-08. It stays queued and runs unattended if a T4 frees.
+- 2026-12-11 22:40 local: stage 1 Version 1 still queued after about 9 hours. Amendment 3 written (continuation fits,
+  tested to reproduce one whole fit exactly on the CPU); it applies only if the job has not started by the morning.

@@ -166,6 +166,42 @@ class FitTests(unittest.TestCase):
             b = run(self.tiny(Path(tmp) / "b", arms=["glia:0.3"], knockout_count=0), torch.device("cpu"), "cpu")
             self.assertEqual(a["task1"]["importance"], b["task1"]["importance"])
 
+    def test_parts_equal_one_whole_fit(self):
+        """Amendment 3: arms run in a continuation fit from the saved task-1 model end exactly where they would have
+        ended inside one whole fit, and decide merges the parts into that fit's record."""
+        from glplast import decide
+
+        with tempfile.TemporaryDirectory() as tmp:
+            whole = run(self.tiny(Path(tmp) / "whole", arms=["finetune", "random:0.5", "ewc:10"], knockout_count=0),
+                        torch.device("cpu"), "cpu")
+            first = run(self.tiny(Path(tmp) / "a", arms=["finetune"], knockout_count=0), torch.device("cpu"), "cpu")
+            rest = self.tiny(Path(tmp) / "b", arms=["random:0.5", "ewc:10"], knockout_count=0)
+            rest.task1_from = Path(tmp) / "a" / "model-task1.pt"
+            second = run(rest, torch.device("cpu"), "cpu")
+            self.assertEqual(second["task1"]["status"], "loaded")
+            self.assertEqual(second["task1"]["eval"], first["task1"]["eval"])
+            for spec in ("random:0.5", "ewc:10"):
+                self.assertEqual(second["arms"][spec]["final"], whole["arms"][spec]["final"])
+            self.assertEqual(second["fisherMean"], whole["fisherMean"])
+            runs = [json.loads((Path(tmp) / name / "run.json").read_text(encoding="utf-8")) for name in ("a", "b")]
+            merged = decide.merge_continuations(runs)
+            self.assertEqual(len(merged), 1)
+            self.assertEqual({s: a["final"] for s, a in merged[0]["arms"].items()},
+                             {s: a["final"] for s, a in whole["arms"].items()})
+            self.assertEqual(merged[0]["status"], "completed")
+            runs = [json.loads((Path(tmp) / name / "run.json").read_text(encoding="utf-8")) for name in ("a", "b")]
+            runs[1]["task1"]["sha256"] = "0" * 64
+            with self.assertRaises(SystemExit):
+                decide.merge_continuations(runs)
+
+    def test_continuation_arguments(self):
+        parser = build_parser()
+        for argv in (["--mode", "joint", "--seed", "1", "--output", "x", "--task1-from", "m.pt"],
+                     ["--mode", "sequential", "--seed", "1", "--output", "x", "--arms", "glia:0.5", "--task1-from",
+                      "m.pt"]):
+            with self.assertRaises(SystemExit):
+                check_args(parser, parser.parse_args(argv))
+
     def test_joint_fit_on_the_cpu(self):
         with tempfile.TemporaryDirectory() as tmp:
             record = run(self.tiny(Path(tmp) / "j", mode="joint", knockout_count=0), torch.device("cpu"), "cpu")
