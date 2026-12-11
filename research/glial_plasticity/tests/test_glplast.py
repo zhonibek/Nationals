@@ -179,12 +179,18 @@ class FitTests(unittest.TestCase):
         from glplast.train import compile_layer
 
         model = TerritoryLattice(TerritoryConfig(channels=2))
-        with mock.patch("torch.compile", lambda fn: fn):  # the bookkeeping, without a compiler on this machine
+        with mock.patch("torch.compile", lambda fn, **options: fn):  # the bookkeeping, no compiler here
             report = compile_layer(model, torch.device("cpu"))
         self.assertEqual(report["relativeDifference"], {"output": 0.0, "kernelGradient": 0.0})
         model = TerritoryLattice(TerritoryConfig(channels=2))
-        with mock.patch("torch.compile", lambda fn: (lambda h: fn(h) * 1.01)), self.assertRaises(SystemExit):
+        wrong = lambda fn, **options: (lambda h: fn(h) * 1.01)  # noqa: E731
+        with mock.patch("torch.compile", wrong), self.assertRaises(SystemExit):
             compile_layer(model, torch.device("cpu"))
+        compiled_with = []
+        model = TerritoryLattice(TerritoryConfig(channels=2))
+        with mock.patch("torch.compile", lambda fn, **options: compiled_with.append(options) or fn):
+            compile_layer(model, torch.device("cpu"))
+        self.assertEqual(compiled_with, [{"dynamic": False}])  # amendment 2: static shapes
 
     def test_argument_checks(self):
         parser = build_parser()

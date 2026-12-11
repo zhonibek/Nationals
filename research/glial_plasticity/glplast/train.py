@@ -154,12 +154,14 @@ def compile_layer(model, device, tolerance: float = 1e-4) -> dict:
         return out.detach(), torch.autograd.grad(out.pow(2).sum(), model.kernel)[0]
 
     eager = output_and_grad(model.neighbours)
-    model.neighbours = torch.compile(model.neighbours)
+    # Amendment 2: static shapes. With dynamic shapes the check's batch of 8 made every later batch use slower
+    # shape-generic kernels (0.64 instead of 0.44 s per step on the T4); each batch size now compiles its own kernels.
+    model.neighbours = torch.compile(model.neighbours, dynamic=False)
     compiled = output_and_grad(model.neighbours)
     differences = [float((a - b).abs().max() / b.abs().max().clamp_min(1e-12)) for a, b in zip(compiled, eager)]
     if not all(d <= tolerance for d in differences):
         raise SystemExit(f"the compiled layer differs from the eager one ({differences}); refusing to train")
-    return {"layer": "torch.compile(neighbours)", "relativeDifference": {"output": differences[0],
+    return {"layer": "torch.compile(neighbours, dynamic=False)", "relativeDifference": {"output": differences[0],
                                                                          "kernelGradient": differences[1]},
             "tolerance": tolerance}
 

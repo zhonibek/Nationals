@@ -179,6 +179,16 @@ and the rule divided each arm's fixed evaluation and knock-out time (about 6 min
    long enough for it is available (a stage 1 fit needs about 9 to 10 hours, so Kaggle). Stage 0's two fits stay
    consumed and are not used again.
 
+## Amendment 2 (2026-12-11, after the stage 0c reading, before any further run)
+
+Stage 0c read "stop" (see the log): a stage 1 fit was projected at 12.1 hours, over the 11-hour limit. The cause was
+an implementation detail of Amendment 1: the compile check ran on a batch of 8, after which the compiler served every
+later batch size with shape-generic kernels, 0.64 s per step on the T4 instead of 0.44 with kernels for the fixed
+batch (measured in the stage 0c runtime with random weights; `runs/h3-timing-c/colab/bench4.py`). Change: the layer
+is compiled with static shapes (`torch.compile(..., dynamic=False)`), so each batch size gets its own kernels; the
+function, the check and everything else stay as in Amendment 1. **Stage 0d** repeats the timing fits on this code
+(seeds 9,700,006 sequential and 9,700,007 joint) and is read by the same rule (`glplast.decide timing`).
+
 ## Log
 
 - 2026-12-08: rules above committed before any run (36f858a).
@@ -230,3 +240,15 @@ and the rule divided each arm's fixed evaluation and knock-out time (about 6 min
   evaluation seen); fit 1 (seed 9,700,003) never started. Both seeds are retired in `consumed_seeds.json`.
 - 2026-12-11: stage 0b is replaced by **stage 0c**, the same timing fits and the same reading (Amendment 1, item 3)
   on seeds 9,700,004 (sequential) and 9,700,005 (joint). The computer is kept awake while a fit runs.
+- 2026-12-11, stage 0c on Colab (packet `packet-h3-timing-c.zip` sha256 2faa6346…7f93, code commit 08b5fcd; Tesla T4,
+  GPU-544dd4b1…f019; torch 2.14.1+cu130; packet verified, 8 files; cells `runs/h3-timing-c/colab/fit-0N.line`, sha256
+  89d0ee9b… and 8e5d37b9…, checked in the editor). The compile check passed in both fits (output and kernel gradient
+  identical to the eager layer). Fit 0 (sequential, seed 9,700,004): exit 0, completed, 1,824 s, archive sha256
+  88f437bc…502d. Fit 1 (joint, seed 9,700,005): exit 0, completed, 540 s, archive sha256 07db0d11…de8c. Blind
+  `glplast.collect`: both archives and all files matched. Copies: `runs/h3-timing-c/out` and the private Drive folder
+  `RoboProof/glial-plasticity-h3-timing-c-t4-20261211` (fit 0 in two parts with a manifest; both downloaded back and
+  matched). Fit 0 was preserved on both before fit 1 started.
+- 2026-12-11, **stage 0c reading** (`python -m glplast.decide timing`, Amendment 1): training 0.666 to 0.685 s per
+  step; fixed time 286 s per arm and 262 s for the joint fit; projected at 5,000 steps per task: stage 2 sequential
+  5.39 h, joint 2.05 h, stage 1 sequential 12.06 h, over the 11-hour limit: **stop: too slow, amend the design.** No
+  accuracy was looked at. Amendment 2 above follows.
