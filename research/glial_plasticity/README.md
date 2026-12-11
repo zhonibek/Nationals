@@ -274,3 +274,9 @@ function, the check and everything else stay as in Amendment 1. **Stage 0d** rep
   284 s per arm and 259 s for the joint fit; projected at 5,000 steps per task: stage 2 sequential 3.95 h, joint
   1.47 h, stage 1 sequential 8.89 h: **go: 5,000 steps per task.** No accuracy was looked at. Stage 1 is next; its
   sequential fit (about 7.5 to 9 hours) needs a session longer than a free Colab one.
+- 2026-12-11 13:40 local: **stage 1 (calibration) submitted.** Campaign `runs/h3-calib/campaign.json` (study h3-calib;
+  fit 0 sequential seed 9,700,010, arms `finetune random:0.3333 random:0.5 random:0.6667 ewc:1 ewc:10 ewc:100
+  ewc:1000 ewc:10000 ewc:100000`; fit 1 joint seed 9,700,011; both 5,000 steps per task and `--knockout-count 0`, per
+  Amendment 1), packet `packet-h3-calib.zip` (sha256 9004aaae…a0fd, code commit 4fdaeef), private Kaggle dataset
+  `glplast-h3-calib`, notebook `notebook6aa49c56bc` Version 1, GPU T4 x2, both fits in parallel on the two GPUs
+  (cell sha256 57573615…8e7d, checked by downloading the notebook).
