@@ -222,3 +222,11 @@ and the rule divided each arm's fixed evaluation and knock-out time (about 6 min
   model had not finished compiling after five minutes and was stopped. The amendment the rule asks for is not yet
   written.
 - 2026-12-09: the author chose 5,000 steps per task; Amendment 1 above written and committed before stage 0b.
+- 2026-12-09 12:38 local: stage 0b started on Colab (packet `packet-h3-timing-b.zip` sha256 04407735…3842, code
+  commit f951b1f; same runtime type, Tesla T4). Fit 0 (seed 9,700,002) passed the compile check and was training
+  task 1 (step 100 logged at 129 s; 0.68 s per step over steps 1 to 100, which include the first compilations) when
+  the computer running the browser went to sleep at about 12:42; the browser stayed disconnected until 2026-12-11 and
+  the runtime was gone. **Exposure-loss marker:** fit 0 of stage 0b was lost before preservation (no archive, no
+  evaluation seen); fit 1 (seed 9,700,003) never started. Both seeds are retired in `consumed_seeds.json`.
+- 2026-12-11: stage 0b is replaced by **stage 0c**, the same timing fits and the same reading (Amendment 1, item 3)
+  on seeds 9,700,004 (sequential) and 9,700,005 (joint). The computer is kept awake while a fit runs.

@@ -5,6 +5,11 @@
       "first": 9700000,
       "last": 9700001,
       "note": "stage 0 timing (h3-timing), Colab T4, 2026-12-09"
+    },
+    {
+      "first": 9700002,
+      "last": 9700003,
+      "note": "stage 0b (h3-timing-b), retired: Colab runtime lost 2026-12-09 during fit 0 (task 1, about step 150); fit 1 never started; nothing preserved, no accuracy seen"
     }
   ]
 }
