@@ -252,3 +252,12 @@ function, the check and everything else stay as in Amendment 1. **Stage 0d** rep
   step; fixed time 286 s per arm and 262 s for the joint fit; projected at 5,000 steps per task: stage 2 sequential
   5.39 h, joint 2.05 h, stage 1 sequential 12.06 h, over the 11-hour limit: **stop: too slow, amend the design.** No
   accuracy was looked at. Amendment 2 above follows.
+- 2026-12-11, stage 0d on Colab (packet `packet-h3-timing-d.zip` sha256 7d913886…1a0c, code commit 46feee2; same
+  runtime as stage 0c). Fit 0 (seed 9,700,006) finished with exit 0 and printed its archive line (sha256 7ce8ac75…70da,
+  13,887,709 bytes), but while the browser extension was disconnected the Colab runtime was replaced (the new one
+  booted at about 07:24 UTC, another GPU), before the archive was downloaded. **Exposure-loss marker:** stage 0d fit 0
+  lost before preservation; no evaluation was seen. Only training-log timing had been watched during the run
+  (0.47 to 0.49 s per step), which is not a reading. Fit 1 (seed 9,700,007) never started. Both seeds are retired.
+- 2026-12-11: stage 0d is replaced by **stage 0e**, the same fits and reading on seeds 9,700,008 (sequential) and
+  9,700,009 (joint), code unchanged. Each fit cell now starts the browser download of its own archive as soon as the
+  fit ends, so no fit waits in a runtime for a later step.

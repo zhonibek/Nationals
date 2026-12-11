@@ -15,6 +15,11 @@
       "first": 9700004,
       "last": 9700005,
       "note": "stage 0c timing (h3-timing-c), Colab T4, 2026-12-11"
+    },
+    {
+      "first": 9700006,
+      "last": 9700007,
+      "note": "stage 0d (h3-timing-d), retired: fit 0 completed (exit 0, archive sha256 7ce8ac75...70da written in the runtime) but the Colab runtime was replaced at about 07:24 UTC on 2026-12-11, before the archive was downloaded; fit 1 never started; no accuracy seen"
     }
   ]
 }
