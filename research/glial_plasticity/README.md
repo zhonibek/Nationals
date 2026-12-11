@@ -280,3 +280,5 @@ function, the check and everything else stay as in Amendment 1. **Stage 0d** rep
   Amendment 1), packet `packet-h3-calib.zip` (sha256 9004aaae…a0fd, code commit 4fdaeef), private Kaggle dataset
   `glplast-h3-calib`, notebook `notebook6aa49c56bc` Version 1, GPU T4 x2, both fits in parallel on the two GPUs
   (cell sha256 57573615…8e7d, checked by downloading the notebook).
+- 2026-12-11 15:10 local: stage 1 Version 1 still "Queued" after about 1.5 hours (output 0 B, GPU quota untouched);
+  Kaggle's T4 queue has not recovered since 2026-12-08. It stays queued and runs unattended if a T4 frees.
