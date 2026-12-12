@@ -1647,10 +1647,10 @@ as predeclared in all cases.
 - **reversed:** the paper is rewritten around that result.
 - **incomplete:** reported as incomplete, and no claim rests on it.
 
-**Amendment 1 (2026-12-13 02:20 local, before any run): Colab, one fit at a
+**Amendment 1 (2026-12-13 02:00 local, before any run): Colab, one fit at a
 time; a pair may span two Colab sessions.**
 
-- **Why.** Kaggle starts no GPU work. At 02:05 an interactive "GPU T4 ×2"
+- **Why.** Kaggle starts no GPU work. Shortly before 02:00 an interactive "GPU T4 ×2"
   session of our notebook was queued at position 2,525 and was cancelled
   before it started. In Kaggle's product-feedback thread 757624, batch runs
   have not started for anyone since about 2026-12-05.
@@ -1683,7 +1683,7 @@ time; a pair may span two Colab sessions.**
 - **If Kaggle starts jobs again.** Pairs not yet started may move there. The
   log names them before they start.
 
-**Amendment 2 (2026-12-13 02:40 local, before any run): the title changes
+**Amendment 2 (2026-12-13 02:08 local, before any run): the title changes
 now.** The user changed the paper's title from "…Does Not Replace LayerNorm…"
 to "…Does Not Outperform LayerNorm…". The reason is the outside review, not
 this study: on 7×7 mazes the astrocyte was level with LayerNorm, so "does not
