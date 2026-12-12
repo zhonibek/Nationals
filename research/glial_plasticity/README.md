@@ -366,3 +366,7 @@ as they are.
   job since 2026-12-08, is not used for stage 1). Colab refused a T4 ("cannot connect to a GPU because of usage
   limits"); the CPU fallback was declined and nothing ran. The remaining eight arms (fit 1 rerun, fits 2-8) resume when
   the free allowance returns, one fit at a time under the 60-minute rule.
+- 2026-12-13 02:20 local: free Colab T4 time now goes first to the lattice paper's predeclared confirmation at 30
+  seeds per arm (`research/neuroglial_lattice/README.md`, 60 fits, stop date 2026-12-31), because that paper has a
+  submission date and Kaggle starts no GPU work. Part B's eight remaining arms resume on Colab when that study has
+  ended; nothing about part B's design, seeds or order changes.

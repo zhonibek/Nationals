@@ -1647,6 +1647,42 @@ as predeclared in all cases.
 - **reversed:** the paper is rewritten around that result.
 - **incomplete:** reported as incomplete, and no claim rests on it.
 
+**Amendment 1 (2026-12-13 02:20 local, before any run): Colab, one fit at a
+time; a pair may span two Colab sessions.**
+
+- **Why.** Kaggle starts no GPU work. At 02:05 an interactive "GPU T4 ×2"
+  session of our notebook was queued at position 2,525 and was cancelled
+  before it started. In Kaggle's product-feedback thread 757624, batch runs
+  have not started for anyone since about 2026-12-05.
+- **How the runs go.** The study starts on free Colab T4s, one fit at a time.
+  Each fit is preserved on this computer and in the Drive folder before the
+  next starts (`AGENTS.md`).
+- **When a fit starts.** Only if Colab's resources panel shows at least 15
+  minutes more than the fit needs. These fits need about 40 minutes, so the
+  panel must show at least 55.
+- **Pairs.** The free allowance often ends between the two fits of a pair.
+  Then the pair's second fit runs first in the next session, and the log says
+  so. This replaces "every Kaggle job or Colab session runs whole pairs". Each
+  arm's mean per machine stays a descriptive output.
+- **Cells.** `runs/confirm/colab/{a,b}-NN.line` (SHA-256 in
+  `cells-sha256.txt`) run `nglattice.colab batch --gpus 1`, so the fit's
+  console, with its metrics, goes to a file and not to the cell. The cell
+  prints:
+  - the packet's hash and its `verify` result;
+  - the GPU identity;
+  - the fit's exit code;
+  - the archive's name, SHA-256 and size.
+
+  It ends with `files.download`.
+- **Blind check.** `runs/confirm/check_colab.py` checks each archive against
+  the ARCHIVE line: every file against its `fit.json`, the T4, the exit codes,
+  and the held-out family with its array hashes. It prints no metric.
+- **Packets.** Both are built at commit 480c441:
+  - `packet-a.zip`: SHA-256 `04e757a75cbc…a031`;
+  - `packet-b.zip`: SHA-256 `3ba9fd110260…d814`.
+- **If Kaggle starts jobs again.** Pairs not yet started may move there. The
+  log names them before they start.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
