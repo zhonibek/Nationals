@@ -308,3 +308,8 @@ since 2026-12-08, and a free Colab session is shorter. Then stage 1 runs in part
   events) before any part ran; seeds 9,700,010 and 9,700,011 were never exposed on Kaggle. Part A (study
   h3-calib-a, packet `packet-h3-calib-a.zip` sha256 26b1c733…efc58, code commit d75255f) runs next on Colab, one fit
   at a time.
+- 2026-12-12 11:03 local (06:03 UTC): **part A fit 0 started** (sequential seed 9,700,010, arm `finetune`) on free
+  Colab (notebook `Untitled4.ipynb`, cell sha256 63936760…22aa checked in the editor before running): packet sha256
+  and `glplast.jobs verify` (8 files, commit d75255f) passed in the runtime; Tesla T4 15,360 MiB, driver 580.82.07,
+  GPU-f65eb366-114e-fb87-4e09-bffd4cc3e8c2, torch 2.14.1+cu130. From here seeds 9,700,010 and 9,700,011 count as
+  exposed whatever happens to the runtime.
