@@ -320,3 +320,10 @@ since 2026-12-08, and a free Colab session is shorter. Then stage 1 runs in part
   the same sha256. Seeds 9,700,010 and 9,700,011 added to the ledger.
 - 2026-12-12 12:42 local: part A fit 1 started (joint seed 9,700,011) in the same runtime (same T4 UUID), cell sha256
   5e27a405…5225 checked in the editor before running.
+- 2026-12-12, part A fit 1: at about 13:35 local the browser page lost its connection to the runtime (and the
+  Chrome extension that drives it disconnected for a while); the runtime kept running, the fit finished (exit 0,
+  5,491 s) and the cell's download arrived at 14:13 local. Archive `h3-calib-a-fit-01.zip` sha256 c99890cd…f2af
+  (2,792,008 bytes), read from the ARCHIVE line in the tab that ran the cell (same T4 UUID as fit 0) and checked blind
+  (`glplast.collect`: completed, 4 files match). The runtime ended later ("inactivity or maximum session length"),
+  after the archive was saved. Archive and log copied to the same Drive folder and downloaded back with the same
+  sha256. **Part A is complete and preserved**; no stage 1 result has been looked at.
