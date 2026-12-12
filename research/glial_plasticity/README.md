@@ -348,3 +348,10 @@ as they are.
   needs about 50 minutes); cell sha256 f027ccb0…1f60 checked in the editor; packet sha256 and `glplast.jobs verify`
   (9 files) passed in the runtime; Tesla T4 15,360 MiB, driver 580.82.07, GPU-2f905561-1576-650a-e0d4-c28f6da91a81,
   torch 2.14.1+cu130.
+- 2026-12-12 18:44 local: part B fit 0 (`random:0.3333`) finished (exit 0, 2,581 s; loaded task-1 model sha256
+  ad4681ff…c845). Archive `h3-calib-b-fit-00.zip` sha256 d0fc089c…bb55 (2,790,060 bytes), checked blind against the
+  ARCHIVE line (`glplast.collect`: completed, 4 files match), copied with its log to Drive
+  (RoboProof/glial-plasticity-h3-calib-b-t4-20261212) and downloaded back with the same sha256.
+- 2026-12-12 18:49 local: part B fit 1 (`random:0.5`) started in the same runtime (same T4 UUID; resources panel: "at
+  most 50 min" left, fit 0 took 43 min, and the panel's figure had fallen 30 minutes over the previous 47), cell
+  sha256 d2bd9b1b…0bab checked in the editor.
