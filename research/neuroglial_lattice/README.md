@@ -1683,6 +1683,14 @@ time; a pair may span two Colab sessions.**
 - **If Kaggle starts jobs again.** Pairs not yet started may move there. The
   log names them before they start.
 
+**Amendment 2 (2026-12-13 02:40 local, before any run): the title changes
+now.** The user changed the paper's title from "…Does Not Replace LayerNorm…"
+to "…Does Not Outperform LayerNorm…". The reason is the outside review, not
+this study: on 7×7 mazes the astrocyte was level with LayerNorm, so "does not
+replace" claimed more than the data show. The not-confirmed consequence on the
+title above is therefore already met. After this study the title changes
+again only if the verdict is `reversed`.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

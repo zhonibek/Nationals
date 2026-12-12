@@ -34,7 +34,7 @@ TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex"}
 
 README = """# Supplementary material (anonymous)
 
-Code and records for "Slow Astrocyte-like Gain Control Does Not Replace LayerNorm in a 3D Recurrent Lattice".
+Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform LayerNorm in a 3D Recurrent Lattice".
 
 - `code/nglattice/`: model, tasks, trainer, campaign planner, decision rules (`campaign.py` for the pilot and the
   7x7 replication, `damping.py` for the damping study, `heldout.py` for the held-out evaluation), reports.
