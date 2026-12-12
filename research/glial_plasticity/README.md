@@ -208,6 +208,21 @@ since 2026-12-08, and a free Colab session is shorter. Then stage 1 runs in part
    and 9,700,011 are exposed only by these parts. All other stage 1 settings (5,000 steps per task, no knock-out
    maps) and the stage 1 rules stay as they are. Each part is preserved (computer and Drive) before the next starts.
 
+## Amendment 4 (2026-12-12, after part A was preserved, before any part B fit ran and before any stage 1 result was seen)
+
+Free Colab now allows about 1 to 3.5 hours of T4 at a time (on 2026-12-12 the resources panel gave "at most 1 h 20
+min" after part A), shorter than a three-arm part B fit (about 2.2 hours), and a runtime cut off mid-fit loses the
+fit. So part B (Amendment 3, item 2) runs as **nine one-arm continuation fits** from the same part A task-1 model
+(sha256 ad4681ff…c845), in this order: `random:0.3333`, `random:0.5`, `random:0.6667`, `ewc:1`, `ewc:10`, `ewc:100`,
+`ewc:1000`, `ewc:10000`, `ewc:100000`; about 50 minutes each. Each arm is computed alone exactly as inside a whole fit
+(it restarts from the task-1 weights, its frozen set and task-2 data come from the seed, its Fisher from the same
+model and seed, and training uses no global random state; tested on the CPU for an arm run alone). A fit starts only
+when the resources panel allows more than its expected length. If a runtime is lost before a fit's archive is
+preserved, the loss is recorded and that one arm is rerun from the same task-1 model (nothing from the lost run is
+seen; the arm is a deterministic function of the model and the seed). The three-arm part B packet built earlier
+(sha256 56fd0aa0…9517) was never run. The arms, the reading (merge, then the stage 1 rules) and everything else stay
+as they are.
+
 ## Log
 
 - 2026-12-08: rules above committed before any run (36f858a).

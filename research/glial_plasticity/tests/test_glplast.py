@@ -183,6 +183,10 @@ class FitTests(unittest.TestCase):
             for spec in ("random:0.5", "ewc:10"):
                 self.assertEqual(second["arms"][spec]["final"], whole["arms"][spec]["final"])
             self.assertEqual(second["fisherMean"], whole["fisherMean"])
+            alone = self.tiny(Path(tmp) / "c", arms=["ewc:10"], knockout_count=0)  # amendment 4: one arm per fit
+            alone.task1_from = Path(tmp) / "a" / "model-task1.pt"
+            self.assertEqual(run(alone, torch.device("cpu"), "cpu")["arms"]["ewc:10"]["final"],
+                             whole["arms"]["ewc:10"]["final"])
             runs = [json.loads((Path(tmp) / name / "run.json").read_text(encoding="utf-8")) for name in ("a", "b")]
             merged = decide.merge_continuations(runs)
             self.assertEqual(len(merged), 1)
