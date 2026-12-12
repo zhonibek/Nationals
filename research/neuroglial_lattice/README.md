@@ -1514,6 +1514,139 @@ runs/platform-t4/campaign.json --runs runs/colab-heldout/heldout-packet.zip
     so: its held-out verdict holds on the MI300X and is weaker, not
     reversed, on a second platform with the same seeds.
 
+## Confirmation at 30 seeds per arm (predeclared 2026-12-13, before any of its runs)
+
+**Why.** A pre-submission review (2026-12-13) named the paper's weakest point:
+its margins rest on 15 seeds per arm with bimodal outcomes. The tuning verdict
+(2.91 pooled s.e.) rests largely on five seeds that did poorly, and the
+held-out verdict fell to 1.88 s.e. when the same seeds were retrained on T4s.
+The review asked for a predeclared confirmation on about 30–40 seeds per arm.
+The paper itself (Section 7) says a follow-up should predeclare the count of
+seeds that extrapolate. This study does both. If the gap disappears, that is
+reported as the result.
+
+**Arms.** `leaky-astro-t2-244` (the tuning study's selection, the strongest
+astrocyte we have) and `leaky-layernorm`, 30 fresh seeds each.
+
+**Campaigns.** The planner allows at most 32 runs per campaign, so there are
+two. Both use the planner's seed-major order, as stage B did: even index =
+`t2-244`, odd index = LayerNorm.
+
+- `runs/confirm/campaign-a.json`: study `astro-confirm-a`, seeds
+  9,520,000–9,520,029, SHA-256 `64efd63d88b2…c7b5`.
+- `runs/confirm/campaign-b.json`: study `astro-confirm-b`, seeds
+  9,520,030–9,520,059, SHA-256 `777dfad9ea96…504c`.
+
+**Training.** Exactly as stage B: 5×5 mazes, paths up to 24, T = 32, 10,000
+steps of 64 mazes, AdamW 1e-3, clip 1.0, no progressive loss (the `lattice`
+recipe); at most 3 hours per run (a budget guard only).
+
+**Evaluation.** A fresh held-out family, `confirm-2026-12-13` in
+`nglattice/heldout.py`. It is generated from reserved seeds
+8,500,031–8,500,033 and has the same sizes as the earlier families. No model
+has been evaluated on it. SHA-256 of the arrays:
+
+- same-in `257f44bec00c…`
+- same-long `f0e0bfa0347c…`
+- larger 9×9 `2bc85ba23f4c…`
+
+**Rule** (`DECISION_RULE` in `nglattice/confirm.py`). Per model, held-out
+extrapolation is the mean exact-match over same-in@4T, same-long@2T and
+same-long@4T. There are two criteria.
+
+- **Means.** gap = mean(LayerNorm) − mean(astrocyte), with pooled s.e. It reads
+  `layernorm` if gap > 2 pooled s.e., `astrocyte` if gap < −2 pooled s.e., and
+  `neither` otherwise. This is the same bar as every earlier rule.
+- **Counts.** The number of seeds with held-out extrapolation ≥ 0.9 in each
+  arm, with a two-sided Fisher exact test. It reads `layernorm` if p < 0.05 and
+  LayerNorm has more such seeds, `astrocyte` if p < 0.05 and the astrocyte has
+  more, and `neither` otherwise.
+
+The verdict combines them:
+
+- **confirmed:** both criteria read `layernorm`.
+- **confirmed-on-means-only / confirmed-on-counts-only:** one reads
+  `layernorm` and the other `neither`.
+- **reversed:** either reads `astrocyte`.
+- **not-confirmed:** both read `neither`.
+- **incomplete:** either arm has fewer than 26 preserved seeds evaluated on
+  `confirm-2026-12-13`. Everything is then descriptive.
+
+Descriptive whatever the verdict:
+
+- the Mann–Whitney U with its normal-approximation p;
+- each arm's mean per machine (the set of GPU UUIDs a fit's `nvidia-smi`
+  listed);
+- the 45-seed pool with stage B (two different held-out families, so it is
+  descriptive only).
+
+**Power, computed now** (`python -m nglattice.confirm power`). It uses stage
+B's spread (s.d. 0.178 LayerNorm, 0.383 astrocyte), a normal approximation and
+the means criterion. Each entry is the probability of passing the 2-s.e. bar.
+
+| True gap | 15 per arm | 30 per arm | 40 per arm |
+|---|---|---|---|
+| 0.317 (stage B) | 0.82 | 0.98 | 1.00 |
+| 0.225 (MI300X held-out) | 0.52 | 0.82 | 0.91 |
+| 0.163 (T4 platform check) | 0.31 | 0.54 | 0.67 |
+
+So 30 seeds per arm settle a gap as large as the ones we reported. A gap as
+small as the platform check's would be missed about half the time. We chose
+30, not 40, because 60 T4 runs are what the free GPUs can give before the
+submission date.
+
+**Platform and order.**
+
+- Only NVIDIA T4s, free Kaggle or Colab; the device guard refuses any other GPU.
+- Fits run in pairs: an even fit and the next odd one, so one of each arm.
+- Every Kaggle job or Colab session runs whole pairs, so both arms share the
+  same machines.
+- Which pairs go to which machine is written in this log before they start.
+- A pair never runs in two places. A queued Kaggle job is stopped before any of
+  its pairs runs elsewhere.
+
+**Blind.**
+
+- Until the decision, the cells print only progress (step and training loss),
+  the archive's name, size and hash, and the GPU identity.
+- Checks before the decision are blind: each archive's hash against the line
+  its fit printed, and every file against its `fit.json`
+  (`runs/kaggle-tuning/check_kaggle.py --blind`).
+- No held-out or development number of this study is read before every fit has
+  ended or the study has been stopped.
+
+**Losses.**
+
+- A fit lost with its runtime gets an exposure-loss marker. Its seed is
+  consumed and never reused.
+- It is replaced once, by the next unused seed in 9,520,100–9,520,199, with
+  the same variant.
+- A replacement that is also lost is not replaced.
+
+**Stop date.** The study ends when every planned fit and replacement has ended,
+or on 2026-12-31 23:59 local time, whichever comes first. The decision is then
+made on what is preserved; fewer than 26 per arm reads `incomplete`.
+
+**How each verdict changes the paper, fixed now.** Every earlier verdict stands
+as predeclared in all cases.
+
+- **confirmed:**
+  - a subsection with this study, and a row in Table 1;
+  - the abstract, introduction and conclusion say the gap between the tuned
+    astrocyte and LayerNorm was confirmed on 30 fresh seeds per arm, on means
+    and on counts;
+  - the caution about stage B's five seeds stays, and the limitation on 15
+    seeds per arm is updated.
+- **confirmed on one criterion only:** reported as partial; the abstract names
+  the criterion that held and the one that did not.
+- **not-confirmed:**
+  - the abstract, introduction and conclusion say that, at 30 seeds per arm,
+    the tuned astrocyte was not shown to be worse than LayerNorm;
+  - the claim about the tuned astrocyte becomes "not better";
+  - the title's "Does Not Replace" is changed to wording these data support.
+- **reversed:** the paper is rewritten around that result.
+- **incomplete:** reported as incomplete, and no claim rests on it.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

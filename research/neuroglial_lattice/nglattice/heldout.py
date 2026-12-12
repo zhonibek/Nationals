@@ -51,7 +51,13 @@ TUNING_SETS = {
               ("same-long", 8_500_022, 5, 25, 48, 1024, (1, 2, 4)),
               ("larger", 8_500_023, 9, 2, 96, 512, (1, 2, 4, 8))),
 }
-FAMILIES = {"heldout-2026-11-17": HELDOUT_SETS, "tuning-2026-11-23": TUNING_SETS}
+# Fresh sets for the confirmation at 30 seeds per arm (predeclared 2026-12-13): no model was evaluated on them before.
+CONFIRM_SETS = {
+    (5, 24): (("same-in", 8_500_031, 5, 2, 24, 1024, (1, 2, 4)),
+              ("same-long", 8_500_032, 5, 25, 48, 1024, (1, 2, 4)),
+              ("larger", 8_500_033, 9, 2, 96, 512, (1, 2, 4, 8))),
+}
+FAMILIES = {"heldout-2026-11-17": HELDOUT_SETS, "tuning-2026-11-23": TUNING_SETS, "confirm-2026-12-13": CONFIRM_SETS}
 DEFAULT_FAMILY = "heldout-2026-11-17"
 STUDIES = ("pilot", "h1-7x7", "damping", "progressive")  # archive names written by run_pilot.sh / run_study.sh
 PRIMARY_STUDIES = ("pilot", "damping")  # 5x5 mazes, T = 32, 10,000 steps, trained without the progressive loss
