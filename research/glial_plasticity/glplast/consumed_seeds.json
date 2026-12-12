@@ -29,7 +29,7 @@
     {
       "first": 9700010,
       "last": 9700011,
-      "note": "stage 1 part A (h3-calib-a), Colab T4, 2026-12-12 (Amendment 3); part B (h3-calib-b) continues seed 9,700,010 from part A's saved task-1 model"
+      "note": "stage 1 part A (h3-calib-a), Colab T4, 2026-12-12 (Amendment 3); part B (h3-calib-b) continues seed 9,700,010 from part A's saved task-1 model; exposure loss: part B fit 1 (arm random:0.5, attempt 1) completed in a Colab runtime on 2026-12-12 (archive sha256 72bce3e6...d958 written there) but the runtime ended before the archive was downloaded; nothing seen; the arm is rerun from the same task-1 model (Amendment 4)"
     }
   ]
 }

@@ -352,6 +352,13 @@ as they are.
   ad4681ff…c845). Archive `h3-calib-b-fit-00.zip` sha256 d0fc089c…bb55 (2,790,060 bytes), checked blind against the
   ARCHIVE line (`glplast.collect`: completed, 4 files match), copied with its log to Drive
   (RoboProof/glial-plasticity-h3-calib-b-t4-20261212) and downloaded back with the same sha256.
-- 2026-12-12 18:49 local: part B fit 1 (`random:0.5`) started in the same runtime (same T4 UUID; resources panel: "at
+- 2026-12-12 18:48 local: part B fit 1 (`random:0.5`) started in the same runtime (same T4 UUID; resources panel: "at
   most 50 min" left, fit 0 took 43 min, and the panel's figure had fallen 30 minutes over the previous 47), cell
   sha256 d2bd9b1b…0bab checked in the editor.
+- 2026-12-12, **part B fit 1, attempt 1 lost** (arm `random:0.5`): the cell printed `fit 1 exit 0` and the ARCHIVE
+  line (`h3-calib-b-fit-01.zip` sha256 72bce3e6…d958, 2,789,517 bytes, written in the runtime), but its download never
+  arrived; by 20:04 local the runtime was gone ("no active sessions"; the free T4 allowance the panel had shown as
+  "at most 50 min" ran out at about the time the fit ended). Nothing from that archive was seen. Marker kept in
+  `runs/h3-calib-b/colab/fit-01-attempt1-lost.txt` and in the seed ledger; per Amendment 4 the arm is rerun from the
+  same task-1 model. Working rule from now on: start a part B fit only if the panel shows at least 15 minutes more
+  than the fit's expected length (about 45 minutes), i.e. at least 60 minutes.
