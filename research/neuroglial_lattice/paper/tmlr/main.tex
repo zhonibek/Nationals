@@ -8,6 +8,7 @@
 
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{url}
@@ -15,6 +16,7 @@
 \input{generated/numbers.tex}
 
 \newcommand{\figdir}{../figures}
+\raggedbottom  % no stretched paragraph gaps on pages that end before a float
 
 \title{Slow Astrocyte-like Gain Control Does Not Replace LayerNorm in a 3D Recurrent Lattice: Five Predeclared Experiments on Maze Extrapolation}
 
@@ -97,8 +99,43 @@ version-controlled log before its runs:
         against LayerNorm on fresh seeds and fresh mazes: the gap remained, although the verdict rests largely on five
         seeds that did poorly; a rerun on another machine showed that their outcomes followed the seeds.
 \end{enumerate}
+Two further checks, each declared before its runs, asked whether the tuning verdict and the held-out verdict survive
+training the same seeds again. Table~\ref{tab:summary} lists every predeclared check with its outcome.
 A descriptive add-on trained the three main arms with the progressive loss. A second descriptive study trained the
 published Deep Thinking recall network on our task with the same budget, as a reference for the absolute numbers.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Every predeclared check and its outcome, in the order run. The full rules are in Section~\ref{sec:rules}.
+Unless a row says otherwise, gaps are LayerNorm minus astrocyte in extrapolation, with the pooled s.e.\ (paired
+s.e.\ for platform shifts); rows
+1--3 use the development sets, the others held-out sets. Each rule was committed before the runs it judges; the
+reproduction and platform checks were declared after the verdicts that prompted them.}
+\label{tab:summary}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}}
+\toprule
+\textbf{Check (seeds, GPU)} & \textbf{Rule fixed in advance} & \textbf{Outcome} & \textbf{Verdict} \\
+\midrule
+Pilot, $5\times5$ (5 per arm, MI300X) & Astrocyte diverges no more often than LayerNorm, in@T within 0.02 of it, and beats it by $>1$ s.e.\ on one of in@4T, long@2T, long@4T
+  & First two met; below LayerNorm on all three cells, by 1.07--1.24 s.e. & Negative \\
+Replication, $7\times7$ (5 per arm, MI300X) & The same rule
+  & Astrocyte minus LayerNorm $-0.032$, $-0.096$, $+0.007$; none beyond 1 s.e. & Negative \\
+Damping (10 per arm, MI300X) & Damped arm: energy range below the slow arm's by $>2$ s.e.\ (P1); extrapolation above it by $>2$ s.e.\ (P2); not below LayerNorm by $>1$ s.e.\ (P3)
+  & P1 met (1.96 decades lower, s.e.\ 0.15); P2 $-0.139$ (s.e.\ 0.147); P3 $-0.356$ (s.e.\ 0.162) & Mechanism not supported \\
+Held-out (15 per arm, MI300X) & LayerNorm above the slow astrocyte by $>2$ s.e.
+  & \numHeldoutGap{} (\numHeldoutRatio{} s.e.) & Confirmed \\
+Tuning, stage B (15 fresh per arm, T4) & The same bar for the tuned setting, on fresh seeds and a fresh held-out family
+  & \numTuneGap{} (\numTuneRatio{} s.e.); seeds $\geq 0.9$: \numTuneCountLn{} against \numTuneCountAstro{} & Gap remains \\
+Reproduction (10 reruns, T4) & Rerun seeds of the first and third batch differ by $>2$ s.e.: outcomes follow the seed
+  & $D = \numReproD{}$ (\numReproRatio{} s.e.) & Follows the seed \\
+Platform (30 paired reruns, T4) & Each regulator's MI300X$-$T4 shift beyond 2 s.e.; the astrocyte's shift above LayerNorm's by $>2$ s.e.; the held-out gap above 2 s.e.\ on the reruns
+  & Shifts $\numPlatAstroDelta \pm \numPlatAstroSe$ (astrocyte), $\numPlatLnDelta \pm \numPlatLnSe$ (LayerNorm); difference $\numPlatInter \pm \numPlatInterSe$; gap \numPlatReplGap{} (\numPlatReplRatio{} s.e.)
+  & No shift; not shown; \textbf{not replicated} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Contributions.} (i) A 3D lattice with glia-like territorial homeostasis living in the same grid as the
 neurons it regulates. (ii) A negative result with predeclared rules, a replication, a mechanism test, a held-out
