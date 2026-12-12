@@ -313,3 +313,10 @@ since 2026-12-08, and a free Colab session is shorter. Then stage 1 runs in part
   and `glplast.jobs verify` (8 files, commit d75255f) passed in the runtime; Tesla T4 15,360 MiB, driver 580.82.07,
   GPU-f65eb366-114e-fb87-4e09-bffd4cc3e8c2, torch 2.14.1+cu130. From here seeds 9,700,010 and 9,700,011 count as
   exposed whatever happens to the runtime.
+- 2026-12-12 12:36 local: part A fit 0 finished (exit 0, 5,567 s; layer compile check difference 0). Archive
+  `h3-calib-a-fit-00.zip` sha256 7560b933…32d7 (5,576,346 bytes), downloaded by the cell and checked blind against the
+  ARCHIVE line (`glplast.collect`: completed, Tesla T4, 5 files match); saved model-task1.pt sha256 ad4681ff…c845.
+  Archive and cell log copied to Drive (RoboProof/glial-plasticity-h3-calib-a-t4-20261212) and downloaded back with
+  the same sha256. Seeds 9,700,010 and 9,700,011 added to the ledger.
+- 2026-12-12 12:42 local: part A fit 1 started (joint seed 9,700,011) in the same runtime (same T4 UUID), cell sha256
+  5e27a405…5225 checked in the editor before running.

@@ -25,6 +25,11 @@
       "first": 9700008,
       "last": 9700009,
       "note": "stage 0e timing (h3-timing-e), Colab T4, 2026-12-11"
+    },
+    {
+      "first": 9700010,
+      "last": 9700011,
+      "note": "stage 1 part A (h3-calib-a), Colab T4, 2026-12-12 (Amendment 3); part B (h3-calib-b) continues seed 9,700,010 from part A's saved task-1 model"
     }
   ]
 }
