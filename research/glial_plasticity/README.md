@@ -303,3 +303,8 @@ since 2026-12-08, and a free Colab session is shorter. Then stage 1 runs in part
   Kaggle's T4 queue has not recovered since 2026-12-08. It stays queued and runs unattended if a T4 frees.
 - 2026-12-11 22:40 local: stage 1 Version 1 still queued after about 9 hours. Amendment 3 written (continuation fits,
   tested to reproduce one whole fit exactly on the CPU); it applies only if the job has not started by the morning.
+- 2026-12-12 11:00 local: stage 1 Version 1 had not started (still "Queued" after about 21 hours, output 0 B), so
+  **Amendment 3 takes effect.** The version was stopped (Active Events → Stop Session; now "Cancelled", 0 active
+  events) before any part ran; seeds 9,700,010 and 9,700,011 were never exposed on Kaggle. Part A (study
+  h3-calib-a, packet `packet-h3-calib-a.zip` sha256 26b1c733…efc58, code commit d75255f) runs next on Colab, one fit
+  at a time.
