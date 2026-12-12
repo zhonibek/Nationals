@@ -342,3 +342,9 @@ as they are.
   (`glplast.collect`: completed, 4 files match). The runtime ended later ("inactivity or maximum session length"),
   after the archive was saved. Archive and log copied to the same Drive folder and downloaded back with the same
   sha256. **Part A is complete and preserved**; no stage 1 result has been looked at.
+- 2026-12-12 18:01 local: **part B fit 0 started** (continuation of seed 9,700,010, arm `random:0.3333`; study
+  h3-calib-b, nine one-arm fits per Amendment 4, packet `packet-h3-calib-b.zip` sha256 da20e4a6…0106, code commit
+  756a0e0) on a new free Colab runtime (notebook `Untitled2.ipynb`; resources panel: "at most 1 h 20 min" left, the fit
+  needs about 50 minutes); cell sha256 f027ccb0…1f60 checked in the editor; packet sha256 and `glplast.jobs verify`
+  (9 files) passed in the runtime; Tesla T4 15,360 MiB, driver 580.82.07, GPU-2f905561-1576-650a-e0d4-c28f6da91a81,
+  torch 2.14.1+cu130.
