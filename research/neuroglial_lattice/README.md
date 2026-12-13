@@ -1847,6 +1847,14 @@ runs one block on the teammate's own Colab.**
     or by the author, always with the unchanged single-fit cells and one fit
     at a time.
   - The GPU identity and cell output arrive with the archive.
+- **2026-12-14 04:30 local: fit b-20 finished; 04:32 preserved.**
+  - According to its `fit.json`, it started at 03:55 local. Training took
+    2,046 s, on Tesla T4 `GPU-256d27fc-8a64-9efd-e32e-f6eb54e19f0a`.
+  - Archive `astro-confirm-b-run-20.zip`: SHA-256 `43c6d70f…04a8`, 255,200
+    bytes.
+  - The blind check passed against the file's own hash. The comparison with
+    the cell's ARCHIVE line waits until the author sends that line.
+  - Copied with a log note to Drive and downloaded back with the same SHA-256.
 
 ## Execution policy
 
