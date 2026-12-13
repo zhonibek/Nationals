@@ -1744,6 +1744,9 @@ again only if the verdict is `reversed`.
     a-03 (its pair) waits for the next session. Pair 1 will span two
     sessions.
   - The runtime was disconnected and deleted at 13:08.
+- **2026-12-13 20:58 local.** Colab refused a T4 ("cannot connect to a GPU
+  because of usage limits"). The CPU fallback was declined and nothing ran.
+  The retry planned for about 17:40 did not happen, because the laptop slept.
 
 ## Execution policy
 
