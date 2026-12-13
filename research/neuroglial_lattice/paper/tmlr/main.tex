@@ -37,27 +37,19 @@
 A recurrent lattice in which every cell exchanges signals with its 26 neighbours in three dimensions needs a mechanism
 that keeps its activity bounded, especially when it is run for longer than it was trained. We replace per-cell
 LayerNorm with slow, territorial gain control modelled on astrocytes and test it on a maze-path task built to reward
-``thinking longer''. Each experiment had its decision rule written into a version-controlled log before its runs. In a pilot (30 runs) astrocytes
-kept the lattice stable but did not extrapolate better than LayerNorm. A replication on larger mazes (30 runs) gave
-the same verdict, and there the unregulated lattice did not diverge at all. A mechanism test (30 runs) removed the
-slow loop's oscillation with a derivative term without improving extrapolation. Training with the progressive loss of
-\citet{bansal2022endtoend} (15 runs) improved every arm but left their order unchanged. Finally, a held-out evaluation
-of all \numModels{} trained models on fresh mazes confirmed the comparison fixed in advance: LayerNorm
-\numHeldoutLn{} against slow astrocytes \numHeldoutAstro{} (difference \numHeldoutGap{}, \numHeldoutRatio{} pooled
-standard errors, 15 seeds per arm; bootstrap 95\% interval \numBootLo{} to \numBootHi{}). A fifth study tuned the
-astrocyte's time-constant bound and territory size, and its predeclared rule found the gap again on 15 fresh seeds per arm and fresh mazes
-(difference \numTuneGap{}, \numTuneRatio{} pooled standard errors). After the verdict we found that the tuned arm's
-outcomes clustered by batch of runs, each batch on its own machine; rerunning two batches' seeds together on one new
-machine reproduced the split, so the verdict rests largely on five seeds that did poorly. Retrained on NVIDIA T4s
-with the same seeds, data and initial weights, the 30 models of the held-out comparison kept their means (MI300X minus
-T4: $\numPlatAstroDelta \pm \numPlatAstroSe$ for the astrocyte), but single seeds moved by \numPlatLnAbs{}--\numPlatAstroAbs{} on
-average, and the held-out gap there was \numPlatReplRatio{} pooled standard errors, short of the bar fixed in advance.
-After training on
-$5\times5$ mazes no arm exceeded 0.66 exact-match on $9\times9$ mazes. As a reference, the Deep Thinking recall
-network trained on our task with the same budget extrapolated to \numRefWideExtrap{}, below the lattice with
-LayerNorm. We report the negative result,
-the bimodal outcomes across seeds that make means a poor summary at these sample sizes, and the procedure that kept
-the comparisons honest.
+``thinking longer'', in five experiments whose decision rules were committed to a version-controlled log before their
+runs. Astrocytes kept the lattice stable but did not extrapolate better than LayerNorm in any predeclared comparison.
+On held-out mazes LayerNorm led by \numHeldoutGap{} (\numHeldoutRatio{} pooled standard errors, 15 seeds per arm),
+and tuning the astrocyte's time-constant bound and territory size did not close the gap (\numTuneGap{},
+\numTuneRatio{} pooled standard errors on fresh seeds and mazes). Removing the astrocyte's oscillation with a
+derivative term did not improve extrapolation, the progressive loss of \citet{bansal2022endtoend} improved every arm
+without changing their order, and on $7\times7$ mazes the instability that motivated a regulator disappeared. The
+margins are fragile. Outcomes across seeds are bimodal, the tuning verdict rests largely on five seeds that did
+poorly, and retraining the held-out comparison's seeds on another GPU platform kept its means but left the gap at
+\numPlatReplRatio{} pooled standard errors, short of the bar fixed in advance. Trained on $5\times5$ mazes, no arm
+exceeded 0.66 exact-match on $9\times9$ mazes; the Deep Thinking recall network, trained on our task with the same
+budget, extrapolated to \numRefWideExtrap{}, below the lattice with LayerNorm. We report the negative result and the
+procedure that kept the comparisons honest.
 \end{abstract}
 
 \section{Introduction}
@@ -96,8 +88,8 @@ version-controlled log before its runs:
         mazes: the LayerNorm advantage was confirmed. Retrained on a second GPU platform with the same seeds, it kept
         its direction but not its margin.
   \item \textbf{Tuning.} Six settings of the astrocyte's time-constant bound and territory size, then the best of them
-        against LayerNorm on fresh seeds and fresh mazes: the gap remained, although the verdict rests largely on five
-        seeds that did poorly; a rerun on another machine showed that their outcomes followed the seeds.
+        against LayerNorm on fresh seeds and fresh mazes: the gap remained, although it rests largely on five seeds
+        that did poorly.
 \end{enumerate}
 Two further checks, each declared before its runs, asked whether the tuning verdict and the held-out verdict survive
 training the same seeds again. Table~\ref{tab:summary} lists every predeclared check with its outcome.
@@ -567,14 +559,15 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 \section{Conclusion}
 
 On $5\times5$ mazes, a task built to reward thinking longer, slow astrocyte-like homeostasis kept a 3D recurrent
-lattice stable but did not let it extrapolate as well as LayerNorm, before or after its oscillation was damped, with
-or without the progressive loss, on development or held-out mazes of the training size. Tuning its time-constant bound and territory size did not close
-the gap, although that verdict rests largely on five seeds that did poorly, as a rerun on another machine
-reproduced. Retrained on a second platform with the same seeds, the held-out comparison kept its direction and its
-means, but not its margin. On $7\times7$ mazes the instability that motivated the regulator disappeared, and
-astrocytes, LayerNorm and no regulator at all were level on mazes of the training size. For glia-like regulation to earn its place, the next test should be a setting where normalization is
-unavailable or harmful, or a role for glia that normalization does not play, such as regulating where and how fast the
-network learns.
+lattice stable but did not let it extrapolate as well as LayerNorm: not before or after its oscillation was damped,
+not with the progressive loss, and not after its time-constant bound and territory size were tuned. The margins are
+modest and fragile. The tuning verdict rests largely on five seeds that did poorly, and the held-out comparison kept
+its direction and means but not its margin when the same seeds were retrained on a second platform. What holds in
+every predeclared comparison is that the astrocyte did not outperform LayerNorm. On $7\times7$ mazes the instability
+that motivated the regulator disappeared, and astrocytes, LayerNorm and no regulator at all were level on mazes of
+the training size. For glia-like regulation to earn its place, the next test should be a setting where normalization
+is unavailable or harmful, or a role for glia that normalization does not play, such as regulating where and how fast
+the network learns.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
 committed, the seed ledgers, the per-run records of all \numModels{} lattice models, of the \numTuneFits{} tuning runs and their ten reruns,
