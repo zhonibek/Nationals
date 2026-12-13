@@ -1798,8 +1798,7 @@ once on one T4, if a timing test shows that it pays.**
 - **2026-12-14, before any confirmation result was read: the paper side was
   prepared.**
   - `paper/build.py --confirm` builds the confirmation table, `fig5-confirm`
-    and the `
-umConf...` numbers, and rechecks them against
+    and the `\numConf...` numbers, and rechecks them against
     `confirmation.json`.
   - `paper/make_supplement.py --confirm` adds the records.
   - `paper/tmlr/confirm-readings.tex` holds the paper text for every verdict:
