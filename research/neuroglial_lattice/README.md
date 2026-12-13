@@ -1719,6 +1719,21 @@ again only if the verdict is `reversed`.
   - Same runtime and GPU, so pair 0 is on one machine.
   - Resources panel: "at most 1 h 40 min".
   - Cell SHA-256 `cabcfba1…c105`, checked in the editor.
+- **2026-12-13 12:24 local: fit a-01 finished; 12:26 preserved.**
+  - The cell ran 35 minutes, `fit a-01 exit 0`, on the same T4.
+  - Archive `astro-confirm-a-run-01.zip`: SHA-256 `32800bcc…1e51`, 251,709
+    bytes. It equals the ARCHIVE line.
+  - The blind check passed. The archive and its log went to Drive and were
+    downloaded back with the same SHA-256.
+  - Just after the download the page lost its runtime connection for a
+    minute. It reattached to the same runtime, whose files were all still
+    there.
+  - Three older tabs of the same notebook were closed, because they made
+    autosave fail.
+- **2026-12-13 12:29 local: fit a-02 started** (`t2-244`, seed 9,520,002).
+  - Same runtime and GPU.
+  - Resources panel: "at most 1 h 10 min".
+  - Cell SHA-256 `1f889dfc…318c`, checked in the editor.
 
 ## Execution policy
 
