@@ -105,6 +105,11 @@
       "first": 9510020,
       "last": 9510029,
       "note": "astro-tuning-b fits 20-29 (t2-244 even, leaky-layernorm odd), Kaggle T4 x2 stage B job 3, 2026-11-26, 10,000 steps, all 10 completed and preserved (runs/kaggle-tuning/archives/jobB3); the t2-244 seeds 9510020-9510028 (even) were trained once more in the reproduction check, Kaggle job R, 2026-11-27/28, not part of any verdict (runs/kaggle-tuning/archives/jobR)"
+    },
+    {
+      "first": 9520000,
+      "last": 9520059,
+      "note": "astro-confirm-a (9520000-9520029) and astro-confirm-b (9520030-9520059), confirmation at 30 seeds per arm (predeclared 2026-12-13, commit 480c441), Colab T4, started 2026-12-13 with fit a-00; in progress. Replacements, if any, come from 9520100-9520199 and are added here when used."
     }
   ]
 }

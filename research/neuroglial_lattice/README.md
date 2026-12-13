@@ -1691,6 +1691,35 @@ replace" claimed more than the data show. The not-confirmed consequence on the
 title above is therefore already met. After this study the title changes
 again only if the verdict is `reversed`.
 
+**Run log.**
+
+- **2026-12-13 11:05 local.** Kaggle was checked again. An interactive
+  "GPU T4 ×2" session was queued at position 2,728 and was cancelled before it
+  started.
+- **2026-12-13 11:08 local: fit a-00 started on Colab.**
+  - Fit: `t2-244`, seed 9,520,000; notebook `Untitled2.ipynb`.
+  - Resources panel: "at most 2 h" left.
+  - Cell SHA-256 `c0e7d251…bd9be`, checked in the editor.
+  - In the runtime, `packet-a.zip` matched `04e757a7…a031` and
+    `nglattice.colab verify` passed (15 files, commit 480c441).
+  - Tesla T4 15,360 MiB, driver 580.82.07, torch 2.14.1+cu130.
+  - A first run of the same cell stopped at the packet check, before any
+    training: the packet had not finished uploading.
+- **2026-12-13 11:45 local: fit a-00 finished; 11:48 preserved.**
+  - The cell ran 37 minutes, `fit a-00 exit 0`, on Tesla T4
+    `GPU-445b8b15-531e-7530-3727-e0e2443aaa90`.
+  - Archive `astro-confirm-a-run-00.zip`: SHA-256 `bcb821f5…0b0a`, 258,780
+    bytes. It was read from the ARCHIVE line and equals the downloaded file.
+  - Blind check (`check_colab.py`) passed: 11 files, platform colab,
+    confirm-2026-12-13 sets.
+  - Copied with its cell log to Drive
+    (`RoboProof/neuroglial-lattice-confirm-t4-20261213`) and downloaded back
+    with the same SHA-256.
+- **2026-12-13 11:50 local: fit a-01 started** (LayerNorm, seed 9,520,001).
+  - Same runtime and GPU, so pair 0 is on one machine.
+  - Resources panel: "at most 1 h 40 min".
+  - Cell SHA-256 `cabcfba1…c105`, checked in the editor.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
