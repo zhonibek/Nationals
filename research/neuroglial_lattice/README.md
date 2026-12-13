@@ -1836,6 +1836,11 @@ runs one block on the teammate's own Colab.**
   - Dry run: both scripts ran on FABRICATED fits in the scratch directory.
     Every block of the readings file compiled with the generated numbers.
     Nothing fabricated is kept in the repository.
+- **2026-12-14 01:56–04:00 local.** Colab refused a T4 at every hourly check
+  (usage limits).
+- **2026-12-14, reported at 04:03 local: the teammate started fit b-20**
+  (`t2-244`, seed 9,520,050) on the teammate's own Colab, under amendment 4.
+  The GPU identity and cell output arrive with the archive.
 
 ## Execution policy
 
