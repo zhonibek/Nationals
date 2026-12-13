@@ -462,6 +462,105 @@ def platform_numbers(entries, reruns, platform: dict) -> dict:
     return out
 
 
+CONFIRM_SELECTED = "leaky-astro-t2-244"  # as in nglattice.confirm, predeclared 2026-12-13
+CONFIRM_FAMILY = "confirm-2026-12-13"
+CONFIRM_PLANNED = 60
+
+
+def load_confirm(folder: Path) -> list:
+    """Unpacked fits of both confirmation campaigns. Fit numbers repeat across the two campaigns, so each fit keeps
+    its study; a fit counts only if it completed and was evaluated on the confirmation family, as in nglattice.confirm."""
+    fits = []
+    for path in sorted(Path(folder).glob("*/fit.json")):
+        fit = json.loads(path.read_text(encoding="utf-8"))
+        runs = list(path.parent.glob("models/*/run-*/run.json"))
+        held = list(path.parent.glob("heldout/models/*/run-*.json"))
+        command = fit.get("heldout", {}).get("command") or []
+        family = command[command.index("--sets") + 1] if "--sets" in command[:-1] else None
+        machine = tuple(sorted(set(re.findall(r"GPU-[0-9a-f-]+", str(fit["identity"].get("nvidiaSmi", ""))))))
+        entry = {"study": fit["study"], "index": fit["index"], "seed": fit["seed"], "variant": fit["variant"],
+                 "machine": machine, "counted": False}
+        if runs and held:
+            entry.update(run=json.loads(runs[0].read_text(encoding="utf-8")),
+                         held=json.loads(held[0].read_text(encoding="utf-8")))
+            entry["counted"] = (entry["run"].get("status") == "completed" and entry["held"].get("status") == "evaluated"
+                                and family == CONFIRM_FAMILY)
+        fits.append(entry)
+    return fits
+
+
+def fmt_p(p: float) -> str:
+    """With its relation, for the text's "$p \\numConf...P$": "= 0.012", "= 0.0004" or "< 0.0001"."""
+    return f"= {p:.3f}" if p >= 0.001 else f"= {p:.4f}" if p >= 0.0001 else "< 0.0001"
+
+
+def confirm_values(fits) -> dict:
+    return {v: [heldout_extrapolation(f["held"]) for f in fits if f["counted"] and f["variant"] == v]
+            for v in ("leaky-layernorm", CONFIRM_SELECTED)}
+
+
+def table_confirm(fits, stage_b) -> str:
+    rows = ["| Seeds from | Regulator | Seeds | in@T | Held-out extrapolation | Median | Seeds ≥ 0.9 | Seeds < 0.5 | "
+            "Larger @8T |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    blocks = [("confirmation", [f for f in fits if f["counted"]])]
+    if stage_b:
+        blocks.append(("stage B and confirmation", [f for f in fits if f["counted"]]
+                       + [dict(f, variant=f["run"]["variant"]) for f in stage_b]))
+    for title, group in blocks:
+        for v in ("leaky-layernorm", CONFIRM_SELECTED):
+            arm = [f for f in group if f["variant"] == v]
+            held = [heldout_extrapolation(f["held"]) for f in arm]
+            rows.append(f"| {title} | {tuning_label(v)} | {len(arm)} | "
+                        f"{fmt(f['run']['final']['splits']['in']['exact']['T'] for f in arm)} | {fmt(held)} | "
+                        f"{st.median(held):.3f} | {sum(x >= 0.9 for x in held)} | {sum(x < 0.5 for x in held)} | "
+                        f"{fmt(f['held']['result']['sets']['larger']['exact']['8T'] for f in arm)} |")
+    return "\n".join(rows)
+
+
+def confirm_numbers(fits, stage_b, confirmation: dict) -> dict:
+    """The predeclared confirmation (from confirmation.json, written by `python -m nglattice.confirm decide`), rechecked
+    here from the records."""
+    values = confirm_values(fits)
+    ln, astro = values["leaky-layernorm"], values[CONFIRM_SELECTED]
+    out = {"conf_verdict": confirmation["verdict"], "conf_n_ln": str(len(ln)), "conf_n_astro": str(len(astro)),
+           "conf_fits": f"{sum(f['counted'] for f in fits)} of {CONFIRM_PLANNED}",
+           "conf_not_counted": str(sum(not f["counted"] for f in fits)),
+           "conf_machines": str(len({f["machine"] for f in fits if f["counted"]}))}
+    for name, arm in (("leaky-layernorm", ln), (CONFIRM_SELECTED, astro)):
+        recorded = confirmation["arms"].get(name)
+        if recorded is None or recorded["n"] != len(arm) or abs(recorded["mean"] - st.fmean(arm)) > 1e-9:
+            raise SystemExit("the confirmation records do not reproduce confirmation.json")
+    (ml, sl), (ma, sa) = ms(ln), ms(astro)
+    out.update(conf_ln=f"{ml:.3f} ± {sl:.3f}", conf_astro=f"{ma:.3f} ± {sa:.3f}")
+    if confirmation["verdict"] == "incomplete":
+        return out
+    gap, pooled = ml - ma, math.hypot(sl, sa)
+    good = {"leaky-layernorm": sum(x >= 0.9 for x in ln), CONFIRM_SELECTED: sum(x >= 0.9 for x in astro)}
+    if abs(gap - confirmation["gap"]) > 1e-9 or abs(pooled - confirmation["pooledSe"]) > 1e-9 \
+            or good != confirmation["seedsAtLeast09"]:
+        raise SystemExit("the confirmation records do not reproduce confirmation.json")
+    means = "layernorm" if gap > 2 * pooled else "astrocyte" if gap < -2 * pooled else "neither"
+    if means != confirmation["means"]:
+        raise SystemExit("the means criterion does not match confirmation.json")
+    mw = confirmation["mannWhitney"]
+    out.update(conf_gap=f"{gap:+.3f}", conf_pooled=f"{pooled:.3f}", conf_ratio=f"{gap / pooled:.2f}",
+               conf_count_ln=f"{good['leaky-layernorm']} of {len(ln)}",
+               conf_count_astro=f"{good[CONFIRM_SELECTED]} of {len(astro)}",
+               conf_low_ln=f"{sum(x < 0.5 for x in ln)} of {len(ln)}",
+               conf_low_astro=f"{sum(x < 0.5 for x in astro)} of {len(astro)}",
+               conf_fisher_p=fmt_p(confirmation["fisherP"]),
+               conf_means=confirmation["means"], conf_counts=confirmation["counts"],
+               conf_mw_u=f"{mw['U']:g}", conf_mw_of=f"{mw['of']:g}", conf_mw_p=fmt_p(mw["p"]))
+    if stage_b:
+        old = {v: [heldout_extrapolation(f["held"]) for f in stage_b if f["run"]["variant"] == v]
+               for v in ("leaky-layernorm", CONFIRM_SELECTED)}
+        (pl, psl), (pa, psa) = ms(ln + old["leaky-layernorm"]), ms(astro + old[CONFIRM_SELECTED])
+        pg, pp = pl - pa, math.hypot(psl, psa)
+        out.update(conf_pool_n=str(len(ln) + len(old["leaky-layernorm"])), conf_pool_gap=f"{pg:+.3f}",
+                   conf_pool_ratio=f"{pg / pp:.2f}")
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------- figures
 
 def style(ax):
@@ -568,6 +667,40 @@ def figure_seeds(entries):
     style(ax)
     ax.grid(False, axis="x")
     save(fig, "fig4-seeds")
+
+
+def figure_confirm(fits, stage_b):
+    """Held-out extrapolation per seed: stage B of the tuning study and the confirmation, same two arms."""
+    colour = {"leaky-layernorm": COLOR["leaky-layernorm"], CONFIRM_SELECTED: COLOR["leaky-astro"]}
+    marker = {"leaky-layernorm": "o", CONFIRM_SELECTED: "s"}
+    blocks = [("stage B (tuning family)", [dict(f, variant=f["run"]["variant"]) for f in stage_b or []]),
+              ("confirmation (fresh family)", [f for f in fits if f["counted"]])]
+    fig, ax = plt.subplots(figsize=(6.5, 3.2))
+    rng = np.random.default_rng(0)
+    x, ticks, labels = 0, [], []
+    for title, group in blocks:
+        if not group:
+            continue
+        start = x
+        for v in ("leaky-layernorm", CONFIRM_SELECTED):
+            values = [heldout_extrapolation(f["held"]) for f in group if f["variant"] == v]
+            ax.scatter(x + rng.uniform(-0.18, 0.18, len(values)), values, s=22, color=colour[v], marker=marker[v],
+                       edgecolors="#fcfcfb", linewidths=0.6, zorder=3)
+            m, se = ms(values)
+            ax.plot([x - 0.3, x + 0.3], [m, m], color=INK, linewidth=1.4, zorder=4)
+            ax.plot([x, x], [m - se, m + se], color=INK, linewidth=1.0, zorder=4)
+            ticks.append(x)
+            labels.append(f"{'LayerNorm' if v == 'leaky-layernorm' else 'astrocyte'}\n(n={len(values)})")
+            x += 1
+        ax.text((start + x - 1) / 2, 1.09, title, ha="center", fontsize=8, color=INK)
+        x += 0.7
+    ax.axhline(0.9, color=MUTED, linewidth=0.8, linestyle=":")
+    ax.set_xticks(ticks, labels, fontsize=7)
+    ax.set_ylim(-0.05, 1.15)
+    ax.set_ylabel("held-out extrapolation\n(per seed)")
+    style(ax)
+    ax.grid(False, axis="x")
+    save(fig, "fig5-confirm")
 
 
 def figure_larger(entries):
@@ -795,6 +928,12 @@ CAPTIONS = {
                        r"valid pairs; the difference is MI300X minus T4, with the paired s.e. ``Abs.\ diff.'' is the "
                        r"mean over seeds of the absolute difference, and the last column counts the seeds at or above "
                        r"0.9 on the MI300X and on the T4."),
+    "table_confirm": ("tab:confirm", r"Confirmation at 30 seeds per arm: the tuned astrocyte ($\tau_{\min} = 2$, "
+                      r"$2\times4\times4$) against LayerNorm, trained as in stage B on NVIDIA T4s with fresh seeds and "
+                      r"evaluated on a fresh held-out family. Mean $\pm$ s.e. over the preserved seeds; ``Seeds $\geq$ 0.9'' "
+                      r"and ``Seeds $<$ 0.5'' count held-out extrapolation. The last two rows pool these seeds with the 15 "
+                      r"per arm of stage B (Table~\ref{tab:tuning}); the two held-out families differ, so the pool is "
+                      r"descriptive."),
     "table_platform_seeds": ("tab:platform-seeds", r"Platform check per seed: held-out extrapolation of each MI300X "
                              r"model and of its T4 rerun (same seed, data and initial weights)."),
 }
@@ -834,6 +973,8 @@ def main(argv=None) -> int:
                         help="folder of unpacked reruns of the reproduction check, with reproduction.json")
     parser.add_argument("--platform", type=Path, default=None,
                         help="folder of unpacked reruns of the platform check, with platform.json")
+    parser.add_argument("--confirm", type=Path, default=None,
+                        help="folder of unpacked fits of the confirmation at 30 seeds per arm, with confirmation.json")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -875,6 +1016,13 @@ def main(argv=None) -> int:
         values["table_platform"] = table_platform(entries, reruns, platform)
         values["table_platform_seeds"] = table_platform_seeds(entries, reruns, platform)
         values.update(platform_numbers(entries, reruns, platform))
+    if args.confirm:
+        fits = load_confirm(args.confirm)
+        confirmation = json.loads((args.confirm / "confirmation.json").read_text(encoding="utf-8"))
+        stage_b = load_tuning(args.tuning_b) if args.tuning_b else None
+        figure_confirm(fits, stage_b)
+        values["table_confirm"] = table_confirm(fits, stage_b)
+        values.update(confirm_numbers(fits, stage_b, confirmation))
     write_latex(values)
     if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
         print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))

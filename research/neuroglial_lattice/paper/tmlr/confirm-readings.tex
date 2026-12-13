@@ -1,0 +1,166 @@
+% Paper text for the confirmation at 30 seeds per arm, one version per predeclared verdict (research/neuroglial_lattice
+% README, "Confirmation at 30 seeds per arm"; rule in nglattice/confirm.py). Written and committed BEFORE any result of
+% that study was read. This file is not \input anywhere. When the decision exists, the blocks marked SHARED and the
+% block of the verdict that came out are copied into main.tex at the places named below; every number comes from the
+% \numConf... macros that paper/build.py --confirm writes, never typed by hand. Wording may then be edited only for
+% grammar and layout, not for what it claims.
+
+% ======================================================================================================== SHARED
+% --- Section "Predeclared decision rules": a new item after "Platform check".
+  \item \textbf{Confirmation.} Declared after the platform check and before any of its runs, prompted by a
+        pre-submission review: the tuned astrocyte and LayerNorm, 30 fresh seeds each, trained as in stage B and
+        evaluated on a fresh held-out family. There are two criteria. \emph{Means}: LayerNorm's mean held-out
+        extrapolation exceeds the astrocyte's by more than 2 pooled s.e. \emph{Counts}: more LayerNorm seeds than
+        astrocyte seeds reach 0.9, by Fisher's exact test at $p < 0.05$. The gap is \emph{confirmed} if both hold,
+        \emph{confirmed on one criterion} if one holds and the other shows no difference, \emph{reversed} if either
+        favours the astrocyte, \emph{not confirmed} otherwise, and \emph{incomplete} if an arm has fewer than 26
+        preserved seeds. Computed before any run from stage B's spread, 30 seeds per arm pass the means bar with a
+        probability of 0.98 if the true gap equals stage B's, 0.82 at the MI300X held-out gap and 0.54 at the platform
+        check's. What each verdict would change in this paper was fixed with the rule.
+
+% --- Section "Predeclared decision rules", deviations paragraph: append.
+% (keep the second sentence only if the timing test adopted two fits at once)
+The confirmation ran on free Colab T4s, one fit at a time at first, because Kaggle started no GPU work in December
+2026; when a session ended between the two fits of a pair, the second ran first in the next session. After a timing
+test with separate seeds and a rule fixed before it ran, later fits ran two at a time on one GPU, one per arm.
+
+% --- Introduction, the sentence after the numbered list: replace "Two further checks ... again." with
+Three further checks, each declared before its runs, asked whether the tuning verdict and the held-out verdict survive
+training the same seeds again, and whether the tuning verdict holds on twice as many fresh seeds.
+
+% --- Results: a new subsection after "The held-out comparison on a second platform".
+\subsection{Confirmation at 30 seeds per arm}
+\label{sec:confirm}
+
+Every margin above rests on 15 seeds per arm whose outcomes split between modes, and the held-out verdict missed its
+bar when the same seeds were trained again on another platform. A pre-submission review asked whether the gap holds
+with more seeds, so we declared a further comparison before any of its runs (Section~\ref{sec:rules}): the tuned
+astrocyte of Section~\ref{sec:tuning} against LayerNorm, with 30 fresh seeds per arm, trained exactly as in stage B
+on NVIDIA T4s and evaluated on a fresh held-out family that no model had seen. Because a mean describes bimodal
+outcomes poorly (Section~\ref{sec:seeds}), the rule added a second criterion to the usual one: the number of seeds
+that extrapolate. Of the 60 planned fits, \numConfFits{} were preserved and evaluated; the two arms alternated in one
+run order on the same free runtimes (\numConfMachines{} GPUs in all).
+
+% (one VERDICT paragraph goes here, then the table and the figure)
+
+\input{generated/confirm.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{\figdir/fig5-confirm.pdf}
+  \caption{Held-out extrapolation per seed for the tuned astrocyte and LayerNorm: stage B of the tuning study (left,
+           its own held-out family) and the confirmation (right, a fresh family); bars show mean $\pm$ s.e., the dotted
+           line the 0.9 threshold of the counts criterion.}
+  \label{fig:confirm}
+\end{figure}
+
+% --- Section "Seeds split rather than spread", last sentence: replace "a follow-up should predeclare ... as well." with
+The rules we fixed were stated on means and their verdicts stand; the confirmation of Section~\ref{sec:confirm}
+predeclared the count of seeds that extrapolate as well.
+
+% --- Limitations: in "Scope" replace "5--15 seeds per arm" with "5--30 seeds per arm"; in "Compute platform" replace
+% "the tuning study, the two checks and the reference network" with "the tuning study, the three checks and the
+% reference network".
+
+% --- Reproducibility paragraph: after "of the 30 platform-check reruns" insert ", of the confirmation's fits".
+
+% --- Descriptive sentences, the same for every verdict except incomplete (after the verdict paragraph):
+A Mann--Whitney test, reported whatever the verdict, gives $U = \numConfMwU{}$ of \numConfMwOf{}
+($p \numConfMwP{}$). Outcomes were again bimodal: \numConfLowLn{} LayerNorm seeds and \numConfLowAstro{} astrocyte
+seeds stayed below 0.5. Pooled with stage B (\numConfPoolN{} seeds per arm on two held-out families, so descriptive
+only), LayerNorm minus astrocyte is \numConfPoolGap{} (\numConfPoolRatio{} pooled s.e.).
+
+% ======================================================================================================== VERDICTS
+
+% ------------------------------------------------------------------------------------------- VERDICT: confirmed
+% Results paragraph:
+Both criteria favoured LayerNorm (Table~\ref{tab:confirm}, Figure~\ref{fig:confirm}). Its held-out extrapolation
+was \numConfLn{} against \numConfAstro{} for the tuned astrocyte, a difference of \numConfGap{}
+(\numConfRatio{} pooled s.e.), and \numConfCountLn{} LayerNorm seeds against \numConfCountAstro{} astrocyte seeds
+reached 0.9 (Fisher's exact test, $p \numConfFisherP{}$). The verdict is \emph{confirmed}: with twice as many fresh
+seeds per arm, fresh mazes and other machines, the tuned astrocyte stays behind LayerNorm.
+% Abstract, after the sentence on the platform check:
+A predeclared confirmation with 30 fresh seeds per arm and fresh mazes found the tuned astrocyte behind LayerNorm
+again, both on means (difference \numConfGap{}, \numConfRatio{} pooled standard errors) and on the number of seeds that
+extrapolate (\numConfCountLn{} against \numConfCountAstro{}).
+% Table 1, last row:
+Confirmation (30 fresh per arm, T4) & LayerNorm above the tuned astrocyte by $>2$ s.e., and more of its seeds
+$\geq 0.9$ (Fisher, $p < 0.05$); both needed to confirm
+  & \numConfGap{} (\numConfRatio{} s.e.); seeds $\geq 0.9$: \numConfCountLn{} against \numConfCountAstro{}
+    ($p \numConfFisherP{}$) & Confirmed \\
+% Conclusion, after the sentence on tuning:
+A predeclared confirmation with 30 fresh seeds per arm found the same gap, on means and on the number of seeds that
+extrapolate.
+
+% -------------------------------------------------------------------------------- VERDICT: confirmed-on-means-only
+% Results paragraph:
+LayerNorm's mean was higher (Table~\ref{tab:confirm}, Figure~\ref{fig:confirm}): \numConfLn{} against
+\numConfAstro{}, a difference of \numConfGap{} (\numConfRatio{} pooled s.e.). But \numConfCountLn{} LayerNorm seeds
+against \numConfCountAstro{} astrocyte seeds reached 0.9, a difference Fisher's exact test does not separate from
+chance ($p \numConfFisherP{}$). The verdict is \emph{confirmed on means only}: LayerNorm is ahead on average, but this
+study does not show that more of its seeds learn a solution that extrapolates.
+% Abstract:
+A predeclared confirmation with 30 fresh seeds per arm found LayerNorm ahead on means (difference \numConfGap{},
+\numConfRatio{} pooled standard errors) but not on the number of seeds that extrapolate (\numConfCountLn{} against
+\numConfCountAstro{}).
+% Table 1, last row (same first two cells as above), verdict cell:
+  & Means only \\
+% Conclusion:
+With 30 fresh seeds per arm the gap held on means but not on the number of seeds that extrapolate.
+
+% ------------------------------------------------------------------------------- VERDICT: confirmed-on-counts-only
+% Results paragraph:
+More LayerNorm seeds extrapolated (Table~\ref{tab:confirm}, Figure~\ref{fig:confirm}): \numConfCountLn{} against
+\numConfCountAstro{} reached 0.9 (Fisher's exact test, $p \numConfFisherP{}$). The difference in means,
+\numConfGap{} (\numConfLn{} against \numConfAstro{}), was \numConfRatio{} pooled s.e., short of the bar of 2. The
+verdict is \emph{confirmed on counts only}: LayerNorm seeds land in the extrapolating mode more often, but the gap in
+means is not established at this sample size.
+% Abstract:
+A predeclared confirmation with 30 fresh seeds per arm found more LayerNorm seeds that extrapolate
+(\numConfCountLn{} against \numConfCountAstro{}), but a difference in means of only \numConfRatio{} pooled standard
+errors, short of the bar fixed in advance.
+% Table 1 verdict cell:
+  & Counts only \\
+% Conclusion:
+With 30 fresh seeds per arm more LayerNorm seeds extrapolated, but the gap in means did not pass its bar.
+
+% ----------------------------------------------------------------------------------------- VERDICT: not-confirmed
+% Results paragraph:
+Neither criterion favoured LayerNorm (Table~\ref{tab:confirm}, Figure~\ref{fig:confirm}). Its held-out
+extrapolation was \numConfLn{} against \numConfAstro{}, a difference of \numConfGap{} (\numConfRatio{} pooled s.e.),
+and \numConfCountLn{} against \numConfCountAstro{} seeds reached 0.9 (Fisher's exact test, $p \numConfFisherP{}$).
+The verdict is \emph{not confirmed}. With 30 seeds per arm a gap as large as stage B's would have passed the bar with a
+probability of about 0.98, so the earlier margin, measured on 15 seeds per arm, did not replicate at its size; a gap as
+small as the platform check's would have been missed about half the time. For the tuned astrocyte we therefore claim
+only that it was not better than LayerNorm in any predeclared comparison, not that it is worse.
+% Abstract:
+A predeclared confirmation with 30 fresh seeds per arm and fresh mazes did not confirm the gap (difference
+\numConfGap{}, \numConfRatio{} pooled standard errors; \numConfCountLn{} against \numConfCountAstro{} seeds that
+extrapolate): the tuned astrocyte was not shown to be worse than LayerNorm, only never better.
+% Table 1 verdict cell:
+  & \textbf{Not confirmed} \\
+% Conclusion:
+With 30 fresh seeds per arm the gap was not confirmed, so for the tuned astrocyte we claim only that it did not
+outperform LayerNorm.
+% Also: in the abstract, introduction and conclusion, wherever the tuned astrocyte is said to stay behind LayerNorm,
+% add that the confirmation did not reproduce the gap.
+
+% ----------------------------------------------------------------------------------------------- VERDICT: reversed
+% Results paragraph:
+The tuned astrocyte was ahead (Table~\ref{tab:confirm}, Figure~\ref{fig:confirm}): \numConfAstro{} against
+\numConfLn{} for LayerNorm (LayerNorm minus astrocyte \numConfGap{}, \numConfRatio{} pooled s.e.), with
+\numConfCountAstro{} astrocyte seeds against \numConfCountLn{} LayerNorm seeds at or above 0.9 (Fisher's exact test,
+$p \numConfFisherP{}$). The verdict is \emph{reversed}.
+% This verdict changes the paper's main claim: the title, abstract, introduction and conclusion are rewritten around
+% it, as fixed in the rule.
+% Table 1 verdict cell:
+  & \textbf{Reversed} \\
+
+% ---------------------------------------------------------------------------------------------- VERDICT: incomplete
+% Results paragraph:
+Fewer than 26 seeds of one arm were preserved by the stop date (\numConfNLn{} LayerNorm, \numConfNAstro{} astrocyte),
+so the verdict is \emph{incomplete}, and no claim in this paper rests on this study. For the record, held-out
+extrapolation was \numConfLn{} for LayerNorm and \numConfAstro{} for the tuned astrocyte.
+% Abstract: no sentence. Table 1 verdict cell:
+  & Incomplete \\
+% Conclusion: no sentence.

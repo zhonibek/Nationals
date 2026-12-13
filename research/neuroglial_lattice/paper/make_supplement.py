@@ -4,7 +4,8 @@
         --heldout runs/colab-heldout/results/heldout-results-5x5.zip runs/colab-heldout/results/heldout-results-7x7.zip \
         --reference runs/dt-reference --lost runs/colab-dt/fit-04-lost.txt runs/colab-dt/fit-06-lost.txt \
         runs/colab-dt-replace/fit-01-lost.txt --tuning-a runs/tuning-stage-a --tuning-b runs/tuning-stage-b \
-        --tuning-notes runs/colab-tuning/a-00-lost.txt --tuning-repro runs/tuning-repro --platform runs/platform-t4
+        --tuning-notes runs/colab-tuning/a-00-lost.txt --tuning-repro runs/tuning-repro --platform runs/platform-t4 \
+        --confirm runs/confirm/fits --confirm-notes runs/confirm/colab/*-log.txt runs/confirm/timing/*.txt
 
 Collects the code, tests, decision-rule log (commit dates and subjects, no author names), the per-run records and
 checkpoints of all 105 models and the held-out records; replaces strings that identify the author or their
@@ -43,7 +44,8 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
 - `code/paper/build.py`: builds every table, number and figure of the paper from `records/`
   (`cd code && python paper/build.py --packet ../records --heldout ../records/heldout-5x5 ../records/heldout-7x7
   --reference ../records/reference --tuning-a ../records/tuning-stage-a --tuning-b ../records/tuning-stage-b
-  --tuning-repro ../records/tuning-repro --platform ../records/platform-t4 --no-pdf`; needs numpy, matplotlib and markdown); `code/paper/data/` holds its
+  --tuning-repro ../records/tuning-repro --platform ../records/platform-t4 --confirm ../records/confirm --no-pdf`;
+  needs numpy, matplotlib and markdown); `code/paper/data/` holds its
   per-model output.
 - `log/RESEARCH_LOG.md`: the project log in which every decision rule was written before its runs, with the results
   appended afterwards. `log/commits.txt`: the commits that touched the project (UTC time and subject; author names
@@ -65,6 +67,10 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
 - `records/platform-t4/<fit>/`: the T4 reruns of the platform check (the naive models of the held-out comparison
   retrained with their MI300X seeds), same layout, with `campaign.json` (each original's step-1 loss and gradient norm)
   and `platform.json` as written by `python -m nglattice.platform_check decide`.
+- `records/confirm/<fit>/`: the fits of the confirmation at 30 seeds per arm (two campaigns, `astro-confirm-a` and
+  `astro-confirm-b`), same layout, with `campaign-a.json`, `campaign-b.json` and `confirmation.json` as written by
+  `python -m nglattice.confirm decide`. `records/confirm/notes/` holds the cell logs, any loss markers, and the
+  records of the timing test that decided whether two fits ran at once on one GPU.
 
 Anonymization: absolute paths in the run records and a few infrastructure names in the scripts and log were replaced;
 nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
@@ -95,6 +101,9 @@ def main(argv=None) -> int:
     parser.add_argument("--tuning-notes", type=Path, nargs="*", default=[], help="markers and notes of the tuning study")
     parser.add_argument("--tuning-repro", type=Path, default=None, help="unpacked reruns of the reproduction check")
     parser.add_argument("--platform", type=Path, default=None, help="unpacked reruns of the platform check")
+    parser.add_argument("--confirm", type=Path, default=None, help="unpacked fits of the confirmation at 30 seeds")
+    parser.add_argument("--confirm-notes", type=Path, nargs="*", default=[],
+                        help="cell logs, loss markers and timing-test records of the confirmation")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
     members: dict[str, bytes] = {"README.md": README.encode()}
@@ -127,14 +136,17 @@ def main(argv=None) -> int:
     for path in args.lost:
         members[f"records/reference/lost/{path.parent.name}-{path.name}"] = path.read_bytes()
     for stage, folder in (("tuning-stage-a", args.tuning_a), ("tuning-stage-b", args.tuning_b),
-                          ("tuning-repro", args.tuning_repro), ("platform-t4", args.platform)):
+                          ("tuning-repro", args.tuning_repro), ("platform-t4", args.platform),
+                          ("confirm", args.confirm)):
         if folder is None:
             continue
         for path in sorted(p for p in folder.rglob("*") if p.is_file()):
             rel = path.relative_to(folder).as_posix()
             if "/" in rel or rel in ("selection.json", "decision.json", "reproduction.json", "campaign.json",
-                                     "platform.json"):
+                                     "platform.json", "campaign-a.json", "campaign-b.json", "confirmation.json"):
                 members[f"records/{stage}/{rel}"] = path.read_bytes()
+    for path in args.confirm_notes:
+        members[f"records/confirm/notes/{path.name}"] = path.read_bytes()
     for path in args.tuning_notes:
         members[f"records/tuning-stage-a/notes/{path.name}"] = path.read_bytes()
     leaks = []

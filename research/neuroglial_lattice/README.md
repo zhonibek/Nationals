@@ -1795,6 +1795,19 @@ once on one T4, if a timing test shows that it pays.**
   minute and was cancelled before it started. In thread 757624, a post from
   about six hours earlier says every session type has stayed queued since
   2026-12-08: batch GPU, batch CPU and interactive.
+- **2026-12-14, before any confirmation result was read: the paper side was
+  prepared.**
+  - `paper/build.py --confirm` builds the confirmation table, `fig5-confirm`
+    and the `
+umConf...` numbers, and rechecks them against
+    `confirmation.json`.
+  - `paper/make_supplement.py --confirm` adds the records.
+  - `paper/tmlr/confirm-readings.tex` holds the paper text for every verdict:
+    the results paragraph, the abstract sentence, the Table 1 row and the
+    conclusion sentence, plus the shared rule, deviation and section text.
+  - Dry run: both scripts ran on FABRICATED fits in the scratch directory.
+    Every block of the readings file compiled with the generated numbers.
+    Nothing fabricated is kept in the repository.
 
 ## Execution policy
 
