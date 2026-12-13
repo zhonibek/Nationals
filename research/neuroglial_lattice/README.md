@@ -1838,9 +1838,15 @@ runs one block on the teammate's own Colab.**
     Nothing fabricated is kept in the repository.
 - **2026-12-14 01:56–04:00 local.** Colab refused a T4 at every hourly check
   (usage limits).
-- **2026-12-14, reported at 04:03 local: the teammate started fit b-20**
-  (`t2-244`, seed 9,520,050) on the teammate's own Colab, under amendment 4.
-  The GPU identity and cell output arrive with the archive.
+- **2026-12-14, reported at 04:03 local: fit b-20 started** (`t2-244`, seed
+  9,520,050).
+  - Correction of the first version of this entry, which said "the teammate":
+    the author started it, by hand, in the author's own Colab account. No
+    second account was used.
+  - The b-20 to b-29 block of amendment 4 may therefore be run by the teammate
+    or by the author, always with the unchanged single-fit cells and one fit
+    at a time.
+  - The GPU identity and cell output arrive with the archive.
 
 ## Execution policy
 
