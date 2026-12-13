@@ -1733,7 +1733,7 @@ once on one T4, if a timing test shows that it pays.**
 - **Recorded either way.** The test's times and the decision go in this log
   before any confirmation fit runs under them.
 
-**Amendment 4 (2026-12-14 03:17 local, before any of its runs): a teammate
+**Amendment 4 (2026-12-14 03:16 local, before any of its runs): a teammate
 runs one block on the teammate's own Colab.**
 
 - **Approval.** On 2026-12-14 the user approved that a teammate run part of
