@@ -1733,6 +1733,35 @@ once on one T4, if a timing test shows that it pays.**
 - **Recorded either way.** The test's times and the decision go in this log
   before any confirmation fit runs under them.
 
+**Amendment 4 (2026-12-14 03:17 local, before any of its runs): a teammate
+runs one block on the teammate's own Colab.**
+
+- **Approval.** On 2026-12-14 the user approved that a teammate run part of
+  the study in the teammate's own Google account, from the teammate's own
+  computer.
+- **Not this computer.** The teammate's account is not used from here.
+  (Using a second account from one browser to get around Colab's usage limits
+  was declined: Colab's rules forbid it.)
+- **The block.** Fits b-20 to b-29, five pairs, run in index order, one fit at
+  a time.
+  - The cells are the unchanged single-fit cells `runs/confirm/colab/b-NN.line`
+    (SHA-256 in `cells-sha256.txt`), with `packet-b.zip`.
+  - Kit: `runs/confirm/teammate-kit.zip` (SHA-256 `6717979f9437…c23d`), with
+    instructions in Russian.
+- **The rest.** This computer runs a-03 to b-19.
+  - If two fits at once is adopted, couples run (a-03, a-04) … (a-29, b-00),
+    then (b-01, b-02) … (b-17, b-18), and b-19 runs alone.
+  - The pair cells from (b-19, b-20) on are not used.
+- **Checks.** Every archive from the teammate gets the same blind check as
+  the others:
+  - its SHA-256 against the ARCHIVE line the teammate sends;
+  - every file against its `fit.json`;
+  - the T4 and the held-out family.
+
+  The GPU of each fit is recorded, as for every other fit.
+- **Losses.** A lost fit is not rerun. It gets a marker and a replacement, as
+  above. The teammate is thanked in the paper's acknowledgements.
+
 **Run log.**
 
 - **2026-12-13 11:05 local.** Kaggle was checked again. An interactive
