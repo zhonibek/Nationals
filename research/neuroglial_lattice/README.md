@@ -1734,6 +1734,16 @@ again only if the verdict is `reversed`.
   - Same runtime and GPU.
   - Resources panel: "at most 1 h 10 min".
   - Cell SHA-256 `1f889dfc…318c`, checked in the editor.
+- **2026-12-13 13:06 local: fit a-02 finished; 13:07 preserved.**
+  - The cell ran 37 minutes, `fit a-02 exit 0`, on the same T4.
+  - Archive `astro-confirm-a-run-02.zip`: SHA-256 `5c570dcb…fb51`, 258,690
+    bytes. It equals the ARCHIVE line.
+  - The blind check passed. The Drive copy was downloaded back with the same
+    SHA-256.
+  - The panel then showed "at most 40 min", below the 55-minute rule, so
+    a-03 (its pair) waits for the next session. Pair 1 will span two
+    sessions.
+  - The runtime was disconnected and deleted at 13:08.
 
 ## Execution policy
 
