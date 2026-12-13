@@ -1691,7 +1691,7 @@ replace" claimed more than the data show. The not-confirmed consequence on the
 title above is therefore already met. After this study the title changes
 again only if the verdict is `reversed`.
 
-**Amendment 3 (2026-12-13 21:07 local, before any of its runs): two fits at
+**Amendment 3 (2026-12-13 21:06 local, before any of its runs): two fits at
 once on one T4, if a timing test shows that it pays.**
 
 - **Why.** Colab gave about 2 hours of T4 on 2026-12-13. At one fit at a time
@@ -1706,6 +1706,10 @@ once on one T4, if a timing test shows that it pays.**
   - Four 1,000-step runs, evaluated on the 2026-11-17 sets.
   - These runs never enter any result. Only their times are read.
   - Order: `t2-244` alone, then LayerNorm alone, then one of each at once.
+  - Packet `runs/confirm/timing/packet-timing.zip` (SHA-256
+    `9e9baa43b68a…b0d3`) was built at commit ebec470. Cell
+    `runs/confirm/colab/timing.line`; this cell and the `pair-NN` cells were
+    first run locally without a GPU, where every fit stopped at the T4 guard.
 - **Decision rule.**
   - A = the sum of the two lone training times. C = the longer training time
     of the two runs at once (each from its `fit.json`).
