@@ -1789,6 +1789,12 @@ once on one T4, if a timing test shows that it pays.**
 - **2026-12-13 20:58 local.** Colab refused a T4 ("cannot connect to a GPU
   because of usage limits"). The CPU fallback was declined and nothing ran.
   The retry planned for about 17:40 did not happen, because the laptop slept.
+- **2026-12-13 22:48 and 23:50 local.** Colab refused a T4 (usage limits).
+- **2026-12-13 about 23:55 local.** Kaggle was checked again: an interactive
+  "GPU T4 ×2" session was queued at position 3,109. It did not move in a
+  minute and was cancelled before it started. In thread 757624, a post from
+  about six hours earlier says every session type has stayed queued since
+  2026-12-08: batch GPU, batch CPU and interactive.
 
 ## Execution policy
 
