@@ -1691,6 +1691,44 @@ replace" claimed more than the data show. The not-confirmed consequence on the
 title above is therefore already met. After this study the title changes
 again only if the verdict is `reversed`.
 
+**Amendment 3 (2026-12-13 21:07 local, before any of its runs): two fits at
+once on one T4, if a timing test shows that it pays.**
+
+- **Why.** Colab gave about 2 hours of T4 on 2026-12-13. At one fit at a time
+  the study could end `incomplete` at the stop date. Each fit uses about
+  1.8 GB of the T4's 15 GB.
+- **Approval.** On 2026-12-13 the user approved an exception to the
+  "one fit at a time" rule of `AGENTS.md`. Two fits may run at once, in one
+  foreground cell, and both are preserved before the next cell starts.
+- **Timing test, first.**
+  - Campaign `runs/confirm/timing/campaign.json` (SHA-256
+    `a673335bad8f…bdd6`), study `confirm-timing`, seeds 9,590,010–9,590,013.
+  - Four 1,000-step runs, evaluated on the 2026-11-17 sets.
+  - These runs never enter any result. Only their times are read.
+  - Order: `t2-244` alone, then LayerNorm alone, then one of each at once.
+- **Decision rule.**
+  - A = the sum of the two lone training times. C = the longer training time
+    of the two runs at once (each from its `fit.json`).
+  - Two at once is adopted if all four exit 0 and C ≤ 0.8 A, that is, at
+    least 25 % more fits per hour. Otherwise fits stay one at a time.
+- **If adopted.**
+  - From a-03 on, fits run two at a time in index order: (a-03, a-04),
+    (a-05, a-06), …, (a-29, b-00), (b-01, b-02), …, (b-27, b-28). Then
+    b-29 runs alone. Cells: `runs/confirm/colab/pair-NN.line`.
+  - Every couple is one LayerNorm and one `t2-244` fit, on the same GPU at the
+    same time.
+  - Each fit is its own `nglattice.colab fit` process with its own seed,
+    exactly as it would run alone. Only the sharing of the GPU changes, and
+    both arms share it equally.
+  - A couple starts only if the resources panel shows at least its measured
+    time plus 15 minutes.
+  - A cell prints, for each fit, its exit code and ARCHIVE line, then the
+    SHA-256 of one zip that holds both archives (`BUNDLE`), and downloads that
+    zip.
+  - A lost couple gets markers and replacements for both fits, as before.
+- **Recorded either way.** The test's times and the decision go in this log
+  before any confirmation fit runs under them.
+
 **Run log.**
 
 - **2026-12-13 11:05 local.** Kaggle was checked again. An interactive
