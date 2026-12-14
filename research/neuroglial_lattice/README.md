@@ -1798,6 +1798,31 @@ Studio for fits a-24 to a-29.**
 - **Checks and losses.** As for every other fit: blind check, Drive copy with
   a round trip, a marker and a replacement for any lost fit.
 
+**Amendment 6 (2026-12-14 23:22 local, before any of its runs): Lightning AI
+Studio also for fits a-03 and a-04.**
+
+- **Approval.** After amendment 5's six fits were preserved, 1.03 free
+  credits remained. The user approved running a-03 and a-04 on them
+  ("Yes, run them", 2026-12-14). The amendment 5 terms still hold: free
+  credits only, no card, no purchase.
+- **The fits.**
+  - a-03 (LayerNorm, seed 9,520,003) completes the pair with a-02.
+  - a-04 (`t2-244`, seed 9,520,004) is next in index order.
+  - They run one at a time, in that order. This computer's Colab runs
+    continue from a-05.
+- **Commands.**
+  - `runs/confirm/lightning/a-03.cmd`, SHA-256 `1829c0a1…a671`.
+  - `runs/confirm/lightning/a-04.cmd`, SHA-256 `dc78784f…8186`.
+  - Both come from the same `cells.py`, which now lists indices 3 and 4 too.
+    It rewrote a-24…a-29 byte-identically, and `cells-sha256.txt` holds all
+    eight hashes.
+- **Credits and stopping.**
+  - The 0.60-credit start rule still applies. If the balance is below 0.60
+    after a-03, a-04 goes back to Colab.
+  - After each fit, a watcher in the Studio stops the Studio once the fit's
+    process is gone, as for a-26…a-29.
+- **Checks and losses.** As for every other fit.
+
 **Run log.**
 
 - **2026-12-13 11:05 local.** Kaggle was checked again. An interactive
