@@ -2097,7 +2097,16 @@ Studio for fits a-24 to a-29.**
     passed (`t2-244`, seed 9,520,028, `GPU-63267a6a-…`).
   - The Drive copy, with `a-28-log.txt`, downloaded back with the same
     SHA-256.
-  - Credits 1.33 at 22:06.
+  - Credits 1.33 at 22:05 (this entry first said 22:06, later than its
+    commit; corrected).
+- **2026-12-14 22:09 local: fit a-29 started on Lightning** (LayerNorm,
+  seed 9,520,029, the pair of a-28; the last fit of amendment 5).
+  - The Studio restarted on another T4:
+    `GPU-5a6c25b5-4bfa-8ff5-4163-8dee35280135`. torch 2.14.1+cu130 was still
+    installed.
+  - `a-29.cmd` SHA-256 `92cd9513…c802`, which equals `cells-sha256.txt`.
+  - `packet-a.zip` matched, and `verify` passed (15 files, commit 480c441).
+  - Automatic stop after the fit, with log `confirm/autostop-a29.log`.
 
 ## Execution policy
 
