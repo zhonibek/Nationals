@@ -2199,6 +2199,11 @@ Studio also for fits a-03 and a-04.**
   - `astro-confirm-r1`: r1, which replaces b-23.
   - Remaining: a-05…a-23, b-00…b-19 and b-24…b-29, on Colab when its
     allowance allows. No result has been read.
+- **2026-12-15 00:52 local: Colab checked.**
+  - A T4 runtime was given. The resources panel said "no compute units"
+    and showed at most 50 minutes left.
+  - That is under the 55-minute start rule, so no fit was started. The
+    runtime was disconnected and deleted at once.
 - **Preserved before amendment 6: 13 of 60 planned fits.**
   - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
   - b-20, b-21, b-22 in `astro-confirm-b`;
