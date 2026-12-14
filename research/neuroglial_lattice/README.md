@@ -2170,6 +2170,15 @@ Studio also for fits a-03 and a-04.**
     SHA-256.
   - Credits 0.73 at 00:05: at least 0.60, so a-04 may start.
   - 14 of 60 fits are now preserved.
+- **2026-12-15: fit a-04 started on Lightning (amendment 6).** It is
+  `t2-244`, seed 9,520,004. `pgrep` showed it running at 00:10 local.
+  - The Studio restarted on another T4:
+    `GPU-34b6b62c-7510-71d9-1d9d-9390d74565d2`. torch 2.14.1+cu130.
+  - `a-04.cmd` SHA-256 `dc78784f…8186`, which equals `cells-sha256.txt`.
+  - `packet-a.zip` matched, and `verify` passed (15 files, commit 480c441).
+  - Automatic stop after the fit, with log `confirm/autostop-a04.log`.
+  - This is the last fit Lightning's free credits allow under the
+    0.60-credit start rule.
 - **Preserved before amendment 6: 13 of 60 planned fits.**
   - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
   - b-20, b-21, b-22 in `astro-confirm-b`;
