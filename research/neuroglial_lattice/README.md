@@ -2146,6 +2146,18 @@ Studio also for fits a-03 and a-04.**
   preserved. Credits went from 3.13 to 1.03.
   - Each fit ran on a T4. Four distinct T4s were used across Studio
     restarts. The machine identity of each fit is in its archive.
+- **2026-12-14: fit a-03 started on Lightning (amendment 6).** It is
+  LayerNorm, seed 9,520,003. `pgrep` showed it running at 23:27 local.
+  - Credits before turning the Studio on: 1.03.
+  - The Studio restarted on another T4:
+    `GPU-00e4035e-ac8e-1846-e96e-498164ef0101`. torch 2.14.1+cu130.
+  - `a-03.cmd` SHA-256 `1829c0a1…a671`, which equals `cells-sha256.txt`.
+  - `packet-a.zip` matched, and `verify` passed (15 files, commit 480c441).
+  - Automatic stop after the fit, with log `confirm/autostop-a03.log`.
+  - The first click to open the watcher's terminal landed in the fit's
+    terminal, and the watcher text did not appear there. If it was queued,
+    it runs only after a-03 ends and only stops the Studio. The watcher then
+    started in its own terminal.
 - **Preserved so far: 13 of 60 planned fits.**
   - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
   - b-20, b-21, b-22 in `astro-confirm-b`;
