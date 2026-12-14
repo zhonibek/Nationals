@@ -1798,7 +1798,7 @@ Studio for fits a-24 to a-29.**
 - **Checks and losses.** As for every other fit: blind check, Drive copy with
   a round trip, a marker and a replacement for any lost fit.
 
-**Amendment 6 (2026-12-14 23:22 local, before any of its runs): Lightning AI
+**Amendment 6 (2026-12-14 23:21 local, before any of its runs): Lightning AI
 Studio also for fits a-03 and a-04.**
 
 - **Approval.** After amendment 5's six fits were preserved, 1.03 free
