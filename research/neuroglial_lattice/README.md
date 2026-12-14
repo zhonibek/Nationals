@@ -2179,6 +2179,26 @@ Studio also for fits a-03 and a-04.**
   - Automatic stop after the fit, with log `confirm/autostop-a04.log`.
   - This is the last fit Lightning's free credits allow under the
     0.60-credit start rule.
+- **2026-12-15: fit a-04 finished on Lightning; 00:49 local preserved.**
+  - The batch reported exit 0 after 1,920 s.
+  - `autostop-a04.log`: the process was gone at 19:42:48 UTC (00:42 local),
+    then "stopping". The Studio was sleeping.
+  - ARCHIVE line: `astro-confirm-a-run-04.zip`, SHA-256 `8b1c21f2…d9e7`,
+    258,384 bytes.
+  - Downloaded from the Studio's drive with the same SHA-256. The blind check
+    passed (`t2-244`, seed 9,520,004, `GPU-34b6b62c-…`).
+  - The Drive copy, with `a-04-log.txt`, downloaded back with the same
+    SHA-256.
+- **Amendment 6 complete; Lightning closed.**
+  - Credits are 0.39 at 00:49, below the 0.60 start rule, so Lightning is not
+    used again. The Studio is asleep, with no machine running.
+  - Its files (consoles, autostop logs, archives) stay on its disk.
+- **Preserved: 15 of 60 planned fits.**
+  - `astro-confirm-a`: a-00…a-04 and a-24…a-29.
+  - `astro-confirm-b`: b-20…b-22.
+  - `astro-confirm-r1`: r1, which replaces b-23.
+  - Remaining: a-05…a-23, b-00…b-19 and b-24…b-29, on Colab when its
+    allowance allows. No result has been read.
 - **Preserved before amendment 6: 13 of 60 planned fits.**
   - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
   - b-20, b-21, b-22 in `astro-confirm-b`;
