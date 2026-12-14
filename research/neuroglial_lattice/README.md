@@ -1873,6 +1873,18 @@ runs one block on the teammate's own Colab.**
     amendment 1 allows.
   - Preserved so far: a-00, a-01, a-02, b-20, b-21 (3 `t2-244`,
     2 LayerNorm).
+- **2026-12-14 14:56 local: b-20's second copy.** The author's agent kept its
+  own copy of b-20, saved at 04:30. It is byte-identical to the preserved
+  archive (SHA-256 `43c6d70f…04a8`). The cell's ARCHIVE line for b-20 was not
+  kept, so b-20 is matched against two independently saved copies, not against
+  the printed line.
+- **2026-12-14 14:55 local: fit b-22 started** (`t2-244`, seed 9,520,052).
+  - Started from this computer, in the author's account used for a-00 to a-02.
+    That account gave a T4 again at about 14:53.
+  - Resources panel: "at most 2 h 10 min".
+  - Cell SHA-256 `8e5b7ddf…9f4a`, checked in the editor.
+  - In the runtime, `packet-b.zip` matched `3ba9fd11…d814` and `verify`
+    passed (15 files, commit 480c441). Tesla T4 `GPU-10407b19-…`.
 
 ## Execution policy
 
