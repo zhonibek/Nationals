@@ -2076,6 +2076,17 @@ Studio for fits a-24 to a-29.**
   - The Drive copy, with `a-27-log.txt`, downloaded back with the same
     SHA-256.
   - Credits 1.69 at 21:20.
+- **2026-12-14 21:26 local: fit a-28 started on Lightning** (`t2-244`, seed
+  9,520,028).
+  - The Studio restarted on another T4:
+    `GPU-63267a6a-cfb9-67a3-4e23-931c69dd9a11`. torch 2.14.1+cu130 was still
+    installed.
+  - `a-28.cmd` SHA-256 `8bddda8d…eba3`, which equals `cells-sha256.txt`.
+  - `packet-a.zip` matched, and `verify` passed (15 files, commit 480c441).
+  - The first attempt to type the run command was lost when the browser
+    extension dropped its connection. The terminal showed it had not run,
+    and no a-28 folder existed, so the command was typed again.
+  - Automatic stop after the fit, with log `confirm/autostop-a28.log`.
 
 ## Execution policy
 
