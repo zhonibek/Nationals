@@ -2055,6 +2055,16 @@ Studio for fits a-24 to a-29.**
     `GPU-6ef1a2db-…`).
   - The Drive copy, with `a-26-log.txt`, downloaded back with the same
     SHA-256.
+- **2026-12-14 20:41 local: fit a-27 started on Lightning** (LayerNorm,
+  seed 9,520,027, the pair of a-26).
+  - Credits before turning the Studio on: 1.99.
+  - The Studio restarted on a different T4: `nvidia-smi` showed Tesla T4
+    `GPU-b8b52738-f4aa-12c2-0748-18b34666f145`. torch 2.14.1+cu130 and
+    `lightning-sdk` were still installed.
+  - `a-27.cmd` SHA-256 `1b58c6f6…e59b`, which equals `cells-sha256.txt`.
+  - `packet-a.zip` matched, and `verify` passed (15 files, commit 480c441).
+  - The same automatic stop as for a-26 runs after this fit, with log
+    `confirm/autostop-a27.log`.
 
 ## Execution policy
 
