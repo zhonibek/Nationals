@@ -2065,6 +2065,17 @@ Studio for fits a-24 to a-29.**
   - `packet-a.zip` matched, and `verify` passed (15 files, commit 480c441).
   - The same automatic stop as for a-26 runs after this fit, with log
     `confirm/autostop-a27.log`.
+- **2026-12-14: fit a-27 finished on Lightning; 21:20 local preserved.**
+  - The batch reported exit 0 after 1,770 s.
+  - `autostop-a27.log`: the process was gone at 16:11:35 UTC (21:11 local),
+    then "stopping". The Studio was sleeping.
+  - ARCHIVE line: `astro-confirm-a-run-27.zip`, SHA-256 `b9eafeeb…7d89`,
+    251,920 bytes.
+  - Downloaded from the Studio's drive with the same SHA-256. The blind check
+    passed (LayerNorm, seed 9,520,027, `GPU-b8b52738-…`).
+  - The Drive copy, with `a-27-log.txt`, downloaded back with the same
+    SHA-256.
+  - Credits 1.69 at 21:20.
 
 ## Execution policy
 
