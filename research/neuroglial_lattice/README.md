@@ -2030,6 +2030,19 @@ Studio for fits a-24 to a-29.**
     `b-23-lost.txt`. The Drive copy downloaded back with the same SHA-256.
   - The runtime showed at most 50 minutes left, under the 55-minute start
     rule, so it was disconnected and deleted at 17:20.
+- **2026-12-14 17:25 local: automatic stop set for after a-26.**
+  - The author is leaving and the laptop will be closed. a-26 keeps running
+    in the Studio, and its files persist there.
+  - So that the idle Studio does not use the free credits after a-26 ends, a
+    watcher was started in the Studio: `nohup setsid bash -c '…'`, log
+    `confirm/autostop-a26.log`.
+  - It waits until the `bash a-26.cmd` process is gone, lists the archives,
+    waits 60 s, then stops the Studio with `lightning_sdk`
+    `Studio().stop()`.
+  - `lightning-sdk` was pip-installed in the Studio for this. A check printed
+    `lattice-confirm Running g4dn.xlarge`.
+  - No fit is started automatically. a-26 is preserved, and a-27 started, at
+    the next session.
 
 ## Execution policy
 
