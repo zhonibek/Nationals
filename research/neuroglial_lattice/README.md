@@ -2006,6 +2006,30 @@ Studio for fits a-24 to a-29.**
   - Credits before the start: 2.36.
   - `a-26.cmd` SHA-256 `a3735180…aa9d`, which equals `cells-sha256.txt`.
   - Same T4.
+- **2026-12-14: replacement r1 finished on Colab; 17:19 local preserved.**
+  - From `fit.json`: training ran 16:42:01–17:15:09 local (1,962.7 s), then
+    held-out evaluation (25 s). Both exited 0, and training completed.
+  - **The cell ran a second time.** After the sleep the page reconnected and
+    sent the same cell to the kernel again (execution count [2]). The kernel
+    ran that copy right after the first one ended.
+    - The copy verified the packet, then the fit refused to start: its folder
+      already existed (`FileExistsError`, from the guard "a fit never runs
+      twice into the same place"). `batch.json`: exit 1 after 30 s.
+    - That is why the cell printed `fit r1 exit 1`. It then printed the
+      ARCHIVE line of the first run's archive (`6e0a7071…72f9`, 253,186
+      bytes) and downloaded it at 17:16.
+    - Nothing was trained twice, and seed 9,520,100 was used once.
+    - The second launch overwrote the first run's console log on the
+      runtime. That log is not part of the archive.
+    - To find the cause, the runtime's `batch.json` and console log were
+      printed with every line mentioning loss, final or exact left out, so
+      no metric was seen.
+  - The archive's SHA-256 equals the ARCHIVE line, and the blind check
+    passed (11 files, LayerNorm, seed 9,520,100, `GPU-da292912-…`).
+  - It is in `runs/confirm/replace/out/` and on Drive, with `r1-log.txt` and
+    `b-23-lost.txt`. The Drive copy downloaded back with the same SHA-256.
+  - The runtime showed at most 50 minutes left, under the 55-minute start
+    rule, so it was disconnected and deleted at 17:20.
 
 ## Execution policy
 
