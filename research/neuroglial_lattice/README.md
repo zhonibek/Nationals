@@ -2158,7 +2158,19 @@ Studio also for fits a-03 and a-04.**
     terminal, and the watcher text did not appear there. If it was queued,
     it runs only after a-03 ends and only stops the Studio. The watcher then
     started in its own terminal.
-- **Preserved so far: 13 of 60 planned fits.**
+- **2026-12-15: fit a-03 finished on Lightning; 00:05 local preserved.**
+  - The batch reported exit 0 after 1,740 s.
+  - `autostop-a03.log`: the process was gone at 18:55:35 UTC (23:55 local
+    on 12-14), then "stopping". The Studio was sleeping.
+  - ARCHIVE line: `astro-confirm-a-run-03.zip`, SHA-256 `61162191…bcb0`,
+    252,215 bytes.
+  - Downloaded from the Studio's drive with the same SHA-256. The blind check
+    passed (LayerNorm, seed 9,520,003, `GPU-00e4035e-…`).
+  - The Drive copy, with `a-03-log.txt`, downloaded back with the same
+    SHA-256.
+  - Credits 0.73 at 00:05: at least 0.60, so a-04 may start.
+  - 14 of 60 fits are now preserved.
+- **Preserved before amendment 6: 13 of 60 planned fits.**
   - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
   - b-20, b-21, b-22 in `astro-confirm-b`;
   - r1, which replaces b-23, in `astro-confirm-r1`.
