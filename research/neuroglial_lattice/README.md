@@ -1978,6 +1978,15 @@ Studio for fits a-24 to a-29.**
   9,520,025, the pair of a-24).
   - Credits 2.67.
   - `a-25.cmd` SHA-256 `b1862ead…1ebd`, which equals `cells-sha256.txt`.
+- **2026-12-14 16:42 local: replacement r1 started on Colab** (LayerNorm,
+  seed 9,520,100, in place of b-23).
+  - A new Colab runtime with "at most 1 h 10 min" shown and only
+    `sample_data` on it. That confirms b-23's runtime and archive are gone.
+  - `packet-r1.zip` (SHA-256 `57de9d20…60dc`, built at commit ccbe55d)
+    matched, and `verify` passed (15 files, commit ccbe55d).
+  - Cell `runs/confirm/replace/r1.line`, SHA-256 `edb358d6…044f`, checked in
+    the editor. Tesla T4 `GPU-da292912-…`.
+  - Seed 9,520,100 is in the ledger.
 
 ## Execution policy
 
