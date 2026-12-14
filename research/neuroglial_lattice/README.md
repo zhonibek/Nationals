@@ -1841,8 +1841,10 @@ runs one block on the teammate's own Colab.**
 - **2026-12-14, reported at 04:03 local: fit b-20 started** (`t2-244`, seed
   9,520,050).
   - Correction of the first version of this entry, which said "the teammate":
-    the author started it, by hand, in the author's own Colab account. No
-    second account was used.
+    the author reports starting it by hand in the author's own Colab account.
+    (At 05:01 the account used for fits a-00 to a-02 still refused a T4 and
+    listed no active session. Which account ran b-20 is therefore recorded as
+    the author's statement, not as something checked from here.)
   - The b-20 to b-29 block of amendment 4 may therefore be run by the teammate
     or by the author, always with the unchanged single-fit cells and one fit
     at a time.
