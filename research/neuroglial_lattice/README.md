@@ -2043,6 +2043,18 @@ Studio for fits a-24 to a-29.**
     `lattice-confirm Running g4dn.xlarge`.
   - No fit is started automatically. a-26 is preserved, and a-27 started, at
     the next session.
+- **2026-12-14: fit a-26 finished on Lightning; 20:37 local preserved.**
+  - The batch reported exit 0 after 1,980 s.
+  - `autostop-a26.log`: the process was gone at 12:47:46 UTC (17:47 local),
+    the archive was listed, then "stopping". The Studio then showed
+    "sleeping", and credits were 1.99 at 20:38, so the idle hours used none.
+  - ARCHIVE line (from the Studio's `a-26-console.txt`):
+    `astro-confirm-a-run-26.zip`, SHA-256 `ebd063c6…bef1`, 256,772 bytes.
+  - Downloaded from the Studio's drive while the Studio slept, with the same
+    SHA-256. The blind check passed (`t2-244`, seed 9,520,026,
+    `GPU-6ef1a2db-…`).
+  - The Drive copy, with `a-26-log.txt`, downloaded back with the same
+    SHA-256.
 
 ## Execution policy
 
