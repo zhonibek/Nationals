@@ -1857,6 +1857,10 @@ runs one block on the teammate's own Colab.**
   - The blind check passed against the file's own hash. The comparison with
     the cell's ARCHIVE line waits until the author sends that line.
   - Copied with a log note to Drive and downloaded back with the same SHA-256.
+- **2026-12-14 05:01 and 06:03 local.** Colab refused a T4 in the account used
+  for a-00 to a-02 (usage limits).
+- **2026-12-14, reported at 10:41 local: the author started fit b-21**
+  (LayerNorm, seed 9,520,051, the pair of b-20).
 
 ## Execution policy
 
