@@ -2204,6 +2204,22 @@ Studio also for fits a-03 and a-04.**
     and showed at most 50 minutes left.
   - That is under the 55-minute start rule, so no fit was started. The
     runtime was disconnected and deleted at once.
+- **2026-12-15 01:06 local: the author will run the remaining Colab fits by
+  hand.** Nothing about the fits changes.
+  - Kit: `runs/confirm/author-kit.zip`, SHA-256 `562fee6d…61e7`. It holds:
+    - `packet-a.zip` and `packet-b.zip` (the same packets);
+    - the 45 remaining Colab cells, a-05…a-23, b-24…b-29 and b-00…b-19.
+      Each is byte-identical to `colab/<fit>.line`; the hashes were checked
+      against `cells-sha256.txt` when the kit was built;
+    - a Russian instruction file.
+  - The instructions repeat the existing rules:
+    - T4 only, one fit at a time, in that order;
+    - start a fit only with at least 55 minutes left;
+    - keep the computer awake;
+    - never rerun a fit; a lost fit is reported and replaced by the next
+      reserve seed;
+    - do not open archives.
+  - Each archive is checked, copied to Drive and logged here as before.
 - **Preserved before amendment 6: 13 of 60 planned fits.**
   - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
   - b-20, b-21, b-22 in `astro-confirm-b`;
