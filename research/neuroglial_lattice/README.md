@@ -1861,6 +1861,18 @@ runs one block on the teammate's own Colab.**
   for a-00 to a-02 (usage limits).
 - **2026-12-14, reported at 10:41 local: the author started fit b-21**
   (LayerNorm, seed 9,520,051, the pair of b-20).
+- **2026-12-14 11:36 local: fit b-21 finished; 14:42 preserved.**
+  - According to its `fit.json`, it started at 11:04 local. Training took
+    1,878 s, on Tesla T4 `GPU-1a4126c5-dd69-5e01-57ac-d4e2569d3c02`.
+  - The author ran the cell through the author's coding agent and sent its
+    report. That report gave the SHA-256 the cell printed:
+    `eea930d8…9a70`.
+  - The archive equals that SHA-256 (252,440 bytes). The blind check passed.
+  - Copied with a log note to Drive and downloaded back with the same SHA-256.
+  - The pair (b-20, b-21) is complete. It ran on two different machines, as
+    amendment 1 allows.
+  - Preserved so far: a-00, a-01, a-02, b-20, b-21 (3 `t2-244`,
+    2 LayerNorm).
 
 ## Execution policy
 
