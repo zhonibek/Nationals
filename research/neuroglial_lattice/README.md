@@ -1762,7 +1762,7 @@ runs one block on the teammate's own Colab.**
 - **Losses.** A lost fit is not rerun. It gets a marker and a replacement, as
   above. The teammate is thanked in the paper's acknowledgements.
 
-**Amendment 5 (2026-12-14 15:40 local, before any of its runs): Lightning AI
+**Amendment 5 (2026-12-14 15:39 local, before any of its runs): Lightning AI
 Studio for fits a-24 to a-29.**
 
 - **Approval.** On 2026-12-14 the user approved Lightning AI as a training
