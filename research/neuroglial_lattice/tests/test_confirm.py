@@ -69,6 +69,17 @@ class DecideTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             confirm.decide(fits(self.HIGH, self.LOW, study="astro-tuning-b"))
 
+    def test_replacement_studies_count_only_with_reserved_seeds(self):
+        fits_ = fits(self.HIGH[:29], self.LOW)
+        replacement = record(confirm.REFERENCE, 0, study="astro-confirm-r1")
+        replacement["seed"] = 9520100
+        fits_.append((replacement, run_record(confirm.REFERENCE, 9520100, 0.0), held_entry(0.95)))
+        result = confirm.decide(fits_)
+        self.assertEqual(result["arms"][confirm.REFERENCE]["n"], 30)
+        wrong_seed = dict(replacement, seed=9520060)
+        with self.assertRaises(ValueError):
+            confirm.decide(fits_[:-1] + [(wrong_seed, run_record(confirm.REFERENCE, 9520060, 0.0), held_entry(0.95))])
+
     def test_counts_fisher_and_machines(self):
         result = confirm.decide(fits(self.HIGH, self.LOW))
         self.assertEqual(result["seedsAtLeast09"], {confirm.REFERENCE: 30, confirm.SELECTED: 0})

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +26,11 @@ SELECTED = "leaky-astro-t2-244"  # the tuning study's selection
 REFERENCE = "leaky-layernorm"
 FAMILY = "confirm-2026-12-13"
 STUDIES = ("astro-confirm-a", "astro-confirm-b")
+# A lost fit is replaced once by the next unused seed in 9,520,100-9,520,199 with the same variant (README rule, fixed
+# 2026-12-13). Each replacement is its own one-run campaign, astro-confirm-r1, -r2, ... (added 2026-12-14 before any
+# replacement ran).
+REPLACEMENT_STUDY = re.compile(r"^astro-confirm-r\d+$")
+REPLACEMENT_SEEDS = (9_520_100, 9_520_199)
 SEEDS_PER_ARM = 30
 MIN_SEEDS = 26
 THRESHOLD = 0.9
@@ -45,6 +51,17 @@ DECISION_RULE = (
     "Mann-Whitney U with its normal-approximation p, the 45-seed pool with stage B, and each arm's mean per machine "
     "(the set of GPU UUIDs a fit's nvidia-smi listed)."
 )
+
+
+def _belongs(record) -> bool:
+    study = record.get("study")
+    if study in STUDIES:
+        return True
+    try:
+        seed = int(record.get("seed"))
+    except (TypeError, ValueError):
+        return False
+    return bool(study and REPLACEMENT_STUDY.match(study)) and REPLACEMENT_SEEDS[0] <= seed <= REPLACEMENT_SEEDS[1]
 
 
 def _family(record) -> str | None:
@@ -97,7 +114,7 @@ def decide(fits, earlier=None) -> dict:
         variant = (run or {}).get("variant") or (record or {}).get("variant")
         if variant not in values:
             raise ValueError(f"fit of {variant!r} does not belong to this study")
-        if (record or {}).get("study") not in STUDIES:
+        if not _belongs(record or {}):
             raise ValueError(f"fit of study {(record or {}).get('study')!r} does not belong to this study")
         ok = (bool(run) and run.get("status") == "completed" and bool(held) and held.get("status") == "evaluated"
               and _family(record) == FAMILY)

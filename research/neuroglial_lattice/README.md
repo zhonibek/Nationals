@@ -1950,6 +1950,34 @@ Studio for fits a-24 to a-29.**
     `1e4e4d2d…10c0`, equals `cells-sha256.txt`.
   - Console output is kept in `a-24-console.txt` in the Studio.
   - Credit balance before the start: 3.13.
+- **2026-12-14: fit b-23 lost.** It was LayerNorm, seed 9,520,053, run on
+  Colab.
+  - The cell printed `fit b-23 exit 0` and the ARCHIVE line
+    (`astro-confirm-b-run-23.zip`, SHA-256 `9a00c2e1…de25`, 251,780 bytes).
+  - The download never arrived. The laptop slept during the fit: a 10-minute
+    timer started at 15:55 fired only at 16:33. The page lost its runtime, and
+    at 16:32 "Manage sessions" listed no active session.
+  - The archive is not on this computer. Nothing from it was seen.
+  - Marker: `runs/confirm/colab/b-23-lost.txt`. Seed 9,520,053 is consumed.
+  - Under the predeclared rule it is replaced once by the next unused reserve
+    seed with the same variant: seed 9,520,100, LayerNorm, in the one-run
+    campaign `runs/confirm/replace/campaign-r1.json` (study
+    `astro-confirm-r1`, SHA-256 `4d4813fb9766…1330`).
+  - So that `nglattice.confirm decide` counts replacements, it now accepts
+    studies named `astro-confirm-rN`, but only with seeds in
+    9,520,100–9,520,199. This change is in the same commit as this entry,
+    before any replacement ran. Its test was added; 103 tests pass.
+- **2026-12-14 16:23 local: fit a-24 finished on Lightning; 16:36 preserved.**
+  - Training took 1,944 s, on the same T4 (`GPU-6ef1a2db-…`).
+  - Archive `astro-confirm-a-run-24.zip`: SHA-256 `4de88811…18cc`, 258,710
+    bytes. It equals the ARCHIVE line in the Studio terminal.
+  - The archive stays in the Studio's persistent storage. A copy was
+    downloaded from the Studio's drive, and the blind check passed.
+  - The Drive copy was downloaded back with the same SHA-256.
+- **2026-12-14 16:38 local: fit a-25 started on Lightning** (LayerNorm, seed
+  9,520,025, the pair of a-24).
+  - Credits 2.67.
+  - `a-25.cmd` SHA-256 `b1862ead…1ebd`, which equals `cells-sha256.txt`.
 
 ## Execution policy
 
