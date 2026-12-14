@@ -2107,6 +2107,25 @@ Studio for fits a-24 to a-29.**
   - `a-29.cmd` SHA-256 `92cd9513…c802`, which equals `cells-sha256.txt`.
   - `packet-a.zip` matched, and `verify` passed (15 files, commit 480c441).
   - Automatic stop after the fit, with log `confirm/autostop-a29.log`.
+- **2026-12-14: fit a-29 finished on Lightning; 22:47 local preserved.**
+  - The batch reported exit 0 after 1,740 s.
+  - `autostop-a29.log`: the process was gone at 17:38:31 UTC (22:38 local),
+    then "stopping". The Studio was sleeping.
+  - ARCHIVE line: `astro-confirm-a-run-29.zip`, SHA-256 `235d6494…5306`,
+    252,623 bytes.
+  - Downloaded from the Studio's drive with the same SHA-256. The blind check
+    passed (LayerNorm, seed 9,520,029, `GPU-5a6c25b5-…`).
+  - The Drive copy, with `a-29-log.txt`, downloaded back with the same
+    SHA-256.
+- **Amendment 5 complete.** All six Lightning fits, a-24…a-29, were run and
+  preserved. Credits went from 3.13 to 1.03.
+  - Each fit ran on a T4. Four distinct T4s were used across Studio
+    restarts. The machine identity of each fit is in its archive.
+- **Preserved so far: 13 of 60 planned fits.**
+  - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
+  - b-20, b-21, b-22 in `astro-confirm-b`;
+  - r1, which replaces b-23, in `astro-confirm-r1`.
+- No result has been read.
 
 ## Execution policy
 
