@@ -1885,6 +1885,18 @@ runs one block on the teammate's own Colab.**
   - Cell SHA-256 `8e5b7ddf…9f4a`, checked in the editor.
   - In the runtime, `packet-b.zip` matched `3ba9fd11…d814` and `verify`
     passed (15 files, commit 480c441). Tesla T4 `GPU-10407b19-…`.
+- **2026-12-14 15:31 local: fit b-22 finished; 15:33 preserved.**
+  - Training took 2,063 s, on Tesla T4
+    `GPU-10407b19-8305-401c-84c5-40fddb9a1935`.
+  - Archive `astro-confirm-b-run-22.zip`: SHA-256 `37e2b969…0b7c`, 258,700
+    bytes. It equals the ARCHIVE line.
+  - The blind check passed. The Drive copy was downloaded back with the same
+    SHA-256.
+  - The panel then showed "at most 1 h 40 min".
+- **2026-12-14 15:35 local: fit b-23 started** (LayerNorm, seed 9,520,053,
+  the pair of b-22).
+  - Same runtime and GPU.
+  - Cell SHA-256 `a9192839…cdf3`, checked in the editor.
 
 ## Execution policy
 
