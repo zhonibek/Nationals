@@ -2087,6 +2087,17 @@ Studio for fits a-24 to a-29.**
     extension dropped its connection. The terminal showed it had not run,
     and no a-28 folder existed, so the command was typed again.
   - Automatic stop after the fit, with log `confirm/autostop-a28.log`.
+- **2026-12-14: fit a-28 finished on Lightning; 22:05 local preserved.**
+  - The batch reported exit 0 after 1,950 s.
+  - `autostop-a28.log`: the process was gone at 16:59:30 UTC (21:59 local),
+    then "stopping". The Studio was sleeping.
+  - ARCHIVE line: `astro-confirm-a-run-28.zip`, SHA-256 `23bd953e…7871`,
+    257,083 bytes.
+  - Downloaded from the Studio's drive with the same SHA-256. The blind check
+    passed (`t2-244`, seed 9,520,028, `GPU-63267a6a-…`).
+  - The Drive copy, with `a-28-log.txt`, downloaded back with the same
+    SHA-256.
+  - Credits 1.33 at 22:06.
 
 ## Execution policy
 
