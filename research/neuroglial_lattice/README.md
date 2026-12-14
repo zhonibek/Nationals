@@ -1762,6 +1762,42 @@ runs one block on the teammate's own Colab.**
 - **Losses.** A lost fit is not rerun. It gets a marker and a replacement, as
   above. The teammate is thanked in the paper's acknowledgements.
 
+**Amendment 5 (2026-12-14 15:40 local, before any of its runs): Lightning AI
+Studio for fits a-24 to a-29.**
+
+- **Approval.** On 2026-12-14 the user approved Lightning AI as a training
+  server: free credits only, in the user's existing account. The user
+  approved it first in another session, then confirmed it in this one.
+  - No card is added, nothing is bought and no new account is created.
+- **Platform.**
+  - A Lightning AI Studio on the free plan, with a single NVIDIA T4 (16 GB).
+  - The T4 costs 0.55 credits an hour, paid from the account's free credits.
+    The balance was 3.13 credits at 15:35.
+  - The device guard refuses any other GPU, and every run prints
+    `nvidia-smi`.
+- **The block.**
+  - Lightning runs fits a-24 to a-29, three pairs, one fit at a time, in
+    index order.
+  - This computer's Colab runs continue with a-03 to a-23 and b-00 to b-19.
+  - If two fits at once is adopted, those remaining Colab fits are paired anew
+    in index order, and the pairing is logged before the fits run. The pair
+    cells that cover a-24 to a-29 are not used.
+- **Commands.** `runs/confirm/lightning/a-NN.cmd`, SHA-256 in
+  `cells-sha256.txt`.
+  - Each is a terminal one-liner with the same steps as the Colab cells:
+    packet hash, `verify`, GPU identity, one fit through
+    `nglattice.colab batch --gpus 1`, and the ARCHIVE line.
+  - It works in the Studio's folder and has no `files.download`. The archive
+    is downloaded from the Studio's file browser.
+- **Credits.**
+  - A fit starts only if the balance is at least 0.60 credits, which is more
+    than an hour of T4.
+  - Below that, Lightning is not used again, and its remaining fits go back to
+    Colab.
+  - The Studio is stopped when the block ends or the credits run low.
+- **Checks and losses.** As for every other fit: blind check, Drive copy with
+  a round trip, a marker and a replacement for any lost fit.
+
 **Run log.**
 
 - **2026-12-13 11:05 local.** Kaggle was checked again. An interactive
