@@ -1933,6 +1933,23 @@ Studio for fits a-24 to a-29.**
   the pair of b-22).
   - Same runtime and GPU.
   - Cell SHA-256 `a9192839…cdf3`, checked in the editor.
+- **2026-12-14 15:52 local: fit a-24 started on Lightning AI** (`t2-244`, seed
+  9,520,024; amendment 5).
+  - Setup: moving the old Studio (Nebius) to AWS would have cost 1.75 credits,
+    so it was declined. A new Studio, `lattice-confirm`, was started directly
+    on 1 × T4 (AWS, 0.55 credits/h). An offer to add a card for 25 extra
+    credits was closed without adding one.
+  - Environment: `nvidia-smi` showed Tesla T4, 15,360 MiB, driver 595.91.07,
+    `GPU-6ef1a2db-ebfc-adb9-050a-ce756b17cbf3`.
+  - torch 2.14.1+cu130 (the same build as on Colab) was installed with pip,
+    with Python 3.14.7 and numpy 2.5.5.
+  - `packet-a.zip` was uploaded to the teamspace drive. In the Studio its
+    SHA-256 is `04e757a7…a031`, and `verify` passed (15 files, commit
+    480c441).
+  - The command was written to `a-24.cmd` in the Studio. Its SHA-256,
+    `1e4e4d2d…10c0`, equals `cells-sha256.txt`.
+  - Console output is kept in `a-24-console.txt` in the Studio.
+  - Credit balance before the start: 3.13.
 
 ## Execution policy
 
