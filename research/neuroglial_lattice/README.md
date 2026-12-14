@@ -1987,6 +1987,25 @@ Studio for fits a-24 to a-29.**
   - Cell `runs/confirm/replace/r1.line`, SHA-256 `edb358d6…044f`, checked in
     the editor. Tesla T4 `GPU-da292912-…`.
   - Seed 9,520,100 is in the ledger.
+- **2026-12-14, about 17:00 local: the laptop slept again, for about 5
+  minutes** (the author's report).
+  - At 17:09 the Colab page was still reconnecting. "Manage sessions" listed
+    the GPU session as active, and the runtime's file list showed
+    `fits-confirm-r1` with `console-00.log`. So r1 kept running.
+  - Lightning was not affected.
+- **2026-12-14: fit a-25 finished on Lightning; 17:12 local preserved.**
+  - Exit 0. The batch reported 1,800 s.
+  - Archive `astro-confirm-a-run-25.zip`: SHA-256 `c80dd1f3…5101`, 251,709
+    bytes. It equals the ARCHIVE line.
+  - Downloaded from the Studio's drive. The blind check passed (LayerNorm,
+    seed 9,520,025, `GPU-6ef1a2db-…`).
+  - The Drive copy, with `a-25-log.txt`, downloaded back with the same
+    SHA-256.
+- **2026-12-14 17:14 local: fit a-26 started on Lightning** (`t2-244`, seed
+  9,520,026).
+  - Credits before the start: 2.36.
+  - `a-26.cmd` SHA-256 `a3735180…aa9d`, which equals `cells-sha256.txt`.
+  - Same T4.
 
 ## Execution policy
 
