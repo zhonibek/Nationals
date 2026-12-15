@@ -2330,6 +2330,16 @@ credit for the pair (b-18, b-19).**
   The log names Modal.
 - **Checks and losses.** As for every other fit.
 
+- **2026-12-15 21:07 local: Modal refuses GPUs without a payment method;
+  amendment 8 is void.**
+  - The smoke function's image was built (Python 3.13, numpy 2.4.6, torch
+    2.14.1+cu130). Then Modal stopped the app: "Please add a payment method to
+    use T4 GPU functions."
+  - No GPU was started, no packet was sent and no seed was used. No card is
+    added, so Modal is not used.
+  - b-18 and b-19 go back to Colab's queue, in the kit's order.
+  - The amendment above was written at 21:01 and committed at 21:03.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
