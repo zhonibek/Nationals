@@ -2406,6 +2406,10 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   - I stopped before connecting a runtime, uploading files or running any cell. The displayed output is not used in the research.
   - The a-07 lock remains held. status.py unlock refused because a-07 is pending and neither preserved nor marked lost; no fit started.
 
+- **2026-12-15 21:50 local: further exposure to pre-existing Colab outputs; a-07 not started.**
+  - After the author authorized continuing, rebinding Chrome to Untitled2 emitted the notebook's full accessibility tree. It included old outputs from fits-confirm-r1 and earlier experiments, with model metrics and training-log excerpts visible in tool output. No values are reproduced or used.
+  - No runtime was connected, no files were uploaded, and a-07 was not launched after this exposure. This further compromises the assistant's blindness to prior experiment results.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
