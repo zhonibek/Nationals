@@ -2489,6 +2489,10 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
     added a copy owned by the main account, `astro-confirm-a-run-07 (1).zip`.
     It was downloaded back with the same SHA-256 (`52a1c683…9efc`, 251,818
     bytes).
+- **2026-12-15 23:21 local: Claude is again the only operator.**
+  - The author stopped using Codex for the fits.
+  - Claude removed Codex's lock on a-07, since a-07 is preserved, and took the
+    lock for a-08, the next fit in the kit's order.
 
 ## Execution policy
 
