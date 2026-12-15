@@ -2224,7 +2224,34 @@ Studio also for fits a-03 and a-04.**
   - a-00, a-01, a-02, a-24…a-29 in `astro-confirm-a`;
   - b-20, b-21, b-22 in `astro-confirm-b`;
   - r1, which replaces b-23, in `astro-confirm-r1`.
-- No result has been read.
+- At this prior checkpoint, no result had been read.
+
+**Amendment 7 (2026-12-15 02:10 local, before the replacement run): a-05 cell dispatch failure.**
+
+- The prepared Colab cell for a-05 was submitted once and failed immediately with SyntaxError: unterminated string literal (detected at line 1).
+- The wrapper failed during Python parsing. No cell body statements ran: the packet was not verified, training did not start, and no archive was produced or downloaded. Scheduled seed 9,520,005 remains unused.
+- Per the no-rerun instruction, a-05 is closed and will not be submitted again. It is leaky-layernorm. Its one replacement uses the next free reserve seed, 9,520,101, in astro-confirm-r2, run-00.
+- The campaign, packet and generated Colab cell are prepared under runs/confirm/replace/; runs/confirm/colab/a-05-lost.txt records the failed dispatch. The replacement has not been launched. consumed_seeds.json remains unchanged until the replacement actually launches, following its existing note.
+- SHA-256 packet-r2.zip: e2332744a224c8ba13f9a6c555f29f6e5ea005786aca8a182cd26a2a1a5d97d8; r2.line: ac838d7504f6d680f81aae21239ba7548ef2ae5155dd947c5987e9e046361eb1 (also recorded in cells-sha256.txt).
+
+- **2026-12-15 02:46 local: T4 connection denied.** After approval for one r2 run, Colab refused to allocate the configured T4 due to usage limits. The notice was closed. No runtime was allocated; packet-r2 was not uploaded and its cell was not submitted. The no-GPU option was not selected.
+
+Blinding incident during preparation. A broad text search included runs/confirm/fits and printed excerpts of derived r1 fit files, including held-out report content, into the assistant tool output. No values are repeated or used in decisions here. The assistant's blindness to r1 is compromised. No fit, archive or result file was changed.
+
+- **2026-12-15 20:05 local: Kaggle checked again.** An interactive
+  "GPU T4 ×2" session (quota 0 of 30 h used) was queued at position 3,147.
+  It did not move in a minute and was stopped before it started. Thread
+  757624 still has no staff answer.
+- **2026-12-15 20:07 local: Colab gave a T4; the panel showed at most
+  2 h 30 min.** So r2 (amendment 7) runs next, then the remaining fits in the
+  kit's order from a-06.
+- **r2 checked again before its launch.**
+  - `r2.line` differs from `r1.line` only in the packet name, its hash, the
+    folder names and the archive name.
+  - In `packet-r2.zip`, every code file has the same SHA-256 as in
+    `packet-r1.zip`. Only `campaign.json` (equal to `campaign-r2.json`) and
+    `packet.json` (commit 3de8392) differ.
+  - Seed 9,520,101 is the next unused reserve seed after r1's 9,520,100.
 
 ## Execution policy
 
