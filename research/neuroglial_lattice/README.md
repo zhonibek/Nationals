@@ -2503,6 +2503,19 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   - In the runtime, `packet-a.zip` matched `04e757a7…a031` and
     `nglattice.colab verify` passed (15 files, commit 480c441).
   - Tesla T4 `GPU-fb3cac3e-c3d4-6871-00fb-3397bfc897aa`, torch 2.14.1+cu130.
+- **2026-12-15 23:58 local: fit a-08 finished; 2026-12-16 00:00 preserved.**
+  - The cell ran 35 minutes, `fit a-08 exit 0`.
+  - Archive `astro-confirm-a-run-08.zip`: SHA-256 `ba7daa33…7b38`, 258,453
+    bytes. It equals the ARCHIVE line.
+  - The blind check passed: 11 files, platform colab.
+  - The Drive copy, with `a-08-log.txt`, was downloaded back with the same
+    SHA-256.
+  - The notebook also shows Codex's a-07 launch cell, with a-07's GPU, in this
+    main-account notebook. This agrees with the author's confirmation above.
+  - The panel then showed at most 40 minutes, under the 55-minute rule. The
+    runtime was disconnected and deleted at 00:00, and the lock was released.
+- **Preserved: 19 of 60 planned fits** (10 `t2-244`, 9 LayerNorm). On
+  2026-12-15 four fits were preserved: r2, a-06, a-07 and a-08.
 
 ## Execution policy
 
