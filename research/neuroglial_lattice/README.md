@@ -2252,6 +2252,15 @@ Blinding incident during preparation. A broad text search included runs/confirm/
     `packet-r1.zip`. Only `campaign.json` (equal to `campaign-r2.json`) and
     `packet.json` (commit 3de8392) differ.
   - Seed 9,520,101 is the next unused reserve seed after r1's 9,520,100.
+- **2026-12-15 20:10 local: fit r2 started on Colab** (LayerNorm, seed
+  9,520,101; replaces a-05).
+  - Notebook `Untitled2.ipynb`; cell SHA-256 `ac838d75…1eb1`, checked in the
+    editor.
+  - In the runtime, `packet-r2.zip` matched `e2332744…97d8` and
+    `nglattice.colab verify` passed (15 files, commit 3de8392).
+  - Tesla T4 15,360 MiB `GPU-4ce57ee2-3672-4589-716d-1c2e4141a026`, driver
+    580.82.07, torch 2.14.1+cu130.
+  - Seed 9,520,101 is now in `consumed_seeds.json`.
 
 ## Execution policy
 

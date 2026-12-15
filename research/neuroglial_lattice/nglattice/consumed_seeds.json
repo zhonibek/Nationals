@@ -115,6 +115,11 @@
       "first": 9520100,
       "last": 9520100,
       "note": "astro-confirm-r1: replacement of lost fit b-23 (seed 9520053), leaky-layernorm, Colab T4, started 2026-12-14 16:42 local"
+    },
+    {
+      "first": 9520101,
+      "last": 9520101,
+      "note": "astro-confirm-r2: replacement of closed fit a-05 (seed 9520005, cell failed to parse, nothing ran; amendment 7), leaky-layernorm, Colab T4, started 2026-12-15 20:10 local"
     }
   ]
 }
