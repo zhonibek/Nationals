@@ -2457,6 +2457,29 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
 - **Preserved locally: 18 of 60 planned fits** (9 `t2-244`, 9 LayerNorm).
 - **Journal update prepared 2026-12-15 23:12 local** (`Get-Date` immediately
   before commit).
+- **2026-12-15 23:17 local: a-07's Drive copy completed by Claude; a-07 is
+  preserved.**
+  - The archive was in the Drive folder after all, uploaded at 22:53. Its
+    owner is the author's second Google account, which is the account
+    Codex's browser was signed in to. That account's own storage is full,
+    which explains the quota message.
+  - Claude uploaded `a-07-log.txt` from the main account. Both files were
+    downloaded back with the same SHA-256 as the local copies
+    (`52a1c683…9efc` and `f374ba4f…acec9`).
+- **Preserved: 18 of 60 planned fits** (9 `t2-244`, 9 LayerNorm).
+- **Which Colab account ran a-07 is to be confirmed by the author.**
+  - a-07's log says "author's account".
+  - Three things point to the second account:
+    - its GPU (`GPU-20d6cc36…`) is not the main account's runtime of r2 and
+      a-06;
+    - Colab showed at most 2 h before the launch at about 22:16, against 1 h
+      30 min on the main account at 21:31;
+    - the Drive upload came from the second account.
+  - The fit itself is like every other: a T4, the same packet and the same
+    cell, so the protocol is unaffected.
+  - Using a second account of the same person for more free Colab time is
+    against `AGENTS.md` and the operator instructions. From now on only the
+    main account is used.
 
 ## Execution policy
 
