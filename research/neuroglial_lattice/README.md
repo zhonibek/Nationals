@@ -2480,6 +2480,15 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   - Using a second account of the same person for more free Colab time is
     against `AGENTS.md` and the operator instructions. From now on only the
     main account is used.
+- **2026-12-15 23:20 local: the author confirms that a-07 ran on the main
+  account.** The inference above was wrong. Only the Drive upload came from the
+  second account.
+  - The different GPU and the longer panel estimate fit a new runtime on the
+    main account after the r2/a-06 runtime was gone.
+  - The archive in Drive was owned by the second account. Claude therefore
+    added a copy owned by the main account, `astro-confirm-a-run-07 (1).zip`.
+    It was downloaded back with the same SHA-256 (`52a1c683…9efc`, 251,818
+    bytes).
 
 ## Execution policy
 
