@@ -2514,21 +2514,27 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
     main-account notebook. This agrees with the author's confirmation above.
   - The panel then showed at most 40 minutes, under the 55-minute rule. The
     runtime was disconnected and deleted at 00:00, and the lock was released.
-- **Preserved: 19 of 60 planned fits** (10 `t2-244`, 9 LayerNorm). On
+- **Preserved: 20 of 60 planned fits** (10 `t2-244`, 10 LayerNorm). On
   2026-12-15 four fits were preserved: r2, a-06, a-07 and a-08.
-- **2026-12-16 00:24 local: a-09 is assigned to Codex**, at the author's
-  request.
-  - a-09 is LayerNorm, seed 9,520,009. It runs on Colab, on the main account
-    only, under the amendment 9 rules: Codex's lock, the loader, the
-    55-minute rule and the Drive round trip before the lock is released.
-  - `codex/PROMPT.md` (now SHA-256 `d910a68e…cbb87`) gained the lessons of
-    a-07:
-    - only the main account;
-    - both files go to Drive;
-    - a Drive error is checked against the folder before it counts.
-  - Colab showed at most 40 minutes at 00:00, so a-09 waits until the panel
-    shows at least 55.
-
+- **2026-12-16 00:24 local: a-09 assigned to Codex**, at the author's
+  request; completed at 01:21 local on the main Colab account.
+  - `codex/PROMPT.md` (SHA-256 `d910a68e…cbb87`) carries the a-07 lessons:
+    use the main account, preserve both files in Drive, and verify any Drive
+    error against the folder. For a-09, the author explicitly waived Drive
+    preservation; the archive and run log were kept locally instead.
+  - a-09 is LayerNorm, seed 9,520,009. The T4 resource panel showed “at most
+    1 hour” before launch, meeting the 55-minute threshold. The amendment 9
+    loader with cell SHA-256 `a296a8de…0a71` was submitted once.
+  - In the runtime, `packet-a.zip` matched `04e757a7…a031`, verification
+    passed (15 files, commit `480c441`), and Colab reported Tesla T4
+    `GPU-2a6fce2f-7c18-be70-dd0c-b2d80e440180`, torch 2.14.1+cu130.
+  - The cell reported `fit a-09 exit 0` and archive
+    `astro-confirm-a-run-09.zip`, SHA-256
+    `68bb853c05bdf8613c85320aacf4b6ace95a3dbfa5753749bb0f3de9ba5235fe`,
+    250,985 bytes. The downloaded archive matched the ARCHIVE line and the
+    blind checker passed (11 files, platform colab).
+  - At the author's direction, no Drive copy or round trip was made for
+    a-09. The archive and run log were preserved locally.
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
