@@ -2330,7 +2330,7 @@ credit for the pair (b-18, b-19).**
   The log names Modal.
 - **Checks and losses.** As for every other fit.
 
-- **2026-12-15 21:07 local: Modal refuses GPUs without a payment method;
+- **2026-12-15 21:05 local: Modal refuses GPUs without a payment method;
   amendment 8 is void.**
   - The smoke function's image was built (Python 3.13, numpy 2.4.6, torch
     2.14.1+cu130). Then Modal stopped the app: "Please add a payment method to
