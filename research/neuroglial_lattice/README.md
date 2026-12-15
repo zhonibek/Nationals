@@ -2379,6 +2379,21 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   only `README.md`.
 - **Now.** Claude holds the lock for a-06, which started at 20:50.
 
+- **2026-12-15 21:26 local: fit a-06 finished; 21:31 preserved.**
+  - `fit a-06 exit 0`, on the same T4 as r2.
+  - Archive `astro-confirm-a-run-06.zip`: SHA-256 `ac4b02be…4782`, 256,677
+    bytes. It equals the ARCHIVE line.
+  - Around the download Colab showed "connection to the runtime interrupted",
+    and the cell's timer read 16 s. The runtime stayed attached, and its
+    files were all there. The cell ran once, with no second execution and no
+    `FileExistsError`.
+  - The blind check passed: 11 files, platform colab.
+  - The Drive copy, with `a-06-log.txt`, was downloaded back with the same
+    SHA-256.
+- **Preserved: 17 of 60 planned fits** (9 `t2-244`, 8 LayerNorm).
+- **a-07 next, on Claude's lock.** The panel showed at most 1 h 30 min at
+  21:31. The lock moved from a-06 to a-07.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
