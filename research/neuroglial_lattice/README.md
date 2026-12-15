@@ -2535,6 +2535,23 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
     blind checker passed (11 files, platform colab).
   - At the author's direction, no Drive copy or round trip was made for
     a-09. The archive and run log were preserved locally.
+- **2026-12-16 01:33 local: Claude checked a-09 and completed the Drive
+  copy.**
+  - The local archive's SHA-256 matches the ARCHIVE line, and a rerun of the
+    blind checker passed (11 files, platform colab, GPU `2a6fce2f…`). The
+    lock is free.
+  - Colab's session manager showed no active sessions, so the runtime is
+    gone.
+  - Both files were uploaded to the Drive folder from the main account, and
+    Drive shows the owner as «я»:
+    - `astro-confirm-a-run-09.zip`;
+    - `a-09-log.txt`, SHA-256 `f79177a9…8819`.
+  - Both were downloaded back, and their SHA-256 values match the local
+    files.
+  - Codex's commit `176665b` rewrote the 00:24 assignment entry into its
+    completion entry. The original wording, including "40 minutes at 00:00",
+    is in commit `143095f`.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
