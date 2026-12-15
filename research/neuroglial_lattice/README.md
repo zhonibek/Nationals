@@ -2282,6 +2282,54 @@ Blinding incident during preparation. A broad text search included runs/confirm/
   - In the runtime, `packet-a.zip` matched `04e757a7…a031` and
     `nglattice.colab verify` passed (15 files, commit 480c441).
 
+**Amendment 8 (2026-12-15 21:01 local, before any run on Modal): Modal's free
+credit for the pair (b-18, b-19).**
+
+- **Why.**
+  - Kaggle starts nothing.
+  - Colab gives about 2 to 2.5 hours of T4 a day.
+  - Lightning's free credit is spent.
+  - SageMaker Studio Lab takes no new users.
+- **Approval.** On 2026-12-15 the author approved Modal, on the author's
+  existing account. Only the free credit may be used, and no payment method is
+  added. Without one, Modal gives $1 a month.
+- **Machine.** A Modal function with `gpu="T4"`, one physical CPU core and
+  4 GiB of memory.
+  - The image is Debian slim with Python 3.13, numpy 2.4.6 and torch
+    2.14.1+cu130. These are the versions of the Colab runtime used on
+    2026-12-15 (Python 3.13.18).
+  - The fit's own guard refuses any GPU but a T4.
+- **Steps.** `runs/confirm/modal/modal_fit.py` (SHA-256
+  `67b0387d6b84d204cf73d6ae7d69c6fd80cd7c1925d3c9ebdcd2b4c417ffdda5`) does
+  what the Colab cell does:
+  - it checks the packet's hash and runs `nglattice.colab verify`;
+  - it prints the GPU identity;
+  - it runs `nglattice.colab batch --approved-t4 --gpus 1` for one index;
+  - it prints `fit <label> exit <code>` and the ARCHIVE line.
+
+  The archive, the fit's console log and `batch.json` are kept on the Modal
+  Volume `lattice-confirm`. The archive is downloaded with
+  `modal volume get`, then blind-checked, copied to Drive and logged as usual.
+  The console log is not read.
+- **Never twice.** Before anything runs, the container writes
+  `<label>/started.json` to the Volume and commits it. If Modal restarts the
+  input (for example after preemption), the restarted container finds the
+  marker and trains nothing. A fit lost that way counts as lost: it gets a
+  marker and one replacement from the reserve seeds.
+- **Device check first.** A smoke function prints nvidia-smi and the image's
+  versions. It loads no packet and uses no seed.
+- **Fits.**
+  - b-18 (`t2-244`, seed 9,520,048), then b-19 (LayerNorm, seed 9,520,049).
+  - One at a time. The second starts only after the first is preserved.
+  - They are taken from the end of the kit's order, so Colab, which goes on
+    from a-06, does not reach them.
+- **Start rule.** A fit starts only if the credit balance is at least $0.60.
+  A fit of about 35 minutes should cost about $0.35 to $0.45. If the balance
+  is lower, the fit goes back to Colab's queue.
+- **Platform.** `fit.json` records the platform as "other", as on Lightning.
+  The log names Modal.
+- **Checks and losses.** As for every other fit.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
