@@ -2340,6 +2340,45 @@ credit for the pair (b-18, b-19).**
   - b-18 and b-19 go back to Colab's queue, in the kit's order.
   - The amendment above was written at 21:01 and committed at 21:03.
 
+**Amendment 9 (2026-12-15 21:23 local, before any of its runs): a second
+operator, a Colab lock, and a launch cell that checks the cell file.**
+
+- **Why.** The author asked for Codex, another AI agent, to run Colab fits
+  when Claude does not. Both use the author's Colab account, in the same
+  browser and this repository.
+- **Lock.** `runs/confirm/codex/status.py` (SHA-256 `9e3f1ce8…3e8b`) keeps
+  `runs/confirm/colab.lock`.
+  - Only one fit runs on the account at a time. Nobody connects a runtime
+    while the lock is held.
+  - The lock is released only after its fit is preserved or marked lost.
+  - The script reads only file names and the plan, never a result.
+- **Order.** The kit's order from a-07. b-18 and b-19 are back in place,
+  because amendment 8 is void.
+- **Launch.** The cell file `colab/<fit>.line` is uploaded to `/content`. A
+  one-line launch cell checks its SHA-256 against `cells-sha256.txt` and runs
+  it with `exec`.
+  - The code that runs is byte-identical to the predeclared cell.
+  - This replaces typing the 2,004-character line, which is how a-05 broke.
+    Claude may still type the line and check it in the editor.
+- **When a fit has started.** A fit has started once its cell has printed
+  `verify 0` and the GPU identity, that is, once `nglattice.colab batch`
+  runs. From then on it is never rerun.
+  - A cell that fails before that point has trained nothing and used no seed,
+    so it may be run again. Such failures are a wrong or missing cell file,
+    the packet check, or a SyntaxError.
+  - This matches a-00's first run, which stopped at the packet check.
+  - Amendment 7's closure of a-05 stands.
+- **Blind.** Codex's instructions, `runs/confirm/codex/PROMPT.md` (SHA-256
+  `10dde4a4…2aac`), forbid two things:
+  - opening or searching `fits/`, `archives/`, `out/`, result archives and
+    console logs;
+  - any recursive search over `runs/`.
+- **Losses.** Codex marks and logs a lost fit. Its replacement is prepared by
+  Claude or the author, as before.
+- **Checks, Drive copy and journal.** As for every other fit. Codex commits
+  only `README.md`.
+- **Now.** Claude holds the lock for a-06, which started at 20:50.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
