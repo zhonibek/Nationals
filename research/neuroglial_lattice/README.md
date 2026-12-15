@@ -2393,6 +2393,13 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
 - **Preserved: 17 of 60 planned fits** (9 `t2-244`, 8 LayerNorm).
 - **a-07 next, on Claude's lock.** The panel showed at most 1 h 30 min at
   21:31. The lock moved from a-06 to a-07.
+- **2026-12-15 21:33 local: a-07 is Codex's, not Claude's.** The author said
+  that Codex is working on a-07.
+  - Claude did not launch a-07. It created no cell and ran nothing. It had
+    only uploaded `a-07.line` to `/content` of the runtime used for r2 and
+    a-06.
+  - Claude removed its lock at 21:33 and does not touch Colab while Codex
+    works.
 
 ## Execution policy
 
