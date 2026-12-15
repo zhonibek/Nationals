@@ -2602,6 +2602,19 @@ teammate.**
   (`packet-a.zip` `04e757a7…a031`, `packet-b.zip` `3ba9fd11…d814`). The
   decision code runs only on this computer, after the stop.
 
+- **2026-12-16 01:58 local: a-10 is assigned to Codex**, at the author's
+  request.
+  - a-10 is `t2-244`, seed 9,520,010. It runs on Colab, on the main account
+    only, under the amendment 9 rules.
+  - Cell `a-10.line`, SHA-256 `292598e0…b5fb`; packet `packet-a.zip`
+    `04e757a7…a031`.
+  - `codex/PROMPT.md` (now SHA-256 `02a22eb2…7767`) gained the lessons of
+    a-09:
+    - the Drive copy is required before the lock is released;
+    - the run log is append-only.
+  - At 01:34 the panel showed at most 50 minutes. So a-10 starts only when it
+    shows at least 55.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
