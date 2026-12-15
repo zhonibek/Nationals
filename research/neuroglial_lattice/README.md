@@ -2493,6 +2493,16 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   - The author stopped using Codex for the fits.
   - Claude removed Codex's lock on a-07, since a-07 is preserved, and took the
     lock for a-08, the next fit in the kit's order.
+- **2026-12-15 23:23 local: fit a-08 started on Colab** (`t2-244`, seed
+  9,520,008), on the main account.
+  - A fresh runtime was connected at 23:22. Resources panel: "at most
+    1 h 10 min".
+  - The fit was launched once through the amendment 9 loader. The loader's
+    text was checked in the editor, and the cell file's SHA-256 is
+    `e2921287…e7b2`.
+  - In the runtime, `packet-a.zip` matched `04e757a7…a031` and
+    `nglattice.colab verify` passed (15 files, commit 480c441).
+  - Tesla T4 `GPU-fb3cac3e-c3d4-6871-00fb-3397bfc897aa`, torch 2.14.1+cu130.
 
 ## Execution policy
 
