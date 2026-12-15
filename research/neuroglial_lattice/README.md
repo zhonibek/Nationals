@@ -2551,6 +2551,10 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   - Codex's commit `176665b` rewrote the 00:24 assignment entry into its
     completion entry. The original wording, including "40 minutes at 00:00",
     is in commit `143095f`.
+- **2026-12-16 01:34 local: a-10 was not started.** A T4 was connected to
+  read the panel, which showed at most 50 minutes, below the 55-minute rule.
+  No cell ran. The runtime was disconnected and deleted at 01:35. The lock
+  stays free, and a-10 waits for a panel reading of at least 55 minutes.
 
 ## Execution policy
 
