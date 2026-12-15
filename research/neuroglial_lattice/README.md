@@ -2401,6 +2401,11 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   - Claude removed its lock at 21:33 and does not touch Colab while Codex
     works.
 
+- **2026-12-15 21:40 local: accidental exposure to pre-existing Colab output; a-07 not started.**
+  - After access was granted, opening the authorized Untitled2 notebook displayed an existing cell that read the r1 batch summary and a traceback. Operational status and elapsed-time values were visible; no model-performance metric or archive contents were viewed.
+  - I stopped before connecting a runtime, uploading files or running any cell. The displayed output is not used in the research.
+  - The a-07 lock remains held. status.py unlock refused because a-07 is pending and neither preserved nor marked lost; no fit started.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
