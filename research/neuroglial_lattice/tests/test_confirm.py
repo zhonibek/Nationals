@@ -80,6 +80,26 @@ class DecideTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             confirm.decide(fits_[:-1] + [(wrong_seed, run_record(confirm.REFERENCE, 9520060, 0.0), held_entry(0.95))])
 
+    def test_without_exposed_fit_is_descriptive(self):
+        clean = confirm.decide(fits(self.HIGH, self.LOW))
+        self.assertNotIn("withoutExposed", clean)
+        fits_ = fits(self.HIGH[:29], self.LOW)
+        replacement = record(confirm.REFERENCE, 0, study="astro-confirm-r1")
+        replacement["seed"] = 9520100
+        fits_.append((replacement, run_record(confirm.REFERENCE, 9520100, 0.0), held_entry(0.95)))
+        result = confirm.decide(fits_)
+        self.assertEqual(result["verdict"], "confirmed")
+        self.assertEqual(result["arms"][confirm.REFERENCE]["n"], 30)
+        without = result["withoutExposed"]
+        self.assertEqual(without["left out"], [{"study": "astro-confirm-r1", "index": 0, "seed": 9520100}])
+        self.assertEqual(without["arms"][confirm.REFERENCE]["n"], 29)
+        self.assertEqual(without["verdict"], "confirmed")
+        # with only 26 LayerNorm seeds in all, leaving the exposed one out reads incomplete, the verdict does not change
+        small = fits(self.HIGH[:25], self.LOW) + [fits_[-1]]
+        result = confirm.decide(small)
+        self.assertEqual(result["verdict"], "confirmed")
+        self.assertEqual(result["withoutExposed"]["verdict"], "incomplete")
+
     def test_counts_fisher_and_machines(self):
         result = confirm.decide(fits(self.HIGH, self.LOW))
         self.assertEqual(result["seedsAtLeast09"], {confirm.REFERENCE: 30, confirm.SELECTED: 0})

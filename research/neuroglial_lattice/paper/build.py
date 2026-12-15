@@ -465,6 +465,7 @@ def platform_numbers(entries, reruns, platform: dict) -> dict:
 CONFIRM_SELECTED = "leaky-astro-t2-244"  # as in nglattice.confirm, predeclared 2026-12-13
 CONFIRM_FAMILY = "confirm-2026-12-13"
 CONFIRM_PLANNED = 60
+CONFIRM_EXPOSED = ("astro-confirm-r1",)  # as nglattice.confirm.EXPOSED_STUDIES (amendment 10, descriptive)
 
 
 def load_confirm(folder: Path) -> list:
@@ -551,6 +552,21 @@ def confirm_numbers(fits, stage_b, confirmation: dict) -> dict:
                conf_fisher_p=fmt_p(confirmation["fisherP"]),
                conf_means=confirmation["means"], conf_counts=confirmation["counts"],
                conf_mw_u=f"{mw['U']:g}", conf_mw_of=f"{mw['of']:g}", conf_mw_p=fmt_p(mw["p"]))
+    without = confirmation.get("withoutExposed")
+    if without:  # amendment 10: the same rule without the fit whose held-out report was seen (descriptive)
+        rest = confirm_values([f for f in fits if f["study"] not in CONFIRM_EXPOSED])
+        uln, uastro = rest["leaky-layernorm"], rest[CONFIRM_SELECTED]
+        if [len(uln), len(uastro)] != [(without["arms"].get(v) or {}).get("n", 0)
+                                       for v in ("leaky-layernorm", CONFIRM_SELECTED)]:
+            raise SystemExit("the records without the exposed fit do not reproduce confirmation.json")
+        out.update(conf_unexposed_verdict=without["verdict"], conf_unexposed_n_ln=str(len(uln)),
+                   conf_unexposed_n_astro=str(len(uastro)))
+        if without["verdict"] != "incomplete":
+            (ul, usl), (ua, usa) = ms(uln), ms(uastro)
+            ugap, upooled = ul - ua, math.hypot(usl, usa)
+            if abs(ugap - without["gap"]) > 1e-9 or abs(upooled - without["pooledSe"]) > 1e-9:
+                raise SystemExit("the records without the exposed fit do not reproduce confirmation.json")
+            out.update(conf_unexposed_gap=f"{ugap:+.3f}", conf_unexposed_ratio=f"{ugap / upooled:.2f}")
     if stage_b:
         old = {v: [heldout_extrapolation(f["held"]) for f in stage_b if f["run"]["variant"] == v]
                for v in ("leaky-layernorm", CONFIRM_SELECTED)}

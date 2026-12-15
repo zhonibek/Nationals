@@ -31,6 +31,11 @@ STUDIES = ("astro-confirm-a", "astro-confirm-b")
 # replacement ran).
 REPLACEMENT_STUDY = re.compile(r"^astro-confirm-r\d+$")
 REPLACEMENT_SEEDS = (9_520_100, 9_520_199)
+# Blindness to one finished fit was broken on 2026-12-15: a text search printed excerpts of astro-confirm-r1's held-out
+# report into an operator's tool output, after that fit had been trained and evaluated (README, after amendment 7).
+# Amendment 10 (2026-12-16, before any result of this study was read) adds the verdict without such fits, descriptive
+# only. The predeclared verdict above counts them, and DECISION_RULE is unchanged.
+EXPOSED_STUDIES = ("astro-confirm-r1",)
 SEEDS_PER_ARM = 30
 MIN_SEEDS = 26
 THRESHOLD = 0.9
@@ -108,7 +113,23 @@ def mann_whitney(a, b) -> dict:
 
 def decide(fits, earlier=None) -> dict:
     """fits: (fit record, run record or None, held-out entry or None) as colab.load_fits returns them.
-    earlier (optional): the stage B fits, for the descriptive 45-seed pool."""
+    earlier (optional): the stage B fits, for the descriptive 45-seed pool. If any fit comes from EXPOSED_STUDIES, the
+    result also carries "withoutExposed": the same rule applied without those fits (amendment 10, descriptive)."""
+    fits = list(fits)
+    result = _decide(fits, earlier)
+    exposed = [f for f in fits if (f[0] or {}).get("study") in EXPOSED_STUDIES]
+    if exposed:
+        rest = _decide([f for f in fits if (f[0] or {}).get("study") not in EXPOSED_STUDIES])
+        keep = ("arms", "verdict", "gap", "pooledSe", "ratio", "seedsAtLeast09", "fisherP", "means", "counts")
+        result["withoutExposed"] = {
+            "left out": [{"study": f[0].get("study"), "index": f[0].get("index"), "seed": f[0].get("seed")}
+                         for f in exposed],
+            **{k: rest[k] for k in keep if k in rest},
+            "note": "descriptive (amendment 10): the predeclared verdict counts these fits"}
+    return result
+
+
+def _decide(fits, earlier=None) -> dict:
     values, jobs, skipped = {REFERENCE: [], SELECTED: []}, {}, []
     for record, run, held in fits:
         variant = (run or {}).get("variant") or (record or {}).get("variant")

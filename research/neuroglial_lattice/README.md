@@ -2556,6 +2556,52 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
   No cell ran. The runtime was disconnected and deleted at 01:35. The lock
   stays free, and a-10 waits for a panel reading of at least 55 minutes.
 
+**Amendment 10 (2026-12-16 01:52 local, before any result of this study was
+read): the paper's disclosure, a descriptive check without r1, and no
+teammate.**
+
+- **No teammate.** The author states that no teammate took part.
+  - No one but the author and the two AI agents (Claude, Codex) has run a fit
+    of this study. b-20 and b-21 were started by the author, as recorded
+    above. b-22 was started from this computer.
+  - Amendment 4 stays in this log as written, but nothing ran under its
+    teammate clause.
+  - The acknowledgement it planned is dropped. The paper names no teammate.
+- **Descriptive check without r1.** The blinding incident above
+  (2026-12-15) exposed r1's held-out report. r1 had then already been trained
+  and evaluated.
+  - `nglattice/confirm.py` now also applies the same rule without fits of
+    `EXPOSED_STUDIES` = (`astro-confirm-r1`). The result goes into
+    `confirmation.json` as `withoutExposed`.
+  - This check is descriptive only. The predeclared verdict still counts r1,
+    and `DECISION_RULE` is unchanged.
+  - With few seeds this check can read `incomplete` while the verdict does
+    not.
+  - `paper/build.py --confirm` rechecks it from the records and writes the
+    `\numConfUnexposed...` numbers.
+  - One new unit test; all 104 tests pass.
+  - A check on fabricated values in the scratch directory reproduced the
+    numbers and caught a mismatch. Nothing fabricated is kept.
+- **Paper text.** `paper/tmlr/confirm-readings.tex` gains the disclosure:
+  - the platforms;
+  - the two losses and their replacements, including that a-05 stayed
+    closed although a later rule would have allowed a rerun;
+  - that the fits were launched by the author and by two AI coding agents
+    under written instructions;
+  - the r1 incident and the notebook outputs the agents saw;
+  - a sentence for the descriptive check.
+
+  The timing test of amendment 3 never ran, so the planned sentence on two
+  fits at a time is removed.
+- **SHA-256.**
+  - `nglattice/confirm.py`: `9278565c…1b34`;
+  - `paper/build.py`: `fecdc1c7…a762`;
+  - `paper/tmlr/confirm-readings.tex`: `3efbaaa9…bd2d`;
+  - `tests/test_confirm.py`: `3e628508…5a44`.
+- **Packets.** The packets and cells for the remaining fits are unchanged
+  (`packet-a.zip` `04e757a7…a031`, `packet-b.zip` `3ba9fd11…d814`). The
+  decision code runs only on this computer, after the stop.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

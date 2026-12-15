@@ -19,10 +19,25 @@
         check's. What each verdict would change in this paper was fixed with the rule.
 
 % --- Section "Predeclared decision rules", deviations paragraph: append.
-% (keep the second sentence only if the timing test adopted two fits at once)
-The confirmation ran on free Colab T4s, one fit at a time at first, because Kaggle started no GPU work in December
-2026; when a session ended between the two fits of a pair, the second ran first in the next session. After a timing
-test with separate seeds and a rule fixed before it ran, later fits ran two at a time on one GPU, one per arm.
+% Rewritten 2026-12-16 (amendment 10), before any result of the confirmation was read: the disclosure of how its fits
+% were run, lost and seen. The timing test of amendment 3 never ran, so the sentence on two fits at a time is gone. At
+% the decision, recheck against the run log the platform count (eight Lightning fits: a-03, a-04, a-24 to a-29) and
+% the two losses; they describe the conduct of the study, not its results.
+The confirmation ran on free T4s, one fit at a time, because Kaggle started no GPU work in December 2026: most fits on
+Colab and eight on Lightning AI's free credit, with the same code, cells and checks. When a Colab session ended
+between the two fits of a pair, the second ran first in the next session. Two fits were lost and each was replaced
+once, as the rule prescribed, by the next reserve seed with the same variant: one whose archive was never downloaded
+before its runtime ended, and one whose launch cell failed to parse before anything ran (a rule written later would
+have allowed rerunning such a cell, but the closure was kept). The fits were launched by the author and by two AI
+coding agents, Claude Code and Codex, working from written instructions. Every choice open to an operator---order,
+seeds, code, analysis and the handling of losses---was fixed in advance, and each archive was checked against the hash
+its cell printed and against its own records before it counted. Blindness was broken once: while a replacement was
+being prepared, a broad text search by one agent printed excerpts of one finished LayerNorm fit's held-out report into
+the agent's working output. That fit had already been trained and evaluated, the values were not used, and no later
+decision depended on them; we also report the verdict without it, as a descriptive check declared before any result
+was read. The agents also saw outputs of earlier, already reported experiments in the shared notebook; a scan that
+printed no values found no result of this study among them. The run log in the supplementary material records each
+of these events with its time.
 
 % --- Introduction, the sentence after the numbered list: replace "Two further checks ... again." with
 Three further checks, each declared before its runs, asked whether the tuning verdict and the held-out verdict survive
@@ -69,6 +84,14 @@ A Mann--Whitney test, reported whatever the verdict, gives $U = \numConfMwU{}$ o
 ($p \numConfMwP{}$). Outcomes were again bimodal: \numConfLowLn{} LayerNorm seeds and \numConfLowAstro{} astrocyte
 seeds stayed below 0.5. Pooled with stage B (\numConfPoolN{} seeds per arm on two held-out families, so descriptive
 only), LayerNorm minus astrocyte is \numConfPoolGap{} (\numConfPoolRatio{} pooled s.e.).
+% Amendment 10 (added 2026-12-16, before any result was read), descriptive, after the sentences above. If
+% \numConfUnexposedVerdict is anything but incomplete:
+Without the one fit whose held-out report was seen before the decision (Section~\ref{sec:rules}), LayerNorm minus
+astrocyte is \numConfUnexposedGap{} (\numConfUnexposedRatio{} pooled s.e.), and the same rule gives
+\emph{\numConfUnexposedVerdict{}}.
+% If it is incomplete:
+Without the one fit whose held-out report was seen before the decision (Section~\ref{sec:rules}), LayerNorm keeps
+\numConfUnexposedNLn{} seeds, fewer than the 26 the rule needs.
 
 % ======================================================================================================== VERDICTS
 
