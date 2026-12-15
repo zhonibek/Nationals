@@ -2516,6 +2516,18 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
     runtime was disconnected and deleted at 00:00, and the lock was released.
 - **Preserved: 19 of 60 planned fits** (10 `t2-244`, 9 LayerNorm). On
   2026-12-15 four fits were preserved: r2, a-06, a-07 and a-08.
+- **2026-12-16 00:24 local: a-09 is assigned to Codex**, at the author's
+  request.
+  - a-09 is LayerNorm, seed 9,520,009. It runs on Colab, on the main account
+    only, under the amendment 9 rules: Codex's lock, the loader, the
+    55-minute rule and the Drive round trip before the lock is released.
+  - `codex/PROMPT.md` (now SHA-256 `d910a68e…cbb87`) gained the lessons of
+    a-07:
+    - only the main account;
+    - both files go to Drive;
+    - a Drive error is checked against the folder before it counts.
+  - Colab showed at most 40 minutes at 00:00, so a-09 waits until the panel
+    shows at least 55.
 
 ## Execution policy
 
