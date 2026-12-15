@@ -2438,6 +2438,26 @@ operator, a Colab lock, and a launch cell that checks the cell file.**
       it and goes on, since no operator decision depends on results.
   - The a-07 lock still belongs to Codex. a-07 has not started.
 
+- **2026-12-15 ~22:16 local: a-07 launched once via the amendment 9 loader.**
+  - Colab T4, resource panel at most 2 h; `leaky-layernorm`, seed 9520007;
+    cell SHA-256 `ce20ef53cad0fa440989e0eef0c62add89bdaf66464b20584b86cfc8a05ada8e`;
+    GPU UUID `GPU-20d6cc36-61a0-0b2c-8d29-334e442cdfda`. The exact click time
+    was not captured; the estimate is from the launch window and the archive
+    download time.
+  - The cell ran once and exited 0. ARCHIVE SHA-256
+    `52a1c6833625ad3f22f3ac5a7b826074d8e2af643258d841409a7ee0f19d9efc`,
+    251818 bytes. Downloaded at 22:53:48 local and passed the blind check
+    (`OK`, 11 files, platform `colab`). The archive and run log are saved
+    locally under `runs/confirm/out/` and `runs/confirm/colab/`.
+  - **Drive copy pending.** Upload to the specified Drive folder was blocked
+    by its full storage quota. The archive was not listed in the folder, so no
+    round-trip was possible. No storage was purchased and no Drive files were
+    removed. Keep the campaign lock until the Drive copy can be completed;
+    do not start the next fit before then.
+- **Preserved locally: 18 of 60 planned fits** (9 `t2-244`, 9 LayerNorm).
+- **Journal update prepared 2026-12-15 23:12 local** (`Get-Date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
