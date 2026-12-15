@@ -2340,7 +2340,7 @@ credit for the pair (b-18, b-19).**
   - b-18 and b-19 go back to Colab's queue, in the kit's order.
   - The amendment above was written at 21:01 and committed at 21:03.
 
-**Amendment 9 (2026-12-15 21:23 local, before any of its runs): a second
+**Amendment 9 (2026-12-15 21:22 local, before any of its runs): a second
 operator, a Colab lock, and a launch cell that checks the cell file.**
 
 - **Why.** The author asked for Codex, another AI agent, to run Colab fits
