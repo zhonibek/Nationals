@@ -2275,6 +2275,12 @@ Blinding incident during preparation. A broad text search included runs/confirm/
   - The author's existing Modal account gives $1 of free credit a month
     without a card, about two fits. No card was added and nothing ran there.
 - **Preserved: 16 of 60 planned fits** (a-05 is closed and replaced by r2).
+- **2026-12-15 20:50 local: fit a-06 started on Colab** (`t2-244`, seed
+  9,520,006).
+  - Same runtime and GPU as r2. Resources panel: "at most 2 h".
+  - Cell SHA-256 `34392ad6…444e`, checked in the editor.
+  - In the runtime, `packet-a.zip` matched `04e757a7…a031` and
+    `nglattice.colab verify` passed (15 files, commit 480c441).
 
 ## Execution policy
 
