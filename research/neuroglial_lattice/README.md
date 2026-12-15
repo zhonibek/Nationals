@@ -2261,6 +2261,20 @@ Blinding incident during preparation. A broad text search included runs/confirm/
   - Tesla T4 15,360 MiB `GPU-4ce57ee2-3672-4589-716d-1c2e4141a026`, driver
     580.82.07, torch 2.14.1+cu130.
   - Seed 9,520,101 is now in `consumed_seeds.json`.
+- **2026-12-15 20:43 local: fit r2 finished; 20:49 preserved.**
+  - The cell ran 33 minutes, `fit r2 exit 0`, on the same T4.
+  - Archive `astro-confirm-r2-run-00.zip`: SHA-256 `e8c8ba88…a7be`, 252,035
+    bytes. It equals the ARCHIVE line.
+  - The blind check passed: 11 files, platform colab.
+  - The archive and `r2-log.txt` went to Drive and were downloaded back with
+    the same SHA-256.
+  - The panel showed at most 2 h left at 20:47, so a-06 runs next in the same
+    runtime.
+- **SageMaker Studio Lab and Modal were looked at as extra free T4s.**
+  - Studio Lab no longer takes new users (AWS notice).
+  - The author's existing Modal account gives $1 of free credit a month
+    without a card, about two fits. No card was added and nothing ran there.
+- **Preserved: 16 of 60 planned fits** (a-05 is closed and replaced by r2).
 
 ## Execution policy
 
