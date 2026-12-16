@@ -2795,6 +2795,26 @@ main account only.**
 - **Journal update prepared 2026-12-16 16:07 local** (`date` immediately
   before commit).
 
+**2026-12-16 16:44 local: fit a-12 finished; 16:46 preserved.**
+
+- **The fit.** The cell ran 37 minutes and printed `fit a-12 exit 0` on the
+  same T4.
+- **The archive.** `astro-confirm-a-run-12.zip` arrived at 16:44.
+  - SHA-256 `91cf076a…c020`, 258,514 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, `leaky-astro-t2-244`,
+  seed 9,520,012.
+- **Drive.** The archive and `a-12-log.txt` (`4984128d…cfbf3`) were uploaded
+  from the main account. Both were downloaded back with the same SHA-256.
+- **Preserved: 23 of 60 planned fits** (12 `t2-244`, 11 LayerNorm).
+- **Runtime deleted.** At 16:45 the panel showed "at most 50 minutes", under
+  55. So a-13 waits, and the runtime was deleted at 16:47.
+- **The notebook edit at 16:02.** The author says it came from the author or
+  Codex. The Codex instructions now say not to open `Untitled2.ipynb` while
+  another agent holds the lock.
+- **Journal update prepared 2026-12-16 16:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
