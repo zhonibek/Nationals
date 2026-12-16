@@ -2815,6 +2815,11 @@ main account only.**
 - **Journal update prepared 2026-12-16 16:47 local** (`date` immediately
   before commit).
 
+**Amendment 12 (2026-12-16 17:30 +05:00 local, before a-13): Colab work setup.**
+
+- At the author's direct instruction, Codex will continue the remaining fits in the designated Colab work setup for work separation. This prospective change supersedes the earlier Colab setup selection for Codex's series; it does not alter the fit plan, seeds, variants, T4-only requirement, 55-minute gate, blindness, one-fit-at-a-time order, or local and Drive preservation.
+- This is not for additional compute time. Only one Colab runtime is active for the campaign at a time.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
