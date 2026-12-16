@@ -2713,6 +2713,31 @@ main account only.**
 - **Journal update prepared 2026-12-16 14:36 local** (`date` immediately
   before commit).
 
+**2026-12-16 15:12 local: replacement r3 finished; preserved at 15:25.**
+
+- **The fit.** The cell ran 37 minutes and printed `fit r3 exit 0` on the same
+  T4.
+- **The archive.** `astro-confirm-r3-run-00.zip` arrived in Downloads at 15:13.
+  - SHA-256 `a67bbf82…5324`, 259,038 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/replace/out/`.
+- **The blind check passed.** 11 files, platform colab, study
+  `astro-confirm-r3`, `leaky-astro-t2-244`, seed 9,520,102.
+- **Drive.** The archive and `r3-log.txt` (`14188b69…61ca`) were uploaded from
+  the main account. Both were downloaded back with the same SHA-256.
+- **Preserved: 21 of 60 planned fits** (11 `t2-244`, 10 LayerNorm).
+  - Lost: a-05, b-23 and a-10. Each is replaced: r2, r1 and r3.
+- **Panel.** At 15:22 the panel showed at most 1 h 50 min. So a-11 runs next in
+  the same runtime.
+- **Codex instructions.** The Codex instructions gained a section for running
+  fits alone when Claude is unavailable, at the author's request.
+  - One fit at a time, on the main account, with the same checks.
+  - It also covers a lock Claude holds and the ledger entry for a replacement.
+  - Files: `runs/confirm/codex/PROMPT.md` (SHA-256 `2fcf18cd…b1a4`).
+  - `stay-awake.ps1` (`164824eb…38a9`) only stops Windows from idle-sleeping
+    while a fit runs. It does not touch the browser or Colab.
+- **Journal update prepared 2026-12-16 15:25 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
