@@ -2862,6 +2862,20 @@ outputs with metrics.**
 - Drive upload and round-trip were skipped at the author's direct instruction to preserve locally only.
 - Preserved: 24 of 60 planned fits (12 `t2-244`, 12 LayerNorm). At 19:48 the panel showed up to 1 h 20 min, so a-14 may follow in this runtime if the ≥55-minute gate still holds.
 
+**2026-12-16 about 19:56 +05:00 local: fit a-14 started on Colab** (`leaky-astro-t2-244`, seed 9,520,014).
+
+- The resource panel showed at most about 70 minutes before the run. The start time is approximate, reconstructed from the 20:20:52 runtime snapshot showing 24m58s elapsed; `a-14.line` was uploaded at 19:55:10.
+- `packet-a.zip` and `colab/a-14.line` were present in `/content`. The packet matched `04e757a7...a031`; the cell SHA-256 is `a093da3c...ba25d15`.
+- The exact loader was checked and executed once through Amendment 9. `verify 0` passed (15 files, no mismatches; commit `480c441`). GPU UUID: `GPU-f50db8f8-46aa-39ce-96a7-776d4505d151`.
+- Training used a Tesla T4. The author instructed local-only preservation, so no Drive copy was made.
+
+**2026-12-16 20:33 +05:00 local: fit a-14 finished; archive preserved.**
+
+- The cell exited 0 after about 38 minutes. `astro-confirm-a-run-14.zip` downloaded at 20:33 local; SHA-256 `86695db40247a3e6bda8952eb516fed4db6bac566772ddec1ca2f7ab10c9f24e`, 258,258 bytes, matching the ARCHIVE line.
+- The local copy is in `runs/confirm/out/`. Blind check passed: 11 files, Colab, `leaky-astro-t2-244`, seed 9,520,014, T4 `GPU-f50db8f8-46aa-39ce-96a7-776d4505d151`.
+- Drive upload and round-trip were skipped at the author's direct instruction to preserve locally only.
+- Preserved: 25 of 60 planned fits (13 `t2-244`, 12 LayerNorm). The panel now reports a maximum runtime of 40 minutes, below the 55-minute gate, so no next fit was started.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
