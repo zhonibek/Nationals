@@ -2983,6 +2983,34 @@ fits move to a clean notebook.** This closes the open items of the 18:20 entry.
   - Colab printed `fit a-15 exit 0` and `ARCHIVE astro-confirm-a-run-15.zip 406d1aaa8e6fbf36d5316a4398b37d6fbdbbbe8d1856965b0c997ceb4601e55a 252193`. The local archive matched the reported SHA-256 and size; `check_colab.py` returned `OK` (11 files, seed 9,520,015, Colab T4). No model metrics were inspected.
   - The Drive archive upload completed before the author's instruction to keep the result locally. No Drive download round-trip was performed, so the Drive copy was not hash-verified.
 
+**2026-12-17 01:06 local: Claude checked a-15.**
+
+- **What holds.**
+  - The cell matches `cells-sha256.txt` (`696c6757…ea68`).
+  - The archive in `out/` has the SHA-256 and size of the ARCHIVE line in the
+    operator log: `406d1aaa…e55a`, 252,193 bytes.
+  - The blind check passed again: 11 files, platform colab, `leaky-layernorm`,
+    seed 9,520,015, T4 `GPU-e6b55958-…`.
+- **Drive.**
+  - The archive already in the folder is owned by the author's second Google
+    account.
+  - Claude uploaded the archive again from the main account, as
+    `astro-confirm-a-run-15 (1).zip`, together with `a-15-log.txt`
+    (`8a28be43…adb5`).
+  - All three files were downloaded back with the same SHA-256 as the local
+    copies.
+  - So a-15 is preserved on this computer and in Drive.
+- **Preserved: 26 of 60 planned fits** (13 per arm). Next: a-16
+  (`t2-244`, seed 9,520,016).
+- **Which account and notebook ran a-15 is to be confirmed by the author.**
+  - The log names neither.
+  - The upload from the second account and Colab's first-run warning could
+    point to the second account opening the shared `Untitled2.ipynb`. The
+    clean notebook is not shared, so the second account cannot open it.
+  - The fit itself is like every other: the same packet and cell, on a T4.
+- **Journal update prepared 2026-12-17 01:06 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
