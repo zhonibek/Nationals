@@ -2855,6 +2855,13 @@ outputs with metrics.**
 - The loader was checked for exact equality and executed once. `verify 0` passed (15 files, no mismatches; commit `480c441`). GPU UUID: `GPU-f50db8f8-46aa-39ce-96a7-776d4505d151`.
 - Training is in progress; archive and blind check will be recorded after completion.
 
+**2026-12-16 19:52 local: fit a-13 finished; archive preserved.**
+
+- The cell exited 0 after about 35 minutes. `astro-confirm-a-run-13.zip` downloaded at 19:40 local; SHA-256 `d1de82a0b58600df14086eb90ff71bca01fa5348f66aeca2ac90e40a0a1de5e9`, 252,098 bytes, matching the ARCHIVE line.
+- The local copy is in `runs/confirm/out/`. Blind check passed: 11 files, Colab, `leaky-layernorm`, seed 9,520,013, T4 `GPU-f50db8f8-46aa-39ce-96a7-776d4505d151`.
+- Drive upload and round-trip were skipped at the author's direct instruction to preserve locally only.
+- Preserved: 24 of 60 planned fits (12 `t2-244`, 12 LayerNorm). At 19:48 the panel showed up to 1 h 20 min, so a-14 may follow in this runtime if the ≥55-minute gate still holds.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
