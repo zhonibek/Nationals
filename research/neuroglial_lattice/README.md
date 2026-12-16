@@ -2694,6 +2694,25 @@ main account only.**
   folder.
 - This is committed before r3 or any other fit starts.
 
+**2026-12-16 14:35 local: replacement r3 started on Colab** (`t2-244`, seed
+9,520,102, in place of a-10).
+
+- **Account and runtime.** The main account (Zhanibek Kassimov) and notebook
+  `Untitled2.ipynb`. A T4 runtime was connected at 14:33, and the resources
+  panel showed "at most 2 h 30 min". Claude holds the lock for r3.
+- **Launch.** `packet-r3.zip` and `r3.line` were uploaded to `/content`. The
+  loader cell was checked in the editor for exact equality, then run once.
+- **Checks in the runtime.**
+  - The packet matched `97c32bbb…e70d`, and `nglattice.colab verify` passed
+    (15 files, commit 83dbfe6).
+  - The GPU is a Tesla T4, 15,360 MiB,
+    `GPU-cf026b54-8e37-8ff2-aade-fcb71c3b8b11`, driver 580.82.07, with torch
+    2.14.1+cu130.
+- **Records.** Seed 9,520,102 is now in `consumed_seeds.json`, and the
+  operator log is `runs/confirm/replace/r3-log.txt`. 104 tests pass.
+- **Journal update prepared 2026-12-16 14:36 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
