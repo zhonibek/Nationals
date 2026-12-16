@@ -2876,6 +2876,44 @@ outputs with metrics.**
 - Drive upload and round-trip were skipped at the author's direct instruction to preserve locally only.
 - Preserved: 25 of 60 planned fits (13 `t2-244`, 12 LayerNorm). The panel now reports a maximum runtime of 40 minutes, below the 55-minute gate, so no next fit was started.
 
+**2026-12-16 20:48 local: Claude checked a-13 and a-14.**
+
+- **What holds.**
+  - Both cell files match `cells-sha256.txt`: a-13 `50f4202d…ded7`, a-14
+    `a093da3c…5d15`.
+  - Both archives in `out/` have the SHA-256 and size of the ARCHIVE lines in
+    their operator logs: a-13 `d1de82a0…e5e9`, 252,098 bytes; a-14
+    `86695db4…f24e`, 258,258 bytes.
+  - The blind check passed again for both: 11 files each, platform colab,
+    seeds 9,520,013 and 9,520,014, T4 `GPU-f50db8f8-…`.
+  - Both count as preserved on this computer, which makes 25 of 60
+    (13 `t2-244`, 12 LayerNorm).
+- **What Claude could not check.** Claude did not see the ARCHIVE lines in the
+  Colab output itself, only as copied into the operator logs. The Chrome
+  extension was disconnected, and the app's own browser is not signed in to
+  Google.
+- **No Drive copies yet.**
+  - The author told the operator to keep a-13 and a-14 on this computer only.
+  - `AGENTS.md` asks for the Drive copy before the next fit, and a-14 started
+    before a-13 had one.
+  - Claude will upload both archives and both operator logs from the main
+    account, with a round trip, once a signed-in browser is available. Until
+    then, these two fits exist only on this computer.
+- **Which account ran them is to be confirmed by the author.**
+  - Amendment 12 (17:30, committed before a-13) moved Codex's series to the
+    "designated Colab work setup".
+  - a-13's start entry and log say "main account". a-14's say neither.
+  - Both name `Untitled2.ipynb`, which is the name of the notebook on both
+    accounts (amendment 11).
+- **Corrections to Claude's 18:20 entry.**
+  - It did not mention amendment 12, which had been committed 50 minutes
+    earlier. Claude missed it.
+  - The clean notebook it announced was not made: a-13 and a-14 ran in a
+    notebook named `Untitled2.ipynb` with its old outputs.
+  - The rescan of the saved notebook has not been done yet.
+- **Journal update prepared 2026-12-16 20:48 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
