@@ -2848,6 +2848,13 @@ outputs with metrics.**
 - At the author's direct instruction, Codex will continue the remaining fits in the designated Colab work setup for work separation. This prospective change supersedes the earlier Colab setup selection for Codex's series; it does not alter the fit plan, seeds, variants, T4-only requirement, 55-minute gate, blindness, one-fit-at-a-time order, or local and Drive preservation.
 - This is not for additional compute time. Only one Colab runtime is active for the campaign at a time.
 
+**2026-12-16 19:05 +05:00 local: fit a-13 started on Colab** (`leaky-layernorm`, seed 9,520,013), on the main account.
+
+- The resource panel showed up to 2 hours (120 minutes); the connected runtime is a Tesla T4.
+- `packet-a.zip` and `colab/a-13.line` were present in `/content`. The packet matched `04e757a7…a031`; the cell SHA-256 is `50f4202d…ded7`.
+- The loader was checked for exact equality and executed once. `verify 0` passed (15 files, no mismatches; commit `480c441`). GPU UUID: `GPU-f50db8f8-46aa-39ce-96a7-776d4505d151`.
+- Training is in progress; archive and blind check will be recorded after completion.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
