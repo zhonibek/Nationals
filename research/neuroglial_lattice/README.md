@@ -2925,6 +2925,21 @@ main account.**
 - **Journal update prepared 2026-12-16 20:49 local** (`date` immediately
   before commit).
 
+**2026-12-16 20:51 local: Drive copies of a-13 and a-14 made by Claude.**
+
+- After the author reconnected the Chrome extension, Claude uploaded four
+  files from the main account: both archives and both operator logs.
+- All four were downloaded back with the same SHA-256 as the local copies:
+  - a-13: archive `d1de82a0…e5e9`, log `b5f163b7…eba98`;
+  - a-14: archive `86695db4…f24e`, log `decbe9f2…8c43`.
+- So a-13 and a-14 are preserved on this computer and in Drive.
+- They are the only fits whose Drive copy came after the next fit had
+  started. The author had asked for local-only preservation for them.
+- **Preserved: 25 of 60 planned fits** (13 `t2-244`, 12 LayerNorm). Next:
+  a-15 (LayerNorm, seed 9,520,015).
+- **Journal update prepared 2026-12-16 20:51 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
