@@ -3011,6 +3011,16 @@ fits move to a clean notebook.** This closes the open items of the 18:20 entry.
 - **Journal update prepared 2026-12-17 01:06 local** (`date` immediately
   before commit).
 
+**2026-12-17 01:07 local: the author confirms that a-15 ran on the main
+account, in the clean notebook `nglattice-confirm-fits.ipynb`.**
+
+- The author answered "Main, clean notebook" when Claude asked.
+- So the inference in the 01:06 entry was wrong. Only the first Drive upload of
+  the archive came from the second account, as with a-07 on 2026-12-15.
+- That copy matches the main account's copy byte for byte.
+- **Journal update prepared 2026-12-17 01:07 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
