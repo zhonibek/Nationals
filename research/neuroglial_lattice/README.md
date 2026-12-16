@@ -2979,6 +2979,10 @@ fits move to a clean notebook.** This closes the open items of the 18:20 entry.
   - The amendment 9 loader checked cell SHA-256 `696c675716172cf6d3ff9f5eb0e9ba0a5df69e68251ba7b50fd25efd7f92ea68`; `packet-a.zip` SHA-256 `04e757a75cbc9c323c7d450737bb62c45ed7fc4882c4097463a48a8fe22ca031`; `verify 0` (15 files, no mismatches, commit `480c441`).
   - Tesla T4 UUID `GPU-e6b55958-9163-0505-c0ba-4c37a3e3c27f`, torch 2.14.1+cu130. At the first observed running state, the Resources panel showed at most 1 h 20 min.
 
+- **2026-12-17 00:37 local: a-15 completed and was preserved locally.**
+  - Colab printed `fit a-15 exit 0` and `ARCHIVE astro-confirm-a-run-15.zip 406d1aaa8e6fbf36d5316a4398b37d6fbdbbbe8d1856965b0c997ceb4601e55a 252193`. The local archive matched the reported SHA-256 and size; `check_colab.py` returned `OK` (11 files, seed 9,520,015, Colab T4). No model metrics were inspected.
+  - The Drive archive upload completed before the author's instruction to keep the result locally. No Drive download round-trip was performed, so the Drive copy was not hash-verified.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
