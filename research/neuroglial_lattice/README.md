@@ -2975,6 +2975,10 @@ fits move to a clean notebook.** This closes the open items of the 18:20 entry.
 - **Journal update prepared 2026-12-16 21:06 local** (`date` immediately
   before commit).
 
+- **2026-12-16 23:52 local: a-15 was running on Colab T4** (`leaky-layernorm`, seed 9,520,015). The author launched the prepared cell; it was observed executing at 23:51, and the exact click time was not captured. Colab showed its first-run warning before any cell code executed, and the author confirmed execution.
+  - The amendment 9 loader checked cell SHA-256 `696c675716172cf6d3ff9f5eb0e9ba0a5df69e68251ba7b50fd25efd7f92ea68`; `packet-a.zip` SHA-256 `04e757a75cbc9c323c7d450737bb62c45ed7fc4882c4097463a48a8fe22ca031`; `verify 0` (15 files, no mismatches, commit `480c441`).
+  - Tesla T4 UUID `GPU-e6b55958-9163-0505-c0ba-4c37a3e3c27f`, torch 2.14.1+cu130. At the first observed running state, the Resources panel showed at most 1 h 20 min.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
