@@ -2685,6 +2685,15 @@ prepared; amendment 11 was not declared before a-10.**
 - **Journal update prepared 2026-12-16 14:31 local** (`date` immediately
   before commit).
 
+**2026-12-16 14:32 local: the author decides that the remaining fits run on the
+main account only.**
+
+- The author answered "Yes, main only" when Claude asked.
+- So amendment 11's move to another account is not used for any later fit.
+- The main account is the one that owns `Untitled2.ipynb` and the Drive
+  folder.
+- This is committed before r3 or any other fit starts.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
