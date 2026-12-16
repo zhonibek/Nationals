@@ -2940,6 +2940,41 @@ main account.**
 - **Journal update prepared 2026-12-16 20:51 local** (`date` immediately
   before commit).
 
+**2026-12-16 21:06 local: the saved notebook was scanned again; the remaining
+fits move to a clean notebook.** This closes the open items of the 18:20 entry.
+
+- **The scan (21:01).** `Untitled2.ipynb` was downloaded from the main
+  account's Drive and scanned by a script that prints only flags and counts.
+  - The notebook has 46 code cells. New cells sit at the top, so the numbers
+    differ from the 2026-12-15 scan.
+  - 16 cells name this study: r1's, the earlier fits' cells, and a-07…a-09,
+    r3 and a-11…a-14. None has a metric-like line.
+  - Their only lines beyond packet, verify, GPU, exit and ARCHIVE are:
+    - r1's `batch.json` and traceback (cell 0), known since 2026-12-15;
+    - the `<IPython.core.display.Javascript object>` line that the download
+      leaves.
+  - Metric-like lines appear only in cells 19–45, which do not name this study.
+    They are the November experiments already reported here.
+  - **So no number of this study is in the notebook,** and none was exposed by
+    Codex's snapshot. The downloaded copy was deleted.
+- **The clean notebook.** `nglattice-confirm-fits.ipynb`, created at about
+  21:03 on the main account.
+  - It has no outputs and is not shared with anyone. `Untitled2.ipynb` is
+    shared with two other accounts.
+  - Its runtime type is set to T4. No runtime was connected.
+  - Fits run in it from a-15 on. Packets, cells, order and checks do not
+    change.
+  - `runs/confirm/codex/PROMPT.md` (SHA-256 `4a8f2472…5496`) now points to it
+    and says not to open `Untitled2.ipynb` for fits.
+- **Anonymous supplement.** The 14:35 entry names the main account's owner. The
+  log stays as written.
+  - `paper/make_supplement.py` (SHA-256 `80767aff…bac5`) now removes that name
+    from the log and the operator logs.
+  - It was checked on the README and three operator logs: no deny-list match
+    is left. 104 tests pass.
+- **Journal update prepared 2026-12-16 21:06 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

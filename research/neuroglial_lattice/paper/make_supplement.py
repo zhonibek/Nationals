@@ -30,6 +30,8 @@ REPLACE = [
     (re.compile(r"the private RoboProof"), "the private"),
     (re.compile(r"runs/droplet-2026-11-13"), "runs/archive"),
     (re.compile(r"RoboProof/"), ""),
+    # The run log names the author's main Google account in a few 2026-12-16 entries; the log stays append-only.
+    (re.compile(r" \(Zhanibek Kassimov\)|, Zhanibek Kassimov"), ""),
 ]
 TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex"}
 
