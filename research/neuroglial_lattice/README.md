@@ -2815,6 +2815,34 @@ main account only.**
 - **Journal update prepared 2026-12-16 16:47 local** (`date` immediately
   before commit).
 
+**2026-12-16, logged 18:20 local: Codex reports that a snapshot of the Colab page held old
+outputs with metrics.**
+
+- **What happened.** Codex checked the Colab resources panel. Its browser
+  tool's accessibility snapshot of `Untitled2.ipynb` printed old cell outputs
+  that contain metrics. No fit was started, and the lock stayed free.
+- **This is the 2026-12-15 21:50 case again.** The scan logged at 21:58 that
+  night printed flags, never values. It found:
+  - metric-like output only in cells 13–27, from November experiments already
+    reported in this README, which are not blinded;
+  - no metric in the cells of this study.
+  - Since then the cells of this study (a-07…a-09, r3, a-11, a-12) print only
+    the packet, verify, GPU, exit and ARCHIVE lines.
+  - So, unless Codex names this study beside a metric, no number of this study
+    was exposed.
+- **Not yet checked.** The saved notebook changed at 16:02, from the author's
+  or Codex's side. Claude will download it again and repeat the no-values scan
+  before a-13. The Chrome extension was disconnected when this was written.
+- **Protocol change, before a-13.** The remaining fits move to a clean notebook
+  on the main account, with no old outputs. A snapshot then cannot show
+  earlier results.
+  - The notebook's link and first use will be logged before a-13 runs.
+  - Packets, cells, order and checks do not change.
+  - The Codex instructions say not to open Colab until then
+    (`runs/confirm/codex/PROMPT.md`, SHA-256 `292402fa…8c65`).
+- **Journal update prepared 2026-12-16 18:20 local** (`date` immediately
+  before commit).
+
 **Amendment 12 (2026-12-16 17:30 +05:00 local, before a-13): Colab work setup.**
 
 - At the author's direct instruction, Codex will continue the remaining fits in the designated Colab work setup for work separation. This prospective change supersedes the earlier Colab setup selection for Codex's series; it does not alter the fit plan, seeds, variants, T4-only requirement, 55-minute gate, blindness, one-fit-at-a-time order, or local and Drive preservation.
