@@ -2629,6 +2629,62 @@ teammate.**
 - Seed 9,520,010 is consumed and will not be reused. Do not rerun a-10; the author or Claude must prepare its one replacement under the predeclared reserve-seed rule. The lock may be released after this loss record is committed.
 - Journal update prepared 2026-12-16 14:17 +05:00 local (Get-Date immediately before commit).
 
+**2026-12-16 14:31 local: Claude checked the a-10 loss; replacement r3 is
+prepared; amendment 11 was not declared before a-10.**
+
+- **The loss stands.**
+  - The archive is not on this computer. A search of the whole user folder
+    found no file with its name, no unfinished Chrome download, and no file of
+    256,700 bytes written since 02:00. Every Chrome profile saves to Downloads.
+  - Claude did not open the other account's Colab. So the runtime check rests
+    on Codex's record ("no active sessions"), made ten hours after the 04:05
+    failure.
+  - As with b-23, a-10 is lost and seed 9,520,010 is consumed. The marker is
+    `runs/confirm/colab/a-10-lost.txt`, written by Codex. The lock is free.
+- **Replacement r3, under the predeclared rule.**
+  - It uses the next unused reserve seed, 9,520,102, with the same variant
+    `leaky-astro-t2-244`. It is the one-run campaign
+    `runs/confirm/replace/campaign-r3.json` (study `astro-confirm-r3`,
+    SHA-256 `93788faa…1a08b`).
+  - `packet-r3.zip`: SHA-256 `97c32bbb…e70d`, 58,216 bytes, built at commit
+    83dbfe6.
+    - Against `packet-r2.zip`, only `campaign.json` and `nglattice/confirm.py`
+      differ.
+    - The `confirm.py` difference is amendment 10's change to the decision
+      code, and the fit does not import it.
+  - Cell `runs/confirm/replace/r3.line`: SHA-256 `eab50681…b393`. Lightning
+    command `r3.cmd`: `b1afc024…df95`. Both are in `replace/cells-sha256.txt`.
+  - The decoded cell differs from r2's only in the packet name and hash, the
+    folder names and the archive name.
+  - r3 runs next, before a-11, as r1 and r2 did. The operator script
+    `status.py` now shows a pending replacement as the next fit. Seed
+    9,520,102 goes into `consumed_seeds.json` when r3 launches.
+- **Amendment 11 was not declared before a-10.**
+  - Its heading says 03:15, before a-10. It first appears in commit 83dbfe6 at
+    14:17, after a-10 had run and was lost. The repository cannot confirm the
+    earlier time.
+  - It moved the Colab work to another Google account of the author. The log
+    had declined that twice:
+    - amendment 4 (2026-12-14): Colab's rules forbid a second account used to
+      get around its usage limits;
+    - the 2026-12-15 23:17 entry: from then on only the main account is used.
+  - Before a-10, the main account showed at most 50 minutes (01:34). The other
+    account showed at most 3 h 40 min.
+  - The amendment stays in the log as written. Its only fit, a-10, was lost, so
+    no preserved fit comes from that account.
+  - Claude runs the remaining fits on the main account only.
+  - The Codex instructions now say the same (`runs/confirm/codex/PROMPT.md`,
+    SHA-256 `b1635226…b451`). An account change counts only if the author
+    records it and it is committed before the next fit.
+- **Paper text.** The disclosure in `paper/tmlr/confirm-readings.tex` now says
+  three fits were lost: two archives were never downloaded, and one cell failed
+  to parse. SHA-256 `a7c4c811…fc38`.
+- **Preserved: 20 of 60 planned fits** (10 per arm).
+  - Lost: a-05, b-23 and a-10.
+  - Pending: r3, then 39 kit fits.
+- **Journal update prepared 2026-12-16 14:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
