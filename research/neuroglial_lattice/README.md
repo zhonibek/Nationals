@@ -2756,6 +2756,45 @@ main account only.**
 - **Journal update prepared 2026-12-16 15:27 local** (`date` immediately
   before commit).
 
+**2026-12-16 16:03 local: fit a-11 finished; 16:06 preserved.**
+
+- **The fit.** The cell ran 36 minutes and printed `fit a-11 exit 0` on the
+  same T4.
+- **The archive.** `astro-confirm-a-run-11.zip` arrived at 16:03.
+  - SHA-256 `337c1122…5c6b`, 251,537 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, `leaky-layernorm`,
+  seed 9,520,011.
+- **Drive.** The archive and `a-11-log.txt` (`2c22fcf0…4e6c`) were uploaded
+  from the main account. Both were downloaded back with the same SHA-256.
+- **Preserved: 22 of 60 planned fits** (11 per arm).
+- **The notebook would not save.** From 16:02 Colab said it could not save
+  `Untitled2.ipynb`, because the file had been "updated remotely or in another
+  tab".
+  - "Manage sessions" listed only this session's runtime.
+  - No commit or lock came from anyone else.
+  - The outputs that count are in the operator logs, so nothing is lost.
+  - Who else opened the notebook is to be asked of the author.
+
+**2026-12-16 16:07 local: fit a-12 started on Colab** (`t2-244`, seed
+9,520,012), on the main account, in the same runtime.
+
+- **Time.** At the author's request, a-12 followed a-11 at once. It started
+  after a-11's Drive round trip, as `AGENTS.md` requires. The journal entry
+  for a-11 comes with this one.
+- **Panel.** It showed "at most 1 h 20 min" at 16:06. The lock moved from
+  a-11 to a-12.
+- **Launch.**
+  - `colab/a-12.line` was uploaded; `packet-a.zip` was already in the runtime.
+  - The cell has SHA-256 `7c86e483…e28b`, as in `cells-sha256.txt`.
+  - The loader was checked in the editor for exact equality, then run once.
+- **Checks in the runtime.** The packet matched `04e757a7…a031`, `verify`
+  passed (15 files, commit 480c441), and the GPU is the same T4,
+  `GPU-cf026b54-…`.
+- **Operator log:** `runs/confirm/colab/a-12-log.txt`.
+- **Journal update prepared 2026-12-16 16:07 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
