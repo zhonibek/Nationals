@@ -2914,6 +2914,17 @@ outputs with metrics.**
 - **Journal update prepared 2026-12-16 20:48 local** (`date` immediately
   before commit).
 
+**2026-12-16 20:49 local: the author confirms that a-13 and a-14 ran on the
+main account.**
+
+- The author answered "Main account" when Claude asked.
+- So amendment 12's work setup was not used for any fit, and every preserved
+  fit since amendment 11 ran on the main account.
+- The Drive copies of a-13 and a-14 are still to be made. The Chrome extension
+  is still disconnected.
+- **Journal update prepared 2026-12-16 20:49 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
