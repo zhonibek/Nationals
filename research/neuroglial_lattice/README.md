@@ -2738,6 +2738,24 @@ main account only.**
 - **Journal update prepared 2026-12-16 15:25 local** (`date` immediately
   before commit).
 
+**2026-12-16 15:27 local: fit a-11 started on Colab** (LayerNorm, seed
+9,520,011), on the main account.
+
+- **Runtime.** It is the same runtime as r3. The panel showed "at most 1 h
+  50 min" at 15:26, and Claude holds the lock for a-11.
+- **Launch.**
+  - `packet-a.zip` and `colab/a-11.line` were uploaded.
+  - The cell has SHA-256 `f3d59166…03de`, as in `cells-sha256.txt`.
+  - The loader text was checked in the editor for exact equality, then run
+    once.
+- **Checks in the runtime.**
+  - The packet matched `04e757a7…a031`, and `verify` passed (15 files, commit
+    480c441).
+  - The GPU is the same T4, `GPU-cf026b54-…`.
+- **Operator log:** `runs/confirm/colab/a-11-log.txt`.
+- **Journal update prepared 2026-12-16 15:27 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
