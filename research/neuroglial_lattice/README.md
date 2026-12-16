@@ -2615,6 +2615,20 @@ teammate.**
   - At 01:34 the panel showed at most 50 minutes. So a-10 starts only when it
     shows at least 55.
 
+**Amendment 11 (2026-12-16 03:15 local, before any a-10 run): designated Colab account transition.**
+
+- At the author's direction, Colab operation moves to the previously designated work account for personal reasons. The original notebook was copied into that account; this copy is used for the remaining confirmation fits.
+- This records an operational account and notebook transition only. The confirmation packets, cell files, seeds, variants, fit order, T4-only requirement, minimum resource threshold, blind checks, and Drive preservation rule are unchanged.
+- Only one Colab account and runtime is used for the campaign at a time. The switch is not used to run parallel fits or alter the predeclared study.
+
+**2026-12-16, a-10 completed but its archive download was lost.**
+
+- a-10 (`leaky-astro-t2-244`, seed 9,520,010) was launched once through the amendment 9 loader in the designated work-account copy of `Untitled2`. The resource panel showed at most 3 h 40 min. Cell SHA-256 `292598e01589ccf1c53dc3c1a42ff4c4e6b52f3c317399862c844df86231b5fb`; packet SHA-256 `04e757a75cbc9c323c7d450737bb62c45ed7fc4882c4097463a48a8fe22ca031`; Colab reported T4 UUID `GPU-97298904-3f00-a476-a175-d90f528d6768`.
+- The cell printed `verify 0` with 15 files and no mismatches, the T4 and `torch 2.14.1+cu130` lines, `fit a-10 exit 0`, and `ARCHIVE astro-confirm-a-run-10.zip f36411c79b0b24933c1514420c6bd86d25613bd60cdb9b947ca103fc7e63267e 256700`. It then displayed `Downloading "astro-confirm-a-run-10.zip":`.
+- Colab later showed `Saving failed since 4:05 AM` and `Not connected to runtime`; Active sessions listed no active sessions. Chrome Download history was empty, and the ZIP was absent from Downloads and `out/` when checked at 14:12 +05. The archive could not be round-tripped through Drive or checked locally, so a-10 is lost, not preserved. No current-study metrics were read.
+- Seed 9,520,010 is consumed and will not be reused. Do not rerun a-10; the author or Claude must prepare its one replacement under the predeclared reserve-seed rule. The lock may be released after this loss record is committed.
+- Journal update prepared 2026-12-16 14:17 +05:00 local (Get-Date immediately before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
