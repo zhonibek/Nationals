@@ -3181,6 +3181,20 @@ account, in the clean notebook `nglattice-confirm-fits.ipynb`.**
 - **Journal update prepared 2026-12-18 00:22 local** (`date` immediately
   before commit).
 
+**2026-12-18 00:32 local: Colab refused a T4.**
+
+- The author asked Claude to set up a-20 in the clean notebook for the author
+  to launch.
+- Claude took the lock (agent `author`). Connecting the T4 then failed with
+  "cannot connect to the GPU because of usage limits", the daily limit
+  reached at 16:48.
+- The no-GPU option was not taken. No runtime was allocated and nothing was
+  uploaded.
+- The lock was given back with `--not-started`. a-20 stays pending, and its
+  seed is untouched.
+- **Journal update prepared 2026-12-18 00:33 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
