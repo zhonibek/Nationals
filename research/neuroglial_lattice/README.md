@@ -3132,6 +3132,35 @@ account, in the clean notebook `nglattice-confirm-fits.ipynb`.**
 - **Journal update prepared 2026-12-17 15:54 local** (`date` immediately
   before commit).
 
+**2026-12-17 16:45 local: fit a-19 finished; archive fetched from the runtime;
+16:47 preserved.**
+
+- **What happened.** The page lost its kernel connection during the fit. By
+  16:44, 50 minutes after the start, neither the cell's output nor the
+  automatic download had arrived.
+- **What was checked.**
+  - "Manage sessions" listed the runtime, with GPU memory at 0, so training
+    was over.
+  - The Files panel showed `fits-confirm-a/astro-confirm-a-run-19.zip` (names
+    only).
+- **The archive.** Claude downloaded it through the Files panel at 16:45.
+  - The page then reconnected and showed the cell's full output:
+    `fit a-19 exit 0` and the ARCHIVE line.
+  - SHA-256 `55c9ffc6…6f60`, 252,215 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`. The cell ran once.
+- **The blind check passed.** 11 files, platform colab, `leaky-layernorm`,
+  seed 9,520,019.
+- **Drive.** The archive and `a-19-log.txt` (`d382ab91…bc82`) were uploaded
+  from the main account. Both were downloaded back with the same SHA-256.
+- **Preserved: 30 of 60 planned fits** (15 per arm).
+- **Runtime deleted at 16:48.** Colab said the daily free limit was almost
+  reached.
+- **The session.** It ran a-16 to a-19 in one runtime of the clean notebook:
+  - four fits, each preserved before the next started;
+  - a brief kernel-connection drop during each fit. None lost a fit.
+- **Journal update prepared 2026-12-17 16:48 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
