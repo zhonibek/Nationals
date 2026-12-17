@@ -3021,6 +3021,22 @@ account, in the clean notebook `nglattice-confirm-fits.ipynb`.**
 - **Journal update prepared 2026-12-17 01:07 local** (`date` immediately
   before commit).
 
+**2026-12-17 14:04 local: fit a-16 started on Colab** (`t2-244`, seed
+9,520,016), on the main account in the clean notebook.
+
+- **Runtime.** A T4 runtime was connected at 14:03. The resources panel showed
+  "at most 2 h 20 min", and Claude holds the lock for a-16.
+- **Launch.**
+  - `packet-a.zip` and `colab/a-16.line` were uploaded.
+  - The cell has SHA-256 `dbbab1fe…826e`, as in `cells-sha256.txt`.
+  - The loader was checked in the editor for exact equality, then run once.
+- **Checks in the runtime.** The packet matched `04e757a7…a031`, `verify`
+  passed (15 files, commit 480c441), and the GPU is a Tesla T4,
+  `GPU-6eeb8aaa-61ef-d464-014e-dc9513fb1960`.
+- **Operator log:** `runs/confirm/colab/a-16-log.txt`.
+- **Journal update prepared 2026-12-17 14:04 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
