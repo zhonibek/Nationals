@@ -3225,6 +3225,14 @@ notebook for the author to run; nothing was run.**
 - **Journal update prepared 2026-12-18 00:38 local** (`date` immediately
   before commit).
 
+**2026-12-18 01:11 local: the a-20 lock is released.**
+
+- The author asked for this, since Claude may be unavailable.
+- The lock was given back with `--not-started`. a-20 stays pending in the
+  clean notebook.
+- Whoever runs it next (the author, Codex or Claude) takes the lock first, by
+  `runs/confirm/codex/PROMPT.md`.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
