@@ -3195,6 +3195,36 @@ account, in the clean notebook `nglattice-confirm-fits.ipynb`.**
 - **Journal update prepared 2026-12-18 00:33 local** (`date` immediately
   before commit).
 
+**2026-12-18 00:38 local: cells for a-20 to b-24 are placed in the clean
+notebook for the author to run; nothing was run.**
+
+- **Who runs them.** The author will run these fits personally, one at a time.
+  The lock for a-20 is held as agent `author`.
+- **The cells.** No runtime was connected. In
+  `nglattice-confirm-fits.ipynb`, above the earlier cells, sit:
+  - a text cell with the steps: T4 on the main account; the panel must show at
+    least 55 minutes; upload both files; run once; tell Claude;
+  - the a-20 loader cell;
+  - a text cell saying a-21, a-22, a-23 and b-24 run strictly one at a time,
+    each only after Claude reports the previous archive preserved on this
+    computer and in Drive, and never with "Run all";
+  - the loader cells of a-21, a-22, a-23 and b-24, in kit order.
+- **The loader texts** match `status.py`'s exactly, checked in the editor:
+  - a-20 `c1e740f3…b764`;
+  - a-21 `07933d7d…3056`;
+  - a-22 `839b58b5…f0ba`;
+  - a-23 `149b7fb8…3d44`;
+  - b-24 `bdc64985…4b94`.
+- **Upload files.** Copies are in the laptop's Downloads folder,
+  `colab-a-20/`, with the same SHA-256 as in `runs/confirm`:
+  - `packet-a.zip`, `packet-b.zip`;
+  - the five `.line` files.
+- **Preservation.** After each fit, Claude preserves the archive as before:
+  hash, blind check, Drive round trip and the journal. Only then does the next
+  one run.
+- **Journal update prepared 2026-12-18 00:38 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
