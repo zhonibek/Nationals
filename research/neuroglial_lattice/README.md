@@ -3274,6 +3274,19 @@ this fit, and it was submitted once via the amendment 9 loader.
 - Journal update prepared 2026-12-18 02:19 local (`Get-Date` immediately
   before commit).
 
+**2026-12-18 02:50:20 local: a-21 finished and was preserved locally.**
+
+- Colab printed `fit a-21 exit 0` and `ARCHIVE astro-confirm-a-run-21.zip`
+  with SHA-256
+  `11103683b2d4a61777441a37258ff7fa080e0a87222c2f31e6e573e97cf7a5c5`,
+  252,227 bytes. Chrome downloaded the file at 02:50:20; the local archive
+  matched the ARCHIVE line and passed the blind check (11 files,
+  `leaky-layernorm`, Colab T4). No model metrics were inspected.
+- No Drive copy or round-trip was made at the author's direction. The archive
+  and operator log are preserved locally.
+- Journal update prepared 2026-12-18 02:59 local (`Get-Date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
