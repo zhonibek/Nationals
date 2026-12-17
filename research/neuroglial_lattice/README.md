@@ -3233,6 +3233,32 @@ notebook for the author to run; nothing was run.**
 - Whoever runs it next (the author, Codex or Claude) takes the lock first, by
   `runs/confirm/codex/PROMPT.md`.
 
+**2026-12-18 ~01:22 local: the author launched a-20 once on Colab T4 via the
+amendment 9 loader; the exact click time was not captured.**
+
+- The Resources panel showed at most 2 h 10 min at 01:14 local. The cell later
+  showed one execution taking 35 minutes.
+- The loader checked `a-20.line` SHA-256
+  `c1e740f357efcac2dc45377250d0c984b126638231b9024da2630d2412f8b764` and
+  `packet-a.zip` SHA-256
+  `04e757a75cbc9c323c7d450737bb62c45ed7fc4882c4097463a48a8fe22ca031`;
+  `verify 0` reported 15 files with no mismatches (commit `480c441`).
+- Colab reported Tesla T4 UUID
+  `GPU-31dce486-e7bd-aba0-3647-5a496a4e3f8e`, torch 2.14.1+cu130.
+
+**2026-12-18 01:57:04 local: a-20 finished and was saved locally.**
+
+- Colab printed `fit a-20 exit 0` and `ARCHIVE astro-confirm-a-run-20.zip`
+  with SHA-256
+  `a6602173f4cfc36d3ec50c4dc6c7fa8829f21acae859637c4d32985272dc1460`,
+  258,206 bytes. The downloaded file matched the ARCHIVE line and passed the
+  blind check (11 files, `leaky-astro-t2-244`, Colab T4). No model metrics
+  were inspected.
+- No Drive copy or round-trip was made at the author's direction. The archive
+  and operator log are preserved locally.
+- Journal update prepared 2026-12-18 02:14 local (`Get-Date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
