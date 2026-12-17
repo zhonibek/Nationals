@@ -3259,6 +3259,21 @@ amendment 9 loader; the exact click time was not captured.**
 - Journal update prepared 2026-12-18 02:14 local (`Get-Date` immediately
   before commit).
 
+**2026-12-18 02:19 local: a-21 was executing on Colab T4** (`leaky-layernorm`,
+seed 9,520,021); the exact click time was not captured. The author requested
+this fit, and it was submitted once via the amendment 9 loader.
+
+- The Resources panel showed at most 1 h 30 min immediately before launch.
+- The loader checked `a-21.line` SHA-256
+  `07933d7d831805c5be929ab448866f8e4a8ad6c757abc20b2280638b5f243056` and
+  `packet-a.zip` SHA-256
+  `04e757a75cbc9c323c7d450737bb62c45ed7fc4882c4097463a48a8fe22ca031`;
+  `verify 0` reported 15 files with no mismatches (commit `480c441`).
+- Colab reported Tesla T4 UUID
+  `GPU-31dce486-e7bd-aba0-3647-5a496a4e3f8e`, torch 2.14.1+cu130.
+- Journal update prepared 2026-12-18 02:19 local (`Get-Date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
