@@ -3161,6 +3161,26 @@ account, in the clean notebook `nglattice-confirm-fits.ipynb`.**
 - **Journal update prepared 2026-12-17 16:48 local** (`date` immediately
   before commit).
 
+**2026-12-18 00:22 local: Kaggle checked again; a-20 is ready.**
+
+- **Kaggle still starts nothing.**
+  - An interactive "GPU T4 ×2" session of `notebook4dfa41351c` was queued at
+    position 625. That is lower than the 2,500–3,100 seen before.
+  - It did not move in over a minute, and it was cancelled through Active
+    Events before it started. No cell ran.
+  - Thread 757624: the newest post (about 2026-12-14) still reports every
+    session type queued since 2026-12-08. There is no staff answer.
+  - So the fits stay on Colab (amendment 1). If Kaggle starts jobs, the pairs
+    that move there are named here first.
+- **a-20 is ready** (`t2-244`, seed 9,520,020). It is the next fit of 30
+  pending, and the lock is free.
+  - `colab/a-20.line` matches `cells-sha256.txt` (`c1e740f3…b764`).
+  - `packet-a.zip` matches `04e757a7…a031`.
+  - It runs in the clean notebook on the main account once Colab's panel
+    shows at least 55 minutes.
+- **Journal update prepared 2026-12-18 00:22 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
