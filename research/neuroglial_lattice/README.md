@@ -3037,6 +3037,37 @@ account, in the clean notebook `nglattice-confirm-fits.ipynb`.**
 - **Journal update prepared 2026-12-17 14:04 local** (`date` immediately
   before commit).
 
+**2026-12-17 14:38 local: fit a-16 finished; 14:41 preserved.**
+
+- **The fit.** The cell printed `fit a-16 exit 0` on the same T4.
+  - At 14:29 Colab showed "connection to the runtime interrupted" and then
+    reconnected.
+  - The cell has one output and was not executed a second time.
+- **The archive.** `astro-confirm-a-run-16.zip` arrived at 14:38.
+  - SHA-256 `a9bd8d86…0c69`, 256,712 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, `leaky-astro-t2-244`,
+  seed 9,520,016.
+- **Drive.** The archive and `a-16-log.txt` (`6bdf3b6f…e7eb`) were uploaded
+  from the main account. Both were downloaded back with the same SHA-256.
+- **Preserved: 27 of 60 planned fits** (14 `t2-244`, 13 LayerNorm).
+
+**2026-12-17 14:42 local: fit a-17 started on Colab** (LayerNorm, seed
+9,520,017), in the same runtime and notebook.
+
+- **Panel and lock.** At 14:39 the panel showed "at most 1 h 50 min". The lock
+  moved from a-16 to a-17 after a-16's Drive round trip.
+- **Launch.**
+  - `colab/a-17.line` was uploaded; `packet-a.zip` was already in the runtime.
+  - The cell has SHA-256 `0ccc146a…de64`, as in `cells-sha256.txt`.
+  - The loader was checked in the editor for exact equality, then run once.
+- **Checks in the runtime.** The packet matched `04e757a7…a031`, `verify`
+  passed (15 files, commit 480c441), and the GPU is the same T4,
+  `GPU-6eeb8aaa-…`.
+- **Operator log:** `runs/confirm/colab/a-17-log.txt`.
+- **Journal update prepared 2026-12-17 14:42 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
