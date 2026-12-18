@@ -3339,6 +3339,34 @@ Drive copies.**
 - **Journal update prepared 2026-12-18 17:06 local** (`date` immediately
   before commit).
 
+**2026-12-18 17:38 local: fit a-23 finished; 17:39 preserved.**
+
+- **The fit.** It printed `fit a-23 exit 0` on the same T4.
+- **The archive.** `astro-confirm-a-run-23.zip` arrived at 17:38.
+  - SHA-256 `61e4ac1f…9b87`, 251,323 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, `leaky-layernorm`,
+  seed 9,520,023.
+- **Drive.** The archive and `a-23-log.txt` (`8134f752…ee53`) were uploaded
+  from the main account. Both were downloaded back with the same SHA-256.
+- **Preserved: 34 of 60 planned fits** (17 per arm). Campaign a is complete
+  apart from its lost fits, a-05 and a-10, which r2 and r3 replace.
+
+**2026-12-18 17:40 local: fit b-24 started on Colab** (`t2-244`, seed
+9,520,054), in the same runtime.
+
+- **Panel and lock.** At 17:38 the panel showed "at most 1 h 30 min". The lock
+  moved from a-23 to b-24 after a-23's Drive round trip.
+- **Launch.**
+  - `packet-b.zip` and `colab/b-24.line` were uploaded.
+  - The cell has SHA-256 `bdc64985…4b94`, as in `cells-sha256.txt`.
+  - The prepared loader cell was checked for exact text, then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is the same T4.
+- **Operator log:** `runs/confirm/colab/b-24-log.txt`.
+- **Journal update prepared 2026-12-18 17:41 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
