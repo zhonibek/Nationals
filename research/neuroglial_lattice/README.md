@@ -3367,6 +3367,33 @@ Drive copies.**
 - **Journal update prepared 2026-12-18 17:41 local** (`date` immediately
   before commit).
 
+**2026-12-18 18:36 local: fit b-24 lost.** It was `t2-244`, seed 9,520,054,
+run on Colab from the main account in the clean notebook.
+
+- **What happened.**
+  - It started at 17:40. The packet matched, `verify` passed, and training
+    began on the T4.
+  - By 18:31 no archive had arrived. Chrome had put the Colab tab to sleep to
+    save memory (the page reported 0×0), and its output and download went with
+    it.
+  - At 18:34 the notebook was opened in a fresh tab and connected. That gave a
+    new runtime holding only `sample_data`, and "Manage sessions" listed only
+    that one. So b-24's runtime and archive are gone.
+- **Nothing from the fit was seen.**
+  - Marker: `runs/confirm/colab/b-24-lost.txt` (`bc278288…4d62`).
+  - Seed 9,520,054 is consumed.
+- **Replacement.** Under the predeclared rule it is replaced once by the next
+  unused reserve seed with the same variant: 9,520,103, `t2-244`, as one-run
+  campaign `astro-confirm-r4`. It will be prepared and logged before it runs.
+- **The lock is free.**
+  - Preserved: 34 of 60 (17 per arm).
+  - Lost: a-05, a-10, b-23 and b-24.
+- **Lesson.** The Colab tab must stay the active tab of its window while a fit
+  runs. Chrome's Memory Saver can put a background tab to sleep, and a sleeping
+  tab can lose its runtime.
+- **Journal update prepared 2026-12-18 18:36 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
