@@ -3291,6 +3291,38 @@ this fit, and it was submitted once via the amendment 9 loader.
 
 - 2026-12-18 16:33 local: a-22 completed, exit 0. ARCHIVE astro-confirm-a-run-22.zip 95381a30814062d0adcacae475910530dc18718739bbf9f12caa7d44430ba980 259042. Local download matched; blind check OK (11 files, Colab T4). Drive copy and round-trip omitted at the author's direction.
 
+**2026-12-18 17:03 local: Claude checked a-20, a-21 and a-22 and made their
+Drive copies.**
+
+- **Who ran them.** The author ran all three from the clean notebook
+  `nglattice-confirm-fits.ipynb`. That notebook is owned by the main account
+  and shared with no one.
+  - Its saved outputs hold all three ARCHIVE lines.
+  - a-22 ran from a new cell at the top. The prepared a-22 cell below has no
+    output, so a-22 ran once.
+- **What holds.**
+  - Each archive in `out/` has the SHA-256 and size of its ARCHIVE line, in
+    the notebook and in its operator log:
+    - a-20 `a6602173…1460`, 258,206 bytes;
+    - a-21 `11103683…a5c5`, 252,227 bytes;
+    - a-22 `95381a30…a980`, 259,042 bytes.
+  - The blind check passed again for all three: 11 files each, platform
+    colab, seeds 9,520,020, 9,520,021 and 9,520,022.
+  - The T4s were `GPU-31dce486-…` (a-20, a-21) and `GPU-92b8e96b-…` (a-22).
+- **Drive.**
+  - The three archives and their operator logs were uploaded from the main
+    account:
+    - `a-20-log.txt` `79b2366b…7f5c`;
+    - `a-21-log.txt` `05689725…b131`;
+    - `a-22-log.txt` `a1f343c3…e477`.
+  - All six were downloaded back with the same SHA-256.
+  - As with a-13 and a-14, these Drive copies came after the next fit had
+    started, at the author's direction.
+- **Preserved: 33 of 60 planned fits** (17 `t2-244`, 16 LayerNorm). Next:
+  a-23 (LayerNorm, seed 9,520,023). Its cell is ready in the notebook.
+- **Journal update prepared 2026-12-18 17:03 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
