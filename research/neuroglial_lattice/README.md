@@ -3287,6 +3287,8 @@ this fit, and it was submitted once via the amendment 9 loader.
 - Journal update prepared 2026-12-18 02:59 local (`Get-Date` immediately
   before commit).
 
+- 2026-12-18 15:58 local: started a-22, leaky-astro-t2-244, seed 9520022, on Colab T4 GPU-92b8e96b-d50c-f005-edb7-1e90502fef73. Resource panel: up to 2h30. Amendment 9 hash-checked loader; cell SHA-256 839b58b5565d69ccc9c8bc34bae49d412e736d6ecf906afb3b46b223a048f0ba. Package verification passed (15 files, no mismatches).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
