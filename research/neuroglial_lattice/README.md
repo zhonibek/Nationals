@@ -3394,6 +3394,34 @@ run on Colab from the main account in the clean notebook.
 - **Journal update prepared 2026-12-18 18:36 local** (`date` immediately
   before commit).
 
+**2026-12-18 18:38 local: fit b-25 started on Colab** (LayerNorm, seed
+9,520,055); replacement r4 is prepared.
+
+- **b-25.**
+  - The fresh runtime was connected at 18:34, and the panel showed "at most
+    1 h". Claude holds the lock.
+  - `packet-b.zip` and `colab/b-25.line` (`a5b4a3fc…b9cb`) were uploaded.
+  - The loader was typed into a new cell, checked for exact text, and run
+    once.
+  - The packet matched `3ba9fd11…d814`, and `verify` passed.
+  - The GPU is a T4, `GPU-cc3f565c-4098-3982-cd70-acc431b1c010`.
+  - Operator log: `colab/b-25-log.txt`. The Colab tab is kept as the active
+    tab.
+- **r4**, replacing b-24 under the predeclared rule:
+  - Seed 9,520,103, `leaky-astro-t2-244`.
+  - Campaign `replace/campaign-r4.json` (study `astro-confirm-r4`, SHA-256
+    `a4ab7328…9b09`).
+  - `packet-r4.zip`: SHA-256 `9a9b725a…6f7a`, 58,217 bytes, built at commit
+    c1d6f20. Only `campaign.json` differs from `packet-r3.zip`; every code
+    file is the same.
+  - Cell `r4.line`: `3d9982b8…22c5`, in `replace/cells-sha256.txt`. It
+    differs from r3's only in the packet name and hash, the folder names and
+    the archive name.
+  - r4 runs next after b-25, as replacements have. Its seed goes into
+    `consumed_seeds.json` when it launches.
+- **Journal update prepared 2026-12-18 18:38 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
