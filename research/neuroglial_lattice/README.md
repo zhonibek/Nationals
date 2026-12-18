@@ -3289,6 +3289,8 @@ this fit, and it was submitted once via the amendment 9 loader.
 
 - 2026-12-18 15:58 local: started a-22, leaky-astro-t2-244, seed 9520022, on Colab T4 GPU-92b8e96b-d50c-f005-edb7-1e90502fef73. Resource panel: up to 2h30. Amendment 9 hash-checked loader; cell SHA-256 839b58b5565d69ccc9c8bc34bae49d412e736d6ecf906afb3b46b223a048f0ba. Package verification passed (15 files, no mismatches).
 
+- 2026-12-18 16:33 local: a-22 completed, exit 0. ARCHIVE astro-confirm-a-run-22.zip 95381a30814062d0adcacae475910530dc18718739bbf9f12caa7d44430ba980 259042. Local download matched; blind check OK (11 files, Colab T4). Drive copy and round-trip omitted at the author's direction.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
