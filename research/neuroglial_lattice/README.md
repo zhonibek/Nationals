@@ -3323,6 +3323,22 @@ Drive copies.**
 - **Journal update prepared 2026-12-18 17:03 local** (`date` immediately
   before commit).
 
+**2026-12-18 17:06 local: fit a-23 started on Colab** (LayerNorm, seed
+9,520,023), on the main account in the clean notebook.
+
+- **Runtime.** A fresh T4 runtime was connected at 17:04. The panel showed "at
+  most 2 h", and Claude holds the lock.
+- **Launch.**
+  - `packet-a.zip` and `colab/a-23.line` were uploaded.
+  - Both a-23 cells in the notebook hold the exact loader text (`149b7fb8…3d44`).
+  - The top one was run, once.
+- **Checks in the runtime.** The packet matched `04e757a7…a031`, `verify`
+  passed (15 files, commit 480c441), and the GPU is a Tesla T4,
+  `GPU-7db19a3c-0456-e3a3-ee6f-6bc63702b1d5`.
+- **Operator log:** `runs/confirm/colab/a-23-log.txt`.
+- **Journal update prepared 2026-12-18 17:06 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
