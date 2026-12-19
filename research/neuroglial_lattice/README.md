@@ -3541,6 +3541,40 @@ run on Colab from the main account in the clean notebook.
 - **Journal update prepared 2026-12-20 01:11 local** (`date` immediately
   before commit).
 
+**2026-12-20 01:21 local: the remaining 22 fits are prepared for the author to
+run; nothing was run.** The author asked to run them personally from a written
+instruction. Seeds, variants, order, packets, cells and checks do not change.
+
+- **New notebook.** `nglattice-confirm-fits-2.ipynb`, on the main account, not
+  shared, T4 runtime type.
+  - It holds an instruction, one stop cell and the 22 loader cells in kit
+    order (b-28, b-29, b-00 to b-19). "Run all" halts at the stop cell.
+  - It was generated from `status.py`'s loader texts. In Colab, the joined
+    texts have the same SHA-256 as the local ones (`fab2ab0b…552f`).
+  - The earlier notebook now opens with a "do not run" banner.
+- **Upload folder.** The laptop's Downloads folder `colab-confirm/` holds
+  `upload/` with `packet-b.zip` and the 22 `.line` files, all matching
+  `cells-sha256.txt`.
+- **Saving a fit.** `runs/confirm/author/save-fit.ps1` (SHA-256
+  `dc0f3e10…c5c0`) saves a fit from the copied cell output.
+  - It needs the packet line, `verify 0`, the T4 line, `exit 0` and the
+    ARCHIVE line. The downloaded ZIP must match the ARCHIVE line.
+  - It runs `check_colab.py`, copies the ZIP to `out/`, writes the operator
+    log, and moves the `author` lock to the next fit.
+  - It prepares the ZIP and log for the Drive upload and prints no metric.
+  - On a copy of b-27 it saved a good case and refused a changed ZIP, `exit 1`
+    and a missing ARCHIVE line, writing nothing. A second run on a saved fit
+    adds nothing.
+- **Drive.** The author uploads each ZIP and log before the next fit. Claude
+  does the round trip and the journal entries afterwards.
+- **Instruction.** `runs/confirm/author/ИНСТРУКЦИЯ.md` (`379952bf…0c4e`), with
+  a copy in the upload folder. It covers Chrome's Memory Saver, the 55-minute
+  rule, one fit at a time, and what to do after a loss.
+- **Lock.** b-28 is held as agent `author`. The Codex instructions now point to
+  the new notebook.
+- **Journal update prepared 2026-12-20 01:21 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
