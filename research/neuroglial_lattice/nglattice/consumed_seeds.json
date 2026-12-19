@@ -125,6 +125,11 @@
       "first": 9520102,
       "last": 9520102,
       "note": "astro-confirm-r3: replacement of lost fit a-10 (seed 9520010, archive download lost), leaky-astro-t2-244, Colab T4, started 2026-12-16 14:35 local"
+    },
+    {
+      "first": 9520103,
+      "last": 9520103,
+      "note": "astro-confirm-r4: replacement of lost fit b-24 (seed 9520054, runtime lost when Chrome slept the Colab tab), leaky-astro-t2-244, Colab T4, started 2026-12-19 23:13 local"
     }
   ]
 }

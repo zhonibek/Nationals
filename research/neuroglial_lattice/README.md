@@ -3443,6 +3443,31 @@ run on Colab from the main account in the clean notebook.
 - **Journal update prepared 2026-12-18 19:13 local** (`date` immediately
   before commit).
 
+**2026-12-19 23:13 local: replacement r4 started on Colab** (`t2-244`, seed
+9,520,103, in place of b-24); Kaggle still starts nothing.
+
+- **Kaggle, 23:08 to 23:10.**
+  - An interactive "GPU T4 ×2" session was queued at position 1,183. It did
+    not move in over a minute and was cancelled before it started.
+  - Thread 757624 has no new post since 2026-12-14 and no staff answer.
+  - So the fits stay on Colab.
+- **r4: account and runtime.** The main account and the clean notebook
+  `nglattice-confirm-fits.ipynb`.
+  - A T4 runtime was connected at 23:11. The panel showed "at most 2 h
+    10 min", and Claude holds the lock.
+  - The Colab tab stays the active tab of its window while the fit runs.
+- **Launch.**
+  - `packet-r4.zip` and `r4.line` were uploaded, with the files of b-26 and
+    b-27 for later.
+  - The loader was checked in the editor for exact text, then run once.
+- **Checks in the runtime.** The packet matched `9a9b725a…6f7a`, `verify`
+  passed (15 files, commit c1d6f20), and the GPU is a Tesla T4,
+  `GPU-44624ac0-ce36-13b6-6597-4810239143a8`.
+- **Records.** Seed 9,520,103 is now in `consumed_seeds.json`. The operator log
+  is `runs/confirm/replace/r4-log.txt`. 104 tests pass.
+- **Journal update prepared 2026-12-19 23:14 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
