@@ -3496,6 +3496,34 @@ run on Colab from the main account in the clean notebook.
 - **Journal update prepared 2026-12-19 23:53 local** (`date` immediately
   before commit).
 
+**2026-12-20 00:30 local: fit b-26 finished; 00:34 preserved.**
+
+- **The fit.** The cell ran 37 minutes and printed `fit b-26 exit 0`.
+- **The archive.** `astro-confirm-b-run-26.zip` arrived at 00:32.
+  - SHA-256 `b94f9705…58f6`, 258,596 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, `leaky-astro-t2-244`,
+  seed 9,520,056.
+- **Drive.** The archive and `b-26-log.txt` (`370f79f8…358b`) were uploaded
+  from the main account. Both were downloaded back with the same SHA-256.
+  - The check ended at 00:34, a minute after the lock had moved to b-27 and
+    before b-27 started.
+- **Preserved: 37 of 60 planned fits** (19 `t2-244`, 18 LayerNorm).
+
+**2026-12-20 00:35 local: fit b-27 started on Colab** (LayerNorm, seed
+9,520,057), in the same runtime.
+
+- **Panel.** At 00:32 it showed "at most 1 h 10 min". Claude holds the lock.
+- **Launch.**
+  - `colab/b-27.line` was already uploaded.
+  - The cell has SHA-256 `52e9ec40…a347`, as in `cells-sha256.txt`.
+  - The loader was checked for exact text, then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is the same T4.
+- **Operator log:** `runs/confirm/colab/b-27-log.txt`.
+- **Journal update prepared 2026-12-20 00:35 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
