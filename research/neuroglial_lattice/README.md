@@ -3524,6 +3524,23 @@ run on Colab from the main account in the clean notebook.
 - **Journal update prepared 2026-12-20 00:35 local** (`date` immediately
   before commit).
 
+**2026-12-20 01:08 local: fit b-27 finished; 01:11 preserved.**
+
+- **The fit.** The cell ran 34 minutes and printed `fit b-27 exit 0`.
+- **The archive.** `astro-confirm-b-run-27.zip` arrived at 01:08.
+  - SHA-256 `854f86b0…b5dd`, 251,970 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, `leaky-layernorm`,
+  seed 9,520,057.
+- **Drive.** The archive and `b-27-log.txt` (`40a5e962…3625`) were uploaded
+  from the main account. Both were downloaded back with the same SHA-256.
+- **Runtime deleted at 01:10.** The panel showed "at most 40 minutes", under
+  55, so b-28 waits.
+- **Preserved: 38 of 60 planned fits** (19 per arm).
+  - Pending: b-28, b-29 and b-00 to b-19, 22 fits. No replacement is pending.
+- **Journal update prepared 2026-12-20 01:11 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
