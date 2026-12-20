@@ -3592,6 +3592,43 @@ the lock moved from `author` to Claude before the launch.
 - **Journal update prepared 2026-12-21 02:39 local** (`date` immediately
   before commit).
 
+**2026-12-21 03:33 local: fit b-28 lost; replacement r5 is prepared.** The
+cause is the same as for b-24: Chrome put the Colab tab to sleep.
+
+- **What happened.**
+  - A watcher on the Downloads folder waited 50 minutes. No archive came, and
+    no ARCHIVE line was seen.
+  - At 03:29 Chrome reported the Colab tab asleep; it had a new tab id.
+  - Reopened in a new tab, the notebook showed the output only up to the
+    torch line. Manage sessions listed no session.
+  - A reconnect gave a fresh runtime with only `sample_data`: no packet and
+    no `fits-confirm-b`. The fit's runtime is gone.
+  - The fresh runtime was deleted unused at about 03:35. The sleeping tab was
+    closed.
+- **Marker.** `colab/b-28-lost.txt` (`218e0edf…82d4`). The operator log
+  `colab/b-28-log.txt` (`eab42559…17ac`) now ends with the loss. Nothing from
+  the fit was seen. Seed 9,520,058 is consumed and is never reused.
+- **r5**, replacing b-28 under the predeclared rule:
+  - Seed 9,520,104 (the next unused reserve seed), `leaky-astro-t2-244`.
+  - Campaign `replace/campaign-r5.json` (study `astro-confirm-r5`, SHA-256
+    `a58c08d7…9051`). It equals r4's campaign except the study, seed and
+    creation time.
+  - `packet-r5.zip`: SHA-256 `1c03731a…c2df`, 58,198 bytes, built at commit
+    2aee222. Only `campaign.json` and `packet.json` differ from
+    `packet-r4.zip`; every code file is the same.
+  - Cell `r5.line`: `a63c5e41…5d4e`, in `replace/cells-sha256.txt`. It
+    differs from r4's only in the packet name and hash, the folder names and
+    the archive name.
+  - r5 runs next, before the kit order resumes. Claude holds the lock for it.
+    Its seed goes into `consumed_seeds.json` when it launches.
+- **Before r5 runs**, colab.research.google.com should be on Chrome's "Always
+  keep these sites active" list. Two fits (b-24 and b-28) were lost when
+  Chrome put the tab to sleep.
+- **Preserved: 38 of 60 planned fits** (19 per arm). Lost: a-05, a-10, b-23,
+  b-24 and b-28; the first four are replaced.
+- **Journal update prepared 2026-12-21 03:33 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
