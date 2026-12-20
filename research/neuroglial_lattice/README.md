@@ -3575,6 +3575,23 @@ instruction. Seeds, variants, order, packets, cells and checks do not change.
 - **Journal update prepared 2026-12-20 01:21 local** (`date` immediately
   before commit).
 
+**2026-12-21 02:38 local: fit b-28 started on Colab by Claude**
+(`leaky-astro-t2-244`, seed 9,520,058). The author asked Claude to continue;
+the lock moved from `author` to Claude before the launch.
+
+- **Notebook and runtime.** `nglattice-confirm-fits-2.ipynb` on the main
+  account, a new T4 runtime. At 02:36 the panel showed "at most 2 h 30 min".
+- **Launch.**
+  - `packet-b.zip` and the `.line` files for b-28, b-29, b-00 and b-01 were
+    uploaded from the project copies. They are byte-equal to the upload folder.
+  - `colab/b-28.line` has SHA-256 `decf5974…fb41`, as in `cells-sha256.txt`.
+  - The prepared loader cell was checked for exact text, then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is a T4.
+- **Operator log:** `runs/confirm/colab/b-28-log.txt`.
+- **Journal update prepared 2026-12-21 02:39 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
