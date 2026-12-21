@@ -3762,6 +3762,28 @@ due); replacement r6 is prepared.**
 - **Journal update prepared 2026-12-21 12:58 local** (`date` immediately
   before commit).
 
+**2026-12-21 13:29 local: replacement r6 finished; 13:31 preserved.**
+
+- **The fit.** The cell ran about 32 minutes and printed `fit r6 exit 0`. The
+  laptop stayed awake and the Colab tab stayed active for the whole fit.
+- **The archive.** `astro-confirm-r6-run-00.zip` arrived at 13:29.
+  - SHA-256 `46964260…ab6d`, 253,519 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/replace/out/`.
+- **The blind check passed.** 11 files, platform colab, study
+  `astro-confirm-r6`, `leaky-layernorm`, seed 9,520,105.
+- **Drive.** Four files were uploaded from the main account at 13:30:
+  - the archive;
+  - `r6-log.txt` (`b85bf308…b4d7`);
+  - the b-29 loss marker `b-29-lost.txt` (`b1813036…c413`);
+  - the b-29 operator log `b-29-log.txt` (`fbcd4810…ad77`).
+  All four were downloaded back with the same SHA-256.
+- **Lock.** r6 is unlocked; the lock is free.
+- **Preserved: 40 of 60 planned fits** (20 per arm).
+  - Lost: a-05, a-10, b-23, b-24, b-28 and b-29. All six are replaced.
+  - Pending in kit order (20): b-00 to b-19.
+- **Journal update prepared 2026-12-21 13:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
