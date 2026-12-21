@@ -3955,6 +3955,48 @@ at 23:08 local.**
 - **Journal update prepared 2026-12-21 23:17 local** (`date` immediately
   before commit).
 
+**2026-12-21: corrections after a full read of this log.** At the author's
+request Claude read the whole log and checked it against git and the files. No
+result of this study was read. The entries above stay as written; these notes
+correct them.
+
+- **b-05 (the 23:08 entry and `b-05-log.txt`).** "Clicked three times" was a
+  guess. What is recorded: three identical downloads (22:39, 22:48, 23:02), and
+  `fit b-05 exit 1` from a later execution of the cell. Whether the cell was
+  clicked again or the page sent it again, as with r1 on 2026-12-14, is not
+  known. Either way the fit was trained and evaluated once.
+- **b-03 to b-05, missing from the same entry.**
+  - b-04 and b-05 started before the previous fit had its Drive copy. All
+    three were copied to Drive at 23:07.
+  - The panel readings before these fits were not recorded. The last reading
+    Claude made, at 15:49 after b-02, was "at most 50 min", under the
+    55-minute rule; b-03 started later.
+- **b-29 (11:18 entry).** Seed 9,520,059 has been in `consumed_seeds.json`
+  since 2026-12-13 11:49 (commit 6bbdacd, after a-00), not since campaign b
+  was planned.
+- **The total after a-08 (2026-12-16 00:00).** It was 19 of 60 (10 `t2-244`,
+  9 LayerNorm), as first written in commit b6cc4ee. Commit 176665b, which
+  added a-09, changed it in place to 20 (10 and 10). The later totals are
+  right.
+- **Amendment 7.** Its heading says 2026-12-15 02:10. It first appears in
+  commit ad2a2b3 at 20:08, together with the 02:46 entry and the note on the
+  blinding incident, which has no time of its own. The repository cannot
+  confirm the earlier times. The commit came before r2 started at 20:10.
+- **Packets r3 and r4.** `packet.json` also differs from the previous packet
+  in both cases; the entries left it out. Checked for all eight packets (a, b,
+  r1 to r6): they differ only in `campaign.json`, `packet.json` and, for the
+  replacements, `nglattice/confirm.py`, which no fit imports.
+- **"Execution policy" below is out of date in two places.**
+  - Eight fits of this study also ran on Lightning AI T4s (amendments 5
+    and 6).
+  - The reserved evaluation seeds have since been used, as predeclared, for
+    three held-out families: 2026-11-17, `tuning-2026-11-23` and
+    `confirm-2026-12-13`.
+- **What the check confirmed.** The SHA-256 and size of all 46 preserved
+  archives match this log.
+- **Journal update prepared 2026-12-21 23:29 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
