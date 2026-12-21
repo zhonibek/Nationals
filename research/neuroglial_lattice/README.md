@@ -3655,6 +3655,30 @@ cause is the same as for b-24: Chrome put the Colab tab to sleep.
 - **Journal update prepared 2026-12-21 10:36 local** (`date` immediately
   before commit).
 
+**2026-12-21 11:12 local: replacement r5 finished; 11:15 preserved.**
+
+- **The fit.** The cell ran 38 minutes and printed `fit r5 exit 0`. The
+  Colab tab stayed awake for the whole fit.
+- **The archive.** `astro-confirm-r5-run-00.zip` arrived at 11:12.
+  - SHA-256 `90b65189…e15e`, 256,225 bytes. This equals the ARCHIVE line.
+  - Chrome saved it twice; the two copies were byte-identical, and the
+    spare copy was removed.
+  - It is kept in `runs/confirm/replace/out/`.
+- **The blind check passed.** 11 files, platform colab, study
+  `astro-confirm-r5`, `leaky-astro-t2-244`, seed 9,520,104.
+- **Drive.** Four files were uploaded from the main account at 11:14:
+  - the archive;
+  - `r5-log.txt` (`040d7078…72fc`);
+  - the b-28 loss marker `b-28-lost.txt` (`218e0edf…82d4`);
+  - the b-28 operator log `b-28-log.txt` (`eab42559…17ac`).
+  All four were downloaded back with the same SHA-256.
+- **Lock.** r5 is unlocked; the lock is free.
+- **Preserved: 39 of 60 planned fits** (20 `t2-244`, 19 LayerNorm).
+  - Lost: a-05, a-10, b-23, b-24 and b-28. All five are replaced.
+  - Pending in kit order (21): b-29, then b-00 to b-19.
+- **Journal update prepared 2026-12-21 11:15 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
