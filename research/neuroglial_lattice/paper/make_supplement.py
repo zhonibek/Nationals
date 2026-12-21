@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # research/neuroglial_lattice
-DENY = re.compile(r"kassi|kassym|kassimov|zhanibek|gmail|claude\.ai|roboproof|antigravity|129\.212|nationals|"
+DENY = re.compile(r"kassi|kassym|zh[ao]nibek|janibek|innotech|gmail|claude\.ai|roboproof|antigravity|129\.212|nationals|"
                   r"imagine[- ]cup|shared-docker|droplet-2026", re.I)
 REPLACE = [
     (re.compile(r"/shared-docker/Nationals"), "/workspace/repo"),
