@@ -3903,6 +3903,47 @@ due); replacement r6 is prepared.**
 - **Journal update prepared 2026-12-21 15:49 local** (`date` immediately
   before commit).
 
+**2026-12-21: fits b-03, b-04 and b-05 run by the author; preserved by Claude
+at 23:08 local.**
+
+| Fit | Variant | Seed | Archive arrived | SHA-256 | Bytes |
+|---|---|---|---|---|---|
+| b-03 | LayerNorm | 9,520,033 | 17:14 | `3f38bcaf…3604` | 251,749 |
+| b-04 | `t2-244` | 9,520,034 | 21:47 | `d7a658e7…dca9` | 258,710 |
+| b-05 | LayerNorm | 9,520,035 | 22:39 | `8b69f750…2a6e` | 250,960 |
+
+- **Checks.** Each archive equals the ARCHIVE line in the notebook. The blind
+  check passed for all three: 11 files, platform colab, Tesla T4, training and
+  held-out evaluation exit 0.
+- **b-05's cell was clicked three times; the fit ran once.**
+  - Two further downloads arrived at 22:48 and 23:02. Both are byte-identical
+    to the 22:39 file.
+  - The notebook now shows `fit b-05 exit 1`. That line belongs to the last
+    click. The runner refuses to run a fit twice into the same folder, so
+    those clicks trained nothing and downloaded the existing archive again.
+  - The archive itself records exit 0, status completed and one evaluation.
+- **Account.** The notebook's version history names a second Google account
+  for every version saved from 16:36 to 23:02. The versions up to 15:47 are the
+  main account's.
+  - So these three fits appear to have run on a second account, against the
+    2026-12-16 14:32 decision (main account only). The author has not yet
+    confirmed whose account it is or why it was used.
+  - The fits stay in the study. They used the same packet, cells and GPU type
+    as the others, and keeping them was decided before any result was read.
+  - The paper's disclosure is to mention this once the author has answered.
+  - The remaining fits run on the main account only.
+- **Records.** The save script was not run, so Claude wrote the logs
+  `b-03-log.txt` (`73504499…3a30`), `b-04-log.txt` (`6db4ae92…c368`) and
+  `b-05-log.txt` (`545e1bd9…f91c`) from the notebook output. The start times
+  are not recorded.
+- **Drive.** The three archives and three logs were uploaded from the main
+  account at 23:07 and downloaded back with the same SHA-256.
+- **Lock.** Free.
+- **Preserved: 46 of 60 planned fits** (23 per arm). Pending in kit order
+  (14): b-06 to b-19.
+- **Journal update prepared 2026-12-21 23:08 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
