@@ -3840,6 +3840,34 @@ due); replacement r6 is prepared.**
 - **Journal update prepared 2026-12-21 14:36 local** (`date` immediately
   before commit).
 
+**2026-12-21 15:08 local: fit b-01 finished; 15:10 preserved.**
+
+- **The fit.** The cell ran 32 minutes and printed `fit b-01 exit 0`. The
+  laptop was on its charger and stayed awake for the whole fit.
+- **The archive.** `astro-confirm-b-run-01.zip` arrived at 15:08.
+  - SHA-256 `5fc4d80a…21c4`, 252,393 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, study
+  `astro-confirm-b`, `leaky-layernorm`, seed 9,520,031.
+- **Drive.** The archive and `b-01-log.txt` (`6999c1bc…56b7`) were uploaded
+  from the main account at 15:09. Both were downloaded back with the same
+  SHA-256.
+- **Lock.** b-01 is unlocked; the lock is free.
+- **Preserved: 42 of 60 planned fits** (21 per arm). Pending in kit order
+  (18): b-02 to b-19.
+- **Paper files, changed while b-01 ran.** No result of this study was read.
+  - `paper/tmlr/confirm-readings.tex` (27124da) now discloses six lost fits,
+    three per arm, instead of three.
+  - `paper/make_supplement.py` (29245e5) now takes the replacement campaigns,
+    the loss markers and the replacement logs, and scrubs Windows user paths.
+    104 tests pass.
+- **Author instruction.** `runs/confirm/author/ИНСТРУКЦИЯ.md` (now
+  `c290022a…8261`) gives the current fit order. It also says to connect the
+  charger, and to leave the lid and the power button alone until the archive
+  has arrived.
+- **Journal update prepared 2026-12-21 15:10 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
