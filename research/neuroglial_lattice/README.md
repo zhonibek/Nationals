@@ -3629,6 +3629,32 @@ cause is the same as for b-24: Chrome put the Colab tab to sleep.
 - **Journal update prepared 2026-12-21 03:33 local** (`date` immediately
   before commit).
 
+**2026-12-21 10:34 local: replacement r5 started on Colab** (`t2-244`, seed
+9,520,104, in place of b-28).
+
+- **Before the start.** colab.research.google.com is now on Chrome's "Always
+  keep these sites active" list. The author added it after the losses of b-24
+  and b-28.
+- **Account and runtime.**
+  - The main account and the notebook `nglattice-confirm-fits-2.ipynb`,
+    opened in a new tab.
+  - A T4 runtime was connected at 10:32. The panel showed "at most 2 h
+    10 min". Claude holds the lock.
+  - The Colab tab stays the active tab of its window while the fit runs.
+- **Launch.**
+  - `packet-r5.zip` and `r5.line` were uploaded.
+  - The loader was typed into a new cell below b-28's spent cell. It was
+    checked in the editor for exact text (198 characters), then run once.
+- **Checks in the runtime.** The packet matched `1c03731a…c2df` (58,198
+  bytes), `verify` passed (15 files, commit 2aee222), and the GPU is a Tesla
+  T4, `GPU-fc5daab2-5606-3dc7-cd92-462db3df5378`.
+- **Records.** Seed 9,520,104 is now in `consumed_seeds.json`. The operator log
+  is `runs/confirm/replace/r5-log.txt`. 104 tests pass.
+- **Correction to the 03:33 entry.** The fresh runtime was deleted at about
+  03:33, not 03:35.
+- **Journal update prepared 2026-12-21 10:36 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
