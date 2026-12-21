@@ -3885,6 +3885,24 @@ due); replacement r6 is prepared.**
 - **Journal update prepared 2026-12-21 15:12 local** (`date` immediately
   before commit).
 
+**2026-12-21 15:47 local: fit b-02 finished; 15:48 preserved.**
+
+- **The fit.** The cell ran 35 minutes and printed `fit b-02 exit 0`. The
+  laptop was on its charger and stayed awake for the whole fit.
+- **The archive.** `astro-confirm-b-run-02.zip` arrived at 15:47.
+  - SHA-256 `58c0f232…2efb`, 258,634 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, study
+  `astro-confirm-b`, `leaky-astro-t2-244`, seed 9,520,032.
+- **Drive.** The archive and `b-02-log.txt` (`d8867cfc…5884`) were uploaded
+  from the main account at 15:48. Both were downloaded back with the same
+  SHA-256.
+- **Lock.** b-02 is unlocked; the lock is free.
+- **Preserved: 43 of 60 planned fits** (22 `t2-244`, 21 LayerNorm).
+  Pending in kit order (17): b-03 to b-19.
+- **Journal update prepared 2026-12-21 15:49 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
