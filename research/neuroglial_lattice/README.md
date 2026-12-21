@@ -3868,6 +3868,23 @@ due); replacement r6 is prepared.**
 - **Journal update prepared 2026-12-21 15:10 local** (`date` immediately
   before commit).
 
+**2026-12-21 15:11 local: fit b-02 started on Colab** (`t2-244`, seed
+9,520,032), in the same runtime as b-01.
+
+- **Before the start.** b-01 was preserved, and the lock was free. The panel
+  showed "at most 1 h 20 min", above the 55-minute limit. The laptop is on its
+  charger. Claude holds the lock.
+- **Launch.**
+  - `colab/b-02.line` was uploaded; `packet-b.zip` was already in the runtime.
+  - The prepared loader cell was checked in the editor for exact text
+    (202 characters), then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is the same Tesla T4,
+  `GPU-101964df-65bf-1622-5366-0dc44ff89a99`.
+- **Records.** The operator log is `runs/confirm/colab/b-02-log.txt`.
+- **Journal update prepared 2026-12-21 15:12 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
