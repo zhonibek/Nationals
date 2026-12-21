@@ -5,7 +5,8 @@
         --reference runs/dt-reference --lost runs/colab-dt/fit-04-lost.txt runs/colab-dt/fit-06-lost.txt \
         runs/colab-dt-replace/fit-01-lost.txt --tuning-a runs/tuning-stage-a --tuning-b runs/tuning-stage-b \
         --tuning-notes runs/colab-tuning/a-00-lost.txt --tuning-repro runs/tuning-repro --platform runs/platform-t4 \
-        --confirm runs/confirm/fits --confirm-notes runs/confirm/colab/*-log.txt runs/confirm/timing/*.txt
+        --confirm runs/confirm/fits --confirm-notes runs/confirm/colab/*-log.txt runs/confirm/colab/*-lost.txt \
+        runs/confirm/replace/r?-log.txt
 
 Collects the code, tests, decision-rule log (commit dates and subjects, no author names), the per-run records and
 checkpoints of all 105 models and the held-out records; replaces strings that identify the author or their
@@ -30,6 +31,7 @@ REPLACE = [
     (re.compile(r"the private RoboProof"), "the private"),
     (re.compile(r"runs/droplet-2026-11-13"), "runs/archive"),
     (re.compile(r"RoboProof/"), ""),
+    (re.compile(r"C:([/\\]+)Users[/\\]+kassi\b"), r"C:\1Users\1author"),
     # The run log names the author's main Google account in a few 2026-12-16 entries; the log stays append-only.
     (re.compile(r" \(Zhanibek Kassimov\)|, Zhanibek Kassimov"), ""),
 ]
@@ -70,9 +72,9 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
   retrained with their MI300X seeds), same layout, with `campaign.json` (each original's step-1 loss and gradient norm)
   and `platform.json` as written by `python -m nglattice.platform_check decide`.
 - `records/confirm/<fit>/`: the fits of the confirmation at 30 seeds per arm (two campaigns, `astro-confirm-a` and
-  `astro-confirm-b`), same layout, with `campaign-a.json`, `campaign-b.json` and `confirmation.json` as written by
-  `python -m nglattice.confirm decide`. `records/confirm/notes/` holds the cell logs, any loss markers, and the
-  records of the timing test that decided whether two fits ran at once on one GPU.
+  `astro-confirm-b`, and a one-run campaign `astro-confirm-rN` for each replacement of a lost fit), same layout, with
+  the campaign files (`campaign-a.json`, `campaign-b.json`, `campaign-rN.json`) and `confirmation.json` as written by
+  `python -m nglattice.confirm decide`. `records/confirm/notes/` holds the cell logs and the loss markers.
 
 Anonymization: absolute paths in the run records and a few infrastructure names in the scripts and log were replaced;
 nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
@@ -105,7 +107,7 @@ def main(argv=None) -> int:
     parser.add_argument("--platform", type=Path, default=None, help="unpacked reruns of the platform check")
     parser.add_argument("--confirm", type=Path, default=None, help="unpacked fits of the confirmation at 30 seeds")
     parser.add_argument("--confirm-notes", type=Path, nargs="*", default=[],
-                        help="cell logs, loss markers and timing-test records of the confirmation")
+                        help="cell logs and loss markers of the confirmation")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
     members: dict[str, bytes] = {"README.md": README.encode()}
@@ -145,7 +147,8 @@ def main(argv=None) -> int:
         for path in sorted(p for p in folder.rglob("*") if p.is_file()):
             rel = path.relative_to(folder).as_posix()
             if "/" in rel or rel in ("selection.json", "decision.json", "reproduction.json", "campaign.json",
-                                     "platform.json", "campaign-a.json", "campaign-b.json", "confirmation.json"):
+                                     "platform.json", "campaign-a.json", "campaign-b.json",
+                                     "confirmation.json") or re.fullmatch(r"campaign-r\d+\.json", rel):
                 members[f"records/{stage}/{rel}"] = path.read_bytes()
     for path in args.confirm_notes:
         members[f"records/confirm/notes/{path.name}"] = path.read_bytes()
