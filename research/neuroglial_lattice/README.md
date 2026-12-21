@@ -3944,6 +3944,17 @@ at 23:08 local.**
 - **Journal update prepared 2026-12-21 23:08 local** (`date` immediately
   before commit).
 
+**2026-12-21: correction to the b-03 to b-05 entry (account).**
+
+- The author confirms that b-03, b-04 and b-05 ran on the main account, like
+  the other fits. The author uses several computers and uploads files from
+  other accounts.
+- The account remark in that entry and in the three fit logs was Claude's
+  inference from the notebook's version history, written before the author was
+  asked. The question is closed, and the paper needs no change for it.
+- **Journal update prepared 2026-12-21 23:17 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
