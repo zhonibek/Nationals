@@ -3679,6 +3679,27 @@ cause is the same as for b-24: Chrome put the Colab tab to sleep.
 - **Journal update prepared 2026-12-21 11:15 local** (`date` immediately
   before commit).
 
+**2026-12-21 11:18 local: fit b-29 started on Colab** (LayerNorm, seed
+9,520,059), in the same runtime as r5.
+
+- **Before the start.**
+  - r5 was preserved, and the lock was free.
+  - The notebook's autosave had failed with "changed remotely". The diff
+    showed only Colab's own metadata (output ids, a timestamp, the elapsed
+    time), and it was saved over.
+  - The panel showed "at most 3 h 10 min". Claude holds the lock.
+- **Launch.**
+  - `packet-b.zip` and `colab/b-29.line` were uploaded.
+  - The prepared loader cell was checked in the editor for exact text
+    (202 characters), then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is the same Tesla T4,
+  `GPU-fc5daab2-5606-3dc7-cd92-462db3df5378`.
+- **Records.** Seed 9,520,059 has been in `consumed_seeds.json` since
+  campaign b was planned. The operator log is `runs/confirm/colab/b-29-log.txt`.
+- **Journal update prepared 2026-12-21 11:19 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
