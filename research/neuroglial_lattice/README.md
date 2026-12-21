@@ -3700,6 +3700,47 @@ cause is the same as for b-24: Chrome put the Colab tab to sleep.
 - **Journal update prepared 2026-12-21 11:19 local** (`date` immediately
   before commit).
 
+**2026-12-21 12:52 local: fit b-29 lost (the laptop slept as its archive was
+due); replacement r6 is prepared.**
+
+- **What happened.**
+  - The fit ran to the end. At 11:51 it printed `fit b-29 exit 0` and its
+    ARCHIVE line (`666b5124…dac8`, 252,204 bytes).
+  - At 11:51:59 the laptop went to sleep, before the browser download. It was
+    on battery. The Windows System log gives the reason: Kernel-Power event
+    42, "Button or Lid". This is not Chrome's tab sleeping.
+  - The laptop woke at 12:48. The notebook showed the runtime disconnected,
+    and Manage sessions listed no session.
+  - A reconnect gave a fresh runtime holding only `sample_data`: no packet
+    and no `fits-confirm-b`. The fit's runtime and its archive are gone. The
+    fresh runtime was deleted unused at about 12:51.
+- **Marker.** `colab/b-29-lost.txt` (`b1813036…c413`). The operator log
+  `colab/b-29-log.txt` (`fbcd4810…ad77`) now ends with the loss.
+  - Only the service lines were read; no metric from the fit was seen.
+  - The archive hash is recorded, but no copy of the archive exists.
+  - Seed 9,520,059 is consumed and is never reused.
+- **r6**, replacing b-29 under the predeclared rule:
+  - Seed 9,520,105 (the next unused reserve seed), `leaky-layernorm`.
+  - Campaign `replace/campaign-r6.json` (study `astro-confirm-r6`, SHA-256
+    `fcc0024a…fa75`). It equals r2's campaign (the other LayerNorm
+    replacement) except the study, seed and creation time.
+  - `packet-r6.zip`: SHA-256 `7dac2815…6297`, 58,199 bytes, built at commit
+    67d75f6. Only `campaign.json` and `packet.json` differ from
+    `packet-r5.zip`; every code file is the same.
+  - Cell `r6.line`: `11e3302c…f877`, in `replace/cells-sha256.txt`. It
+    differs from r5's only in the packet name and hash, the folder names and
+    the archive name.
+  - r6 runs next, before the kit order resumes. Claude holds the lock.
+    Its seed goes into `consumed_seeds.json` when it launches.
+- **Before r6 runs**, the laptop must stay awake and open for the whole fit
+  and until the archive is saved, about 40 minutes.
+- **Preserved: 39 of 60 planned fits** (20 `t2-244`, 19 LayerNorm).
+  - Lost: a-05, a-10, b-23, b-24, b-28 and b-29. The first five are
+    replaced.
+  - Pending: r6, then b-00 to b-19 (20 fits).
+- **Journal update prepared 2026-12-21 12:52 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
