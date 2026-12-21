@@ -3741,6 +3741,27 @@ due); replacement r6 is prepared.**
 - **Journal update prepared 2026-12-21 12:52 local** (`date` immediately
   before commit).
 
+**2026-12-21 12:57 local: replacement r6 started on Colab** (LayerNorm, seed
+9,520,105, in place of b-29).
+
+- **Before the start.** The author keeps the laptop lid open for the whole
+  fit, and the app holds the laptop awake.
+- **Account and runtime.**
+  - The main account and the notebook `nglattice-confirm-fits-2.ipynb`.
+  - A new T4 runtime was connected at 12:55. The panel showed "at most 2 h
+    40 min". Claude holds the lock.
+- **Launch.**
+  - `packet-r6.zip` and `r6.line` were uploaded.
+  - The loader was typed into a new cell below b-29's spent cell. It was
+    checked in the editor for exact text (198 characters), then run once.
+- **Checks in the runtime.** The packet matched `7dac2815…6297` (58,199
+  bytes), `verify` passed (15 files, commit 67d75f6), and the GPU is a Tesla
+  T4, `GPU-4d158ebb-8b00-10cc-c6b7-46589aec3df1`.
+- **Records.** Seed 9,520,105 is now in `consumed_seeds.json`. The operator log
+  is `runs/confirm/replace/r6-log.txt`. 104 tests pass.
+- **Journal update prepared 2026-12-21 12:58 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

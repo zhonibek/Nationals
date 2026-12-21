@@ -135,6 +135,11 @@
       "first": 9520104,
       "last": 9520104,
       "note": "astro-confirm-r5: replacement of lost fit b-28 (seed 9520058, runtime lost when Chrome slept the Colab tab), leaky-astro-t2-244, Colab T4, started 2026-12-21 10:34 local"
+    },
+    {
+      "first": 9520105,
+      "last": 9520105,
+      "note": "astro-confirm-r6: replacement of lost fit b-29 (seed 9520059, archive not downloaded: the laptop slept and the runtime was gone), leaky-layernorm, Colab T4, started 2026-12-21 12:57 local"
     }
   ]
 }
