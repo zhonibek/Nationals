@@ -5,10 +5,10 @@
         --reference runs/dt-reference --lost runs/colab-dt/fit-04-lost.txt runs/colab-dt/fit-06-lost.txt \
         runs/colab-dt-replace/fit-01-lost.txt --tuning-a runs/tuning-stage-a --tuning-b runs/tuning-stage-b \
         --tuning-notes runs/colab-tuning/a-00-lost.txt --tuning-repro runs/tuning-repro --platform runs/platform-t4 \
-        --confirm runs/confirm/fits --confirm-notes runs/confirm/colab/*-log.txt runs/confirm/colab/*-lost.txt \
-        runs/confirm/replace/r?-log.txt
+        --confirm runs/confirm/fits --verdict paper/build/verdict.md
 
-Collects the code, tests, decision-rule log (commit dates and subjects, no author names), the per-run records and
+Collects the code, tests, the condensed log (paper/short-log.md), the commit list (dates and subjects, no author
+names), the per-run records and
 checkpoints of all 105 models and the held-out records; replaces strings that identify the author or their
 infrastructure; and refuses to write the archive if any identifying string is left in a text member.
 """
@@ -18,10 +18,15 @@ import argparse
 import io
 import re
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import short_log  # noqa: E402  (paper/short_log.py)
+
 ROOT = HERE.parent  # research/neuroglial_lattice
 DENY = re.compile(r"kassi|kassym|zh[ao]nibek|janibek|innotech|gmail|claude\.ai|roboproof|antigravity|129\.212|nationals|"
                   r"imagine[- ]cup|shared-docker|droplet-2026", re.I)
@@ -51,8 +56,9 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
   --tuning-repro ../records/tuning-repro --platform ../records/platform-t4 --confirm ../records/confirm --no-pdf`;
   needs numpy, matplotlib and markdown); `code/paper/data/` holds its
   per-model output.
-- `log/RESEARCH_LOG.md`: the project log in which every decision rule was written before its runs, with the results
-  appended afterwards. `log/commits.txt`: the commits that touched the project (UTC time and subject; author names
+- `log/CONDENSED_LOG.md`: a shortened version of the project log: every decision rule with the commit that fixed it
+  before its runs, every amendment, verdict, lost run and deviation. Day-to-day operation is left out; the full log is
+  available to the editor on request. `log/commits.txt`: the commits that touched the project (UTC time and subject; author names
   removed), so the order of rules and results can be checked.
 - `records/<study>/run-NN/`: `run.json` (configuration, runtime, final development evaluation, file hashes) and
   `model-final.pt` for each of the 105 trained models. Studies: `pilot`, `h1-7x7`, `damping`, `progressive`.
@@ -74,7 +80,7 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
 - `records/confirm/<fit>/`: the fits of the confirmation at 30 seeds per arm (two campaigns, `astro-confirm-a` and
   `astro-confirm-b`, and a one-run campaign `astro-confirm-rN` for each replacement of a lost fit), same layout, with
   the campaign files (`campaign-a.json`, `campaign-b.json`, `campaign-rN.json`) and `confirmation.json` as written by
-  `python -m nglattice.confirm decide`. `records/confirm/notes/` holds the cell logs and the loss markers.
+  `python -m nglattice.confirm decide`. Lost fits are listed in the condensed log.
 
 Anonymization: absolute paths in the run records and a few infrastructure names in the scripts and log were replaced;
 nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
@@ -108,8 +114,13 @@ def main(argv=None) -> int:
     parser.add_argument("--confirm", type=Path, default=None, help="unpacked fits of the confirmation at 30 seeds")
     parser.add_argument("--confirm-notes", type=Path, nargs="*", default=[],
                         help="cell logs and loss markers of the confirmation")
+    parser.add_argument("--confirm-root", type=Path, default=ROOT / "runs" / "confirm",
+                        help="run folder of the confirmation, for the table in the condensed log")
+    parser.add_argument("--verdict", type=Path, default=None, help="Result text of the condensed log (see short_log.py)")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
+    if args.confirm and args.verdict is None:
+        parser.error("--confirm needs --verdict, so that the condensed log is not shipped as a draft")
     members: dict[str, bytes] = {"README.md": README.encode()}
     for path in sorted((ROOT / "nglattice").iterdir()):  # code and the seed ledger (consumed_seeds.json)
         if path.is_file():
@@ -120,7 +131,8 @@ def main(argv=None) -> int:
         members[f"code/{name}"] = (ROOT / name).read_bytes()
     members["code/paper/build.py"] = (HERE / "build.py").read_bytes()
     members["code/paper/data/per-model.csv"] = (HERE / "data" / "per-model.csv").read_bytes()
-    members["log/RESEARCH_LOG.md"] = (ROOT / "README.md").read_bytes()
+    verdict = args.verdict.read_text(encoding="utf-8") if args.verdict else None
+    members["log/CONDENSED_LOG.md"] = short_log.render(args.confirm_root, verdict).encode()
     members["log/commits.txt"] = commits().encode()
     with zipfile.ZipFile(args.packet) as bundle:
         for name in bundle.namelist():

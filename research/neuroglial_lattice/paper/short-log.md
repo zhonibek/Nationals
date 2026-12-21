@@ -1,0 +1,178 @@
+# Condensed research log
+
+This is a shortened version of the project log. The full log is about 4,000 lines. It is kept with the code and is
+available to the editor on request.
+
+**What is kept.** Every predeclared rule with the commit that fixed it, every amendment, every verdict, every lost
+run and its replacement, and every deviation that bears on how far a result can be trusted.
+
+**What is left out.** Day-to-day operation: session limits, uploads and backup copies, costs, scheduling, hash
+listings, operator logs, and interruptions that lost nothing.
+
+**How to check the order.** `commits.txt` lists every commit that touched the project, in UTC, with identifying
+names removed. Times below are local (UTC+5). The commit times come from the project's own repository, not from an independent
+registry.
+
+## 1. Rules and when they were fixed
+
+| Study | Rule committed | First run | GPU | Verdict |
+|---|---|---|---|---|
+| Pilot, 5×5 | 2026-11-13 01:43, `87e8fde` | 2026-11-13 14:44 | MI300X | no-go |
+| Replication, 7×7 | 2026-11-13 14:23, `7f097ca`; revised 15:25, `2232abf` | 2026-11-13 17:44 | MI300X | no-go |
+| Damping | 2026-11-13 21:50, `89e21b5` | 2026-11-14 00:28 | MI300X | mechanism-not-supported |
+| Progressive loss | 2026-11-13 22:52, `775bd4a` | 2026-11-14 02:55 | MI300X | descriptive, no rule |
+| Held-out evaluation | 2026-11-17 17:20, `839dde8` | 2026-11-18 | T4 | confirmed |
+| Reference network | 2026-11-21 03:15, `3f8548a` | 2026-11-21 03:16 | T4 | descriptive, no rule |
+| Tuning, stages A and B | 2026-11-23 17:12, `a48ccc3` | 2026-11-24 | T4 | gap-remains |
+| Reproduction check | 2026-11-27 22:11, `f318f38` | 2026-11-27 22:14 | T4 | follows the seed |
+| Platform check | 2026-12-01 14:27, `e64058c` | 2026-12-01 | T4 | no shift detected; held-out verdict not replicated |
+| Confirmation | 2026-12-13 01:56, `480c441` | 2026-12-13 11:08 | T4 | {{VERDICT_SHORT}} |
+
+The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
+runs. The full text of the rules is in Section 5 of the paper and in the code: `campaign.py`, `damping.py`,
+`heldout.py`, `tuning.py`, `platform_check.py` and `confirm.py`.
+
+## 2. Studies before the confirmation
+
+Extrapolation is the mean exact-match over in@4T, long@2T and long@4T. Values are mean ± standard error over seeds.
+
+**Pilot (30 runs, 5 seeds per variant).** All runs completed. Astrocytes diverged in no seed and matched LayerNorm on
+in@T, but were below it on in@4T, long@2T and long@4T, by 1.07 to 1.24 pooled s.e. The third condition failed.
+
+**Replication on 7×7 mazes (30 runs).** Before launch the plan was cut from 10 seeds in two waves to 5 seeds in one
+wave, because the pilot showed how slow the astrocyte variants were. Astrocyte minus LayerNorm was −0.032, −0.096 and
++0.007 on the three cells. No unregulated network diverged, unlike in the pilot.
+
+**Damping (30 runs, 10 seeds per arm).** The derivative term cut the energy range by 1.96 decades (s.e. 0.15).
+Extrapolation did not improve: damped minus slow −0.139 (s.e. 0.147), damped minus LayerNorm −0.356 (s.e. 0.162). A
+power calculation made before any result showed that only a gain of about 0.32 would be detected.
+
+**Progressive loss (15 runs, 5 seeds per arm).** Descriptive. Every arm improved and the order did not change.
+
+**Held-out evaluation (105 models, no training).** LayerNorm 0.885 ± 0.063, slow astrocyte 0.660 ± 0.053, gap 0.225
+(2.75 pooled s.e.). A first attempt was lost at model 53 of 105 when its runtime disconnected; the repeat gave
+identical numbers for those 53 models.
+
+**Reference network (12 fits).** Descriptive. The optimizer recipe was switched to that of the original code after a
+200-step smoke fit diverged, before any accuracy existed. Nine fits were preserved and three lost with their runtimes: fit 4
+(seed 9,400,004), fit 6 (9,400,006) and one of two replacements (9,400,011). Fit 6 had already printed a
+development-set extrapolation of 0.969; it is reported separately and not pooled.
+
+**Tuning, stage A (12 fits).**
+
+- A timing rule fixed in advance cut the plan from 3 seeds per setting to 2.
+- The study moved from Colab to Kaggle before its second fit, with the same GPU model, code and rules (`9eb62da`,
+  2026-11-24 17:22).
+- Fit 0 was first recorded as lost and later found preserved. The rule for accepting it was committed before its
+  archive was opened (`8d1b642`, 2026-11-25 00:35). No hash printed by its runtime survived, so its check is weaker
+  than the others.
+- Selected: `t2-244`, with 0.414 ± 0.179. With 2 seeds per setting the selection is noisy.
+
+**Tuning, stage B (30 fits, 15 fresh seeds per arm).** LayerNorm 0.887 ± 0.046, tuned astrocyte 0.571 ± 0.099, gap
+0.317 (2.91 pooled s.e.). Seeds at or above 0.9: 11 of 15 against 4 of 15 (Fisher p = 0.027). No fit was lost. Results
+stayed unread until all 30 fits were in.
+
+*Found after the verdict:* the astrocyte's outcomes cluster by batch (means 0.901, 0.621 and 0.189), and without the
+third batch the gap would be 0.82 pooled s.e. This prompted the next check.
+
+**Reproduction check (10 reruns).** The first batch's seeds again beat the third's when trained together on one new
+machine: D = 0.722 (6.76 pooled s.e.). The clustering came from the seeds, not the machines. No rerun was bitwise
+identical to its original, and a single seed's value moved by up to 0.26. The reruns do not enter the tuning verdict.
+
+**Platform check (30 paired reruns).** All 30 pairs were valid. MI300X minus T4 was −0.050 ± 0.078 for the astrocyte
+and +0.011 ± 0.078 for LayerNorm: no shift detected for either. On the T4 reruns alone the held-out gap was 0.163, or
+1.88 pooled s.e., short of the bar of 2, so the held-out verdict did not replicate there.
+
+## 3. Confirmation at 30 seeds per arm
+
+**Design, fixed on 2026-12-13 before any run.** The tuned astrocyte (`t2-244`) against LayerNorm, 30 fresh seeds each
+(9,520,000 to 9,520,059, arms alternating). Training is that of tuning stage B. Evaluation uses a fresh held-out
+family, `confirm-2026-12-13`.
+
+**Rule.** Two criteria, each reading `layernorm`, `astrocyte` or `neither`:
+
+- *Means:* the gap exceeds 2 pooled standard errors.
+- *Counts:* the numbers of seeds at or above 0.9 differ with Fisher's exact p < 0.05.
+
+Both `layernorm` gives **confirmed**; one of them, **confirmed on that criterion only**; both `neither`,
+**not-confirmed**; any `astrocyte`, **reversed**; fewer than 26 preserved seeds in either arm, **incomplete**. The text
+each verdict puts into the paper was also written in advance.
+
+**Losses.** A lost fit's seed is never reused. The fit is replaced once, with the same variant, by the next unused seed
+from 9,520,100 on.
+
+**Stop.** When every fit has ended, or on 2026-12-31 23:59, whichever comes first.
+
+### Amendments
+
+None changed the arms, seeds, training code, evaluation sets or decision rule.
+
+| No. | Committed | What it says | Used? |
+|---|---|---|---|
+| 1 | 2026-12-13 02:00, `7892f20` | Kaggle starts no GPU work, so fits run on Colab T4s, one at a time. A pair may span two sessions; its second fit then runs first in the next one. A fit starts only if the session has at least 55 minutes left | yes |
+| 2 | 2026-12-13 02:08, `7c79905` | The paper's title changes to "Does Not Outperform", after an outside review and before any run | yes |
+| 3 | 2026-12-13 21:06, `ebec470` | Two fits at once on one T4, if a timing test shows that it pays | no: the test never ran |
+| 4 | 2026-12-14 03:16, `317f0d0` | A teammate may run fits b-20 to b-29 | no: no teammate took part |
+| 5 | 2026-12-14 15:39, `a921b4b` | Lightning AI T4s for fits a-24 to a-29 | yes |
+| 6 | 2026-12-14 23:21, `86267bd` | Lightning AI T4s also for a-03 and a-04 | yes |
+| 7 | 2026-12-15 20:08, `ad2a2b3` | Fit a-05 is closed: its launch cell failed to parse, and nothing ran. Its replacement is r2. The entry is dated 02:10 but was committed at 20:08, two minutes before r2 started | yes |
+| 8 | 2026-12-15 21:03, `e548e31` | Modal T4s for b-18 and b-19 | no: withdrawn at 21:05, no GPU was given |
+| 9 | 2026-12-15 21:22, `80f5d45` | A second operator; a lock so that only one fit runs; the launch cell checks the hash of the code it runs. A fit counts as started once training is launched; a cell that fails earlier may be run again. The closure of a-05 stands | yes |
+| 10 | 2026-12-16 01:52, `278ffc6` | The paper discloses how the fits were run, lost and seen. A descriptive check repeats the rule without replacement r1 (see "Blindness") | yes |
+| 11 | 2026-12-16 14:17, `83dbfe6` | A change of the operator's working set-up. It is dated 03:15 but was committed after the one fit it covers, a-10, had run and been lost | no preserved fit |
+| 12 | 2026-12-16 17:30, `b6bdd53` | Another change of the operator's working set-up | no fit |
+
+### Who ran the fits, and on what
+
+- The author and two AI coding agents (Claude Code and Codex) launched the fits, following written instructions.
+- **Order.** Not the index order: a-00 to a-02, b-20 to b-23, a-24 to a-29 with r1 alongside, a-03, a-04, r2, a-06 to
+  a-10, r3, a-11 to a-23, b-24, b-25, r4, b-26 to b-28, r5, b-29, r6, then b-00 onward. The changes followed platform
+  availability and the rule that a replacement runs next. No result was known at any of these choices.
+- **Software.** The training code is identical in every packet. All fits used torch 2.14.1+cu130. The eight fits on
+  Lightning AI (four per arm) ran with Python 3.14.7 and numpy 2.5.5; Colab had Python 3.13 and numpy 2.4.6
+  (recorded on 2026-12-15). Tuning stage B had used torch 2.11.0+cu130.
+
+### Lost fits and their replacements
+
+Six fits were lost, three per arm. No metric of any of them was seen before its replacement was fixed.
+
+| Lost fit | Variant | Seed | Date | What happened | Replacement (seed) |
+|---|---|---|---|---|---|
+| b-23 | LayerNorm | 9,520,053 | 2026-12-14 | Finished with exit 0; the laptop slept, the archive was not downloaded and the runtime ended | r1 (9,520,100) |
+| a-05 | LayerNorm | 9,520,005 | 2026-12-15 | The launch cell failed to parse; nothing ran | r2 (9,520,101) |
+| a-10 | `t2-244` | 9,520,010 | 2026-12-16 | Finished with exit 0; the archive was not downloaded and the runtime ended | r3 (9,520,102) |
+| b-24 | `t2-244` | 9,520,054 | 2026-12-18 | The browser suspended the notebook's tab and the runtime ended; no exit line was seen | r4 (9,520,103) |
+| b-28 | `t2-244` | 9,520,058 | 2026-12-21 | The same as b-24 | r5 (9,520,104) |
+| b-29 | LayerNorm | 9,520,059 | 2026-12-21 | Finished with exit 0; the laptop slept before the download and the runtime ended | r6 (9,520,105) |
+
+### Blindness
+
+No result was to be read before every fit had ended.
+
+- **One breach.** While replacement r2 was being prepared, a broad text search by one agent printed excerpts of r1's
+  finished held-out report into its working output. The note was committed on 2026-12-15 at 20:08. r1 had already been
+  trained and evaluated, and no value was used. The verdict counts r1 as planned; the same rule without it is reported
+  as a descriptive check, declared before any result was read.
+- **Old outputs seen.** On 2026-12-15 and 2026-12-16 one agent's browser tool printed old cell outputs of a shared
+  notebook. A scan that printed no values found metrics only in the cells of earlier, already reported experiments.
+  Later fits ran in a clean notebook.
+
+### Weaker checks and deviations
+
+- **b-20.** The hash its cell printed was not kept. Its archive was matched against two copies saved independently.
+- **r1 and b-05.** Their cells were executed again after the fit had ended. The runner refuses to run a fit twice, so
+  nothing was trained again; the cell then printed exit 1 and offered the first run's archive once more.
+- **b-03 to b-05.** The time left in the session before each start was not recorded, so the 55-minute condition of
+  amendment 1 cannot be confirmed for them. All three finished normally.
+- **Backup copies.** For a-13, a-20, a-21, b-03 and b-04, the next fit started before the second copy of the archive
+  was made, against the plan. Nothing was lost by it.
+- **The log itself.** Until 2026-12-16 some entry times were corrected in place, and on that date one running total was
+  overwritten by mistake. The repository keeps every version.
+
+### Fits
+
+{{FITS}}
+
+### Result
+
+{{VERDICT}}
