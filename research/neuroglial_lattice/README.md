@@ -3784,6 +3784,26 @@ due); replacement r6 is prepared.**
 - **Journal update prepared 2026-12-21 13:31 local** (`date` immediately
   before commit).
 
+**2026-12-21 13:34 local: fit b-00 started on Colab** (`t2-244`, seed
+9,520,030). The kit order resumes.
+
+- **Before the start.**
+  - r6's runtime was deleted after it was preserved.
+  - The author keeps the laptop lid open for the fit, and the app holds the
+    laptop awake.
+- **Runtime.** A new T4 runtime was connected at 13:33. The panel showed "at
+  most 2 h 10 min". Claude holds the lock.
+- **Launch.**
+  - `packet-b.zip` and `colab/b-00.line` were uploaded.
+  - The prepared loader cell was checked in the editor for exact text
+    (202 characters), then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is a Tesla T4,
+  `GPU-4242fcf5-94df-d830-b201-7a83c4f6d4c6`.
+- **Records.** The operator log is `runs/confirm/colab/b-00-log.txt`.
+- **Journal update prepared 2026-12-21 13:34 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
