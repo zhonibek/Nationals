@@ -3997,6 +3997,24 @@ correct them.
 - **Journal update prepared 2026-12-21 23:29 local** (`date` immediately
   before commit).
 
+**2026-12-21: a condensed log for the paper's supplement.** No result of this
+study was read.
+
+- **What it is.** `paper/short-log.md` (ae75ded) keeps every rule with its commit,
+  every amendment, verdict, lost fit and deviation. It leaves out day-to-day
+  operation. This full log stays as it is, in the repository.
+- **The fit table.** `paper/short_log.py` builds it from the campaign files,
+  the archives' names and hashes and the loss markers' names. The draft opens
+  no archive and no fit record. The final version needs the verdict and
+  refuses to run before the decision.
+- **The supplement.** `paper/make_supplement.py` now takes the condensed log
+  instead of this one, and leaves out the operator logs. The commit list stays.
+- **Paper text.** `main.tex` and `confirm-readings.tex` now say that the
+  supplement holds a condensed log and that the full log is available to the
+  editor on request. 104 tests pass.
+- **Journal update prepared 2026-12-21 23:41 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
