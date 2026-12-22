@@ -29,15 +29,15 @@ these ran on free NVIDIA T4 GPUs (Colab, Kaggle and Lightning AI)
 % were run, lost and seen. The timing test of amendment 3 never ran, so the sentence on two fits at a time is gone. At
 % the decision, recheck against the fit records the software versions (added 2026-12-22, from the operator logs), and
 % against the run log the platform count (eight Lightning fits: a-03, a-04, a-24 to a-29) and
-% the losses (six by 2026-12-21: b-23, a-05, a-10, b-24, b-28, b-29; three per arm); they describe the conduct of the study, not
+% the losses (seven by 2026-12-22: b-23, a-05, a-10, b-24, b-28, b-29, b-06; four astrocyte, three LayerNorm); they describe the conduct of the study, not
 % its results.
 The confirmation ran on free T4s, one fit at a time, because Kaggle started no GPU work in December 2026: most fits on
 Colab and eight, four per arm, on Lightning AI's free credit, with the same training code and checks. All used PyTorch
 2.14.1, where stage B had used 2.11.0; the Lightning AI fits also ran with newer Python and NumPy versions than the
 Colab ones. When a Colab session ended
-between the two fits of a pair, the second ran first in the next session. Six fits, three per arm, were lost and each
-was replaced once, as the rule prescribed, by the next reserve seed with the same variant: three that finished but
-whose archives were never downloaded before their runtimes ended, two whose runtimes ended after the browser had
+between the two fits of a pair, the second ran first in the next session. Seven fits, four of the astrocyte and three
+of LayerNorm, were lost and each was replaced once, as the rule prescribed, by the next reserve seed with the same
+variant: four that finished but whose archives were never downloaded before their runtimes ended, two whose runtimes ended after the browser had
 suspended the notebook's tab and before any archive was reported, and one whose launch cell failed to parse before
 anything ran (a rule written later would have allowed rerunning such a cell, but the closure was kept). The fits were
 launched by the author and by two AI coding agents, Claude Code and Codex, working from written instructions. Every

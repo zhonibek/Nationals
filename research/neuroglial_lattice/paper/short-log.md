@@ -126,7 +126,7 @@ None changed the arms, seeds, training code, evaluation sets or decision rule.
 
 - The author and two AI coding agents (Claude Code and Codex) launched the fits, following written instructions.
 - **Order.** Not the index order: a-00 to a-02, b-20 to b-23, a-24 to a-29 with r1 alongside, a-03, a-04, r2, a-06 to
-  a-10, r3, a-11 to a-23, b-24, b-25, r4, b-26 to b-28, r5, b-29, r6, then b-00 onward. The changes followed platform
+  a-10, r3, a-11 to a-23, b-24, b-25, r4, b-26 to b-28, r5, b-29, r6, b-00 to b-06, r7, then b-07 onward. The changes followed platform
   availability and the rule that a replacement runs next. No result was known at any of these choices.
 - **Software.** The training code is identical in every packet. All fits used torch 2.14.1+cu130. The eight fits on
   Lightning AI (four per arm) ran with Python 3.14.7 and numpy 2.5.5; Colab had Python 3.13 and numpy 2.4.6
@@ -134,7 +134,7 @@ None changed the arms, seeds, training code, evaluation sets or decision rule.
 
 ### Lost fits and their replacements
 
-Six fits were lost, three per arm. No metric of any of them was seen before its replacement was fixed.
+Seven fits were lost, four `t2-244` and three LayerNorm. No metric of any of them was seen before its replacement was fixed.
 
 | Lost fit | Variant | Seed | Date | What happened | Replacement (seed) |
 |---|---|---|---|---|---|
@@ -144,6 +144,7 @@ Six fits were lost, three per arm. No metric of any of them was seen before its 
 | b-24 | `t2-244` | 9,520,054 | 2026-12-18 | The browser suspended the notebook's tab and the runtime ended; no exit line was seen | r4 (9,520,103) |
 | b-28 | `t2-244` | 9,520,058 | 2026-12-21 | The same as b-24 | r5 (9,520,104) |
 | b-29 | LayerNorm | 9,520,059 | 2026-12-21 | Finished with exit 0; the laptop slept before the download and the runtime ended | r6 (9,520,105) |
+| b-06 | `t2-244` | 9,520,036 | 2026-12-22 | Finished with exit 0; the laptop's network was down for 36 minutes, the archive was not downloaded and the runtime ended | r7 (9,520,106) |
 
 ### Blindness
 

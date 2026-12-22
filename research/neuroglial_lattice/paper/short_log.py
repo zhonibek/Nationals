@@ -19,7 +19,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LOCAL = timezone(timedelta(hours=5))
 LIGHTNING = {"a-03", "a-04", "a-24", "a-25", "a-26", "a-27", "a-28", "a-29"}  # amendments 5 and 6
-REPLACES = {"r1": "b-23", "r2": "a-05", "r3": "a-10", "r4": "b-24", "r5": "b-28", "r6": "b-29"}
+REPLACES = {"r1": "b-23", "r2": "a-05", "r3": "a-10", "r4": "b-24", "r5": "b-28", "r6": "b-29",
+            "r7": "b-06"}
 SHORT = {"leaky-astro-t2-244": "`t2-244`", "leaky-layernorm": "LayerNorm"}
 
 
