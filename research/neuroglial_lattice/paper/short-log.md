@@ -121,6 +121,7 @@ None changed the arms, seeds, training code, evaluation sets or decision rule.
 | 10 | 2026-12-16 01:52, `278ffc6` | The paper discloses how the fits were run, lost and seen. A descriptive check repeats the rule without replacement r1 (see "Blindness") | yes |
 | 11 | 2026-12-16 14:17, `83dbfe6` | A change of the operator's working set-up. It is dated 03:15 but was committed after the one fit it covers, a-10, had run and been lost | no preserved fit |
 | 12 | 2026-12-16 17:30, `b6bdd53` | Another change of the operator's working set-up | no fit |
+| 13 | 2026-12-22 14:47, `5bc7048` | The runtime itself copies each finished archive to the backup folder, because four finished fits had been lost with their downloads. The fit cells do not change | from r7 on |
 
 ### Who ran the fits, and on what
 
