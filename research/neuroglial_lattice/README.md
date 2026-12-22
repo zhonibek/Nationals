@@ -4047,6 +4047,40 @@ was read.
 - **Journal update prepared 2026-12-22 13:47 local** (`date` immediately
   before commit).
 
+**2026-12-22 14:43 local: fit b-06 lost (no network when its archive was due);
+replacement r7 is prepared.**
+
+- **What happened.**
+  - The laptop's Wi-Fi dropped at 13:54:28, twelve minutes after the start, and
+    returned at 14:30:26 (Windows network logs). The laptop did not sleep.
+  - After the reconnection the notebook showed `fit b-06 exit 0` and the
+    ARCHIVE line (`0f0971ff…bfdc`, 256,632 bytes). The page then lost its
+    runtime, and no archive reached Downloads. When the fit ended is not known.
+  - At 14:35 the cell was executed again in a new runtime. It stopped at its
+    first statement, because `b-06.line` was not there. Nothing ran.
+  - At 14:41 Manage sessions listed only that new runtime, which held only
+    `sample_data`. The fit's runtime and its archive are gone. The new runtime
+    was deleted unused.
+- **Marker.** `colab/b-06-lost.txt` (`4024a6c3…2bac`). The operator log
+  `colab/b-06-log.txt` (`5dd4fdd1…772a`) ends with the loss. Only the service
+  lines were seen. Seed 9,520,036 is consumed and is never reused.
+- **r7**, replacing b-06 under the predeclared rule:
+  - Seed 9,520,106 (the next unused reserve seed), `leaky-astro-t2-244`.
+  - Campaign `replace/campaign-r7.json` (study `astro-confirm-r7`, SHA-256
+    `6da81b44…2f42`). It equals r5's campaign except the study, seed and
+    creation time.
+  - `packet-r7.zip`: SHA-256 `df7fceff…c403`, 58,197 bytes, built at commit
+    85c1d00. Only `campaign.json` and `packet.json` differ from
+    `packet-r6.zip`.
+  - Cell `r7.line`: `9d408fd1…94c0`, in `replace/cells-sha256.txt`.
+  - r7 runs next, before the kit order resumes. The lock is free.
+- **Preserved: 46 of 60 planned fits** (23 per arm).
+  - Lost: a-05, a-10, b-06, b-23, b-24, b-28 and b-29 (four `t2-244`, three
+    LayerNorm). All but b-06 are replaced.
+  - Pending: r7, then b-07 to b-19 (13 fits).
+- **Journal update prepared 2026-12-22 14:43 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
