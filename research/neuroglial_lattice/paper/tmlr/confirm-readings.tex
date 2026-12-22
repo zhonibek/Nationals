@@ -21,11 +21,14 @@
 % --- Section "Predeclared decision rules", deviations paragraph: append.
 % Rewritten 2026-12-16 (amendment 10), before any result of the confirmation was read: the disclosure of how its fits
 % were run, lost and seen. The timing test of amendment 3 never ran, so the sentence on two fits at a time is gone. At
-% the decision, recheck against the run log the platform count (eight Lightning fits: a-03, a-04, a-24 to a-29) and
+% the decision, recheck against the fit records the software versions (added 2026-12-22, from the operator logs), and
+% against the run log the platform count (eight Lightning fits: a-03, a-04, a-24 to a-29) and
 % the losses (six by 2026-12-21: b-23, a-05, a-10, b-24, b-28, b-29; three per arm); they describe the conduct of the study, not
 % its results.
 The confirmation ran on free T4s, one fit at a time, because Kaggle started no GPU work in December 2026: most fits on
-Colab and eight on Lightning AI's free credit, with the same code, cells and checks. When a Colab session ended
+Colab and eight, four per arm, on Lightning AI's free credit, with the same training code and checks. All used PyTorch
+2.14.1, where stage B had used 2.11.0; the Lightning AI fits also ran with newer Python and NumPy versions than the
+Colab ones. When a Colab session ended
 between the two fits of a pair, the second ran first in the next session. Six fits, three per arm, were lost and each
 was replaced once, as the rule prescribed, by the next reserve seed with the same variant: three that finished but
 whose archives were never downloaded before their runtimes ended, two whose runtimes ended after the browser had
@@ -52,11 +55,11 @@ training the same seeds again, and whether the tuning verdict holds on twice as 
 Every margin above rests on 15 seeds per arm whose outcomes split between modes, and the held-out verdict missed its
 bar when the same seeds were trained again on another platform. A pre-submission review asked whether the gap holds
 with more seeds, so we declared a further comparison before any of its runs (Section~\ref{sec:rules}): the tuned
-astrocyte of Section~\ref{sec:tuning} against LayerNorm, with 30 fresh seeds per arm, trained exactly as in stage B
-on NVIDIA T4s and evaluated on a fresh held-out family that no model had seen. Because a mean describes bimodal
+astrocyte of Section~\ref{sec:tuning} against LayerNorm, with 30 fresh seeds per arm, trained with the code and settings
+of stage B on NVIDIA T4s and evaluated on a fresh held-out family that no model had seen. Because a mean describes bimodal
 outcomes poorly (Section~\ref{sec:seeds}), the rule added a second criterion to the usual one: the number of seeds
-that extrapolate. Of the 60 planned fits, \numConfFits{} were preserved and evaluated; the two arms alternated in one
-run order on the same free runtimes (\numConfMachines{} GPUs in all).
+that extrapolate. Counting replacements, \numConfFits{} planned fits were preserved and evaluated; the two arms alternate
+in the planned order and ran on the same kinds of free runtime (\numConfMachines{} GPUs in all).
 
 % (one VERDICT paragraph goes here, then the table and the figure)
 
