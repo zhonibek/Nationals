@@ -4015,6 +4015,22 @@ study was read.
 - **Journal update prepared 2026-12-21 23:41 local** (`date` immediately
   before commit).
 
+**2026-12-22 13:42 local: fit b-06 started on Colab** (`t2-244`, seed
+9,520,036).
+
+- **Runtime.** A new T4 runtime was connected at 13:40. The panel showed "at
+  most 2 h 20 min". Claude holds the lock.
+- **Launch.**
+  - `packet-b.zip` and the `.line` files of b-06, b-07 and b-08 were uploaded.
+  - The prepared loader cell was checked in the editor for exact text
+    (202 characters), then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is a Tesla T4,
+  `GPU-4f24dc5e-643c-68c2-43a1-d82c11cf873a`.
+- **Records.** The operator log is `runs/confirm/colab/b-06-log.txt`.
+- **Journal update prepared 2026-12-22 13:43 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
