@@ -77,6 +77,9 @@ def apply(main: str, readings: str, verdict: str, unexposed_incomplete: bool) ->
             raise SystemExit(f"main.tex: found {main.count(old)} times, expected once: {old[:70]!r}")
         main = main.replace(old, new)
 
+    once("and the reference study (Section~\\ref{sec:reference}) trained the networks of\n"
+         "Table~\\ref{tab:reference}; all of these ran on free NVIDIA T4 GPUs (Colab and Kaggle)",
+         body(pick(blocks, 'Section "Task and protocol"')))
     rule = body(pick(blocks, 'Section "Predeclared decision rules": a new item'))
     once("\\end{itemize}\nThese are fixed thresholds", rule + "\n\\end{itemize}\nThese are fixed thresholds")
     once("under a rule written before\nits archive was opened.",
