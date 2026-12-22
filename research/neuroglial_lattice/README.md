@@ -4031,6 +4031,22 @@ study was read.
 - **Journal update prepared 2026-12-22 13:43 local** (`date` immediately
   before commit).
 
+**2026-12-22: paper text prepared for the decision.** No result of this study
+was read.
+
+- **Disclosure.** `paper/tmlr/confirm-readings.tex` (f0fba45) now says that all
+  confirmation fits used PyTorch 2.14.1, where stage B had used 2.11.0, and
+  that the eight Lightning AI fits, four per arm, ran with newer Python and
+  NumPy versions than the Colab ones. The torch version is in every operator
+  log. "Trained exactly as in stage B" became "with the code and settings of
+  stage B".
+- **`paper/apply_verdict.py`** puts the prepared text of one verdict into
+  `main.tex`. It was tried on all six verdicts with fabricated numbers in the
+  scratch directory, and each version compiled. The claims for each verdict
+  did not change.
+- **Journal update prepared 2026-12-22 13:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
