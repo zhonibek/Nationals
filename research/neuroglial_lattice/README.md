@@ -4081,6 +4081,31 @@ replacement r7 is prepared.**
 - **Journal update prepared 2026-12-22 14:43 local** (`date` immediately
   before commit).
 
+**Amendment 13 (2026-12-22 14:47 local, before r7): the Colab runtime itself
+copies each finished archive to Drive.**
+
+- **Why.** Four of the seven lost fits (b-23, a-10, b-29 and b-06) had
+  finished with exit 0. Only the browser download failed, because the laptop
+  slept or was offline.
+- **How.** A set-up cell, `runs/confirm/colab/drive-copy.py` (SHA-256
+  `5e6fdd0a…5a21`), runs once per runtime, before the fits.
+  - It mounts Drive and checks that the confirmation folder is there.
+  - It wraps `google.colab.files.download`, which every fit cell calls last,
+    after its ARCHIVE line. The archive is first copied to the folder and its
+    hash compared; then the browser download runs as before.
+  - It never overwrites a file, and if the copy fails the download still runs.
+- **What stays the same.** The fit cells, packets, seeds, order and checks. The
+  set-up cell starts no training and reads no result.
+- **Preservation.** A fit still counts as preserved only after the blind check
+  and a round trip. An archive that reached Drive from the runtime counts even
+  if the browser download failed, provided its hash equals the ARCHIVE line.
+  If that line was not seen, the log says so.
+- **Test.** The cell was tested on this computer with a stand-in for Colab. It
+  will be tested in the runtime, with a small text file, before r7 starts.
+- **Approval.** The author agreed on 2026-12-22.
+- **Journal update prepared 2026-12-22 14:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
