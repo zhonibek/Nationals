@@ -4184,6 +4184,23 @@ started.**
 - **Journal update prepared 2026-12-22 19:39 local** (`date` immediately
   before commit).
 
+**2026-12-22 20:07 local: fit b-07 finished; 20:08 preserved.**
+
+- **The fit.** The cell ran 32 minutes and printed `fit b-07 exit 0`.
+- **The archive.** `astro-confirm-b-run-07.zip` arrived at 20:07.
+  - SHA-256 `47954294…0b6e`, 251,787 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/out/`.
+- **The blind check passed.** 11 files, platform colab, study
+  `astro-confirm-b`, `leaky-layernorm`, seed 9,520,037.
+- **Drive.** The runtime itself copied the archive there (amendment 13); `b-07-log.txt`
+  (`56175f78…94e7`) was uploaded at 20:08. Both were downloaded back with the same
+  SHA-256.
+- **Preserved: 48 of 60 planned fits** (24 per arm).
+  Not yet preserved (12): b-08 to b-19.
+- **Journal update prepared 2026-12-22 20:09 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
