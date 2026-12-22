@@ -4149,6 +4149,41 @@ started.**
 - **Journal update prepared 2026-12-22 18:51 local** (`date` immediately
   before commit).
 
+**2026-12-22 19:26 local: replacement r7 finished; preserved from Drive at
+19:32.** The browser download did not arrive, and amendment 13 saved the fit.
+
+- **The fit.** The cell ran 36 minutes and printed `fit r7 exit 0`.
+- **The archive.** The runtime copied `astro-confirm-r7-run-00.zip` to the
+  Drive folder at 19:26 and printed `copied, hash equal` and `uploaded`.
+  - The open page showed the cell as finished but not its last lines, and
+    nothing reached Downloads. The last lines were read in the saved notebook.
+  - The archive was downloaded from Drive at 19:32. SHA-256 `f0301c64…c9db`,
+    258,638 bytes. This equals the ARCHIVE line.
+  - It is kept in `runs/confirm/replace/out/`.
+- **The blind check passed.** 11 files, platform colab, study
+  `astro-confirm-r7`, `leaky-astro-t2-244`, seed 9,520,106.
+- **Logs.** `r7-log.txt` (`8da78ef7…6301`), `b-06-lost.txt` (`4024a6c3…2bac`)
+  and `b-06-log.txt` (`5dd4fdd1…772a`) were uploaded to Drive at 19:34. They
+  were downloaded back with the same SHA-256 at 19:38, after b-07 had started.
+- **Preserved: 47 of 60 planned fits** (24 `t2-244`, 23 LayerNorm). All seven
+  lost fits are now replaced.
+
+**2026-12-22 19:34 local: fit b-07 started on Colab** (LayerNorm, seed
+9,520,037), in the same runtime as r7.
+
+- **Before the start.** r7 was preserved. At 19:33 the panel showed "at most
+  1 h", above the 55-minute limit. The Drive copy of amendment 13 is active in
+  this runtime. Claude holds the lock.
+- **Launch.** `packet-b.zip` and `colab/b-07.line` were already in the runtime.
+  The prepared loader cell was checked in the editor for exact text (202
+  characters), then run once.
+- **Checks in the runtime.** The packet matched `3ba9fd11…d814`, `verify`
+  passed (15 files, commit 480c441), and the GPU is the same Tesla T4,
+  `GPU-0a1b4adb-4ed9-48b0-6fa7-8dbf6eb10571`.
+- **Records.** The operator log is `runs/confirm/colab/b-07-log.txt`.
+- **Journal update prepared 2026-12-22 19:39 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
