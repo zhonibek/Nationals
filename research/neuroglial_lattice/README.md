@@ -4106,6 +4106,18 @@ copies each finished archive to Drive.**
 - **Journal update prepared 2026-12-22 14:47 local** (`date` immediately
   before commit).
 
+**2026-12-22 15:11 local: Kaggle checked; the fits stay on Colab.**
+
+- An interactive "GPU T4 ×2" session was queued at position 998 (1,183 on
+  2026-12-19). It did not move in 70 seconds and was cancelled before it
+  started. No cell ran.
+- Kaggle's staff now explain the queues in thread 766456 (posted 2026-12-10):
+  demand doubled in a few months and exceeds the capacity, and a queued
+  session is waiting for a machine, not broken. They give no date for an
+  improvement. Users there still report waits of many hours.
+- **Journal update prepared 2026-12-22 15:12 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
