@@ -4130,6 +4130,25 @@ started.**
 - **Journal update prepared 2026-12-22 18:43 local** (`date` immediately
   before commit).
 
+**2026-12-22 18:50 local: replacement r7 started on Colab** (`t2-244`, seed
+9,520,106, in place of b-06).
+
+- **Amendment 13 works in the runtime.** Drive was mounted. The test file was
+  copied with an equal hash and uploaded, and the set-up cell printed `DRIVE
+  ready` at 18:49.
+- **Runtime.** T4, connected at 18:39. At 18:50 the panel showed "at most 1 h
+  30 min". Claude holds the lock. The laptop is on its charger.
+- **Launch.** `packet-r7.zip` and `r7.line` were uploaded. The loader was typed
+  into a new cell, checked in the editor for exact text (198 characters), then
+  run once.
+- **Checks in the runtime.** The packet matched `df7fceff…c403` (58,197
+  bytes), `verify` passed (15 files, commit 85c1d00), and the GPU is a Tesla
+  T4, `GPU-0a1b4adb-4ed9-48b0-6fa7-8dbf6eb10571`.
+- **Records.** Seed 9,520,106 is now in `consumed_seeds.json`. The operator log
+  is `runs/confirm/replace/r7-log.txt`. 104 tests pass.
+- **Journal update prepared 2026-12-22 18:51 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
