@@ -4118,6 +4118,18 @@ copies each finished archive to Drive.**
 - **Journal update prepared 2026-12-22 15:12 local** (`date` immediately
   before commit).
 
+**2026-12-22 18:43 local: amendment 13's set-up cell waits longer; r7 has not
+started.**
+
+- The cell ran twice, at 18:29 and 18:40, in two new runtimes. Both times
+  Colab's permission window was not answered within its two minutes, so Drive
+  was not mounted. No fit was started. The first runtime was deleted unused.
+- `runs/confirm/colab/drive-copy.py` now gives the window ten minutes
+  (`timeout_ms=600000`). Nothing else in it changed. Its SHA-256 is now
+  `b71c08ad…e344`.
+- **Journal update prepared 2026-12-22 18:43 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
