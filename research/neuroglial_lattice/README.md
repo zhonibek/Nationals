@@ -4525,6 +4525,111 @@ to its bar. No earlier verdict changes.
   before commit). Both result archives of the read-out check are in the
   approved Drive folder; fetched back from there, their SHA-256 equal the
   computer's copies.
+
+## Rhythm study: the published astrocyte on fresh seeds (predeclared 2026-12-23, before any of its fits)
+
+- **Journal update prepared 2026-12-23 22:54 local** (`date` immediately
+  before commit).
+
+**Why.** In the descriptive part of the read-out check, the published, untuned
+astrocyte (`leaky-astro`) read 0.973 ± 0.006 on averaged extrapolation, with
+all 15 seeds at 0.9 or more. The 60 LayerNorm models trained on T4s read
+0.897 ± 0.021, with 43 at 0.9 or more. On 9×9 mazes it was 0.876 against 0.627.
+That is only a lead: the seeds were known, it was one of several comparisons,
+and the comparison with all 60 was chosen after the verdict. This study tests
+it on seeds that do not exist yet.
+
+**Arms.**
+
+- **Astrocyte:** `leaky-astro` as published in the pilot, 20 fresh seeds
+  9,530,000–9,530,019 (`runs/rhythm/campaign.json`, study `astro-rhythm`,
+  SHA-256 `4e68e4707a1c…cb63`).
+- **LayerNorm:** all 60 `leaky-layernorm` models already trained on T4s with
+  the same recipe: confirmation 30, stage B 15, platform check 15. No new
+  LayerNorm fits are made. These models are not fresh. Their averaged read-out
+  on other mazes is known, so the study tests whether the astrocyte's result
+  repeats, against a reference that is close to fixed.
+
+**Training.** As every naive arm on T4s: 5×5 mazes, paths up to 24, T = 32,
+10,000 steps of 64 mazes, AdamW 1e-3, clip 1.0, no progressive loss, at most 3
+hours per run. Each fit also makes the usual single-tick evaluation on
+`confirm-2026-12-13`, which is descriptive here.
+
+**Evaluation.** After the last fit, one evaluation run reads the preserved
+astrocyte models and the 60 LayerNorm models on the fresh family
+`rhythm-2026-12-23` (reserved seeds 8,500,051–8,500,053, the usual sizes), with
+the averaged read-out of the read-out check: 14 ticks, not changed. No model
+has been evaluated on these mazes. SHA-256 of the arrays: same-in
+`@IN@…`, same-long `@LONG@…`, larger 9×9 `@BIG@…`.
+
+**Rule** (`DECISION_RULE` in `nglattice/rhythm.py`).
+
+- **Question 1, primary.** Averaged extrapolation (same-in@4T, same-long@2T,
+  same-long@4T), with the two criteria used before:
+  - means: more than 2 pooled s.e. apart;
+  - counts: models at 0.9 or more, two-sided Fisher p < 0.05.
+  - `astrocyte-better`: both say the astrocyte.
+    `astrocyte-better-on-means-only` or `-on-counts-only`: one does, the other
+    says neither. `layernorm-better`: either says LayerNorm. `not-confirmed`:
+    both say neither.
+  - `incomplete`: fewer than 15 preserved astrocyte seeds, or any of the 60
+    LayerNorm models not evaluated.
+- **Question 2, secondary.** 9×9 mazes at 4T, averaged read-out, the means
+  criterion alone: `astrocyte-better-on-larger`, `layernorm-better-on-larger`
+  or `not-confirmed-on-larger`.
+- **Descriptive:** every single-tick number, the other windows, settled and
+  oscillating models, LayerNorm split by the study it comes from, Mann–Whitney.
+
+**What it takes.** If LayerNorm stays where it was (43 of 60 at 0.9 or more),
+the counts criterion needs 19 of 20 astrocyte seeds at 0.9 or more, 18 of 18,
+or 15 of 15. The means criterion needs an astrocyte mean of about 0.94. If the
+true values are those seen so far, the means criterion passes almost surely; if
+the true mean is 0.935, it passes about one time in six.
+
+**What we expect, written down before the fits.** The means criterion passes.
+The counts criterion is less certain, because it allows one weak seed in 20.
+
+**Platform and order.**
+
+- NVIDIA T4s on Colab; the device guard refuses any other GPU.
+- Fits are started in the order of their index, one at a time per runtime. Two
+  runtimes may work at the same time on different fits. A fit is marked as
+  started in the Drive folder before it begins, and a marked fit is never
+  started again.
+- A fit starts only if the minutes left on Colab's resources panel cover it
+  plus 15.
+- The runtime copies each archive and its log to the approved Drive folder
+  `neuroglial-lattice-rhythm-t4-20261223`, compares the hash and waits for the
+  upload before the next fit may start; the browser download is started at the
+  same moment. If the copy is not confirmed, the notebook stops.
+
+**Blind.** The notebook prints steps, minutes, hashes and the GPU identity, and
+no loss or accuracy. Checks before the decision are blind. No held-out or
+development number of these fits is read before the evaluation run has ended.
+
+**Losses.** A fit marked as started whose archive never reached Drive or the
+computer is lost: its seed is consumed and never reused. It is replaced once,
+by the next unused seed in 9,530,100–9,530,199, if time allows.
+
+**Stop date.** When 20 fits are preserved, or on 2026-12-29 at 18:00 local,
+whichever comes first. The decision uses every fit preserved by then. The
+number of fits then depends on the free GPU time and not on any result.
+
+**How each verdict changes the paper, fixed now.** The verdict of the read-out
+check and every earlier verdict stay as they are.
+
+- **astrocyte-better:** the abstract says that the published astrocyte
+  extrapolates better than LayerNorm once the answer is averaged over a cycle,
+  and worse at some fixed ticks; the title says that the answer lives in the
+  rhythm. The paper also says that LayerNorm was not tuned and that its models
+  were not fresh.
+- **one criterion only:** the abstract names the one that held and the one that
+  did not, and the title does not claim that the astrocyte is better.
+- **not-confirmed:** the lead is reported as one that did not hold on fresh
+  seeds, and the paper follows the read-out check alone.
+- **layernorm-better:** the same, and the abstract says so.
+- **incomplete:** the lead is reported as a lead, with the number of new seeds,
+  and no claim rests on it.
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

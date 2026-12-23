@@ -118,7 +118,8 @@ def evaluate_ticks(model, x_np, y_np, ticks: int, last: int, chunk: int, device,
     }, np.packbits(solved, axis=1), (np.concatenate(traces).astype(np.float32) if traces else None)
 
 
-def run(models_root: Path, output: Path, chunk: int = 128, count_override: int | None = None, device=None) -> dict:
+def run(models_root: Path, output: Path, chunk: int = 128, count_override: int | None = None, device=None,
+        family: str = FAMILY, rule: str = DECISION_RULE) -> dict:
     """Evaluate every packed model. Prints progress only; the numbers are first read by `decide`."""
     import torch
 
@@ -129,7 +130,7 @@ def run(models_root: Path, output: Path, chunk: int = 128, count_override: int |
     runtime = {"gpu": gpu, "torch": torch.__version__, "cuda": torch.version.cuda, "python": platform.python_version(),
                "numpy": np.__version__, "platform": platform.platform()}
     print(json.dumps({"runtime": runtime}), flush=True)
-    sets = heldout.build_sets(5, 24, count_override=count_override, family=FAMILY)
+    sets = heldout.build_sets(5, 24, count_override=count_override, family=family)
     statuses = []
     runs = sorted(p.parent for p in Path(models_root).glob("*/run-*/run.json"))
     for index, run_dir in enumerate(runs, 1):
@@ -161,8 +162,8 @@ def run(models_root: Path, output: Path, chunk: int = 128, count_override: int |
         statuses.append({k: entry.get(k) for k in ("study", "run", "variant", "seed", "status", "seconds")})
         print(f"[{index}/{len(runs)}] {study}/{name} {entry['status']} {entry['seconds']}s", flush=True)
     manifest = {"started": started.isoformat(), "finished": datetime.now(timezone.utc).isoformat(),
-                "seconds": round(time.monotonic() - clock, 2), "runtime": runtime, "rule": DECISION_RULE,
-                "family": FAMILY, "countOverride": count_override,
+                "seconds": round(time.monotonic() - clock, 2), "runtime": runtime, "rule": rule,
+                "family": family, "countOverride": count_override,
                 "sets": {k: heldout.fingerprint(*v[:2]) for k, v in sets.items()}, "runs": statuses}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
