@@ -855,6 +855,8 @@ def readout_numbers(entries, recorded: dict) -> dict:
                read_pub_count=f"{sum(x >= 0.9 for x in values)} of {len(values)}",
                read_pub_larger=f"{ms([read_at(e, 'larger', 4 * READ_T, True) for e in pub])[0]:.3f}",
                read_pub_settled=str(sum(read_settled(e) for e in pub)))
+    out.update({f"read_pub_count_{word}": str(sum(read_extrapolation(e, True, w) >= 0.9 for e in pub))
+                for w, word in ((7, "seven"), (21, "twenty_one"), (28, "twenty_eight"))})
     single = [read_extrapolation(e, False) for e in pub]
     out.update(read_pub_single_min=f"{min(single):.2f}", read_pub_single_max=f"{max(single):.2f}",
                read_pub_own_p=fmt_p(recorded["replication"]["published astrocyte, T4"]["readouts"]["averaged 14"]["fisherP"]))

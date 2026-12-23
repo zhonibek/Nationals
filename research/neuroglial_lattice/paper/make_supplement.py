@@ -6,7 +6,8 @@
         runs/colab-dt-replace/fit-01-lost.txt --tuning-a runs/tuning-stage-a --tuning-b runs/tuning-stage-b \
         --tuning-notes runs/colab-tuning/a-00-lost.txt --tuning-repro runs/tuning-repro --platform runs/platform-t4 \
         --confirm runs/confirm/fits --verdict paper/build/verdict.md \
-        --readout runs/readout/out/readout-results-main runs/readout/out/readout-results-replication
+        --readout runs/readout/out/readout-results-main runs/readout/out/readout-results-replication \
+        --rhythm runs/rhythm/out/rhythm-results --rhythm-fits runs/rhythm/fits     # once the rhythm study is decided
 
 Collects the code, tests, the condensed log (paper/short-log.md), the commit list (dates and subjects, no author
 names), the per-run records and
@@ -93,6 +94,12 @@ Anonymization: absolute paths in the run records and a few infrastructure names 
 nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
 """
 
+RHYTHM_README = """- `records/rhythm/`: the rhythm check (Section 6.2): per-model records in the layout of `readout-main`, `manifest.json` and
+  `rhythm.json` as written by `python -m nglattice.rhythm decide`. `records/rhythm-fits/<fit>/`: its trained astrocyte
+  models, in the layout of the other fits, with `campaign.json`. The 60 LayerNorm models it reads are those of `confirm`,
+  `tuning-stage-b` and `platform-t4`.
+"""
+
 
 def scrub(text: str) -> str:
     for pattern, replacement in REPLACE:
@@ -124,12 +131,21 @@ def main(argv=None) -> int:
     parser.add_argument("--confirm-root", type=Path, default=ROOT / "runs" / "confirm",
                         help="run folder of the confirmation, for the table in the condensed log")
     parser.add_argument("--readout", type=Path, nargs=2, default=None, help="main and replication results of the read-out check")
+    parser.add_argument("--rhythm", type=Path, default=None, help="results of the rhythm study, with rhythm.json")
+    parser.add_argument("--rhythm-fits", type=Path, default=None, help="unpacked fits of the rhythm study")
     parser.add_argument("--verdict", type=Path, default=None, help="Result text of the condensed log (see short_log.py)")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
     if args.confirm and args.verdict is None:
         parser.error("--confirm needs --verdict, so that the condensed log is not shipped as a draft")
-    members: dict[str, bytes] = {"README.md": README.encode()}
+    if bool(args.rhythm) != bool(args.rhythm_fits):
+        parser.error("--rhythm and --rhythm-fits go together")
+    readme = README
+    if args.rhythm:
+        end, last = "\nAnonymization:", "../records/readout-replication --no-pdf`"
+        assert readme.count(end) == 1 and readme.count(last) == 1
+        readme = readme.replace(end, RHYTHM_README + end).replace(last, "../records/readout-replication\n  --rhythm ../records/rhythm --no-pdf`")
+    members: dict[str, bytes] = {"README.md": readme.encode()}
     for path in sorted((ROOT / "nglattice").iterdir()):  # code and the seed ledger (consumed_seeds.json)
         if path.is_file():
             members[f"code/nglattice/{path.name}"] = path.read_bytes()
@@ -173,6 +189,12 @@ def main(argv=None) -> int:
     for part, folder in zip(("readout-main", "readout-replication"), args.readout or ()):
         for path in sorted(p for p in folder.rglob("*.json") if p.name != "packet.json"):
             members[f"records/{part}/{path.relative_to(folder).as_posix()}"] = path.read_bytes()
+    if args.rhythm:
+        for path in sorted(p for p in args.rhythm.rglob("*.json") if p.name != "packet.json"):
+            members[f"records/rhythm/{path.relative_to(args.rhythm).as_posix()}"] = path.read_bytes()
+        for path in sorted(p for p in args.rhythm_fits.rglob("*") if p.is_file()):
+            members[f"records/rhythm-fits/{path.relative_to(args.rhythm_fits).as_posix()}"] = path.read_bytes()
+        members["records/rhythm-fits/campaign.json"] = (args.rhythm_fits.parent / "campaign.json").read_bytes()
     for path in args.confirm_notes:
         members[f"records/confirm/notes/{path.name}"] = path.read_bytes()
     for path in args.tuning_notes:

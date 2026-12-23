@@ -108,7 +108,7 @@ read-out check after an exploratory look at 20 of its 60 models.}
 Pilot, $5\times5$ (5 per arm, MI300X) & Astrocyte diverges no more often than LayerNorm, in@T within 0.02 of it, and beats it by $>1$ s.e.\ on one of in@4T, long@2T, long@4T
   & First two met; below LayerNorm on all three cells, by 1.07--1.24 s.e. & Negative \\
 Replication, $7\times7$ (5 per arm, MI300X) & The same rule
-  & Astrocyte minus LayerNorm $-0.032$, $-0.096$, $+0.007$; none beyond 1 s.e. & Negative \\
+  & Astrocyte minus LayerNorm $-0.032$, $-0.096$, $+0.007$; none above it by 1 s.e. & Negative \\
 Damping (10 per arm, MI300X) & Damped arm: energy range below the original arm's by $>2$ s.e.\ (P1); extrapolation above it by $>2$ s.e.\ (P2); not below LayerNorm by $>1$ s.e.\ (P3)
   & P1 met (1.96 decades lower, s.e.\ 0.15); P2 $-0.139$ (s.e.\ 0.147); P3 $-0.356$ (s.e.\ 0.162) & Mechanism not supported \\
 Held-out (15 per arm, MI300X) & LayerNorm above the original astrocyte by $>2$ s.e.
@@ -281,8 +281,8 @@ peak; longer horizons read other phases.
 \end{figure}
 
 \paragraph{Other tasks and losses.} On $7\times7$ mazes (Table~\ref{tab:7x7} in Appendix~\ref{sec:more}) the verdict was
-again negative: astrocyte minus LayerNorm was $-0.032$, $-0.096$ and $+0.007$ on the three extrapolation cells, none
-beyond one pooled s.e. More instructive is what changed: no unregulated lattice diverged, and it extrapolated as well as
+again negative: astrocyte minus LayerNorm was $-0.032$, $-0.096$ and $+0.007$ on the three extrapolation cells
+($-1.13$, $-0.77$ and $+0.15$ pooled s.e.), so on none of them did it lead by the one s.e.\ the rule asks for. More instructive is what changed: no unregulated lattice diverged, and it extrapolated as well as
 LayerNorm. On this task there was no instability for a regulator to remove. The two tasks differ in maze size, horizon and
 training length, and we did not test which of these matters. The progressive loss raised every arm and left the order
 unchanged (descriptive, Table~\ref{tab:progressive}).
@@ -314,7 +314,7 @@ $p = \numFisherP{}$). Held-out minus development extrapolation was \numDevHeldou
 \input{generated/heldout.tex}
 
 Larger mazes are harder for every regulator (Figure~\ref{fig:larger} in Appendix~\ref{sec:more}). Trained on $5\times5$
-mazes, no arm passes 0.66 on $9\times9$ mazes at a single tick. None of the \numSlowModels{} lattices with a slow
+mazes, no arm of this evaluation passes 0.66 on $9\times9$ mazes. None of the \numSlowModels{} lattices with a slow
 astrocyte diverged on the larger mazes, whereas every unregulated pilot lattice did.
 
 \paragraph{The same seeds on another platform.} Because the tuning study below ran on another GPU, a platform check
@@ -462,7 +462,8 @@ from \numReadPubSingleMin{} to \numReadPubSingleMax{}. Averaged, it reads \numRe
 reach 0.9, against \numReadPubOwnLn{} and \numReadPubOwnCount{} for the LayerNorm reruns of the same check (Fisher's exact
 test, $p \numReadPubOwnP{}$; \numReadPubOwnRatio{} pooled s.e.\ on means). On $9\times9$ mazes at 4T it reads
 \numReadPubLarger{} against \numReadPubOwnLarger{}. The 10 MI300X models of the damping study, whose seeds are among these
-15, agree (\numReadMiAstro{}, \numReadMiCount{}). Much of what looked like variation between seeds in this arm was variation in
+15, agree (\numReadMiAstro{}, \numReadMiCount{}). With windows of 21 and 28 ticks \numReadPubCountTwentyOne{} and
+\numReadPubCountTwentyEight{} of the 15 reach 0.9; with 7 ticks, half a cycle, \numReadPubCountSeven{}. Much of what looked like variation between seeds in this arm was variation in
 phase.
 
 We report this as a lead and claim nothing from it. The seeds were known, it is one of several descriptive comparisons,

@@ -4821,6 +4821,32 @@ verdict.
 - **Journal update prepared 2026-12-24 02:11 local** (`date` immediately
   before commit).
 
+**2026-12-24: the paper's typed numbers were recomputed from the run records;
+two statements were wrong.** No new run and no change of a verdict.
+
+- **7×7 replication.** The paper said that none of the three differences lies
+  beyond one pooled s.e. The first does, in LayerNorm's favour: −0.032 with a
+  pooled s.e. of 0.028, or −1.13. The others are −0.77 and +0.15. The entry of
+  the replication gave these standard errors correctly, and the verdict stands:
+  the rule asks for an astrocyte *lead* of more than one s.e. The text, Table 1
+  and both author guides now say this.
+- **Larger mazes.** The paper said that no arm passes 0.66 on 9×9 mazes at a
+  single tick. That holds for the held-out evaluation it describes, but in the
+  read-out check the platform check's LayerNorm models read 0.667. The sentence
+  now names the evaluation.
+- **Everything else typed by hand agrees with the records:** the pilot's gaps,
+  the damping study's three tests, parameter counts, 13.5 hours, first-step
+  agreement, the splits into settled and oscillating models, the reruns and the
+  reference fits.
+- **References.** The eight newest arXiv entries and four journal entries were
+  compared with arXiv and Crossref again; one entry lacked the authors' full
+  given names.
+- **Added, descriptive:** with windows of 21 and 28 ticks all 15 known seeds of
+  the original astrocyte still reach 0.9; with 7 ticks 12 do.
+- `paper/make_supplement.py` can now carry the rhythm study's records.
+- **Journal update prepared 2026-12-24 02:15 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
