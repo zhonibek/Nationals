@@ -4651,6 +4651,40 @@ notebook.**
 - **No fit has started.**
 - **Journal update prepared 2026-12-23 22:56 local** (`date` immediately
   before commit).
+
+**Rhythm study, amendment 1 (2026-12-23, before any of its fits):
+half of the fits wait in Kaggle's queue.**
+
+- **Why.** Colab refused a GPU at about 23:21 because its free limit was used up. No
+  fit was started and no runtime was opened. At three or four fits a day, 20
+  fits by the stop date would be tight.
+- **The split.**
+  - Fits 0–9 stay on Colab, with the notebook as it is.
+  - Fits 10–19 run as one Kaggle job, "GPU T4 ×2", one fit per GPU, two at a
+    time, in index order. The fits, the packet and the seeds are the same.
+  - This replaces "T4s on Colab" and "one at a time per runtime" for fits
+    10–19 only. The device guard still refuses any other GPU, and the job
+    starts nothing if the session has no T4.
+- **No fit in two places.** Before the job is submitted, fits 10–19 are marked
+  as started in the study's Drive folder, so the Colab notebook skips them. If
+  the job is stopped before Kaggle starts it, the marks are removed and the
+  fits go back to Colab: a job that never started has used no seed.
+- **When it is stopped.** The job is stopped if it has not started when Colab
+  has finished fits 0–9, or on 2026-12-27 at 12:00 local, whichever comes
+  first. Kaggle's queues are long: its earlier jobs waited 10 and 21 hours
+  without starting. So the job may never run.
+- **Platform.** Of the 60 LayerNorm models, 30 were trained on Kaggle's T4s
+  (stage B and the platform check), and so were the 15 earlier models of the
+  published astrocyte. The result is also reported by platform, which is
+  descriptive.
+- **Files.** `runs/rhythm/nglattice-rhythm-kaggle.ipynb`, SHA-256
+  `42885678fd74…a8a8`. It carries the packet `92c3ad4ffd03…3546`. The cell was
+  tested on this computer with a stand-in for the GPU and the fits. It prints
+  hashes, minutes and the GPU identity, and no loss or accuracy.
+- Everything else in the rule stays: seeds, mazes, criteria, verdicts,
+  replacements and the stop date.
+- **Journal update prepared 2026-12-23 23:23 local** (`date` immediately
+  before commit).
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
