@@ -4276,6 +4276,48 @@ before any result was read.**
 - **Journal update prepared 2026-12-23 19:38 local** (`date` immediately
   before commit).
 
+**Confirmation result (decided 2026-12-23 19:39 local, after all 60 fits):
+confirmed.** Both predeclared criteria favour LayerNorm.
+
+| | LayerNorm | `t2-244` |
+|---|---|---|
+| Seeds | 30 | 30 |
+| Held-out extrapolation, mean ± s.e. | 0.891 ± 0.029 | 0.536 ± 0.053 |
+| Median | 0.967 | 0.570 |
+| Seeds ≥ 0.9 | 21 | 3 |
+| Seeds from 0.5 to 0.9 | 8 | 14 |
+| Seeds < 0.5 | 1 | 13 |
+
+- **Means criterion: `layernorm`.** The gap is 0.354, or 5.83 pooled s.e.
+  (the bar is 2).
+- **Counts criterion: `layernorm`.** 21 against 3 seeds reach 0.9; Fisher's
+  exact p = 3.4 × 10⁻⁶.
+- **Descriptive, as declared.**
+  - Mann–Whitney U = 779 of 900, p = 1.1 × 10⁻⁶.
+  - Pooled with stage B, 45 seeds per arm: gap 0.342, 6.36 pooled s.e.
+  - Without r1 (amendment 10): gap 0.366, 6.08 pooled s.e., 21 against 3;
+    the same rule reads `confirmed`.
+- **How.** `python -m nglattice.confirm decide runs/confirm/fits --stage-b
+  runs/tuning-stage-b`. All 60 fits were counted. `confirm.py` was last
+  changed in 278ffc6 (2026-12-16). `confirmation.json` has SHA-256
+  `49ab9a5e…f6e6`.
+- **Checked a second way.** A separate script that reads the 60 archives
+  directly and does not import `nglattice` gives the same means, errors,
+  counts and p.
+- **Not declared, computed after the result.** These only ask whether the
+  deviations above could matter. Every subset has the same sign.
+  - Without the seven archives whose ARCHIVE line was not seen: gap 0.345,
+    5.20 pooled s.e., 19 of 27 against 3 of 26.
+  - Without b-08 to b-19: gap 0.360, 5.06 pooled s.e., 17 of 24 against 3 of
+    24.
+- **One prepared sentence is wrong and will not be used.** The text written in
+  advance says "Outcomes were again bimodal". They were not: 14 of the 30
+  astrocyte seeds lie between 0.5 and 0.9. The paper will report the three
+  groups above instead, and its section on seeds will say that the split seen
+  earlier was less clear here. The verdict's own text does not change.
+- **Journal update prepared 2026-12-23 19:40 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
