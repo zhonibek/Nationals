@@ -65,7 +65,7 @@
 
 - **Финансирование.** Не было (ответ автора, 23 декабря). Текст для формы:
 
-  > None. Computing used the free T4 runtimes of Google Colab and Kaggle, and cloud credits of Lightning AI and AMD Developer Cloud.
+  > None. Computing used the free T4 runtimes of Google Colab and Kaggle, and free cloud credits from Lightning AI and AMD Developer Cloud.
 
 - **Конфликты интересов**, не видные из профиля.
 - **Исследования с людьми.** Не было, поэтому IRB не нужен.
