@@ -4923,6 +4923,77 @@ No new run and no change of a number or a verdict. Nothing was uploaded.
 - **Journal update prepared 2026-12-24 02:40 local** (`date` immediately
   before commit).
 
+## Wider read-out check: models never read averaged (predeclared 2026-12-24, before any of its evaluations)
+
+- **Journal update prepared 2026-12-24 02:44 local** (`date` immediately
+  before commit).
+
+**Why.** The read-out check covers 5×5 mazes, LayerNorm and three versions of
+the slow astrocyte. The paper lists that as a limit, and its sentence
+"averaging helps where there is a rhythm" was written after looking at the
+models it describes. The project holds 84 more trained models that were only
+ever read at single ticks. Reading them the same way needs no training.
+
+**Models.** All of them, none left out:
+
+- pilot, 5×5, 30 models: six regulators or cells, 5 seeds each;
+- progressive-loss runs, 5×5, 15 models: LayerNorm, original and damped
+  astrocyte, 5 seeds each;
+- replication on 7×7 mazes, T = 64, 30 models: the pilot's six, 5 seeds each;
+- Deep Thinking reference networks, 9 models: width 128 (4), width 20 (5).
+
+**What is already known about them.** Their accuracy at T, 2T, 4T and 8T and
+their energy at every tick. No averaged output and no accuracy between those
+ticks has been computed for any of them.
+
+**Evaluation.** One run on a T4, with the read-out check's code and measure:
+extrapolation (same-in@4T, same-long@2T, same-long@4T) at the single tick and
+averaged over the 14 ticks up to it. The window stays 14 for 7×7 mazes and for
+the reference network too. Fresh family `readout-wide-2026-12-24`, reserved
+seeds 8,500,061–8,500,063 and 8,500,071–8,500,073, the usual sizes. SHA-256 of
+the arrays: 5×5 same-in `84e663a1d974…`, same-long `84d83d04d413…`, 9×9
+`8e30b113c5a1…`; 7×7 same-in `7b3e1a419ac6…`, same-long `20fcbcee668a…`, 13×13
+`19c253eb79a6…`.
+
+**Rule** (`DECISION_RULE` in `nglattice/readout_wide.py`). Gain = averaged minus
+single tick, per model.
+
+- **Question 1, the rhythm.** All 75 lattice models, split as before at an
+  energy range of 0.1 decades over the last quarter of the ticks. A model above
+  the limit counts as oscillating, also if it only drifts. `holds`: the
+  oscillating models' mean gain is above 2 s.e., and above the settled models'
+  mean gain by more than 2 pooled s.e. `fails` otherwise.
+- **Question 2, another maze size.** The 5 original astrocytes trained on 7×7
+  mazes: `recovers` (mean gain above 2 s.e.), `hurts` (below −2 s.e.) or
+  `no-gain`.
+- **Question 3, another architecture.** The 4 Deep Thinking networks of width
+  128, same criterion.
+- `incomplete` for a question if any of its models was not evaluated.
+- **Descriptive:** everything else, including every gap to LayerNorm. Five
+  seeds per arm are too few for a verdict on a gap.
+
+**What we expect, written down before the evaluation.** Question 1 holds.
+Question 2 recovers. Question 3 gives no gain: the reference network probably
+loses the answer by drifting away from it, not by a cycle.
+
+**How each verdict changes the paper, fixed now.** No earlier verdict changes,
+and the title and the main claim do not rest on this check.
+
+- **Question 1:** if it holds, the sentence about the rhythm is reported as
+  tested on 75 further models; if it fails, the paper says that it did not
+  hold there and keeps it only for the models it was seen in.
+- **Question 2:** the limit "5×5 only" is replaced by the result, whatever it
+  is, with the number of seeds.
+- **Question 3:** one sentence in the appendix on the reference network. If it
+  recovers, the discussion may say that the read-out also matters for a
+  published architecture; if not, it says that it did not there.
+
+**Order.** The run starts after the rhythm study's evaluation has started or in
+the same session on the other GPU, so that it takes nothing from that study's
+time. The pilot holds 5 original astrocytes and 5 LayerNorm models; their
+averaged numbers cannot change the rhythm study's rule, which is fixed, and
+they are not part of it.
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

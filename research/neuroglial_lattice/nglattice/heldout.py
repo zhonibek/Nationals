@@ -69,8 +69,18 @@ RHYTHM_SETS = {
               ("same-long", 8_500_052, 5, 25, 48, 1024, (1, 2, 4)),
               ("larger", 8_500_053, 9, 2, 96, 512, (1, 2, 4, 8))),
 }
+# Fresh sets for the wider read-out check (predeclared 2026-12-24): no model was evaluated on them before.
+WIDE_SETS = {
+    (5, 24): (("same-in", 8_500_061, 5, 2, 24, 1024, (1, 2, 4)),
+              ("same-long", 8_500_062, 5, 25, 48, 1024, (1, 2, 4)),
+              ("larger", 8_500_063, 9, 2, 96, 512, (1, 2, 4, 8))),
+    (7, 48): (("same-in", 8_500_071, 7, 2, 48, 1024, (1, 2, 4)),
+              ("same-long", 8_500_072, 7, 49, 96, 1024, (1, 2, 4)),
+              ("larger", 8_500_073, 13, 2, 192, 512, (1, 2, 4, 8))),
+}
 FAMILIES = {"heldout-2026-11-17": HELDOUT_SETS, "tuning-2026-11-23": TUNING_SETS, "confirm-2026-12-13": CONFIRM_SETS,
-            "readout-2026-12-23": READOUT_SETS, "rhythm-2026-12-23": RHYTHM_SETS}
+            "readout-2026-12-23": READOUT_SETS, "rhythm-2026-12-23": RHYTHM_SETS,
+            "readout-wide-2026-12-24": WIDE_SETS}
 DEFAULT_FAMILY = "heldout-2026-11-17"
 STUDIES = ("pilot", "h1-7x7", "damping", "progressive")  # archive names written by run_pilot.sh / run_study.sh
 PRIMARY_STUDIES = ("pilot", "damping")  # 5x5 mazes, T = 32, 10,000 steps, trained without the progressive loss
