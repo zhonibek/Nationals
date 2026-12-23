@@ -4265,6 +4265,17 @@ preserved fits count.**
 - **Journal update prepared 2026-12-23 19:31 local** (`date` immediately
   before commit).
 
+**2026-12-23: the author's statement on b-08 to b-19, asked and recorded
+before any result was read.**
+
+- The author states that the author launched these twelve fits, each one once,
+  and that none failed, was lost or was started again.
+- The records agree as far as they go: one archive per fit, and one start time
+  in each. They cannot show a start that left no archive.
+- The decision is computed next, from the 60 folders in `runs/confirm/fits`.
+- **Journal update prepared 2026-12-23 19:38 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
