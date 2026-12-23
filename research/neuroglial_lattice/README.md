@@ -4521,6 +4521,10 @@ introduction and conclusion will say that the tuned astrocyte is worse at a
 fixed tick and was not shown to be worse once the answer is averaged over a
 cycle, "Does Not Replace" in the title changes, and the 1.97 is reported next
 to its bar. No earlier verdict changes.
+- **Journal update prepared 2026-12-23 22:28 local** (`date` immediately
+  before commit). Both result archives of the read-out check are in the
+  approved Drive folder; fetched back from there, their SHA-256 equal the
+  computer's copies.
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
