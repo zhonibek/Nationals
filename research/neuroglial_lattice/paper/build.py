@@ -972,6 +972,60 @@ def rhythm_numbers(entries, recorded: dict) -> dict:
     return out
 
 
+# The wider read-out check (README): records written by `python -m nglattice.readout_wide run`, wide.json by `decide`.
+
+WIDE_BLOCKS = [("pilot, 5×5", "pilot"), ("progressive loss, 5×5", "progressive"), ("replication, 7×7", "h1-7x7"),
+               ("reference, 5×5", "dt-recall")]
+
+
+def load_wide(folder: Path) -> list:
+    entries = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(folder).glob("models/*/run-*.json"))]
+    return [e for e in entries if e["status"] == "evaluated"]
+
+
+def wide_extrapolation(entry, averaged: bool) -> float:
+    t = entry["ticks"]  # 32 or 64
+    return st.fmean((read_at(entry, "same-in", 4 * t, averaged), read_at(entry, "same-long", 2 * t, averaged),
+                     read_at(entry, "same-long", 4 * t, averaged)))
+
+
+def wide_settled(entry) -> bool:
+    trace = entry["sets"]["same-in"]["energyPerTick"]
+    tail = trace[-(len(trace) // 4):]
+    return all(v is not None and v > 0 for v in tail) and math.log10(max(tail) / min(tail)) < 0.1
+
+
+def table_wide(entries) -> str:
+    rows = ["| Models | Network | Seeds | Oscillating | Single tick | Averaged | Gain |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for title, study in WIDE_BLOCKS:
+        group = [e for e in entries if e["study"].startswith(study)]
+        for v in [*ORDER, *REFERENCE_LABEL]:
+            arm = [e for e in group if e["variant"] == v]
+            if arm:
+                single, averaged = ([wide_extrapolation(e, how) for e in arm] for how in (False, True))
+                rows.append(f"| {title} | {LABEL.get(v) or REFERENCE_LABEL[v]} | {len(arm)} | {sum(not wide_settled(e) for e in arm)} | "
+                            f"{fmt(single)} | {fmt(averaged)} | {fmt(b - a for a, b in zip(single, averaged))} |")
+    return "\n".join(rows)
+
+
+def wide_numbers(entries, recorded: dict) -> dict:
+    lattices = [e for e in entries if not e["study"].startswith("dt-recall")]
+    groups = {"osc": ([e for e in lattices if not wide_settled(e)], recorded["rhythm"].get("gain", {}).get("oscillating")),
+              "settled": ([e for e in lattices if wide_settled(e)], recorded["rhythm"].get("gain", {}).get("settled")),
+              "seven": ([e for e in lattices if e["study"] == "h1-7x7" and e["variant"] == "leaky-astro"], recorded["sevenBySeven"]["gain"]),
+              "net": ([e for e in entries if e["variant"] == "dt-recall-w128"], recorded["deepThinking"]["gain"])}
+    out = {}
+    for name, (group, known) in groups.items():
+        single, averaged = ([wide_extrapolation(e, how) for e in group] for how in (False, True))
+        gain = [b - a for a, b in zip(single, averaged)]
+        if known and (known["n"] != len(gain) or abs(known["mean"] - ms(gain)[0]) > 1e-9 or abs(known["se"] - ms(gain)[1]) > 1e-9):
+            raise SystemExit(f"the records do not reproduce wide.json: {name}")
+        out[f"wide_{name}_n"] = str(len(group))
+        for key, values in (("single", single), ("averaged", averaged), ("gain", gain)):
+            out[f"wide_{name}_{key}"] = fmt(values) if values else "not read"
+    return out
+
+
 def figure_readout(entries):
     """(a) Exact-match on long mazes against the read-out tick; (b) extrapolation per model, single tick and averaged."""
     arms = [("astro-confirm", "leaky-layernorm", "LayerNorm (30)", COLOR["leaky-layernorm"]),
@@ -1251,6 +1305,11 @@ CAPTIONS = {
                      r"trained on T4s for three earlier studies, all on another fresh family of mazes. Columns as in "
                      r"Table~\ref{tab:readout}. The rule covers the averaged columns of the first two rows; the rest is "
                      r"descriptive."),
+    "table_wide": ("tab:wide", r"Wider read-out check: every trained model of the project that had not been read averaged before, on "
+                   r"fresh mazes. Extrapolation at the single tick and averaged over the 14 ticks up to it, and the mean gain per "
+                   r"model; mean $\pm$ s.e. over seeds. ``Oscillating'' counts the models whose energy varies by 0.1 decades or more "
+                   r"over the last quarter of the ticks. The rule covers the oscillating against the settled lattices, the "
+                   r"original astrocyte on $7\times7$ mazes and the reference network of width 128; the rest is descriptive."),
     "table_readout": ("tab:readout", r"The same models read in two ways, on the fresh mazes of the read-out check. "
                       r"Extrapolation read at the single tick, as in every other table, and from the output probability "
                       r"averaged over the 14 ticks up to that tick; exact-match on $9\times9$ mazes at 4T. Mean $\pm$ s.e. "
@@ -1300,6 +1359,7 @@ def main(argv=None) -> int:
     parser.add_argument("--readout", type=Path, nargs="+", default=None,
                         help="result folders of the read-out check (main part first, with readout.json)")
     parser.add_argument("--rhythm", type=Path, default=None, help="result folder of the rhythm study, with rhythm.json")
+    parser.add_argument("--wide", type=Path, default=None, help="result folder of the wider read-out check, with wide.json")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -1361,6 +1421,10 @@ def main(argv=None) -> int:
         values.update(rhythm_numbers(entries_rhythm, recorded))
         if recorded["verdict"] != "incomplete":
             values["table_rhythm"] = table_rhythm(entries_rhythm)
+    if args.wide:
+        entries_wide = load_wide(args.wide)
+        values["table_wide"] = table_wide(entries_wide)
+        values.update(wide_numbers(entries_wide, json.loads((args.wide / "wide.json").read_text(encoding="utf-8"))))
     write_latex(values)
     if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
         print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))

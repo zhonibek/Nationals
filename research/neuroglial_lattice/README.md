@@ -4994,6 +4994,25 @@ time. The pilot holds 5 original astrocytes and 5 LayerNorm models; their
 averaged numbers cannot change the rhythm study's rule, which is fixed, and
 they are not part of it.
 
+**2026-12-24, before any evaluation of the wider read-out check: packet, cell
+and the text for every verdict.**
+
+- **Packet.** `runs/wide/wide-eval-packet.bin`, built from `8f8c938` with all 84
+  models, each checked against the hash in its `run.json`; SHA-256
+  `b83db2fbf93c…9ee7`. It was uploaded in three parts to a private Kaggle
+  dataset.
+- **Cell.** `runs/rhythm/tools/eval_pair.py` runs the rhythm study's
+  evaluation on one T4 and this check on the other, in one session. A failure
+  of one does not stop the other. It was tried on this computer with stand-ins
+  for the GPU and the evaluation process. No model was evaluated.
+- **Texts.** `paper/tmlr/wide-readings.tex` holds the paper's sentences for each
+  outcome of the three questions; `paper/apply_wide.py` places them after the
+  rhythm study's texts. With invented numbers, all six verdicts of the rhythm
+  study combined with different outcomes here compile without an undefined
+  reference and keep the main text within 12 pages.
+- **Journal update prepared 2026-12-24 02:52 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

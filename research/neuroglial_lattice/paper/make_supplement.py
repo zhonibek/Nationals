@@ -103,6 +103,11 @@ RHYTHM_README = """- `records/rhythm/`: the rhythm check (Section 6.2): per-mode
   `tuning-stage-b` and `platform-t4`.
 """
 
+WIDE_README = """- `records/wide/`: the wider read-out check (Section 6.1): the models of `pilot`, `progressive`, `h1-7x7` and `reference`
+  read at every tick and averaged, in the layout of `readout-main`, with `manifest.json` and `wide.json` as written by
+  `python -m nglattice.readout_wide decide`.
+"""
+
 
 def scrub(text: str) -> str:
     for pattern, replacement in REPLACE:
@@ -136,6 +141,7 @@ def main(argv=None) -> int:
     parser.add_argument("--readout", type=Path, nargs=2, default=None, help="main and replication results of the read-out check")
     parser.add_argument("--rhythm", type=Path, default=None, help="results of the rhythm study, with rhythm.json")
     parser.add_argument("--rhythm-fits", type=Path, default=None, help="unpacked fits of the rhythm study")
+    parser.add_argument("--wide", type=Path, default=None, help="results of the wider read-out check, with wide.json")
     parser.add_argument("--verdict", type=Path, default=None, help="Result text of the condensed log (see short_log.py)")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
@@ -148,6 +154,10 @@ def main(argv=None) -> int:
         end, last = "\nAnonymization:", "../records/readout-replication --no-pdf`"
         assert readme.count(end) == 1 and readme.count(last) == 1
         readme = readme.replace(end, RHYTHM_README + end).replace(last, "../records/readout-replication\n  --rhythm ../records/rhythm --no-pdf`")
+    if args.wide:
+        end, last = "\nAnonymization:", " --no-pdf`"
+        assert readme.count(end) == 1 and readme.count(last) == 1
+        readme = readme.replace(end, WIDE_README + end).replace(last, " --wide ../records/wide --no-pdf`")
     members: dict[str, bytes] = {"README.md": readme.encode()}
     for path in sorted((ROOT / "nglattice").iterdir()):  # code and the seed ledger (consumed_seeds.json)
         if path.is_file():
@@ -202,6 +212,9 @@ def main(argv=None) -> int:
         for path in sorted(p for p in args.rhythm_fits.rglob("*") if p.is_file()):
             members[f"records/rhythm-fits/{path.relative_to(args.rhythm_fits).as_posix()}"] = path.read_bytes()
         members["records/rhythm-fits/campaign.json"] = (args.rhythm_fits.parent / "campaign.json").read_bytes()
+    if args.wide:
+        for path in sorted(p for p in args.wide.rglob("*.json") if p.name != "packet.json"):
+            members[f"records/wide/{path.relative_to(args.wide).as_posix()}"] = path.read_bytes()
     for path in args.confirm_notes:
         members[f"records/confirm/notes/{path.name}"] = path.read_bytes()
     for path in args.tuning_notes:

@@ -1,0 +1,82 @@
+% Paper text for the wider read-out check, one version per predeclared verdict (README, "Wider read-out check"; rule in
+% nglattice/readout_wide.py). Written and committed BEFORE any result of that check was read. This file is not \input
+% anywhere: paper/apply_wide.py copies the shared blocks and the blocks of the verdicts that came out into main.tex. Every
+% number comes from the \numWide... macros that paper/build.py --wide writes. After the decision the wording may be edited
+% for grammar and layout, but not for what it claims.
+%
+% Format: "%% BLOCK name" starts a block. rhythm-*, seven-* and net-* belong to questions 1, 2 and 3.
+
+%% BLOCK intro
+\paragraph{Tested on the other models.} That averaging helps where there is a rhythm describes the models above. Under a
+further predeclared rule we read the project's 75 other lattices, of seven kinds and on two maze sizes, and the reference
+networks of Appendix~\ref{sec:reference} in the same way (Table~\ref{tab:wide}).
+%% BLOCK rhythm-holds
+The description held: the \numWideOscN{} lattices that oscillate gain \numWideOscGain{}, the \numWideSettledN{} that settled
+\numWideSettledGain{}.
+%% BLOCK rhythm-fails
+The description did not hold there: the \numWideOscN{} lattices that oscillate gain \numWideOscGain{} and the
+\numWideSettledN{} that settled \numWideSettledGain{}, which does not pass the rule. We keep it for the models above only.
+%% BLOCK rhythm-one-group-only
+Too few of them fell on one side of the limit between settled and oscillating, so the description could not be tested.
+%% BLOCK rhythm-incomplete
+Some of the lattices could not be read, so the description stays untested.
+%% BLOCK seven-recovers
+On $7\times7$ mazes averaging raises the original astrocyte as well, from \numWideSevenSingle{} to \numWideSevenAveraged{}
+(gain \numWideSevenGain{}, 5 seeds).
+%% BLOCK seven-no-gain
+On $7\times7$ mazes averaging is not shown to help the original astrocyte (\numWideSevenSingle{} single, \numWideSevenAveraged{}
+averaged; gain \numWideSevenGain{}, 5 seeds).
+%% BLOCK seven-hurts
+On $7\times7$ mazes averaging lowers the original astrocyte, from \numWideSevenSingle{} to \numWideSevenAveraged{} (gain
+\numWideSevenGain{}, 5 seeds).
+%% BLOCK seven-incomplete
+The astrocytes trained on $7\times7$ mazes could not all be read.
+%% BLOCK net-recovers
+The reference network of width 128 gains too (\numWideNetGain{}, 4 seeds), so the read-out also matters for a published
+architecture.
+%% BLOCK net-no-gain
+The reference network of width 128 shows no gain (\numWideNetGain{}, 4 seeds): averaging does not repair what it loses at
+longer horizons.
+%% BLOCK net-hurts
+The reference network of width 128 loses by averaging (\numWideNetGain{}, 4 seeds).
+%% BLOCK net-incomplete
+The reference networks of width 128 could not all be read.
+
+%% BLOCK row
+Wider read-out check (84 other models, T4) & Averaging gains $>2$ s.e.: oscillating lattices (and more than settled ones);
+$7\times7$ astrocyte; reference network
+  & \numWideOscGain{} (settled \numWideSettledGain{}); \numWideSevenGain{}; \numWideNetGain{} & @VERDICT@ \\
+%% BLOCK row-rhythm-holds
+Holds
+%% BLOCK row-rhythm-fails
+Fails
+%% BLOCK row-rhythm-one-group-only
+Not testable
+%% BLOCK row-rhythm-incomplete
+Incomplete
+%% BLOCK row-recovers
+recovers
+%% BLOCK row-no-gain
+no gain
+%% BLOCK row-hurts
+hurts
+%% BLOCK row-incomplete
+incomplete
+
+%% BLOCK limitation
+regulators are compared by averaged
+        outputs on $5\times5$ mazes; on $7\times7$ only 5 seeds per arm were read that way.
+%% BLOCK reference
+Read on the fresh mazes of the wider read-out check, it goes from \numWideNetSingle{} at single ticks to
+\numWideNetAveraged{} averaged over 14 ticks.
+%% BLOCK rule
+  \item \textbf{Wider read-out check.} Declared while the rhythm check's fits were running, and before any of its own
+        evaluations: every trained model of the project that had not been read averaged, that is the 75 lattices of the
+        pilot, the progressive-loss runs and the $7\times7$ replication and the 9 Deep Thinking reference networks, without
+        training, on fresh held-out families, with the same 14-tick window. Their accuracy at $T$, $2T$, $4T$ and $8T$ and
+        their energy were known. \emph{Question 1}: over the 75 lattices, split into settled and oscillating as before (a
+        drifting model counts as oscillating), the rhythm claim \emph{holds} if the oscillating models' mean gain exceeds
+        2 s.e.\ and exceeds the settled models' by more than 2 pooled s.e., and \emph{fails} otherwise. \emph{Question 2}: the
+        5 original astrocytes trained on $7\times7$ mazes, and \emph{question 3}: the 4 reference networks of width 128.
+        Averaging \emph{recovers} the answer if the mean gain exceeds 2 s.e., \emph{hurts} if it is below $-2$ s.e., and
+        shows \emph{no gain} otherwise. Everything else is descriptive, including every gap between arms of 5 seeds.
