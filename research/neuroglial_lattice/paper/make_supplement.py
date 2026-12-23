@@ -63,7 +63,7 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
 - `records/<study>/run-NN/`: `run.json` (configuration, runtime, final development evaluation, file hashes) and
   `model-final.pt` for each of the 105 trained models. Studies: `pilot`, `h1-7x7`, `damping`, `progressive`.
 - `records/heldout-5x5/`, `records/heldout-7x7/`: per-model held-out records, run metadata and console logs.
-- `records/reference/<fit>/`: the preserved fits of the Deep Thinking reference study (Section 6.6), one folder per
+- `records/reference/<fit>/`: the preserved fits of the Deep Thinking reference study (Section 6.8), one folder per
   fit as written on the training GPU: `fit.json` (GPU identity, commands, exit codes, SHA-256 of every file),
   training and held-out logs, the run record and checkpoint under `models/`, and the held-out record under `heldout/`.
 - `records/reference/lost/`: the markers of the three fits whose runtime was lost before their archive was kept.
