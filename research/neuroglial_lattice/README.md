@@ -4318,6 +4318,25 @@ confirmed.** Both predeclared criteria favour LayerNorm.
 - **Journal update prepared 2026-12-23 19:40 local** (`date` immediately
   before commit).
 
+**2026-12-23: the paper with the confirmation.**
+
+- **Built.** `paper/build.py --confirm` wrote the table, the figure
+  `fig5-confirm` and the numbers, and rechecked them against
+  `confirmation.json`. `paper/apply_verdict.py` placed the prepared text of
+  the verdict `confirmed`. The PDF has 17 pages. The unit tests pass.
+- **The verdict's own text is unchanged.** Changed by hand, after the result:
+  - "Outcomes were again bimodal" is replaced by the three groups of seeds,
+    and the section on seeds notes that the split was less clear here.
+  - "The margins are fragile" now reads "margins at 15 seeds per arm are
+    fragile" in the abstract and the conclusion, and "bimodal" became "vary
+    widely" in the abstract and the contributions.
+- **The disclosure** now says that the last thirteen fits ran up to three at
+  once, that eight archives lack the comparison with a printed hash, and that
+  both criteria hold without the last seven of them.
+- **The condensed log** has amendment 14, these deviations and the result.
+- **Journal update prepared 2026-12-23 19:44 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

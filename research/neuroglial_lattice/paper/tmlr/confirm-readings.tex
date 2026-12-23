@@ -4,6 +4,11 @@
 % block of the verdict that came out are copied into main.tex at the places named below; every number comes from the
 % \numConf... macros that paper/build.py --confirm writes, never typed by hand. Wording may then be edited only for
 % grammar and layout, not for what it claims.
+%
+% Edited 2026-12-23, after the decision (verdict confirmed), because these places no longer matched the facts: how many
+% fits ran at once and which archives were compared with a printed hash (known before the result, amendment 14), and
+% the sentence "Outcomes were again bimodal", which the data do not support (README, "Confirmation result"). The
+% VERDICT blocks are unchanged.
 
 % ======================================================================================================== SHARED
 % --- Section "Task and protocol", paragraph "Seeds, code and compute" (added 2026-12-22, before any result was read):
@@ -31,8 +36,10 @@ these ran on free NVIDIA T4 GPUs (Colab, Kaggle and Lightning AI)
 % against the run log the platform count (eight Lightning fits: a-03, a-04, a-24 to a-29) and
 % the losses (seven by 2026-12-22: b-23, a-05, a-10, b-24, b-28, b-29, b-06; four astrocyte, three LayerNorm); they describe the conduct of the study, not
 % its results.
-The confirmation ran on free T4s, one fit at a time, because Kaggle started no GPU work in December 2026: most fits on
-Colab and eight, four per arm, on Lightning AI's free credit, with the same training code and checks. All used PyTorch
+The confirmation ran on free T4s: most fits on Colab, because Kaggle started no GPU work in December 2026, and eight,
+four per arm, on Lightning AI's free credit, with the same training code and checks. The plan was one fit at a time on
+each platform. The last thirteen fits departed from it: up to three ran at once, each on its own GPU, and the two fits
+of a pair did not always share a machine. All used PyTorch
 2.14.1, where stage B had used 2.11.0; the Lightning AI fits also ran with newer Python and NumPy versions than the
 Colab ones. When a Colab session ended
 between the two fits of a pair, the second ran first in the next session. Seven fits, four of the astrocyte and three
@@ -40,9 +47,12 @@ of LayerNorm, were lost and each was replaced once, as the rule prescribed, by t
 variant: four that finished but whose archives were never downloaded before their runtimes ended, two whose runtimes ended after the browser had
 suspended the notebook's tab and before any archive was reported, and one whose launch cell failed to parse before
 anything ran (a rule written later would have allowed rerunning such a cell, but the closure was kept). The fits were
-launched by the author and by two AI coding agents, Claude Code and Codex, working from written instructions. Every
-choice open to an operator---order, seeds, code, analysis and the handling of losses---was fixed in advance, and each
-archive was checked against the hash its cell printed and against its own records before it counted. Blindness was
+launched by the author and by two AI coding agents, Claude Code and Codex, working from written instructions. Seeds,
+code, analysis and the handling of losses were fixed in advance, and changes of order followed the platforms'
+availability only. Each archive was checked against its own records before it counted, and all but eight also against
+the hash their cell had printed; for those eight, seven of them among the last twelve fits, the printed hash was not
+kept. That they count was decided before any result was read, and without the last seven both criteria still favour
+LayerNorm (computed after the result). Blindness was
 broken once: while a replacement was being prepared, a broad text search by one agent printed excerpts of one finished
 LayerNorm fit's held-out report into the agent's working output. That fit had already been trained and evaluated, the
 values were not used, and no later decision depended on them; we also report the verdict without it, as a descriptive
@@ -82,7 +92,8 @@ in the planned order and ran on the same kinds of free runtime (\numConfMachines
 
 % --- Section "Seeds split rather than spread", last sentence: replace "a follow-up should predeclare ... as well." with
 The rules we fixed were stated on means and their verdicts stand; the confirmation of Section~\ref{sec:confirm}
-predeclared the count of seeds that extrapolate as well.
+predeclared the count of seeds that extrapolate as well. With 30 fresh seeds per arm the split was also less clear than
+here: nearly half of the astrocyte seeds landed between 0.5 and 0.9.
 
 % --- Limitations: in "Scope" replace "5--15 seeds per arm" with "5--30 seeds per arm"; in "Compute platform" replace
 % "the tuning study, the two checks and the reference network" with "the tuning study, the three checks and the
@@ -92,8 +103,9 @@ predeclared the count of seeds that extrapolate as well.
 
 % --- Descriptive sentences, the same for every verdict except incomplete (after the verdict paragraph):
 A Mann--Whitney test, reported whatever the verdict, gives $U = \numConfMwU{}$ of \numConfMwOf{}
-($p \numConfMwP{}$). Outcomes were again bimodal: \numConfLowLn{} LayerNorm seeds and \numConfLowAstro{} astrocyte
-seeds stayed below 0.5. Pooled with stage B (\numConfPoolN{} seeds per arm on two held-out families, so descriptive
+($p \numConfMwP{}$). This time the astrocyte's outcomes did not split into two clear modes: \numConfLowAstro{}
+seeds stayed below 0.5, \numConfMidAstro{} fell between 0.5 and 0.9 and \numConfCountAstroShort{} reached 0.9, against
+\numConfLowLn{}, \numConfMidLn{} and \numConfCountLnShort{} for LayerNorm. Pooled with stage B (\numConfPoolN{} seeds per arm on two held-out families, so descriptive
 only), LayerNorm minus astrocyte is \numConfPoolGap{} (\numConfPoolRatio{} pooled s.e.).
 % Amendment 10 (added 2026-12-16, before any result was read), descriptive, after the sentences above. If
 % \numConfUnexposedVerdict is anything but incomplete:

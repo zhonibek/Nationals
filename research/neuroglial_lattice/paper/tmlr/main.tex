@@ -43,10 +43,14 @@ On held-out mazes LayerNorm led by \numHeldoutGap{} (\numHeldoutRatio{} pooled s
 and tuning the astrocyte's time-constant bound and territory size did not close the gap (\numTuneGap{},
 \numTuneRatio{} pooled standard errors on fresh seeds and mazes). Removing the astrocyte's oscillation with a
 derivative term did not improve extrapolation, the progressive loss of \citet{bansal2022endtoend} improved every arm
-without changing their order, and on $7\times7$ mazes the instability that motivated a regulator disappeared. The
-margins are fragile. Outcomes across seeds are bimodal, the tuning verdict rests largely on five seeds that did
-poorly, and retraining the held-out comparison's seeds on another GPU platform kept its means but left the gap at
-\numPlatReplRatio{} pooled standard errors, short of the bar fixed in advance. Trained on $5\times5$ mazes, no arm
+without changing their order, and on $7\times7$ mazes the instability that motivated a regulator disappeared. Margins
+at 15 seeds per arm are fragile: outcomes vary widely across seeds, the tuning verdict rests largely on five seeds that
+did poorly, and retraining the held-out comparison's seeds on another GPU platform kept its means but left the gap at
+\numPlatReplRatio{} pooled standard errors, short of the bar fixed in advance.
+A predeclared confirmation with 30 fresh seeds per arm and fresh mazes found the tuned astrocyte behind LayerNorm
+again, both on means (difference \numConfGap{}, \numConfRatio{} pooled standard errors) and on the number of seeds that
+extrapolate (\numConfCountLn{} against \numConfCountAstro{}).
+Trained on $5\times5$ mazes, no arm
 exceeded 0.66 exact-match on $9\times9$ mazes; the Deep Thinking recall network, trained on our task with the same
 budget, extrapolated to \numRefWideExtrap{}, below the lattice with LayerNorm. We report the negative result and the
 procedure that kept the comparisons honest.
@@ -91,8 +95,8 @@ version-controlled log before its runs:
         against LayerNorm on fresh seeds and fresh mazes: the gap remained, although it rests largely on five seeds
         that did poorly.
 \end{enumerate}
-Two further checks, each declared before its runs, asked whether the tuning verdict and the held-out verdict survive
-training the same seeds again. Table~\ref{tab:summary} lists every predeclared check with its outcome.
+Three further checks, each declared before its runs, asked whether the tuning verdict and the held-out verdict survive
+training the same seeds again, and whether the tuning verdict holds on twice as many fresh seeds. Table~\ref{tab:summary} lists every predeclared check with its outcome.
 A descriptive add-on trained the three main arms with the progressive loss. A second descriptive study trained the
 published Deep Thinking recall network on our task with the same budget, as a reference for the absolute numbers.
 
@@ -104,7 +108,8 @@ published Deep Thinking recall network on our task with the same budget, as a re
 Unless a row says otherwise, gaps are LayerNorm minus astrocyte in extrapolation, with the pooled s.e.\ (paired
 s.e.\ for platform shifts); rows
 1--3 use the development sets, the others held-out sets. Each rule was committed before the runs it judges; the
-reproduction and platform checks were declared after the verdicts that prompted them.}
+reproduction and platform checks were declared after the verdicts that prompted them, and the confirmation after a
+pre-submission review.}
 \label{tab:summary}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}}
 \toprule
@@ -125,6 +130,10 @@ Reproduction (10 reruns, T4) & Rerun seeds of the first and third batch differ b
 Platform (30 paired reruns, T4) & Each regulator's MI300X$-$T4 shift beyond 2 s.e.; the astrocyte's shift above LayerNorm's by $>2$ s.e.; the held-out gap above 2 s.e.\ on the reruns
   & Shifts $\numPlatAstroDelta \pm \numPlatAstroSe$ (astrocyte), $\numPlatLnDelta \pm \numPlatLnSe$ (LayerNorm); difference $\numPlatInter \pm \numPlatInterSe$; gap \numPlatReplGap{} (\numPlatReplRatio{} s.e.)
   & No shift; not shown; \textbf{not replicated} \\
+Confirmation (30 fresh per arm, T4) & LayerNorm above the tuned astrocyte by $>2$ s.e., and more of its seeds
+$\geq 0.9$ (Fisher, $p < 0.05$); both needed to confirm
+  & \numConfGap{} (\numConfRatio{} s.e.); seeds $\geq 0.9$: \numConfCountLn{} against \numConfCountAstro{}
+    ($p \numConfFisherP{}$) & Confirmed \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -132,8 +141,8 @@ Platform (30 paired reruns, T4) & Each regulator's MI300X$-$T4 shift beyond 2 s.
 \paragraph{Contributions.} (i) A 3D lattice with glia-like territorial homeostasis living in the same grid as the
 neurons it regulates. (ii) A negative result with predeclared rules, a replication, a mechanism test, a held-out
 confirmation and a tuning study. (iii) Three cautions: the instability that motivates a regulator can vanish when the task
-changes; outcomes across seeds are bimodal, so means with standard errors over 5--15 seeds summarize them poorly; and
-which mode a seed lands in can change with the GPU platform, so a margin near a predeclared bar can cross it when the
+changes; outcomes vary widely across seeds and in some studies split into two modes, so means with standard errors over
+5--15 seeds summarize them poorly; and where a seed lands can change with the GPU platform, so a margin near a predeclared bar can cross it when the
 same seeds are trained again elsewhere.
 
 \section{Related work}
@@ -241,8 +250,9 @@ Instinct MI300X, up to 30 runs sharing the GPU (about 13.5 hours of wall-clock t
 evaluation took about one hour on an NVIDIA T4, and every checkpoint was matched to the hash recorded when its training
 ended. The tuning study (Section~\ref{sec:tuning}) trained \numTuneFits{} further lattices and retrained ten of them
 in a reproduction check, a platform check (Section~\ref{sec:platform}) retrained the 30 naive models of the
-held-out comparison, and the reference study (Section~\ref{sec:reference}) trained the networks of
-Table~\ref{tab:reference}; all of these ran on free NVIDIA T4 GPUs (Colab and Kaggle), one GPU per run, and the training
+held-out comparison, the reference study (Section~\ref{sec:reference}) trained the networks of Table~\ref{tab:reference}, and the
+confirmation (Section~\ref{sec:confirm}) trained the tuned astrocyte and LayerNorm on up to 30 further seeds each; all of
+these ran on free NVIDIA T4 GPUs (Colab, Kaggle and Lightning AI), one GPU per run, and the training
 script refuses to start on any other GPU. The pilot and the damping study were trained from different commits of the same code; between them only
 options that are switched off for the LayerNorm and slow-astrocyte arms were added (the damping term and the progressive
 loss), so the computation of those arms is unchanged and their seeds are pooled in the held-out comparison. We call
@@ -286,6 +296,16 @@ standard error is $\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$.
         LayerNorm's by more than 2 s.e.; and the held-out verdict \emph{replicates} if, on the reruns alone, LayerNorm
         exceeds the astrocyte by more than 2 pooled s.e. What each outcome would change in this paper was fixed with the
         rule.
+  \item \textbf{Confirmation.} Declared after the platform check and before any of its runs, prompted by a
+        pre-submission review: the tuned astrocyte and LayerNorm, 30 fresh seeds each, trained as in stage B and
+        evaluated on a fresh held-out family. There are two criteria. \emph{Means}: LayerNorm's mean held-out
+        extrapolation exceeds the astrocyte's by more than 2 pooled s.e. \emph{Counts}: more LayerNorm seeds than
+        astrocyte seeds reach 0.9, by Fisher's exact test at $p < 0.05$. The gap is \emph{confirmed} if both hold,
+        \emph{confirmed on one criterion} if one holds and the other shows no difference, \emph{reversed} if either
+        favours the astrocyte, \emph{not confirmed} otherwise, and \emph{incomplete} if an arm has fewer than 26
+        preserved seeds. Computed before any run from stage B's spread, 30 seeds per arm pass the means bar with a
+        probability of 0.98 if the true gap equals stage B's, 0.82 at the MI300X held-out gap and 0.54 at the platform
+        check's. What each verdict would change in this paper was fixed with the rule.
 \end{itemize}
 These are fixed thresholds, not tests with a multiplicity correction; we report effect sizes with their standard
 errors throughout. Before the damping study we computed from the pilot's spread that 10 seeds per arm detect, with 80\%
@@ -299,6 +319,30 @@ one wave after the pilot's speed was measured; and a first held-out run was lost
 and unstable, so the study moved to Kaggle with the same GPU model, code and rules; a timing rule fixed in advance cut stage A from 3
 seeds per setting to 2; and one stage A run recorded as lost was later found preserved, under a rule written before
 its archive was opened.
+
+The confirmation ran on free T4s: most fits on Colab, because Kaggle started no GPU work in December 2026, and eight,
+four per arm, on Lightning AI's free credit, with the same training code and checks. The plan was one fit at a time on
+each platform. The last thirteen fits departed from it: up to three ran at once, each on its own GPU, and the two fits
+of a pair did not always share a machine. All used PyTorch
+2.14.1, where stage B had used 2.11.0; the Lightning AI fits also ran with newer Python and NumPy versions than the
+Colab ones. When a Colab session ended
+between the two fits of a pair, the second ran first in the next session. Seven fits, four of the astrocyte and three
+of LayerNorm, were lost and each was replaced once, as the rule prescribed, by the next reserve seed with the same
+variant: four that finished but whose archives were never downloaded before their runtimes ended, two whose runtimes ended after the browser had
+suspended the notebook's tab and before any archive was reported, and one whose launch cell failed to parse before
+anything ran (a rule written later would have allowed rerunning such a cell, but the closure was kept). The fits were
+launched by the author and by two AI coding agents, Claude Code and Codex, working from written instructions. Seeds,
+code, analysis and the handling of losses were fixed in advance, and changes of order followed the platforms'
+availability only. Each archive was checked against its own records before it counted, and all but eight also against
+the hash their cell had printed; for those eight, seven of them among the last twelve fits, the printed hash was not
+kept. That they count was decided before any result was read, and without the last seven both criteria still favour
+LayerNorm (computed after the result). Blindness was
+broken once: while a replacement was being prepared, a broad text search by one agent printed excerpts of one finished
+LayerNorm fit's held-out report into the agent's working output. That fit had already been trained and evaluated, the
+values were not used, and no later decision depended on them; we also report the verdict without it, as a descriptive
+check declared before any result was read. The agents also saw outputs of earlier, already reported experiments in the
+shared notebook; a scan that printed no values found no result of this study among them. The condensed
+log in the supplementary material records each of these events with its date.
 
 \section{Results}
 
@@ -474,6 +518,44 @@ training the same seeds again on another platform is enough to move the margin o
 \input{generated/platform.tex}
 \input{generated/platform_seeds.tex}
 
+\subsection{Confirmation at 30 seeds per arm}
+\label{sec:confirm}
+
+Every margin above rests on 15 seeds per arm whose outcomes split between modes, and the held-out verdict missed its
+bar when the same seeds were trained again on another platform. A pre-submission review asked whether the gap holds
+with more seeds, so we declared a further comparison before any of its runs (Section~\ref{sec:rules}): the tuned
+astrocyte of Section~\ref{sec:tuning} against LayerNorm, with 30 fresh seeds per arm, trained with the code and settings
+of stage B on NVIDIA T4s and evaluated on a fresh held-out family that no model had seen. Because a mean describes bimodal
+outcomes poorly (Section~\ref{sec:seeds}), the rule added a second criterion to the usual one: the number of seeds
+that extrapolate. Counting replacements, \numConfFits{} planned fits were preserved and evaluated; the two arms alternate
+in the planned order and ran on the same kinds of free runtime (\numConfMachines{} GPUs in all).
+
+Both criteria favoured LayerNorm (Table~\ref{tab:confirm}, Figure~\ref{fig:confirm}). Its held-out extrapolation
+was \numConfLn{} against \numConfAstro{} for the tuned astrocyte, a difference of \numConfGap{}
+(\numConfRatio{} pooled s.e.), and \numConfCountLn{} LayerNorm seeds against \numConfCountAstro{} astrocyte seeds
+reached 0.9 (Fisher's exact test, $p \numConfFisherP{}$). The verdict is \emph{confirmed}: with twice as many fresh
+seeds per arm, fresh mazes and other machines, the tuned astrocyte stays behind LayerNorm.
+
+A Mann--Whitney test, reported whatever the verdict, gives $U = \numConfMwU{}$ of \numConfMwOf{}
+($p \numConfMwP{}$). This time the astrocyte's outcomes did not split into two clear modes: \numConfLowAstro{}
+seeds stayed below 0.5, \numConfMidAstro{} fell between 0.5 and 0.9 and \numConfCountAstroShort{} reached 0.9, against
+\numConfLowLn{}, \numConfMidLn{} and \numConfCountLnShort{} for LayerNorm. Pooled with stage B (\numConfPoolN{} seeds per arm on two held-out families, so descriptive
+only), LayerNorm minus astrocyte is \numConfPoolGap{} (\numConfPoolRatio{} pooled s.e.).
+Without the one fit whose held-out report was seen before the decision (Section~\ref{sec:rules}), LayerNorm minus
+astrocyte is \numConfUnexposedGap{} (\numConfUnexposedRatio{} pooled s.e.), and the same rule gives
+\emph{\numConfUnexposedVerdict{}}.
+
+\input{generated/confirm.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{\figdir/fig5-confirm.pdf}
+  \caption{Held-out extrapolation per seed for the tuned astrocyte and LayerNorm: stage B of the tuning study (left,
+           its own held-out family) and the confirmation (right, a fresh family); bars show mean $\pm$ s.e., the dotted
+           line the 0.9 threshold of the counts criterion.}
+  \label{fig:confirm}
+\end{figure}
+
 \subsection{Reference: the Deep Thinking recall network on our task}
 \label{sec:reference}
 
@@ -513,8 +595,9 @@ damped astrocyte arm has four seeds near 0.97 and five below 0.35. A mean with a
 poorly, and at 5--15 seeds per arm a single failed seed moves the mean by 0.06--0.2. Which mode a run lands in is
 not fixed by its seed alone: on the same GPU model the reruns of the reproduction check stayed on their side of 0.9
 (Section~\ref{sec:tuning}), but on another platform \numPlatAstroCrossNine{} astrocyte seeds and
-\numPlatLnCrossNine{} LayerNorm seeds changed sides (Section~\ref{sec:platform}). The rules we fixed were stated on
-means and their verdicts stand; a follow-up should predeclare the count of seeds that extrapolate as well.
+\numPlatLnCrossNine{} LayerNorm seeds changed sides (Section~\ref{sec:platform}). The rules we fixed were stated on means and their verdicts stand; the confirmation of Section~\ref{sec:confirm}
+predeclared the count of seeds that extrapolate as well. With 30 fresh seeds per arm the split was also less clear than
+here: nearly half of the astrocyte seeds landed between 0.5 and 0.9.
 
 \begin{figure}[t]
   \centering
@@ -526,7 +609,7 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 \section{Limitations}
 
 \begin{itemize}
-  \item \textbf{Scope.} One task family, two maze sizes, one lattice size ($C=32$, $Z=6$) and 5--15 seeds per arm (2 per setting in the tuning selection); gains
+  \item \textbf{Scope.} One task family, two maze sizes, one lattice size ($C=32$, $Z=6$) and 5--30 seeds per arm (2 per setting in the tuning selection); gains
         below about 0.3 in extrapolation could not have been detected by the damping study. We did not compare with a
         2D lattice, so the conclusions concern regulators inside this 3D lattice, not the value of the third dimension.
   \item \textbf{Astrocyte design and tuning.} Slow, territorial, diffusively coupled gain control with four learned
@@ -534,7 +617,7 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
         with only 2 seeds per setting for the selection; its other settings and LayerNorm were not tuned. Other glial
         functions, such as gating plasticity rather than activity, were not tested.
   \item \textbf{Compute platform.} The pilot, the replication, the damping study and the progressive add-on trained on
-        an AMD MI300X; the tuning study, the two checks and the reference network trained on NVIDIA T4s with autotuned
+        an AMD MI300X; the tuning study, the three checks and the reference network trained on NVIDIA T4s with autotuned
         cuDNN kernels. Training was not bitwise repeatable. Retrained on T4s with the same seeds, the
         held-out comparison's means did not shift: the measured platform shift of the astrocyte
         (MI300X minus T4) is $\numPlatAstroDelta \pm \numPlatAstroSe$, and it was not shown to exceed LayerNorm's
@@ -561,8 +644,11 @@ means and their verdicts stand; a follow-up should predeclare the count of seeds
 
 On $5\times5$ mazes, a task built to reward thinking longer, slow astrocyte-like homeostasis kept a 3D recurrent
 lattice stable but did not let it extrapolate as well as LayerNorm: not before or after its oscillation was damped,
-not with the progressive loss, and not after its time-constant bound and territory size were tuned. The margins are
-modest and fragile. The tuning verdict rests largely on five seeds that did poorly, and the held-out comparison kept
+not with the progressive loss, and not after its time-constant bound and territory size were tuned.
+A predeclared confirmation with 30 fresh seeds per arm found the same gap, on means and on the number of seeds that
+extrapolate.
+Margins at
+15 seeds per arm are fragile: the tuning verdict rests largely on five seeds that did poorly, and the held-out comparison kept
 its direction and means but not its margin when the same seeds were retrained on a second platform. What holds in
 every predeclared comparison is that the astrocyte did not outperform LayerNorm. On $7\times7$ mazes the instability
 that motivated the regulator disappeared, and astrocytes, LayerNorm and no regulator at all were level on mazes of
@@ -572,7 +658,7 @@ the network learns.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
 committed, the seed ledgers, the per-run records of all \numModels{} lattice models, of the \numTuneFits{} tuning runs and their ten reruns,
-of the 30 platform-check reruns and of the reference fits, and the
+of the 30 platform-check reruns, of the confirmation's fits and of the reference fits, and the
 script that builds every table and figure in this paper from those records.
 
 \bibliography{refs}

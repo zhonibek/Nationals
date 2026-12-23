@@ -1,6 +1,6 @@
 # Condensed research log
 
-This is a shortened version of the project log. The full log is about 4,000 lines. It is kept with the code and is
+This is a shortened version of the project log. The full log is about 4,400 lines. It is kept with the code and is
 available to the editor on request.
 
 **What is kept.** Every predeclared rule with the commit that fixed it, every amendment, every verdict, every lost
@@ -109,25 +109,26 @@ None changed the arms, seeds, training code, evaluation sets or decision rule.
 
 | No. | Committed | What it says | Used? |
 |---|---|---|---|
-| 1 | 2026-12-13 02:00, `7892f20` | Kaggle starts no GPU work, so fits run on Colab T4s, one at a time. A pair may span two sessions; its second fit then runs first in the next one. A fit starts only if the session has at least 55 minutes left | yes |
+| 1 | 2026-12-13 02:00, `7892f20` | Kaggle starts no GPU work, so fits run on Colab T4s, one at a time. A pair may span two sessions; its second fit then runs first in the next one. A fit starts only if the session has at least 55 minutes left | yes, up to b-07; see "Weaker checks and deviations" |
 | 2 | 2026-12-13 02:08, `7c79905` | The paper's title changes to "Does Not Outperform", after an outside review and before any run | yes |
 | 3 | 2026-12-13 21:06, `ebec470` | Two fits at once on one T4, if a timing test shows that it pays | no: the test never ran |
-| 4 | 2026-12-14 03:16, `317f0d0` | A teammate may run fits b-20 to b-29 | no: no teammate took part |
+| 4 | 2026-12-14 03:16, `317f0d0` | A teammate may run fits b-20 to b-29 | no: no fit ran under it |
 | 5 | 2026-12-14 15:39, `a921b4b` | Lightning AI T4s for fits a-24 to a-29 | yes |
 | 6 | 2026-12-14 23:21, `86267bd` | Lightning AI T4s also for a-03 and a-04 | yes |
 | 7 | 2026-12-15 20:08, `ad2a2b3` | Fit a-05 is closed: its launch cell failed to parse, and nothing ran. Its replacement is r2. The entry is dated 02:10 but was committed at 20:08, two minutes before r2 started | yes |
 | 8 | 2026-12-15 21:03, `e548e31` | Modal T4s for b-18 and b-19 | no: withdrawn at 21:05, no GPU was given |
-| 9 | 2026-12-15 21:22, `80f5d45` | A second operator; a lock so that only one fit runs; the launch cell checks the hash of the code it runs. A fit counts as started once training is launched; a cell that fails earlier may be run again. The closure of a-05 stands | yes |
+| 9 | 2026-12-15 21:22, `80f5d45` | A second operator; a lock so that only one fit runs; the launch cell checks the hash of the code it runs. A fit counts as started once training is launched; a cell that fails earlier may be run again. The closure of a-05 stands | yes; the lock was not used after b-07 |
 | 10 | 2026-12-16 01:52, `278ffc6` | The paper discloses how the fits were run, lost and seen. A descriptive check repeats the rule without replacement r1 (see "Blindness") | yes |
 | 11 | 2026-12-16 14:17, `83dbfe6` | A change of the operator's working set-up. It is dated 03:15 but was committed after the one fit it covers, a-10, had run and been lost | no preserved fit |
 | 12 | 2026-12-16 17:30, `b6bdd53` | Another change of the operator's working set-up | no fit |
-| 13 | 2026-12-22 14:47, `5bc7048` | The runtime itself copies each finished archive to the backup folder, because four finished fits had been lost with their downloads. The fit cells do not change | from r7 on |
+| 13 | 2026-12-22 14:47, `5bc7048` | The runtime itself copies each finished archive to the backup folder, because four finished fits had been lost with their downloads. The fit cells do not change | for r7 and b-07 |
+| 14 | 2026-12-23 19:31, `a0fd56f` | All 60 preserved fits count, also the seven whose printed hash was not kept. How many fits ran at once plays no part. Written after the last fit and before any result was read | yes |
 
 ### Who ran the fits, and on what
 
 - The author and two AI coding agents (Claude Code and Codex) launched the fits, following written instructions.
 - **Order.** Not the index order: a-00 to a-02, b-20 to b-23, a-24 to a-29 with r1 alongside, a-03, a-04, r2, a-06 to
-  a-10, r3, a-11 to a-23, b-24, b-25, r4, b-26 to b-28, r5, b-29, r6, b-00 to b-06, r7, then b-07 onward. The changes followed platform
+  a-10, r3, a-11 to a-23, b-24, b-25, r4, b-26 to b-28, r5, b-29, r6, b-00 to b-06, r7, then b-07 to b-19, partly side by side. The changes followed platform
   availability and the rule that a replacement runs next. No result was known at any of these choices.
 - **Software.** The training code is identical in every packet. All fits used torch 2.14.1+cu130. The eight fits on
   Lightning AI (four per arm) ran with Python 3.14.7 and numpy 2.5.5; Colab had Python 3.13 and numpy 2.4.6
@@ -149,7 +150,8 @@ Seven fits were lost, four `t2-244` and three LayerNorm. No metric of any of the
 
 ### Blindness
 
-No result was to be read before every fit had ended.
+No result was to be read before every fit had ended. The last one ended on 2026-12-23 at 19:15; the decision was computed
+at 19:39.
 
 - **One breach.** While replacement r2 was being prepared, a broad text search by one agent printed excerpts of r1's
   finished held-out report into its working output. The note was committed on 2026-12-15 at 20:08. r1 had already been
@@ -162,12 +164,18 @@ No result was to be read before every fit had ended.
 ### Weaker checks and deviations
 
 - **b-20.** The hash its cell printed was not kept. Its archive was matched against two copies saved independently.
+- **b-08, b-09, b-12, b-14, b-15, b-17 and b-18.** The hash their cells printed was not kept either. Each archive agrees
+  with its own fit record, file by file, and counts under amendment 14. Without these seven the gap is 0.345 (5.20 pooled
+  s.e.) and 19 of 27 LayerNorm seeds against 3 of 26 astrocyte seeds reach 0.9; this was computed after the result.
+- **b-07 to b-19 did not run one at a time.** Up to three ran at once, each on its own T4; no two shared a GPU at the same
+  time. The two fits of a pair did not always share a machine: b-14 and b-18 (astrocyte) ran on one GPU, b-15 and b-17
+  (LayerNorm) on another. Without b-08 to b-19 the gap is 0.360 (5.06 pooled s.e.), also computed after the result.
 - **r1 and b-05.** Their cells were executed again after the fit had ended. The runner refuses to run a fit twice, so
   nothing was trained again; the cell then printed exit 1 and offered the first run's archive once more.
-- **b-03 to b-05.** The time left in the session before each start was not recorded, so the 55-minute condition of
-  amendment 1 cannot be confirmed for them. All three finished normally.
-- **Backup copies.** For a-13, a-20, a-21, b-03 and b-04, the next fit started before the second copy of the archive
-  was made, against the plan. Nothing was lost by it.
+- **b-03 to b-05 and b-08 to b-19.** The time left in the session before each start was not recorded, so the 55-minute
+  condition of amendment 1 cannot be confirmed for them. All of them finished normally.
+- **Backup copies.** For a-13, a-20, a-21, b-03, b-04 and most of b-08 to b-19, the next fit started before the second
+  copy of the archive was made, against the plan. Nothing was lost by it.
 - **The log itself.** Until 2026-12-16 some entry times were corrected in place, and on that date one running total was
   overwritten by mistake. The repository keeps every version.
 

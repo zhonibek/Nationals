@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Confirmation at 30 seeds per arm: the tuned astrocyte ($\tau_{\min} = 2$, $2\times4\times4$) against LayerNorm, trained as in stage B on NVIDIA T4s with fresh seeds and evaluated on a fresh held-out family. Mean $\pm$ s.e. over the preserved seeds; ``Seeds $\geq$ 0.9'' and ``Seeds $<$ 0.5'' count held-out extrapolation. The last two rows pool these seeds with the 15 per arm of stage B (Table~\ref{tab:tuning}); the two held-out families differ, so the pool is descriptive.}
+\label{tab:confirm}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Seeds from} & \textbf{Regulator} & \textbf{Seeds} & \textbf{in@T} & \textbf{Held-out extrapolation} & \textbf{Median} & \textbf{Seeds $\geq$ 0.9} & \textbf{Seeds < 0.5} & \textbf{Larger @8T} \\
+\midrule
+confirmation & LayerNorm & 30 & 0.994 $\pm$ 0.003 & 0.891 $\pm$ 0.029 & 0.967 & 21 & 1 & 0.568 $\pm$ 0.041 \\
+confirmation & astrocyte, $\tau_{\min}$ = 2, 2$\times$4$\times$4 & 30 & 0.992 $\pm$ 0.005 & 0.536 $\pm$ 0.053 & 0.570 & 3 & 13 & 0.312 $\pm$ 0.051 \\
+stage B and confirmation & LayerNorm & 45 & 0.995 $\pm$ 0.002 & 0.890 $\pm$ 0.024 & 0.960 & 32 & 2 & 0.567 $\pm$ 0.032 \\
+stage B and confirmation & astrocyte, $\tau_{\min}$ = 2, 2$\times$4$\times$4 & 45 & 0.994 $\pm$ 0.004 & 0.548 $\pm$ 0.048 & 0.595 & 7 & 18 & 0.328 $\pm$ 0.044 \\
+\bottomrule
+\end{tabular}}
+\end{table}

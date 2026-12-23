@@ -549,6 +549,8 @@ def confirm_numbers(fits, stage_b, confirmation: dict) -> dict:
                conf_count_astro=f"{good[CONFIRM_SELECTED]} of {len(astro)}",
                conf_low_ln=f"{sum(x < 0.5 for x in ln)} of {len(ln)}",
                conf_low_astro=f"{sum(x < 0.5 for x in astro)} of {len(astro)}",
+               conf_count_ln_short=str(good["leaky-layernorm"]), conf_count_astro_short=str(good[CONFIRM_SELECTED]),
+               conf_mid_ln=str(sum(0.5 <= x < 0.9 for x in ln)), conf_mid_astro=str(sum(0.5 <= x < 0.9 for x in astro)),
                conf_fisher_p=fmt_p(confirmation["fisherP"]),
                conf_means=confirmation["means"], conf_counts=confirmation["counts"],
                conf_mw_u=f"{mw['U']:g}", conf_mw_of=f"{mw['of']:g}", conf_mw_p=fmt_p(mw["p"]))
