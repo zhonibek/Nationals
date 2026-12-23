@@ -4201,6 +4201,70 @@ started.**
   before commit).
 
 
+**2026-12-23: fits b-08 to b-19 preserved at 19:30 local; all 60 fits have
+ended and are preserved.** They were launched by hand from the prepared cells
+on Colab. No result of this study was read.
+
+| Fit | Variant | Seed | Ran (local) | GPU | SHA-256 | Bytes | ARCHIVE line |
+|---|---|---|---|---|---|---|---|
+| b-08 | `t2-244` | 9,520,038 | 12-22 19:47–20:24 | `ecdb58b6` | `a99c0884…7c43` | 258,751 | not seen |
+| b-09 | LayerNorm | 9,520,039 | 12-22 21:10–21:41 | `407ca23a` | `7a9c9ef8…5e0f` | 250,849 | not seen |
+| b-10 | `t2-244` | 9,520,040 | 12-22 19:49–20:25 | `754c0c12` | `f81faf0c…fe9d` | 258,532 | equal |
+| b-11 | LayerNorm | 9,520,041 | 12-22 21:18–21:50 | `bf8ef2dd` | `e8531cb4…78dd` | 251,673 | equal |
+| b-12 | `t2-244` | 9,520,042 | 12-23 10:37–11:14 | `66a6cef3` | `66d3102e…0e38` | 258,524 | not seen |
+| b-13 | LayerNorm | 9,520,043 | 12-23 10:38–11:12 | `e76fa69d` | `f0ee90ec…58ad` | 252,325 | equal |
+| b-14 | `t2-244` | 9,520,044 | 12-23 17:50–18:27 | `2a70c9c3` | `5e860a06…5d1c` | 257,474 | not seen |
+| b-15 | LayerNorm | 9,520,045 | 12-23 17:51–18:23 | `513d0b98` | `132ae3d1…3536` | 252,324 | not seen |
+| b-16 | `t2-244` | 9,520,046 | 12-23 17:53–18:38 | `929c1ba7` | `cebf9c1a…e94b` | 258,510 | equal |
+| b-17 | LayerNorm | 9,520,047 | 12-23 18:26–18:59 | `513d0b98` | `ccaf9a53…dde8` | 251,273 | not seen |
+| b-18 | `t2-244` | 9,520,048 | 12-23 18:27–19:03 | `2a70c9c3` | `a7a7394e…b952` | 259,134 | not seen |
+| b-19 | LayerNorm | 9,520,049 | 12-23 18:39–19:15 | `929c1ba7` | `05eb0110…ab8a` | 252,096 | equal |
+
+The times and GPUs come from the fit records.
+
+- **Checks.** The blind check passed for all twelve: 11 files, platform colab,
+  Tesla T4, training and held-out evaluation exit 0, every file equal to its
+  hash in `fit.json`.
+- **ARCHIVE lines.** Five of the twelve are in the saved notebook, and those
+  archives equal them. The other seven (b-08, b-09, b-12, b-14, b-15, b-17,
+  b-18) are in neither the saved notebook nor its version history. For b-08,
+  b-09, b-12 and b-14 the notebook does show the packet hash, `verify` and the
+  same GPU as the archive. b-18 ran on b-14's GPU. For b-15 and b-17 the
+  notebook shows nothing.
+- **Deviations from amendments 1, 9 and 13.**
+  - The fits did not run one at a time. From b-07 on, up to three ran at once,
+    each on its own T4. No two shared a GPU at the same time. The lock was not
+    used.
+  - The two fits of a pair did not always share a machine. b-14 and b-18 (both
+    `t2-244`) ran on one GPU, b-15 and b-17 (both LayerNorm) on another, and
+    b-16 and b-19 on a third.
+  - The panel's remaining time before each start was not recorded. The set-up
+    cell of amendment 13 copied none of these archives to Drive, and the next
+    fits started before the earlier ones had a Drive copy.
+- **All 60 fits compared.** The recorded configuration and commands are equal
+  within each arm, except for the Python path on Lightning AI. Between the arms
+  only the regulator and its smallest time constant differ. All used torch
+  2.14.1+cu130; 60 distinct seeds, 40 GPUs.
+- **Records.** Claude wrote `colab/b-08-log.txt` to `b-19-log.txt`. The twelve
+  archives and logs were uploaded to Drive at 19:28 and downloaded back with
+  the same SHA-256 at 19:30.
+- **Preserved: 60 of 60 planned fits** (30 per arm; 53 planned seeds and seven
+  replacements). Nothing is pending. The lock is free.
+
+**Amendment 14 (2026-12-23, before any result of this study was read): all 60
+preserved fits count.**
+
+- The seven archives whose ARCHIVE line was not seen count like the others.
+  Their contents agree with their own fit records, and nothing suggests damage.
+  What is missing is the comparison with the hash the runtime printed.
+- How many fits ran at once, and on which GPU, plays no part in what counts.
+- The paper will say that most fits ran one at a time and the last ones up to
+  three at once, and that seven archives lack the comparison with the printed
+  hash.
+- The decision rule is unchanged.
+- **Journal update prepared 2026-12-23 19:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

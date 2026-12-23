@@ -109,7 +109,7 @@
     {
       "first": 9520000,
       "last": 9520059,
-      "note": "astro-confirm-a (9520000-9520029) and astro-confirm-b (9520030-9520059), confirmation at 30 seeds per arm (predeclared 2026-12-13, commit 480c441), Colab T4, started 2026-12-13 with fit a-00; in progress. Replacements, if any, come from 9520100-9520199 and are added here when used."
+      "note": "astro-confirm-a (9520000-9520029) and astro-confirm-b (9520030-9520059), confirmation at 30 seeds per arm (predeclared 2026-12-13, commit 480c441), Colab and Lightning AI T4s, 2026-12-13 to 2026-12-23; all fits ended. Replacements come from 9520100-9520199 and are listed below."
     },
     {
       "first": 9520100,
