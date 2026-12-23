@@ -4873,6 +4873,20 @@ rhythm-study result opened.
 - **Journal update prepared 2026-12-24 02:27 local** (`date` immediately
   before commit).
 
+**2026-12-24: submission date corrected.** TMLR has been closed for its yearly
+break since 1 December and reopens on 4 January 2027 (journal front page, read
+today). The plan to submit on 30 or 31 December was made without checking this
+and cannot be carried out. The paper goes in from 4 January under the 2027
+rules: a list of key claims, a statement on the author's plans, a possible
+author interview, a fee, and names disclosed after any decision.
+`paper/tmlr-submission.md` now says so and holds a draft of the key claims.
+
+The rhythm study does not change: same rule, same seeds, same minimum of 15
+fits, same stop on 2026-12-29 at the hour fixed before.
+
+- **Journal update prepared 2026-12-24 02:30 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

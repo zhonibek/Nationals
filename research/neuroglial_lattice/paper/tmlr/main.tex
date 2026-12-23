@@ -164,8 +164,8 @@ support, which agrees with our damping study. In neuroscience, recurrent network
 develop limit cycles whose phase carries the memory \citep{pals2024trained}.
 
 Whether an answer survives further iterations depends on the model. In tiny recursive models a Sudoku solved once almost
-always stays solved \citep{krishna2026finish}. \citet{viakhirev2026shallow} find settling models safe to iterate, marginal
-and drifting ones often not, and loops in none of theirs. In looped language models the right token is sometimes found and
+always stays solved \citep{krishna2026finish}. \citet{viakhirev2026shallow} find settling models safe to iterate and
+marginal and drifting ones often not; none of their models loops. In looped language models the right token is sometimes found and
 lost again, yet a majority vote over all iterations never beats the best single one \citep{olszowiec2026monitoring}. Our
 slow regulator does create a loop, and an average over one period can beat the best single tick
 (Section~\ref{sec:readout}). We did not find earlier work that asks how the read-out step
