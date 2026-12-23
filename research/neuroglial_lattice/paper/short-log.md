@@ -28,7 +28,7 @@ registry.
 | Platform check | 2026-12-01 14:27, `e64058c` | 2026-12-01 | T4 | no shift detected; held-out verdict not replicated |
 | Confirmation | 2026-12-13 01:56, `480c441` | 2026-12-13 11:08 | T4 | {{VERDICT_SHORT}} |
 | Read-out check | 2026-12-23 21:28, `4708cae` | 2026-12-23 21:31 | T4 | gap-not-shown; recovers |
-| Rhythm study | 2026-12-23 22:54, `238ea8b` | not started | T4 | running, see Section 5 |
+| Rhythm study | 2026-12-23 22:54, `238ea8b` | 2026-12-23 23:40 | T4 | running, see Section 5 |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
@@ -226,4 +226,5 @@ earlier verdict changed.
 
 Declared on 2026-12-23 at 22:54 (`238ea8b`) to test the lead of Section 4: 20 fresh seeds of the original astrocyte against
 the 60 LayerNorm models already trained on T4s, both read from the averaged output on another fresh family of mazes. The
-rule is in `rhythm.py`. *Status: no fit has started.*
+rule is in `rhythm.py`. Amendment 1, committed before any fit
+(`136f85c`, 23:23), gives fits 10 to 19 to one Kaggle job; fits 0 to 9 stay on Colab. *Status: running, no result read.*

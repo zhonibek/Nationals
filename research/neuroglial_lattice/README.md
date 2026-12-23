@@ -4731,6 +4731,26 @@ run and no new result; every earlier verdict stands.
 - **Journal update prepared 2026-12-23 23:45 local** (`date` immediately
   before commit).
 
+**2026-12-23, rhythm study: the Kaggle job has started. A correction.**
+
+- **Correction.** The entry above, prepared at 23:45, says that no fit of the
+  rhythm study has started. That was wrong: Kaggle had taken the job out of its
+  queue at about 23:40, and the entry was written without looking at it again.
+  Nothing in the paper depended on it.
+- **The job.** Its log shows, at 23:47:
+  - two GPUs, both Tesla T4 (`GPU-d3107761…`, `GPU-5a6ee6c4…`);
+  - the packet `92c3ad4ffd03…3546`, `verify` 0, 17 files, none different,
+    commit `238ea8b`;
+  - fit 11 started on GPU 1; fit 10 comes first in the same batch, on GPU 0.
+- **Consequence.** Under amendment 1 the seeds of fits 10–19 now count as used,
+  and these fits do not go back to Colab.
+- **Colab** refused a GPU again at 23:46 because its free limit was used up.
+  Fits 0–9 have not started.
+- **Blind.** The job's log shows no loss and no accuracy.
+- The condensed log now gives the start of the study.
+- **Journal update prepared 2026-12-23 23:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
