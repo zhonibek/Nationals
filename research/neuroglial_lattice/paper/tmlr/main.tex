@@ -18,7 +18,7 @@
 \newcommand{\figdir}{../figures}
 \raggedbottom  % no stretched paragraph gaps on pages that end before a float
 
-\title{When the Answer Oscillates: A Fixed Read-out Tick Overstates the Gap between Astrocyte-like Gain Control and LayerNorm in a Recurrent Lattice}
+\title{When the Answer Oscillates: A Single Read-out Tick Overstates the Gap between Astrocyte-like Gain Control and LayerNorm in a Recurrent Lattice}
 
 % Hidden by tmlr.sty in submission mode (no option): the PDF shows "Anonymous authors". Shown with [preprint] or
 % [accepted].
@@ -37,7 +37,7 @@
 
 \begin{abstract}
 Recurrent networks that solve harder problems by iterating longer are usually scored at one fixed step. In a small 3D
-recurrent lattice trained on maze paths, we find that this choice can decide a comparison between two ways of keeping
+recurrent lattice trained on maze paths, we find that reading one step can decide a comparison between two ways of keeping
 activity bounded: per-cell LayerNorm, and slow, territorial gain control modelled on astrocytes. Read at fixed ticks,
 the astrocyte did not extrapolate better than LayerNorm in any predeclared comparison: not on two maze sizes, not on
 held-out mazes (LayerNorm ahead by \numHeldoutGap{}, \numHeldoutRatio{} pooled standard errors; \numPlatReplRatio{} when
@@ -46,11 +46,12 @@ arm (\numConfGap{}, \numConfRatio{} pooled standard errors; \numConfCountLnShort
 seeds extrapolate). But the astrocyte's activity oscillates, and so does its answer. A further check, predeclared after
 an exploratory look, read the confirmation's 60 models on fresh mazes with the output probability averaged over 14 ticks,
 about one cycle. The gap fell from \numReadSingleGap{} to \numReadAvgGap{}, \numReadAvgRatio{} pooled standard errors
-against a bar of 2, and \numReadAvgCountLn{} against \numReadAvgCountAstro{} seeds extrapolate. The tuned astrocyte is
-thus worse at a fixed tick and was not shown to be worse once the answer is averaged over a cycle. Averaging helped the
+against a bar of 2, and \numReadAvgCountLn{} against \numReadAvgCountAstro{} seeds extrapolate. No better choice of tick does
+this: the gap is there at every tick of the cycle. The tuned astrocyte is thus worse at any one tick and was not shown to be
+worse once its output is averaged over a cycle. Averaging helped the
 models that oscillate; it did not help those that settled, nor a variant whose oscillation had been damped. With the
 original, untuned astrocyte every one of 15 seeds extrapolates after averaging, a descriptive result that needs fresh
-seeds. When a recurrent model does not settle, we suggest reporting its accuracy over a cycle and not at one step.
+seeds. When a recurrent model does not settle, we suggest averaging its output over a cycle before scoring it.
 \end{abstract}
 
 \section{Introduction}
@@ -58,8 +59,9 @@ seeds. When a recurrent model does not settle, we suggest reporting its accuracy
 A recurrent network can spend more computation on a harder problem by running for more steps. On maze paths and similar
 tasks, networks trained on small instances solve larger ones when they are iterated longer
 \citep{schwarzschild2021learn,bansal2022endtoend}. Such a model is scored by running it for a chosen number of steps and
-reading the answer at the last one. That is harmless if the state has settled. If the state cycles, the score depends on
-which part of the cycle the chosen step happens to hit.
+reading the answer at the last one. That is harmless if the state has settled. If the state cycles, a model's score
+depends on which part of the cycle the chosen step happens to hit, and a mean over models in different phases counts only
+the share of the cycle in which the answer can be read.
 
 We met this problem while asking a different question. Our model is a recurrent lattice: a stack of 2D grids in which
 every cell reads itself and its 26 neighbours at every tick. Without regulation its activity can grow without bound when
@@ -76,10 +78,10 @@ version-controlled log before its runs; Table~\ref{tab:summary} lists all of the
   \item \textbf{At a fixed tick the answer is no.} Astrocytes kept the lattice bounded but did not extrapolate better than
         LayerNorm on $5\times5$ or $7\times7$ mazes, on held-out mazes, after damping, or after tuning. A confirmation
         with 30 fresh seeds per arm gave a gap of \numConfRatio{} pooled standard errors.
-  \item \textbf{Much of the gap belongs to that tick.} The regulated activity oscillates with a period of 10 to 20 ticks,
+  \item \textbf{Much of the gap comes from reading one tick.} The regulated activity oscillates with a period of 10 to 20 ticks,
         and most of these models solve a maze at some ticks of the cycle and lose it at others. When the same 60 models
         are read from the output averaged over 14 ticks, \numReadClosed{} of the gap closes, and neither predeclared
-        criterion shows a difference any more. The means criterion missed its bar by a hair (\numReadAvgRatio{} against
+        criterion shows a difference any more. Choosing another tick does not do this. The means criterion missed its bar by a hair (\numReadAvgRatio{} against
         2), and in the smaller tuning study averaging closed only \numReadStagebClosed{} of the gap, so this is not evidence that
         the two arms are equal.
   \item \textbf{Averaging helps where there is a rhythm.} It recovers the answer in models that keep oscillating, and almost
@@ -401,7 +403,8 @@ is \numReadAvgGap{} (\numReadAvgLn{} against \numReadAvgAstro{}), \numReadAvgRat
 and the predeclared verdict is \emph{gap not shown}. Averaging closed \numReadClosed{} of the gap. We had expected, and
 written down, a smaller gap that would still hold.
 
-This is not evidence that the two arms are equal. The means criterion missed its bar by 0.03. The other windows, declared
+This is not evidence that the two arms are equal. The means criterion missed its bar by 0.03, and a 95\% bootstrap
+interval for the averaged gap, computed afterwards, runs from \numReadBootLow{} to \numReadBootHigh{}. The other windows, declared
 as descriptive, give \numReadWindowSeven{} (7 ticks), \numReadWindowTwentyOne{} (21) and \numReadWindowTwentyEight{} (28),
 and reading each maze at the most confident of the last 14 ticks gives \numReadConfident{}. Two of these four pass the bar on
 means; the counts show no difference in any of them. In stage B, evaluated in the same way, averaging closes less:
@@ -409,6 +412,17 @@ means; the counts show no difference in any of them. In stage B, evaluated in th
 after the verdict, the 45 models per arm of both studies give \numReadPoolLn{} against \numReadPoolAstro{}
 (\numReadPoolRatio{} pooled s.e.) and \numReadPoolCountLn{} against \numReadPoolCountAstro{} seeds at 0.9. The tuned
 astrocyte is probably still somewhat behind on average, because of a group of models described next.
+
+\paragraph{It is not the choice of tick.} We checked afterwards whether the declared ticks were an unlucky choice. For the
+tuned astrocyte they were not. Read $k$ ticks earlier, for every $k$ from 0 to 13, the gap lies between
+\numTickConfGapMin{} and \numTickConfGapMax{} (\numTickConfRatioMin{} to \numTickConfRatioMax{} pooled s.e.), and averaging
+the 14 accuracies instead of the 14 outputs leaves it at \numTickConfAccuracyGap{} (\numTickConfAccuracyRatio{}). A single
+model does depend on the tick: over these 14 ticks the extrapolation of a tuned astrocyte model varies by
+\numTickConfSpanAstro{} (median), that of a LayerNorm model by \numTickConfSpanLn{}. The models are in different phases, so
+in a mean over 30 seeds this largely cancels, and what remains is that a cycling model shows its answer only part of the
+time. Only combining the outputs brings the parts together. The original astrocyte (Section~\ref{sec:lead}) is different: its
+gap to LayerNorm passes the bar of 2 at \numTickPubOver{} of the 14 ticks and misses it at \numTickPubUnder{}, so there the
+choice of tick alone decides the verdict.
 
 \paragraph{Averaging recovers the answer where there is a rhythm.} The astrocyte's mean gain from averaging is
 \numReadGainAll{}, and \numReadGainUnseen{} on the \numReadUnseenN{} models not looked at before, so the second verdict is
@@ -459,16 +473,17 @@ the one that always oscillates.
 \section{Discussion}
 
 \paragraph{What a fixed step measures.} For a network that settles, accuracy at a late step measures whether the answer
-was found and kept. For a network that cycles, it measures that and the phase at which the cycle was cut. Two arms with
-different dynamics are then compared on different things. \citet{knutson2024logical} saw that maze solvers can cycle
+was found and kept. For a network that cycles, it also measures how much of the cycle shows the answer and, for one
+model, the phase at which the cycle was cut. Two arms with different dynamics are then compared on different things. \citet{knutson2024logical} saw that maze solvers can cycle
 without losing accuracy. In our lattice, one arm cycles through states that do not decode to the solution, and a
 predeclared comparison with 30 seeds per arm gave a gap of \numConfRatio{} pooled standard errors; on fresh mazes a change in
 the read-out alone closed \numReadClosed{} of it. More seeds would not have revealed this. They made the single-tick gap more certain, and it was
 real, but it did not mean what we took it to mean.
 
 \paragraph{What we suggest.} Record accuracy at every step, not at a few, and look at the curve before choosing a summary.
-If a model does not settle, report accuracy over a cycle: averaging the output over the last steps takes a short buffer
-and no further steps, labels or training. Apply the same read-out to every arm, and select hyperparameters with the read-out that will be
+If a model does not settle, average its output over a cycle and score that, next to the accuracy at single steps. This takes
+a short buffer and no further steps, labels or training. Averaging the accuracies instead is not enough: it left our gap
+unchanged. Apply the same read-out to every arm, and select hyperparameters with the read-out that will be
 reported.
 
 \paragraph{Seeds.} At a single tick, outcomes spread over the whole range from failure to near-perfect
@@ -511,7 +526,7 @@ arms compared here are not weak models at this budget.
 
 Read at fixed ticks, slow astrocyte-like homeostasis kept a 3D recurrent lattice stable but never let it extrapolate better
 than LayerNorm. On $5\times5$ mazes it did worse: before and after its oscillation was damped, with the progressive loss, and
-after tuning, in a confirmation with 30 fresh seeds per arm. Much of that gap came from the moment of reading. The astrocyte's answer comes
+after tuning, in a confirmation with 30 fresh seeds per arm. Much of that gap came from reading one moment. The astrocyte's answer comes
 and goes with its activity, and once the output is averaged over a cycle the tuned astrocyte was not shown to be worse,
 although the gap missed the bar only narrowly and a third of its models stay below 0.9 even then. The original astrocyte,
 which never settled, kept the answer in all 15 seeds we read this way; whether it extrapolates better than LayerNorm has to be tested on

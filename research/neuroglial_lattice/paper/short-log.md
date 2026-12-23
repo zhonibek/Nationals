@@ -219,6 +219,11 @@ panel; both archives equal the hashes their cells had printed.
   original astrocyte against all 60 LayerNorm models trained on T4s reads 0.973 against 0.897 (3.49 pooled s.e.). The paper
   reports only the declared comparison of that arm, as a lead.
 
+- *Added on 2026-12-24, not declared:* the declared ticks were not an unlucky choice. Moved 0 to 13 ticks earlier, the gap of the
+  tuned astrocyte stays between 0.27 and 0.42 (4.0 to 6.4 pooled s.e.), and the mean accuracy over the 14 ticks leaves it at
+  0.344 (6.16). Only averaging the outputs closes it. For the original astrocyte the tick does decide: its gap passes the bar
+  of 2 at 6 of the 14 ticks. A 95% bootstrap interval for the averaged gap of the confirmation is 0.007 to 0.254.
+
 **What it changed in the paper,** as fixed with the rule: the title, the abstract, the introduction and the conclusion. No
 earlier verdict changed.
 
@@ -227,4 +232,6 @@ earlier verdict changed.
 Declared on 2026-12-23 at 22:54 (`238ea8b`) to test the lead of Section 4: 20 fresh seeds of the original astrocyte against
 the 60 LayerNorm models already trained on T4s, both read from the averaged output on another fresh family of mazes. The
 rule is in `rhythm.py`. Amendment 1, committed before any fit
-(`136f85c`, 23:23), gives fits 10 to 19 to one Kaggle job; fits 0 to 9 stay on Colab. *Status: running, no result read.*
+(`136f85c`, 23:23), gives fits 10 to 19 to one Kaggle job; fits 0 to 9 stay on Colab. Amendment 2 (2026-12-24), committed before any of fits 0
+to 9 and before any result was read, gives these to a second Kaggle job with the same cell, because Colab's free limit was
+used up. The paper's text for each verdict was written before any result was read. *Status: running, no result read.*

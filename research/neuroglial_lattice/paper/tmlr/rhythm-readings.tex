@@ -1,0 +1,189 @@
+% Paper text for the rhythm study, one version per predeclared verdict (README, "Rhythm study"; rule in
+% nglattice/rhythm.py). Written and committed BEFORE any result of that study was read. This file is not \input anywhere:
+% paper/apply_rhythm.py copies the SHARED blocks and the blocks of the verdict that came out into main.tex. Every number
+% comes from the \numRhy... macros that paper/build.py --rhythm writes. After the decision the wording may be edited for
+% grammar, layout and facts about how the fits were run, but not for what it claims.
+%
+% Format: "%% BLOCK name" starts a block. Names with "better", "means", "counts", "not", "layernorm" and "incomplete"
+% belong to the verdicts astrocyte-better, -on-means-only, -on-counts-only, not-confirmed, layernorm-better, incomplete.
+
+%% BLOCK title-better
+The Answer Is in the Rhythm: Astrocyte-like Gain Control against LayerNorm in a Recurrent Lattice, Read at One Tick and over a Cycle
+
+%% BLOCK abstract-better-worse-at-ticks
+The original, untuned astrocyte, trained on \numRhyNAstro{} fresh seeds under a further predeclared rule, extrapolates better
+than the 60 LayerNorm models we already had once its output is averaged (\numRhyAstroMean{} against \numRhyLnMean{},
+\numRhyRatio{} pooled standard errors; \numRhyCountAstro{} against \numRhyCountLn{} seeds), and worse at \numRhyTickWorse{} of
+the 14 single ticks of that cycle.
+%% BLOCK abstract-better-not-worse-at-ticks
+The original, untuned astrocyte, trained on \numRhyNAstro{} fresh seeds under a further predeclared rule, extrapolates better
+than the 60 LayerNorm models we already had once its output is averaged (\numRhyAstroMean{} against \numRhyLnMean{},
+\numRhyRatio{} pooled standard errors; \numRhyCountAstro{} against \numRhyCountLn{} seeds).
+%% BLOCK abstract-means
+The original, untuned astrocyte, trained on \numRhyNAstro{} fresh seeds under a further predeclared rule and compared with the
+60 LayerNorm models we already had, is ahead on means once its output is averaged (\numRhyAstroMean{} against
+\numRhyLnMean{}, \numRhyRatio{} pooled standard errors), but not on the number of seeds that extrapolate
+(\numRhyCountAstro{} against \numRhyCountLn{}); the rule asked for both.
+%% BLOCK abstract-counts
+The original, untuned astrocyte, trained on \numRhyNAstro{} fresh seeds under a further predeclared rule and compared with the
+60 LayerNorm models we already had, is ahead on the number of seeds that extrapolate once its output is averaged
+(\numRhyCountAstro{} against \numRhyCountLn{}), but not on means (\numRhyAstroMean{} against \numRhyLnMean{}, \numRhyRatio{}
+pooled standard errors); the rule asked for both.
+%% BLOCK abstract-not
+An earlier sign that the original, untuned astrocyte is better than LayerNorm once averaged did not hold on
+\numRhyNAstro{} fresh seeds (\numRhyAstroMean{} against \numRhyLnMean{}, \numRhyRatio{} pooled standard errors).
+%% BLOCK abstract-layernorm
+An earlier sign that the original, untuned astrocyte is better than LayerNorm once averaged did not hold on
+\numRhyNAstro{} fresh seeds: there LayerNorm was better (\numRhyLnMean{} against \numRhyAstroMean{}; \numRhyCountLn{} against
+\numRhyCountAstro{} seeds).
+%% BLOCK abstract-incomplete
+With the original, untuned astrocyte every one of 15 known seeds extrapolates after averaging; a test on fresh seeds was not
+completed, so this remains a lead.
+
+%% BLOCK bullet-better
+  \item \textbf{The original astrocyte is better once averaged.} It never settled in the seeds we had, and after averaging
+        all 15 of them extrapolated. We tested this on fresh seeds: \numRhyCountAstro{} extrapolate against
+        \numRhyCountLn{} LayerNorm models, and the means differ by \numRhyRatio{} pooled standard errors. The LayerNorm models
+        were not fresh, and neither arm was tuned.
+%% BLOCK bullet-means
+  \item \textbf{A lead that held on one criterion.} The original, untuned astrocyte never settled in the seeds we had, and
+        after averaging all 15 of them extrapolated. On fresh seeds it is ahead of LayerNorm on means
+        (\numRhyRatio{} pooled standard errors) but not on the count of seeds (\numRhyCountAstro{} against
+        \numRhyCountLn{}). We do not claim that it is better.
+%% BLOCK bullet-counts
+  \item \textbf{A lead that held on one criterion.} The original, untuned astrocyte never settled in the seeds we had, and
+        after averaging all 15 of them extrapolated. On fresh seeds it is ahead of LayerNorm on the count of
+        seeds (\numRhyCountAstro{} against \numRhyCountLn{}) but not on means (\numRhyRatio{} pooled standard errors). We do
+        not claim that it is better.
+%% BLOCK bullet-not
+  \item \textbf{A lead that did not hold.} The original, untuned astrocyte never settled in the seeds we had, and after
+        averaging all 15 of them extrapolated. On fresh seeds neither predeclared criterion shows a difference from
+        LayerNorm (\numRhyRatio{} pooled standard errors; \numRhyCountAstro{} against \numRhyCountLn{} seeds).
+%% BLOCK bullet-layernorm
+  \item \textbf{A lead that did not hold.} The original, untuned astrocyte never settled in the seeds we had, and after
+        averaging all 15 of them extrapolated. On fresh seeds LayerNorm was better (\numRhyRatio{} pooled standard
+        errors; \numRhyCountLn{} against \numRhyCountAstro{} seeds).
+%% BLOCK bullet-incomplete
+  \item \textbf{A lead.} The original, untuned astrocyte always oscillates. After averaging, all 15 of its seeds
+        extrapolate, against \numReadPubOwnCount{} for LayerNorm. This comparison was declared as descriptive, on known
+        seeds, and a test on fresh seeds was not completed; we do not claim it.
+
+%% BLOCK row
+Rhythm check (20 fresh astrocyte seeds planned; 60 LayerNorm models already trained; T4) & The original astrocyte, averaged
+over 14 ticks: ahead of LayerNorm by $>2$ s.e., and more of its seeds $\geq 0.9$ (Fisher, $p < 0.05$); both needed
+  & @RESULT@ & @VERDICT@ \\
+%% BLOCK row-result
+Astrocyte minus LayerNorm \numRhyGap{} (\numRhyRatio{} s.e.); seeds $\geq 0.9$: \numRhyCountAstro{} against \numRhyCountLn{}
+    ($p \numRhyP{}$)
+%% BLOCK row-result-incomplete
+\numRhyNAstro{} of 20 fits preserved, fewer than the 15 required
+%% BLOCK row-verdict-better
+\textbf{Astrocyte better}
+%% BLOCK row-verdict-means
+On means only
+%% BLOCK row-verdict-counts
+On counts only
+%% BLOCK row-verdict-not
+Not confirmed
+%% BLOCK row-verdict-layernorm
+LayerNorm better
+%% BLOCK row-verdict-incomplete
+Incomplete
+
+%% BLOCK heading
+\subsection{The original astrocyte on fresh seeds}
+%% BLOCK heading-incomplete
+\subsection{A lead: the original astrocyte}
+%% BLOCK why
+This was only a lead. The seeds were known, it is one of several descriptive comparisons, and on means it does not pass the
+bar we used elsewhere. We therefore declared a test before training any new model: the original astrocyte on 20 fresh seeds,
+trained on NVIDIA T4s as in the pilot, against all 60 LayerNorm models we had already trained on T4s with the same recipe.
+Every model is read on another fresh family of mazes from the output averaged over the same 14 ticks, and the
+confirmation's two criteria decide. The LayerNorm models are not fresh: their averaged read-out on other mazes was known.
+%% BLOCK result-better
+\input{generated/rhythm.tex}
+
+The lead held (Table~\ref{tab:rhythm}). The original astrocyte reads \numRhyAstro{} and LayerNorm \numRhyLn{}, a difference of
+\numRhyGap{} (\numRhyRatio{} pooled s.e.), and \numRhyCountAstro{} against \numRhyCountLn{} seeds reach 0.9 ($p \numRhyP{}$). Both
+criteria favour the astrocyte, and the predeclared verdict is \emph{astrocyte better}. It compares an untuned astrocyte with
+an untuned LayerNorm on one task, and only for this way of reading.
+%% BLOCK result-means
+\input{generated/rhythm.tex}
+
+The lead held on one criterion (Table~\ref{tab:rhythm}). The original astrocyte reads \numRhyAstro{} and LayerNorm
+\numRhyLn{}, a difference of \numRhyGap{} (\numRhyRatio{} pooled s.e.), which passes the bar on means. The counts,
+\numRhyCountAstro{} against \numRhyCountLn{} seeds at 0.9, show no difference ($p \numRhyP{}$). The predeclared verdict is
+\emph{astrocyte better on means only}, and we do not claim more than that.
+%% BLOCK result-counts
+\input{generated/rhythm.tex}
+
+The lead held on one criterion (Table~\ref{tab:rhythm}). \numRhyCountAstro{} against \numRhyCountLn{} seeds reach 0.9
+($p \numRhyP{}$), which passes the bar on counts. On means the original astrocyte reads \numRhyAstro{} and LayerNorm \numRhyLn{},
+a difference of \numRhyGap{} (\numRhyRatio{} pooled s.e.), which does not. The predeclared verdict is \emph{astrocyte better on
+counts only}, and we do not claim more than that.
+%% BLOCK result-not
+\input{generated/rhythm.tex}
+
+The lead did not hold (Table~\ref{tab:rhythm}). The original astrocyte reads \numRhyAstro{} and LayerNorm \numRhyLn{}, a
+difference of \numRhyGap{} (\numRhyRatio{} pooled s.e.), and \numRhyCountAstro{} against \numRhyCountLn{} seeds reach 0.9
+($p \numRhyP{}$). Neither criterion shows a difference, and the predeclared verdict is \emph{not confirmed}.
+%% BLOCK result-layernorm
+\input{generated/rhythm.tex}
+
+The lead did not hold (Table~\ref{tab:rhythm}). The original astrocyte reads \numRhyAstro{} and LayerNorm \numRhyLn{}, a
+difference of \numRhyGap{} (\numRhyRatio{} pooled s.e.), and \numRhyCountAstro{} against \numRhyCountLn{} seeds reach 0.9
+($p \numRhyP{}$). At least one criterion favours LayerNorm, and the predeclared verdict is \emph{LayerNorm better}.
+%% BLOCK result-incomplete
+The test was not completed. By the stop date fixed with the rule, 29 December 2026, \numRhyNAstro{} of the 20 fits had been
+preserved, fewer than the 15 it requires. The rule then allows no verdict, and the lead stays a lead.
+%% BLOCK larger-better
+On $9\times9$ mazes at 4T, the secondary question, the astrocyte reads \numRhyBigAstro{} against \numRhyBigLn{}
+(\numRhyBigRatio{} pooled s.e.), which passes the means criterion.
+%% BLOCK larger-layernorm
+On $9\times9$ mazes at 4T, the secondary question, the astrocyte reads \numRhyBigAstro{} against \numRhyBigLn{}
+(\numRhyBigRatio{} pooled s.e.): there LayerNorm is ahead by the means criterion.
+%% BLOCK larger-not
+On $9\times9$ mazes at 4T, the secondary question, the astrocyte reads \numRhyBigAstro{} against \numRhyBigLn{}
+(\numRhyBigRatio{} pooled s.e.), which does not pass the means criterion.
+%% BLOCK ticks
+At the declared single ticks the same models read \numRhySingleAstro{} against \numRhySingleLn{} (descriptive). Over the 14
+ticks of the last cycle LayerNorm is ahead by more than 2 pooled s.e.\ at \numRhyTickWorse{} of them, the astrocyte at
+\numRhyTickBetter{}. \numRhySettled{} of the new astrocyte models settled.
+%% BLOCK trap
+The original astrocyte also shows a trap in our own procedure: stage A of the tuning study chose its setting by single-tick
+scores, preferred a setting whose models settle more often, and passed over the one that always oscillated in the seeds
+we had.
+
+%% BLOCK limitation
+  \item \textbf{The rhythm check.} Its 60 LayerNorm models were trained for earlier studies, and their averaged read-out on
+        other mazes was known when the rule was written. Neither arm was tuned for the averaged read-out. The verdict holds
+        for the $5\times5$ task, a 14-tick window and models trained with a loss on the last tick.
+%% BLOCK rule
+  \item \textbf{Rhythm check.} Declared after the read-out check, whose descriptive part suggested it, and before any of its
+        fits: the original astrocyte on 20 fresh seeds, trained as the pilot's arms on NVIDIA T4s, against the 60 LayerNorm
+        models already trained on T4s for the confirmation, stage B and the platform check. All are read on a fresh held-out
+        family from the output averaged over 14 ticks. \emph{Question 1}: the confirmation's two criteria on extrapolation.
+        The astrocyte is \emph{better} if both favour it, \emph{better on one criterion} if one does and the other shows no
+        difference; \emph{LayerNorm is better} if either favours LayerNorm; \emph{not confirmed} if neither shows a
+        difference; \emph{incomplete} with fewer than 15 preserved astrocyte seeds, or if any LayerNorm model is missing.
+        \emph{Question 2}, secondary: the means criterion on $9\times9$ mazes at 4T. The study stops at 20 preserved fits or
+        on 29 December 2026 at 18:00, whichever comes first. What each verdict would change in this paper was fixed with
+        the rule, and the text for each was written before any result was read.
+
+%% BLOCK conclusion-better
+The original astrocyte, which never settled in our first seeds, extrapolates better than LayerNorm on fresh seeds once its
+output is averaged over a cycle; whether this holds against a tuned LayerNorm, or on other tasks, is open.
+%% BLOCK conclusion-means
+The original astrocyte, which never settled in our first seeds, was ahead of LayerNorm on fresh seeds on means but not on the
+number of seeds that extrapolate, so we do not claim that it is better.
+%% BLOCK conclusion-counts
+The original astrocyte, which never settled in our first seeds, was ahead of LayerNorm on fresh seeds on the number of seeds
+that extrapolate but not on means, so we do not claim that it is better.
+%% BLOCK conclusion-not
+The original astrocyte, which looked better than LayerNorm after averaging on the seeds we knew, was not shown to be better on
+fresh ones.
+%% BLOCK conclusion-layernorm
+The original astrocyte, which looked better than LayerNorm after averaging on the seeds we knew, was worse on fresh ones.
+%% BLOCK conclusion-incomplete
+The original astrocyte, which never settled, kept the answer in all 15 seeds we read this way; whether it extrapolates better
+than LayerNorm has still to be tested on fresh seeds.

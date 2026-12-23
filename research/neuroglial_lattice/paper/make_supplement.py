@@ -45,7 +45,7 @@ TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex"}
 
 README = """# Supplementary material (anonymous)
 
-Code and records for "When the Answer Oscillates: A Fixed Read-out Tick Overstates the Gap between Astrocyte-like Gain
+Code and records for "When the Answer Oscillates: A Single Read-out Tick Overstates the Gap between Astrocyte-like Gain
 Control and LayerNorm in a Recurrent Lattice".
 
 - `code/nglattice/`: model, tasks, trainer, campaign planner, decision rules (`campaign.py` for the pilot and the

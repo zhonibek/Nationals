@@ -4751,6 +4751,76 @@ run and no new result; every earlier verdict stands.
 - **Journal update prepared 2026-12-23 23:47 local** (`date` immediately
   before commit).
 
+**Rhythm study, amendment 2 (2026-12-24, before any of fits 0–9 and before any
+result was read): fits 0–9 go to a second Kaggle job.**
+
+- **Why.** Colab refused a GPU at 23:21 and at 23:46 on 2026-12-23 because its
+  free limit was used up, and has run nothing. Kaggle took the first job within
+  minutes. At 02:09 today its log showed fits 10–15 ended with exit 0 and fits
+  16 and 17 running. That log holds no loss and no accuracy, and no archive has
+  been opened.
+- **What changes.** Fits 0–9 run as one more Kaggle job, "GPU T4 ×2", one fit
+  per GPU, two at a time, in index order. The cell is the first job's cell with
+  one line changed, `INDICES`. The packet, the seeds and the fits are the same.
+  The job is submitted after the first one has ended and its archives are kept.
+- **No fit in two places.** Before the job is submitted, fits 0–9 are marked as
+  started in the study's Drive folder, so the Colab notebook skips them.
+- **When it is stopped.** If Kaggle has not started it by 2026-12-26 12:00
+  local, it is cancelled, the marks are removed and the fits go back to Colab: a
+  job that never started has used no seed.
+- **Consequence.** All 20 new models would then come from Kaggle's T4s. Of the
+  60 LayerNorm models, the 30 of stage B and the platform check do too; the 30
+  of the confirmation come from other T4s. The table that goes into the paper
+  lists LayerNorm by study, so the comparison within Kaggle can be read from it.
+- **File.** `runs/rhythm/nglattice-rhythm-kaggle-0-9.ipynb`, SHA-256
+  `c212a190efec…780e`. Tested on this computer with a stand-in for the GPU and
+  the fits.
+- Everything else in the rule stays: mazes, criteria, verdicts, replacements and
+  the stop date.
+
+**2026-12-24: the paper's text for every verdict of the rhythm study is written
+before any result is read.**
+
+- `paper/tmlr/rhythm-readings.tex` (SHA-256 `ea29e035c891…9861`) holds the
+  title, the abstract sentence, the row of Table 1, Section 6.2, the limitation,
+  the rule and the conclusion for each of the six verdicts and the three answers
+  to the secondary question. `paper/apply_rhythm.py` places them. `build.py
+  --rhythm` computes the numbers and the table and stops if they do not
+  reproduce `rhythm.json`.
+- All six versions were compiled on invented data: no undefined reference, 20
+  pages each.
+- The evaluation cell is ready too: `runs/rhythm/tools/eval_cell.py`, SHA-256
+  `682be27c312b…684d`. It was tested on this computer with a stand-in for the
+  GPU and the evaluation.
+
+**2026-12-24, read-out check: a calculation that was missing, made after its
+verdict.** It uses the check's saved records; no new run and no change of a
+verdict.
+
+- **Question.** Were the declared read-out ticks an unlucky choice? The declared
+  extrapolation was computed again with every tick moved k = 0…13 ticks earlier.
+- **Tuned astrocyte, confirmation: no.** The gap is 0.27 to 0.42 at every k (4.0
+  to 6.4 pooled s.e.). The mean of the 14 *accuracies* leaves it at 0.344 (6.16
+  pooled s.e.). Only averaging the 14 *outputs* closes it (0.126, 1.97).
+- **Tuned astrocyte, stage B: no.** 0.28 to 0.44 (2.4 to 3.7 pooled s.e.).
+- **Original astrocyte, platform check: yes.** The gap passes the bar of 2 at 6
+  of the 14 ticks and misses it at 8 (1.5 to 2.7 pooled s.e.).
+- **One model does depend on the tick.** Over the 14 ticks (medians) the extrapolation of
+  a tuned astrocyte model varies by 0.41, of an original one by 0.61,
+  of a LayerNorm model by at most 0.01.
+- **A 95% bootstrap interval** for the averaged gap of the confirmation runs from
+  0.007 to 0.254. It leaves out zero, narrowly; the predeclared criterion is the
+  one that counts, and the paper gives both.
+- **What was wrong in the paper.** The abstract and the discussion said that the
+  *choice* of the step decides the comparison, and advised to report "accuracy
+  over a cycle". For the tuned astrocyte the first is false, and the second
+  would not have closed the gap. Both now say that the *output* has to be
+  averaged. The title says "A Single Read-out Tick" instead of "A Fixed Read-out
+  Tick". Section 6.1 has a new paragraph with these numbers, marked as computed
+  afterwards.
+- **Journal update prepared 2026-12-24 02:11 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -874,6 +874,98 @@ def readout_numbers(entries, recorded: dict) -> dict:
     return out
 
 
+def tick_numbers(entries) -> dict:
+    """Post hoc: does the choice of the tick explain the gap? The declared read-out ticks moved k = 0..13 ticks earlier."""
+    def at(e, k):
+        return st.fmean((read_at(e, "same-in", 4 * READ_T - k, False), read_at(e, "same-long", 2 * READ_T - k, False),
+                         read_at(e, "same-long", 4 * READ_T - k, False)))
+
+    def gap(a, b):
+        (ma, sa), (mb, sb) = ms(a), ms(b)
+        return ma - mb, (ma - mb) / math.hypot(sa, sb)
+
+    out, shifts = {}, range(READ_WINDOW)
+    for name, study, candidate in (("conf", "astro-confirm", CONFIRM_SELECTED), ("stageb", "astro-tuning-b", CONFIRM_SELECTED),
+                                   ("pub", "platform-t4", "leaky-astro")):
+        ref, astro = (read_arm(entries, study, v) for v in ("leaky-layernorm", candidate))
+        by_tick = [gap([at(e, k) for e in ref], [at(e, k) for e in astro]) for k in shifts]
+        gaps, ratios = zip(*by_tick)
+        mean_accuracy = gap(*([st.fmean(at(e, k) for k in shifts) for e in arm] for arm in (ref, astro)))
+        spans = [st.median(max(at(e, k) for k in shifts) - min(at(e, k) for k in shifts) for e in arm) for arm in (ref, astro)]
+        out.update({f"tick_{name}_gap_min": f"{min(gaps):.2f}", f"tick_{name}_gap_max": f"{max(gaps):.2f}",
+                    f"tick_{name}_ratio_min": f"{min(ratios):.1f}", f"tick_{name}_ratio_max": f"{max(ratios):.1f}",
+                    f"tick_{name}_over": str(sum(r > 2 for r in ratios)), f"tick_{name}_under": str(sum(r <= 2 for r in ratios)),
+                    f"tick_{name}_accuracy_gap": f"{mean_accuracy[0]:+.3f}", f"tick_{name}_accuracy_ratio": f"{mean_accuracy[1]:.2f}",
+                    f"tick_{name}_span_ln": f"{spans[0]:.3f}", f"tick_{name}_span_astro": f"{spans[1]:.2f}"})
+    rng = np.random.default_rng(20261224)
+    ref, astro = (np.array([read_extrapolation(e, True) for e in read_arm(entries, "astro-confirm", v)])
+                  for v in ("leaky-layernorm", CONFIRM_SELECTED))
+    draws = [arm[rng.integers(0, len(arm), (100_000, len(arm)))].mean(1) for arm in (ref, astro)]
+    low, high = np.percentile(draws[0] - draws[1], [2.5, 97.5])
+    out.update(read_boot_low=f"{low:.3f}", read_boot_high=f"{high:.3f}")
+    return out
+
+
+# The rhythm study (README, "Rhythm study"): records written by `python -m nglattice.rhythm run`, rhythm.json by `decide`.
+
+def rhythm_arms(entries) -> tuple:
+    """(LayerNorm, astrocyte) models that the rule counts; the study names are those of nglattice.rhythm.belongs."""
+    return ([e for e in entries if e["variant"] == "leaky-layernorm"],
+            [e for e in entries if e["variant"] == "leaky-astro" and e["study"].startswith("astro-rhythm")])
+
+
+def table_rhythm(entries) -> str:
+    ref, astro = rhythm_arms(entries)
+    rows = ["| Models | Regulator | Seeds | Single tick | Averaged | ≥ 0.9, single | ≥ 0.9, averaged | "
+            "9×9 @4T, single | 9×9 @4T, averaged |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    groups = [("fresh seeds", "original astrocyte", astro), ("all three studies", "LayerNorm", ref)]
+    groups += [(title, "LayerNorm", [e for e in ref if e["study"].startswith(study)]) for title, study in
+               (("of these, confirmation", "astro-confirm"), ("of these, stage B", "astro-tuning-b"), ("of these, platform check", "platform-t4"))]
+    for title, label, arm in groups:
+        single, averaged = ([read_extrapolation(e, how) for e in arm] for how in (False, True))
+        rows.append(f"| {title} | {label} | {len(arm)} | {fmt(single)} | {fmt(averaged)} | {sum(x >= 0.9 for x in single)} | "
+                    f"{sum(x >= 0.9 for x in averaged)} | {fmt(read_at(e, 'larger', 4 * READ_T, False) for e in arm)} | "
+                    f"{fmt(read_at(e, 'larger', 4 * READ_T, True) for e in arm)} |")
+    return "\n".join(rows)
+
+
+def rhythm_numbers(entries, recorded: dict) -> dict:
+    ref, astro = rhythm_arms(entries)
+    out = {"rhy_n_astro": str(recorded["evaluated"]["leaky-astro"])}
+    if recorded["verdict"] == "incomplete":
+        return out
+
+    def gap(a, b):
+        (ma, sa), (mb, sb) = ms(a), ms(b)
+        return mb - ma, math.hypot(sa, sb)
+
+    values = [[read_extrapolation(e, True) for e in arm] for arm in (ref, astro)]
+    big = [[read_at(e, "larger", 4 * READ_T, True) for e in arm] for arm in (ref, astro)]
+    good = [sum(x >= 0.9 for x in arm) for arm in values]
+    for (g, pooled), r in ((gap(*values), recorded["primary"]), (gap(*big), recorded["larger"])):
+        if abs(g - r["astrocyteMinusLayernorm"]) > 1e-9 or abs(pooled - r["pooledSe"]) > 1e-9:
+            raise SystemExit("the rhythm records do not reproduce rhythm.json")
+    if good != [recorded["primary"]["atLeast09"][v] for v in ("leaky-layernorm", "leaky-astro")]:
+        raise SystemExit("the rhythm records do not reproduce the counts of rhythm.json")
+    (g, pooled), (h, big_pooled) = gap(*values), gap(*big)
+    for name, k in (("ln", 0), ("astro", 1)):
+        m, se = ms(values[k])
+        out.update({f"rhy_{name}": f"{m:.3f} ± {se:.3f}", f"rhy_{name}_mean": f"{m:.3f}",
+                    f"rhy_count_{name}": f"{good[k]} of {len(values[k])}", f"rhy_big_{name}": f"{ms(big[k])[0]:.3f}",
+                    f"rhy_single_{name}": f"{ms([read_extrapolation(e, False) for e in (ref, astro)[k]])[0]:.3f}"})
+    ratios = []
+    for k in range(READ_WINDOW):
+        at = [[st.fmean((read_at(e, "same-in", 4 * READ_T - k, False), read_at(e, "same-long", 2 * READ_T - k, False),
+                         read_at(e, "same-long", 4 * READ_T - k, False))) for e in arm] for arm in (ref, astro)]
+        d, s = gap(*at)
+        ratios.append(d / s)
+    settled = sum(map(read_settled, astro))
+    out.update(rhy_gap=f"{g:+.3f}", rhy_ratio=f"{g / pooled:.2f}", rhy_p=fmt_p(recorded["primary"]["fisherP"]),
+               rhy_big_ratio=f"{h / big_pooled:.2f}", rhy_tick_worse=str(sum(r < -2 for r in ratios)),
+               rhy_tick_better=str(sum(r > 2 for r in ratios)), rhy_settled=str(settled) if settled else "None")
+    return out
+
+
 def figure_readout(entries):
     """(a) Exact-match on long mazes against the read-out tick; (b) extrapolation per model, single tick and averaged."""
     arms = [("astro-confirm", "leaky-layernorm", "LayerNorm (30)", COLOR["leaky-layernorm"]),
@@ -1149,6 +1241,10 @@ CAPTIONS = {
                       r"and ``Seeds $<$ 0.5'' count held-out extrapolation. The last two rows pool these seeds with the 15 "
                       r"per arm of stage B (Table~\ref{tab:tuning}); the two held-out families differ, so the pool is "
                       r"descriptive."),
+    "table_rhythm": ("tab:rhythm", r"The rhythm check: the original astrocyte on fresh seeds against the 60 LayerNorm models "
+                     r"trained on T4s for three earlier studies, all on another fresh family of mazes. Columns as in "
+                     r"Table~\ref{tab:readout}. The rule covers the averaged columns of the first two rows; the rest is "
+                     r"descriptive."),
     "table_readout": ("tab:readout", r"The same models read in two ways, on the fresh mazes of the read-out check. "
                       r"Extrapolation read at the single tick, as in every other table, and from the output probability "
                       r"averaged over the 14 ticks up to that tick; exact-match on $9\times9$ mazes at 4T. Mean $\pm$ s.e. "
@@ -1197,6 +1293,7 @@ def main(argv=None) -> int:
                         help="folder of unpacked fits of the confirmation at 30 seeds per arm, with confirmation.json")
     parser.add_argument("--readout", type=Path, nargs="+", default=None,
                         help="result folders of the read-out check (main part first, with readout.json)")
+    parser.add_argument("--rhythm", type=Path, default=None, help="result folder of the rhythm study, with rhythm.json")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -1251,6 +1348,13 @@ def main(argv=None) -> int:
         figure_readout(entries_by_tick)
         values["table_readout"] = table_readout(entries_by_tick)
         values.update(readout_numbers(entries_by_tick, recorded))
+        values.update(tick_numbers(entries_by_tick))
+    if args.rhythm:
+        recorded = json.loads((args.rhythm / "rhythm.json").read_text(encoding="utf-8"))
+        entries_rhythm = load_readout(args.rhythm)
+        values.update(rhythm_numbers(entries_rhythm, recorded))
+        if recorded["verdict"] != "incomplete":
+            values["table_rhythm"] = table_rhythm(entries_rhythm)
     write_latex(values)
     if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
         print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))

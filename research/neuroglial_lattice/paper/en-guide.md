@@ -1,6 +1,6 @@
 # Author's guide to the paper: what was done and how to defend it
 
-*For preparing the TMLR submission. Paper: "When the Answer Oscillates: A Fixed Read-out Tick Overstates the Gap between Astrocyte-like Gain Control and LayerNorm in a Recurrent Lattice" (`paper/tmlr/main.pdf`). Every number below comes from the paper's tables, which are built from the run records.*
+*For preparing the TMLR submission. Paper: "When the Answer Oscillates: A Single Read-out Tick Overstates the Gap between Astrocyte-like Gain Control and LayerNorm in a Recurrent Lattice" (`paper/tmlr/main.pdf`). Every number below comes from the paper's tables, which are built from the run records.*
 
 ## 1. The point in one paragraph
 
@@ -259,7 +259,7 @@ No: it follows the seeds. We checked this with a rule written before any rerun (
 **23. Your models trained on two different GPU platforms. Does the result depend on the hardware?**
 We tested this with a predeclared check (Section 5.3, Tables 5 and 12). The 30 models of the held-out comparison were retrained on NVIDIA T4s with the same seeds, data and initial weights. The means did not move: −0.050 ± 0.078 for the astrocyte and +0.011 ± 0.078 for LayerNorm, so the low T4 value of the original astrocyte (0.331, 2 seeds) was chance across runs. But single seeds moved by 0.17–0.27 on average, and on the T4 the gap was 1.88 s.e. instead of 2.75, below our bar. The main check (Section 5.5) ran entirely on T4s, on 40 different GPUs, and there the gap of the tuned astrocyte was 5.83 s.e. Say it plainly: the direction is the same on both platforms, the margin is not robust at 15 seeds per arm, and per-seed outcomes depend on floating-point details. The paper reports this as a limitation, not as a confirmation. If asked whether this is new: it is not, and the paper says so. Summers & Dinneen (ICML 2021) and Zhuang et al. (MLSys 2022) report the same pattern, averages that do not move and single runs that do; we only measured it for this comparison. Missing the bar is also weak evidence against the effect: even if the MI300X gap were true, the T4 comparison would pass only about 72% of the time.
 
-**24. The title says that a fixed tick "overstates" the gap. Is that shown?**
+**24. The title says that a single tick "overstates" the gap. Is that shown?**
 The earlier title ("Does Not Outperform") was replaced on 2026-12-23, as the read-out rule required for the verdict `gap-not-shown`. In the new one "Overstates" rests on 0.350 → 0.126 in the main check and 0.315 → 0.230 in stage B: in both, a single tick makes the gap larger. The paper never says "equal".
 
 **25. Table 1 has nine rows. Was all of this planned from the start?**
@@ -278,13 +278,16 @@ These are departures from the plan, and the paper names them itself. The paralle
 The idea did come after an exploratory look, and the paper says so. That is why the rule was written before the check, the mazes are fresh, and the gain was tested separately on the 14 models we had not looked at. The 14-tick window was not tuned: it is the period the paper had already reported. Both arms are read in the same way.
 
 **30. 1.97 against a bar of 2. Do you build the paper on three hundredths?**
-No. The rule gives one verdict, "not shown", but the paper does not call the arms equal, reports every other window (two of the four alternatives pass the bar) and gives the pooled 2.81 s.e. What is robust is different: averaging recovers the answer (5.7 s.e.), and the counts of seeds ≥ 0.9 level out at 14 ticks and more.
+No. The rule gives one verdict, "not shown", but the paper does not call the arms equal, reports every other window (two of the four alternatives pass the bar), a 95% bootstrap interval (0.007 to 0.254) and the pooled 2.81 s.e. What is robust is different: averaging recovers the answer (5.7 s.e.), and the counts of seeds ≥ 0.9 level out at 14 ticks and more.
 
 **31. Knutson et al. already showed that maze networks converge to cycles. What is new?**
-They concluded that the pattern of convergence does not seem to matter for accuracy as long as the cycle stays among states that decode to the solution. In our lattice the cycle leaves those states, and the tick of reading decides a comparison between two architectures. We did not find earlier work that tests this, which does not mean there is none.
+They concluded that the pattern of convergence does not seem to matter for accuracy as long as the cycle stays among states that decode to the solution. In our lattice the cycle leaves those states, and reading a single tick decides a comparison between two architectures. We did not find earlier work that tests this, which does not mean there is none.
 
 **32. Why not train with the averaged read-out?**
 A good next experiment. We tested models that were already trained, and the limitations say so.
+
+**33. Perhaps you just read the answer at an unlucky tick?**
+No, and this was checked (after the verdict, and labelled so). Move the declared ticks 0 to 13 ticks earlier: the gap of the tuned astrocyte is 0.27–0.42 every time (4.0–6.4 s.e.). Averaging the 14 accuracies changes nothing either: 0.344 (6.16 s.e.). Only averaging the outputs closes the gap. The reason: a single tuned model's score moves by 0.41 (median) within the cycle and a LayerNorm model's by 0.006, but the models are in different phases, so the mean over 30 seeds is almost the same at every tick. The original astrocyte is different: its gap passes the bar at 6 of the 14 ticks and misses it at 8, so there the chosen tick decides.
 
 ## 9. Replying to reviews in TMLR
 
