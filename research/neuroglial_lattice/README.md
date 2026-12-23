@@ -4630,6 +4630,27 @@ check and every earlier verdict stay as they are.
 - **layernorm-better:** the same, and the abstract says so.
 - **incomplete:** the lead is reported as a lead, with the number of new seeds,
   and no claim rests on it.
+
+**2026-12-23, before any fit of the rhythm study: a correction and the
+notebook.**
+
+- **Correction.** The entry above was committed with three placeholders
+  (`@IN@`, `@LONG@`, `@BIG@`) where the hashes of the mazes belong. They are:
+  same-in `27905888ebbd…`, same-long `4b41821d697d…`, larger 9×9
+  `530d02e8ac89…`. The mazes themselves were already fixed: their seeds and
+  sizes are in `nglattice/heldout.py` of the same commit, `238ea8b`.
+- **Packet.** `runs/rhythm/packet-rhythm.zip`, built from `238ea8b`, SHA-256
+  `92c3ad4ffd03…3546`. The packed code equals the committed code.
+- **Notebook.** `nglattice-rhythm-fits.ipynb`, SHA-256 `d602e60da3aa…9eb2`,
+  carries the packet and the driver (SHA-256 `b5f7c2224105…e42f`), so nothing
+  is uploaded by hand. The driver was tested on this computer with a stand-in
+  for Colab, Drive and the GPU: it skips fits that are done or marked as
+  started, stops after a failed fit or an unconfirmed copy, does not start a
+  fit without enough minutes, and prints no loss or accuracy. It has not yet
+  run on Colab.
+- **No fit has started.**
+- **Journal update prepared 2026-12-23 22:56 local** (`date` immediately
+  before commit).
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
