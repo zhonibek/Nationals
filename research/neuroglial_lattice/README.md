@@ -4685,6 +4685,18 @@ half of the fits wait in Kaggle's queue.**
   replacements and the stop date.
 - **Journal update prepared 2026-12-23 23:23 local** (`date` immediately
   before commit).
+
+**2026-12-23 23:27 local: the rhythm study's Kaggle job is in the queue; no fit
+has started.**
+
+- The Drive folder `neuroglial-lattice-rhythm-t4-20261223` was created. The
+  marks for fits 10–19 were uploaded to it before the job was submitted.
+- The job is version 1 of a new private Kaggle notebook, accelerator "GPU T4
+  ×2", internet off, no input data. The notebook was downloaded back before
+  submission: its cell equals the committed one (SHA-256 `0cc1508da468…`).
+- On Colab nothing has run: the runtime request was refused.
+- **Journal update prepared 2026-12-23 23:27 local** (`date` immediately
+  before commit).
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
