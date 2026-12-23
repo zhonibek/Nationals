@@ -894,11 +894,14 @@ def tick_numbers(entries) -> dict:
         gaps, ratios = zip(*by_tick)
         mean_accuracy = gap(*([st.fmean(at(e, k) for k in shifts) for e in arm] for arm in (ref, astro)))
         spans = [st.median(max(at(e, k) for k in shifts) - min(at(e, k) for k in shifts) for e in arm) for arm in (ref, astro)]
+        best = st.fmean(max(at(e, k) for k in shifts) for e in astro)  # each model's own best shift, chosen with the answers known
         out.update({f"tick_{name}_gap_min": f"{min(gaps):.2f}", f"tick_{name}_gap_max": f"{max(gaps):.2f}",
                     f"tick_{name}_ratio_min": f"{min(ratios):.1f}", f"tick_{name}_ratio_max": f"{max(ratios):.1f}",
                     f"tick_{name}_over": str(sum(r > 2 for r in ratios)), f"tick_{name}_under": str(sum(r <= 2 for r in ratios)),
                     f"tick_{name}_accuracy_gap": f"{mean_accuracy[0]:+.3f}", f"tick_{name}_accuracy_ratio": f"{mean_accuracy[1]:.2f}",
-                    f"tick_{name}_span_ln": f"{spans[0]:.3f}", f"tick_{name}_span_astro": f"{spans[1]:.2f}"})
+                    f"tick_{name}_span_ln": f"{spans[0]:.3f}", f"tick_{name}_span_astro": f"{spans[1]:.2f}",
+                    f"tick_{name}_best": f"{best:.3f}",
+                    f"tick_{name}_averaged": f"{st.fmean(read_extrapolation(e, True) for e in astro):.3f}"})
     rng = np.random.default_rng(20261224)
     ref, astro = (np.array([read_extrapolation(e, True) for e in read_arm(entries, "astro-confirm", v)])
                   for v in ("leaky-layernorm", CONFIRM_SELECTED))

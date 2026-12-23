@@ -161,8 +161,15 @@ long as it stays inside the set of states that decode to the solution. In our la
 model decodes to the solution at some ticks and not at others, so the tick matters. \citet{park2026looped} find slow
 oscillatory modes in looped reasoners and report that damping them indiscriminately can disrupt the computation they
 support, which agrees with our damping study. In neuroscience, recurrent networks trained on a working-memory task
-develop limit cycles whose phase carries the memory \citep{pals2024trained}. We did not find earlier work that asks how
-the read-out step changes a comparison between architectures.
+develop limit cycles whose phase carries the memory \citep{pals2024trained}.
+
+Whether an answer survives further iterations depends on the model. In tiny recursive models a Sudoku solved once almost
+always stays solved \citep{krishna2026finish}. \citet{viakhirev2026shallow} find settling models safe to iterate, marginal
+and drifting ones often not, and loops in none of theirs. In looped language models the right token is sometimes found and
+lost again, yet a majority vote over all iterations never beats the best single one \citep{olszowiec2026monitoring}. Our
+slow regulator does create a loop, and an average over one period can beat the best single tick
+(Section~\ref{sec:readout}). We did not find earlier work that asks how the read-out step
+changes a comparison between architectures.
 
 \paragraph{Glia and normalization.} Homeostatic plasticity keeps firing rates in a working range
 \citep{turrigiano2008selftuning}, and homeostatic control that is stable for single neurons can drive a recurrent network
@@ -320,7 +327,8 @@ astrocyte diverged on the larger mazes, whereas every unregulated pilot lattice 
 \paragraph{The same seeds on another platform.} Because the tuning study below ran on another GPU, a platform check
 retrained the 30 naive models of this comparison on NVIDIA T4s, one rerun per seed. The trainer draws the mazes and the
 initial weights on the CPU, so a rerun differs from its original only in the GPU, its kernels and the PyTorch build; first
-training steps agreed to within $2\cdot10^{-7}$ in the loss (relative). Neither mean moved (Table~\ref{tab:platform}): the
+training steps agreed to within $2\cdot10^{-7}$ in the loss (relative). Neither mean moved (Table~\ref{tab:platform} in
+Appendix~\ref{sec:more}): the
 MI300X minus the T4 result was $\numPlatAstroDelta \pm \numPlatAstroSe$ for the astrocyte and
 $\numPlatLnDelta \pm \numPlatLnSe$ for LayerNorm (paired s.e.). Single runs did not carry over, however: a seed's
 extrapolation changed by \numPlatAstroAbs{} (astrocyte) and \numPlatLnAbs{} (LayerNorm) on average, and
@@ -330,8 +338,6 @@ extrapolation changed by \numPlatAstroAbs{} (astrocyte) and \numPlatLnAbs{} (Lay
 held-out verdict is \emph{not replicated} on the second platform. The miss is weak evidence either way: had the MI300X gap
 been the true one, such a comparison would have passed with a probability of about \numPlatReplPower{} (computed after the
 result).
-
-\input{generated/platform.tex}
 
 \subsection{Tuning the astrocyte does not close the gap}
 \label{sec:tuning}
@@ -420,7 +426,10 @@ the 14 accuracies instead of the 14 outputs leaves it at \numTickConfAccuracyGap
 model does depend on the tick: over these 14 ticks the extrapolation of a tuned astrocyte model varies by
 \numTickConfSpanAstro{} (median), that of a LayerNorm model by \numTickConfSpanLn{}. The models are in different phases, so
 in a mean over 30 seeds this largely cancels, and what remains is that a cycling model shows its answer only part of the
-time. Only combining the outputs brings the parts together. The original astrocyte (Section~\ref{sec:lead}) is different: its
+time. Only combining the outputs brings the parts together. On average the combined answer even beats the shift $k$ that suits
+each tuned model best, chosen with the answers known: \numTickConfAveraged{} against \numTickConfBest{} (original astrocyte
+\numTickPubAveraged{} against \numTickPubBest{}; stage B, slightly behind, \numTickStagebAveraged{} against
+\numTickStagebBest{}). The original astrocyte (Section~\ref{sec:lead}) is different: its
 gap to LayerNorm passes the bar of 2 at \numTickPubOver{} of the 14 ticks and misses it at \numTickPubUnder{}, so there the
 choice of tick alone decides the verdict.
 
@@ -534,17 +543,17 @@ which never settled, kept the answer in all 15 seeds we read this way; whether i
 seeds that were not known when the question was asked. For models that iterate, the step at which the answer is read
 belongs among the design choices of an experiment, and it should be reported like one.
 
-\paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
-committed, the seed ledgers, the per-run records of all \numModels{} models of the first campaigns, of the
-\numTuneFits{} tuning runs and their ten reruns, of the 30 platform-check reruns, of the confirmation's fits and of the
-reference fits, the per-tick records of the read-out check, and the script that builds every table and figure in this paper
-from those records.
-
 \bibliography{refs}
 \bibliographystyle{tmlr}
 
 \clearpage
 \appendix
+
+\paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
+committed, the seed ledgers, the per-run records of all \numModels{} models of the first campaigns, of the
+\numTuneFits{} tuning runs and their ten reruns, of the 30 platform-check reruns, of the confirmation's fits and of the
+reference fits, the per-tick records of the read-out check, and the script that builds every table and figure in this paper
+from those records.
 
 \section{Predeclared decision rules in full}
 \label{sec:rules}
@@ -654,6 +663,7 @@ among them. In the read-out check the cells printed progress only, and no number
 \input{generated/7x7.tex}
 \input{generated/progressive.tex}
 \input{generated/repro.tex}
+\input{generated/platform.tex}
 \input{generated/platform_seeds.tex}
 
 \begin{figure}[ht]

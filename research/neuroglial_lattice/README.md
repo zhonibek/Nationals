@@ -4847,6 +4847,32 @@ two statements were wrong.** No new run and no change of a verdict.
 - **Journal update prepared 2026-12-24 02:15 local** (`date` immediately
   before commit).
 
+**2026-12-24: three related papers added; the averaged output compared with
+each model's best tick (descriptive).** No new run, no change of a verdict, no
+rhythm-study result opened.
+
+- **Literature.** A new search found three 2026 preprints on whether an answer
+  survives further iterations. Krishna et al. (arXiv 2609.26487): in tiny
+  recursive models a solved Sudoku almost always stays solved. Viakhirev et al.
+  (2608.18222): settling models are safe to iterate, and no model of theirs
+  loops. Olszowiec et al. (2610.18127): in looped language models a majority
+  vote over all iterations never beats the best single one. All three are now
+  cited in Section 2.
+- **Question from the third paper: does our averaged output beat the best
+  single tick?** Computed after the verdict from the read-out records. For each
+  model take the best of the 14 shifts of the read-out ticks, chosen with the
+  answers known. Tuned astrocyte, confirmation: averaged 0.775, best shift
+  0.746. Original astrocyte: 0.973 against 0.946. Tuned astrocyte, stage B:
+  0.667 against 0.678, so there the best shift is slightly ahead. Section 6.1
+  reports all three.
+- **Length.** TMLR's regular track allows 12 pages of main text. With the
+  rhythm section, two paragraphs did not fit any more, so the platform-check
+  table and the reproducibility paragraph moved to the appendix. All six
+  prepared versions of the rhythm section now end on page 12. Table numbers in
+  both author guides were updated; question 34 was added there.
+- **Journal update prepared 2026-12-24 02:27 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
