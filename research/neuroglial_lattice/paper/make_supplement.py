@@ -42,13 +42,16 @@ REPLACE = [
     # The run log names the author's main Google account in a few 2026-12-16 entries; the log stays append-only.
     (re.compile(r" \(Zhanibek Kassimov\)|, Zhanibek Kassimov"), ""),
 ]
-TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex"}
+TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex", ".html"}
 
 README = """# Supplementary material (anonymous)
 
 Code and records for "When the Answer Oscillates: A Single Read-out Tick Overstates the Gap between Astrocyte-like Gain
 Control and LayerNorm in a Recurrent Lattice".
 
+- `explorer.html`: an interactive page for the read-out check (Section 6). Open it in a browser; it needs no network. Move the
+  tick and see which of the 150 models hold their answer, read at one tick or averaged over 7 to 28 ticks. Built from
+  `records/readout-main` and `records/readout-replication` by `code/paper/build_explorer.py`.
 - `code/nglattice/`: model, tasks, trainer, campaign planner, decision rules (`campaign.py` for the pilot and the
   7x7 replication, `damping.py` for the damping study, `heldout.py` for the held-out evaluation), reports.
 - `code/tests/`: unit tests (`cd code && python -m unittest discover -s tests`; needs numpy and PyTorch).
@@ -154,6 +157,10 @@ def main(argv=None) -> int:
     for name in ("run_pilot.sh", "run_study.sh"):
         members[f"code/{name}"] = (ROOT / name).read_bytes()
     members["code/paper/build.py"] = (HERE / "build.py").read_bytes()
+    if args.readout:
+        members["explorer.html"] = (HERE / "explorer" / "explorer.html").read_bytes()
+        members["code/paper/build_explorer.py"] = (HERE / "build_explorer.py").read_bytes()
+        members["code/paper/explorer/template.html"] = (HERE / "explorer" / "template.html").read_bytes()
     members["code/paper/data/per-model.csv"] = (HERE / "data" / "per-model.csv").read_bytes()
     verdict = args.verdict.read_text(encoding="utf-8") if args.verdict else None
     members["log/CONDENSED_LOG.md"] = short_log.render(args.confirm_root, verdict).encode()

@@ -33,7 +33,8 @@ HERE = Path(__file__).resolve().parent
 # Colour follows the entity (variant) in every figure; slots from the validated categorical palette.
 COLOR = {"leaky-layernorm": "#2a78d6", "leaky-astro": "#eb6834", "leaky-astro-pd": "#1baf7a",
          "leaky-none": "#eda100", "leaky-astro-fast": "#e87ba4", "gru-none": "#008300",
-         "leaky-astro-nodiff": "#6250d6"}
+         "leaky-astro-nodiff": "#6250d6",
+         "leaky-astro-tuned": "#1baf7a"}  # never in one figure with the damped arm; blue, orange, aqua differ under CVD too
 MARKER = {"leaky-layernorm": "o", "leaky-astro": "s", "leaky-astro-pd": "^", "leaky-none": "D",
           "leaky-astro-fast": "v", "gru-none": "P", "leaky-astro-nodiff": "X"}
 LABEL = {"leaky-layernorm": "LayerNorm", "leaky-astro": "astrocyte (original)", "leaky-astro-pd": "astrocyte + damping",
@@ -689,7 +690,7 @@ def figure_seeds(entries):
 
 def figure_confirm(fits, stage_b):
     """Held-out extrapolation per seed: stage B of the tuning study and the confirmation, same two arms."""
-    colour = {"leaky-layernorm": COLOR["leaky-layernorm"], CONFIRM_SELECTED: COLOR["leaky-astro"]}
+    colour = {"leaky-layernorm": COLOR["leaky-layernorm"], CONFIRM_SELECTED: COLOR["leaky-astro-tuned"]}
     marker = {"leaky-layernorm": "o", CONFIRM_SELECTED: "s"}
     blocks = [("stage B (tuning family)", [dict(f, variant=f["run"]["variant"]) for f in stage_b or []]),
               ("confirmation (fresh family)", [f for f in fits if f["counted"]])]
@@ -974,8 +975,8 @@ def rhythm_numbers(entries, recorded: dict) -> dict:
 def figure_readout(entries):
     """(a) Exact-match on long mazes against the read-out tick; (b) extrapolation per model, single tick and averaged."""
     arms = [("astro-confirm", "leaky-layernorm", "LayerNorm (30)", COLOR["leaky-layernorm"]),
-            ("astro-confirm", CONFIRM_SELECTED, "tuned astrocyte (30)", COLOR["leaky-astro"]),
-            ("platform-t4", "leaky-astro", "original astrocyte (15)", COLOR["leaky-astro-nodiff"])]
+            ("astro-confirm", CONFIRM_SELECTED, "tuned astrocyte (30)", COLOR["leaky-astro-tuned"]),
+            ("platform-t4", "leaky-astro", "original astrocyte (15)", COLOR["leaky-astro"])]
     fig, (left, right) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"width_ratios": [1.5, 1]}, layout="constrained")
     ticks = range(1, 4 * READ_T + 1)
     for study, v, label, colour in arms:

@@ -4887,6 +4887,24 @@ fits, same stop on 2026-12-29 at the hour fixed before.
 - **Journal update prepared 2026-12-24 02:30 local** (`date` immediately
   before commit).
 
+**2026-12-24: interactive page for the read-out check; figure colours fixed.**
+No new run and no change of a number or a verdict.
+
+- `paper/explorer/explorer.html`, built by `paper/build_explorer.py` from the
+  per-tick records: the answer of each of the 150 models at every tick, read
+  there or averaged over 7 to 28 ticks. Measured values only. The page computes
+  the paper's scores with its own code; they match Table 7 and the text for all
+  four studies. It is part of the supplement, and building it again from the
+  supplement alone gives the identical file.
+- Figure 2 drew LayerNorm in blue and the original astrocyte in violet. A
+  palette check failed that pair, also for full colour vision, and Figure 1
+  draws the original astrocyte in orange. Now LayerNorm is blue and the original
+  astrocyte orange in every figure; the tuned astrocyte is aqua in Figure 2 and
+  in the confirmation figure.
+- The rhythm study is not in the page, and no result of it has been read.
+- **Journal update prepared 2026-12-24 02:35 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
