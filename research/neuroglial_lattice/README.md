@@ -4905,6 +4905,24 @@ No new run and no change of a number or a verdict.
 - **Journal update prepared 2026-12-24 02:35 local** (`date` immediately
   before commit).
 
+**2026-12-24: a builder for a named preprint; the read-out code and records checked again.**
+No new run and no change of a number or a verdict. Nothing was uploaded.
+
+- `paper/make_preprint.py` turns the submission's own source into an arXiv
+  package: the author block is shown, and the sentences that point to the
+  journal's supplementary material point to the ancillary files instead. The
+  package was unpacked and compiled on its own: 21 pages, no undefined
+  reference.
+- For all 150 models of the read-out check the accuracy at every tick, the
+  share solved at some tick and the number of flips were computed again from the
+  per-maze records: no difference.
+- The packing and evaluation steps of the rhythm study were rehearsed with four
+  models of an older study and a stand-in for the GPU process. No model was
+  evaluated. No fit of the rhythm study was opened.
+- The author names of one cited preprint were checked against its PDF.
+- **Journal update prepared 2026-12-24 02:40 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
