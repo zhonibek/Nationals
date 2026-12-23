@@ -4337,6 +4337,106 @@ confirmed.** Both predeclared criteria favour LayerNorm.
 - **Journal update prepared 2026-12-23 19:44 local** (`date` immediately
   before commit).
 
+
+## Read-out check (predeclared 2026-12-23, before any of its evaluations)
+
+- **Journal update prepared 2026-12-23 21:28 local** (the clock is read right
+  before the commit).
+
+**Why.** Every evaluation so far read the answer at one tick (T, 2T, 4T or
+8T). The astrocyte's activity oscillates, so a single tick also measures the
+phase of the oscillation. While reviewing the paper on 2026-12-23 we looked
+at this for the first time. The look was exploratory: a forward pass on the
+laptop's CPU, no training, 20 of the confirmation's 60 models, 64 development
+mazes of the long set, ticks 1–128. Mean exact-match:
+
+| Models | T | 2T | 4T | averaged over 14 ticks, 2T | averaged, 4T |
+|---|---|---|---|---|---|
+| LayerNorm (4) | 0.73 | 0.97 | 1.00 | 0.99 | 1.00 |
+| tuned astrocyte, oscillating (10) | 0.73 | 0.26 | 0.49 | 0.87 | 0.83 |
+| tuned astrocyte, settled (6) | 0.56 | 0.29 | 0.19 | 0.34 | 0.19 |
+
+So the oscillating models may hold the answer and show it only at some ticks.
+If so, a part of the reported gap is an effect of when the answer is read. A
+reader has to be told, and 20 models on 64 mazes do not settle it.
+
+**What it is.** Evaluation only: no training, no weight changes, no training
+seeds. Code: `nglattice/readout.py`; tests: `tests/test_readout.py`.
+
+- **Main part:** the 60 models of the confirmation (30 `leaky-astro-t2-244`,
+  30 `leaky-layernorm`).
+- **Replication part, descriptive:** the 30 models of the tuning study's stage
+  B, the 30 of the platform check (published astrocyte against LayerNorm) and
+  the 30 of the MI300X damping study.
+- **Fresh mazes:** the family `readout-2026-12-23` in `nglattice/heldout.py`,
+  from reserved seeds 8,500,041–8,500,043, with the sizes of the earlier
+  families. No model has been evaluated on it. SHA-256 of the arrays: same-in
+  `bae87b45d4d0…`, same-long `0a981106477e…`, larger 9×9 `74938b201441…`.
+- **Averaged read-out at tick t:** a cell belongs to the path if the mean of
+  its output probability over the 14 ticks t−13 to t is above 0.5. It uses no
+  tick after t, so both ways of reading cost the same number of ticks. The
+  window is the period the paper already stated ("about 14 ticks"); it was not
+  tuned. Both arms are read the same way.
+
+**Rule** (`DECISION_RULE` in `nglattice/readout.py`). Per model, extrapolation
+is the mean exact-match over same-in@4T, same-long@2T and same-long@4T, as in
+every earlier study.
+
+- **Question 1: does the gap survive averaging?** The confirmation's two
+  criteria on averaged extrapolation: means (more than 2 pooled s.e.) and
+  counts (models at 0.9 or more, two-sided Fisher p < 0.05).
+  - `gap-holds`: both say LayerNorm.
+  - `gap-holds-on-means-only`, `gap-holds-on-counts-only`: one does, the other
+    says neither.
+  - `gap-not-shown`: both say neither.
+  - `reversed`: either says the astrocyte.
+- **Question 2: does averaging recover the astrocyte's answer?** Per astrocyte
+  model, gain = averaged minus single-tick extrapolation.
+  - `recovers`: the mean gain is above 2 s.e. over all 30 models, and also over
+    the 14 that were not read tick by tick before this rule.
+  - `recovers-only-overall`: only over all 30.
+  - `hurts`: below −2 s.e. over all 30. `no-gain`: otherwise.
+- **incomplete:** any of the 60 models is missing, fails its hash check or was
+  not evaluated.
+
+**What is not blind.** The hypothesis came from 16 of the 30 astrocyte models
+and 4 of the 30 LayerNorm models. The held-out single-tick results of all 60
+are known, and so is which models settle. What is new: the mazes, the averaged
+read-out of the other 40 models and of the whole replication part. That is why
+question 2 has to hold on the 14 astrocyte models that were not looked at.
+
+**What we expect, written down before the run.** `recovers`, and a smaller gap
+that still holds, because about a third of the tuned astrocyte models settle
+and lose the answer.
+
+**Descriptive whatever the verdict:** windows of 7, 21 and 28 ticks; reading
+each maze at the most confident of the last 14 ticks; the share of the gap that
+averaging closes; the arms split into settled and oscillating models (range of
+the mean same-in energy over the last quarter of the ticks below or above 0.1
+in log10); mazes solved at some tick from T on; the larger mazes; the
+replication part; the 40 models that were not looked at.
+
+**Platform.** NVIDIA T4 on Colab; the code refuses any other device. The cells
+print progress only; the numbers are first read by `decide` on this computer,
+after both parts have ended. The evaluation is deterministic, so a part lost
+with its runtime is run again from the same packet, and the loss is logged.
+
+**How each verdict changes the paper, fixed now.** Every earlier verdict stands
+as predeclared for the single-tick read-out, and the paper reports this check
+whatever it says, including that it followed an exploratory look.
+
+- **gap-holds:** the title and the main claim stay, with both read-outs in the
+  abstract. With `recovers`, the abstract also says which part of the
+  single-tick gap came from the moment of reading.
+- **one criterion only:** the abstract names the criterion that held and the
+  one that did not.
+- **gap-not-shown:** the abstract, introduction and conclusion say that the
+  tuned astrocyte is worse at a fixed tick and was not shown to be worse once
+  the answer is averaged over a cycle. "Does Not Replace" in the title is
+  changed to wording these data support.
+- **reversed:** the paper is rewritten around that result.
+- **no-gain or hurts:** the exploratory observation is reported as one that did
+  not hold.
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
