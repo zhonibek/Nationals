@@ -5013,6 +5013,27 @@ and the text for every verdict.**
 - **Journal update prepared 2026-12-24 02:52 local** (`date` immediately
   before commit).
 
+**2026-12-24: rhythm study, fits 10–19 preserved, fits 0–9 started.** No
+result of the study has been read.
+
+- **First Kaggle job.** It ended as "Successfully ran in 14542.5s". All ten
+  fits ended with exit code 0 after 46.5 to 48.5 minutes each, two at a time on
+  two Tesla T4s.
+- **Preserved.** The job's output was downloaded and checked blind with
+  `runs/rhythm/tools/collect.py`: every archive has the hash its log printed,
+  every file inside matches `fit.json`, the packet, variants and seeds
+  (9,530,010–9,530,019) are the planned ones, and every training run
+  completed. The ten archives and their logs are on this computer and in the
+  Drive folder of the study, where the upload of all 20 files was confirmed.
+  SHA-256 of the downloaded output: `384a79a406ad…3c9f`.
+- **Second Kaggle job** (amendment 2). Started after that, at about 03:46
+  local, and it did not wait in the queue. Its log shows two Tesla T4s, the
+  same packet with no mismatched file, and fits 0 and 1 running. Going by the
+  first job it should end at about 07:50.
+- **Lost fits:** none so far.
+- **Journal update prepared 2026-12-24 03:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
