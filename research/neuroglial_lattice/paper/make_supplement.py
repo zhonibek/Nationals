@@ -5,7 +5,8 @@
         --reference runs/dt-reference --lost runs/colab-dt/fit-04-lost.txt runs/colab-dt/fit-06-lost.txt \
         runs/colab-dt-replace/fit-01-lost.txt --tuning-a runs/tuning-stage-a --tuning-b runs/tuning-stage-b \
         --tuning-notes runs/colab-tuning/a-00-lost.txt --tuning-repro runs/tuning-repro --platform runs/platform-t4 \
-        --confirm runs/confirm/fits --verdict paper/build/verdict.md
+        --confirm runs/confirm/fits --verdict paper/build/verdict.md \
+        --readout runs/readout/out/readout-results-main runs/readout/out/readout-results-replication
 
 Collects the code, tests, the condensed log (paper/short-log.md), the commit list (dates and subjects, no author
 names), the per-run records and
@@ -44,7 +45,8 @@ TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex"}
 
 README = """# Supplementary material (anonymous)
 
-Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform LayerNorm in a 3D Recurrent Lattice".
+Code and records for "When the Answer Oscillates: A Fixed Read-out Tick Overstates the Gap between Astrocyte-like Gain
+Control and LayerNorm in a Recurrent Lattice".
 
 - `code/nglattice/`: model, tasks, trainer, campaign planner, decision rules (`campaign.py` for the pilot and the
   7x7 replication, `damping.py` for the damping study, `heldout.py` for the held-out evaluation), reports.
@@ -53,7 +55,8 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
 - `code/paper/build.py`: builds every table, number and figure of the paper from `records/`
   (`cd code && python paper/build.py --packet ../records --heldout ../records/heldout-5x5 ../records/heldout-7x7
   --reference ../records/reference --tuning-a ../records/tuning-stage-a --tuning-b ../records/tuning-stage-b
-  --tuning-repro ../records/tuning-repro --platform ../records/platform-t4 --confirm ../records/confirm --no-pdf`;
+  --tuning-repro ../records/tuning-repro --platform ../records/platform-t4 --confirm ../records/confirm
+  --readout ../records/readout-main ../records/readout-replication --no-pdf`;
   needs numpy, matplotlib and markdown); `code/paper/data/` holds its
   per-model output.
 - `log/CONDENSED_LOG.md`: a shortened version of the project log: every decision rule with the commit that fixed it
@@ -63,15 +66,15 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
 - `records/<study>/run-NN/`: `run.json` (configuration, runtime, final development evaluation, file hashes) and
   `model-final.pt` for each of the 105 trained models. Studies: `pilot`, `h1-7x7`, `damping`, `progressive`.
 - `records/heldout-5x5/`, `records/heldout-7x7/`: per-model held-out records, run metadata and console logs.
-- `records/reference/<fit>/`: the preserved fits of the Deep Thinking reference study (Section 6.8), one folder per
+- `records/reference/<fit>/`: the preserved fits of the Deep Thinking reference study (Appendix D), one folder per
   fit as written on the training GPU: `fit.json` (GPU identity, commands, exit codes, SHA-256 of every file),
   training and held-out logs, the run record and checkpoint under `models/`, and the held-out record under `heldout/`.
 - `records/reference/lost/`: the markers of the three fits whose runtime was lost before their archive was kept.
 - `records/tuning-stage-a/<fit>/`, `records/tuning-stage-b/<fit>/`: the 12 stage A and 30 stage B fits of the tuning
-  study (Section 6.5), in the same layout, with `selection.json` and `decision.json` as written by
+  study (Section 5.4), in the same layout, with `selection.json` and `decision.json` as written by
   `python -m nglattice.tuning select|decide`. `records/tuning-stage-a/notes/` holds the loss marker of stage A fit 0
   and its resolution (the fit was later found preserved).
-- `records/tuning-repro/<fit>/`: the reruns of the reproduction check (Section 6.5), same layout, with
+- `records/tuning-repro/<fit>/`: the reruns of the reproduction check (Section 5.4), same layout, with
   `reproduction.json` as written by `python -m nglattice.tuning reproduce`. They reuse stage B seeds and fit numbers
   and are not part of the stage B verdict.
 - `records/platform-t4/<fit>/`: the T4 reruns of the platform check (the naive models of the held-out comparison
@@ -81,6 +84,10 @@ Code and records for "Slow Astrocyte-like Gain Control Does Not Outperform Layer
   `astro-confirm-b`, and a one-run campaign `astro-confirm-rN` for each replacement of a lost fit), same layout, with
   the campaign files (`campaign-a.json`, `campaign-b.json`, `campaign-rN.json`) and `confirmation.json` as written by
   `python -m nglattice.confirm decide`. Lost fits are listed in the condensed log.
+- `records/readout-main/`, `records/readout-replication/`: the read-out check (Section 6), one JSON file per model with
+  the exact-match at every tick, read at that tick and averaged, and the energy trace; `manifest.json` (GPU, software,
+  hashes of the mazes) and `readout.json` as written by `python -m nglattice.readout decide`. The per-maze arrays
+  (`.npz`) are left out for size.
 
 Anonymization: absolute paths in the run records and a few infrastructure names in the scripts and log were replaced;
 nothing else was edited. The `model-final.pt` hashes recorded in each `run.json` still match the included files.
@@ -116,6 +123,7 @@ def main(argv=None) -> int:
                         help="cell logs and loss markers of the confirmation")
     parser.add_argument("--confirm-root", type=Path, default=ROOT / "runs" / "confirm",
                         help="run folder of the confirmation, for the table in the condensed log")
+    parser.add_argument("--readout", type=Path, nargs=2, default=None, help="main and replication results of the read-out check")
     parser.add_argument("--verdict", type=Path, default=None, help="Result text of the condensed log (see short_log.py)")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
@@ -162,6 +170,9 @@ def main(argv=None) -> int:
                                      "platform.json", "campaign-a.json", "campaign-b.json",
                                      "confirmation.json") or re.fullmatch(r"campaign-r\d+\.json", rel):
                 members[f"records/{stage}/{rel}"] = path.read_bytes()
+    for part, folder in zip(("readout-main", "readout-replication"), args.readout or ()):
+        for path in sorted(p for p in folder.rglob("*.json") if p.name != "packet.json"):
+            members[f"records/{part}/{path.relative_to(folder).as_posix()}"] = path.read_bytes()
     for path in args.confirm_notes:
         members[f"records/confirm/notes/{path.name}"] = path.read_bytes()
     for path in args.tuning_notes:

@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The same models read in two ways, on the fresh mazes of the read-out check. Extrapolation read at the single tick, as in every other table, and from the output probability averaged over the 14 ticks up to that tick; exact-match on $9\times9$ mazes at 4T. Mean $\pm$ s.e. over seeds. The rule covers the first two rows; the others are descriptive. The confirmation, stage B and the platform check trained on NVIDIA T4s, the damping study on an MI300X.}
+\label{tab:readout}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Models} & \textbf{Regulator} & \textbf{Seeds} & \textbf{Single tick} & \textbf{Averaged} & \textbf{$\geq$ 0.9, single} & \textbf{$\geq$ 0.9, averaged} & \textbf{9$\times$9 @4T, single} & \textbf{9$\times$9 @4T, averaged} \\
+\midrule
+confirmation & LayerNorm & 30 & 0.890 $\pm$ 0.029 & 0.901 $\pm$ 0.027 & 21 & 22 & 0.599 $\pm$ 0.039 & 0.613 $\pm$ 0.039 \\
+confirmation & tuned astrocyte & 30 & 0.540 $\pm$ 0.054 & 0.775 $\pm$ 0.058 & 3 & 20 & 0.427 $\pm$ 0.057 & 0.625 $\pm$ 0.059 \\
+stage B & LayerNorm & 15 & 0.884 $\pm$ 0.046 & 0.898 $\pm$ 0.044 & 11 & 11 & 0.573 $\pm$ 0.051 & 0.601 $\pm$ 0.056 \\
+stage B & tuned astrocyte & 15 & 0.569 $\pm$ 0.099 & 0.667 $\pm$ 0.107 & 4 & 8 & 0.470 $\pm$ 0.098 & 0.525 $\pm$ 0.104 \\
+platform check & LayerNorm & 15 & 0.873 $\pm$ 0.054 & 0.890 $\pm$ 0.047 & 10 & 10 & 0.667 $\pm$ 0.067 & 0.680 $\pm$ 0.068 \\
+platform check & original astrocyte & 15 & 0.707 $\pm$ 0.069 & 0.973 $\pm$ 0.006 & 5 & 15 & 0.497 $\pm$ 0.097 & 0.876 $\pm$ 0.023 \\
+damping study & LayerNorm & 10 & 0.879 $\pm$ 0.088 & 0.894 $\pm$ 0.079 & 8 & 8 & 0.645 $\pm$ 0.087 & 0.665 $\pm$ 0.090 \\
+damping study & original astrocyte & 10 & 0.663 $\pm$ 0.060 & 0.985 $\pm$ 0.005 & 2 & 10 & 0.529 $\pm$ 0.114 & 0.892 $\pm$ 0.020 \\
+damping study & damped astrocyte & 10 & 0.523 $\pm$ 0.134 & 0.541 $\pm$ 0.132 & 4 & 4 & 0.377 $\pm$ 0.121 & 0.385 $\pm$ 0.122 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -4697,6 +4697,40 @@ has started.**
 - On Colab nothing has run: the runtime request was refused.
 - **Journal update prepared 2026-12-23 23:27 local** (`date` immediately
   before commit).
+**2026-12-23: the paper is rewritten for the verdict `gap-not-shown`.** No new
+run and no new result; every earlier verdict stands.
+
+- **What changed.** The title, the abstract, the introduction, the discussion
+  and the conclusion, as the read-out rule required. The new title is "When the
+  Answer Oscillates: A Fixed Read-out Tick Overstates the Gap between
+  Astrocyte-like Gain Control and LayerNorm in a Recurrent Lattice". The
+  read-out check has its own section, figure and table. The full rules, the
+  deviations and five of the tables moved to appendices. 19 pages, 11 of them
+  main text.
+- **Naming.** The untuned astrocyte setting, called "published" or "slow" in
+  earlier entries, is called "original" in the paper.
+- **Found while checking the text against the records** (descriptive, computed
+  after the verdict, now in the paper):
+  - In stage B averaging closes 27% of the gap (0.315 to 0.230), against 64% in
+    the confirmation.
+  - In stage B the astrocyte models that settled do no worse (0.676 averaged)
+    than those that oscillate (0.657). A first draft of the text said without
+    this caution that oscillating models keep the answer.
+  - Two of the four other declared read-outs pass the bar on means: the 7-tick
+    window (2.31) and the most confident tick (2.01).
+- **Checks.**
+  - The numbers in the text come from generated macros. The macros of the
+    earlier results did not change.
+  - The tables rebuilt from the supplement alone equal the paper's.
+  - No identifying string was found in the PDF or in the supplement. 119 tests
+    pass.
+- **Also updated.** The condensed log, both author guides, the submission sheet
+  and `paper/make_supplement.py`, which now takes the read-out records.
+- **Not done.** The author has not read the new text yet. The lead on the
+  original astrocyte waits for the rhythm study; none of its fits has started.
+- **Journal update prepared 2026-12-23 23:45 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

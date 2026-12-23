@@ -36,10 +36,10 @@ COLOR = {"leaky-layernorm": "#2a78d6", "leaky-astro": "#eb6834", "leaky-astro-pd
          "leaky-astro-nodiff": "#6250d6"}
 MARKER = {"leaky-layernorm": "o", "leaky-astro": "s", "leaky-astro-pd": "^", "leaky-none": "D",
           "leaky-astro-fast": "v", "gru-none": "P", "leaky-astro-nodiff": "X"}
-LABEL = {"leaky-layernorm": "LayerNorm", "leaky-astro": "astrocyte (slow)", "leaky-astro-pd": "astrocyte + damping",
+LABEL = {"leaky-layernorm": "LayerNorm", "leaky-astro": "astrocyte (original)", "leaky-astro-pd": "astrocyte + damping",
          "leaky-none": "no regulator", "leaky-astro-fast": "astrocyte, τ = 1", "gru-none": "ConvGRU",
          "leaky-astro-nodiff": "astrocyte, no diffusion"}
-SHORT = {"leaky-layernorm": "LayerNorm", "leaky-astro": "astrocyte\n(slow)", "leaky-astro-pd": "astrocyte\n+ damping",
+SHORT = {"leaky-layernorm": "LayerNorm", "leaky-astro": "astrocyte\n(original)", "leaky-astro-pd": "astrocyte\n+ damping",
          "leaky-none": "no\nregulator"}
 ORDER = ["leaky-layernorm", "leaky-astro", "leaky-astro-pd", "leaky-astro-nodiff", "leaky-astro-fast", "leaky-none",
          "gru-none"]
@@ -255,7 +255,7 @@ def table_tuning(stage_a, stage_b, selected: str) -> str:
         for v in sorted(variants, key=key):
             group = groups[v]
             name = tuning_label(v) + (" (selected)" if v == selected else "") + \
-                (" (published)" if v == PUBLISHED_TUNING else "")
+                (" (original)" if v == PUBLISHED_TUNING else "")
             held = [heldout_extrapolation(f["held"]) for f in group]
             diverged = sum(bool(f["run"]["final"].get("diverged")) or bool(f["held"]["result"]["diverged"])
                            for f in group)
@@ -372,7 +372,7 @@ def repro_numbers(stage_b, reruns, reproduction: dict) -> dict:
     return out
 
 
-PLATFORM_ARMS = (("astro", "leaky-astro", "astrocyte (slow)"), ("ln", "leaky-layernorm", "LayerNorm"))
+PLATFORM_ARMS = (("astro", "leaky-astro", "astrocyte (original)"), ("ln", "leaky-layernorm", "LayerNorm"))
 
 
 def platform_rows(entries, reruns, platform: dict) -> list:
@@ -721,6 +721,203 @@ def figure_confirm(fits, stage_b):
     save(fig, "fig5-confirm")
 
 
+# The read-out check (README, "Read-out check"): per-model records written by `python -m nglattice.readout run` and
+# readout.json written by `python -m nglattice.readout decide`; every number is recomputed here from the records.
+
+READ_WINDOW, READ_T = 14, 32
+READ_BLOCKS = [("confirmation", "astro-confirm", CONFIRM_SELECTED),
+               ("stage B", "astro-tuning-b", CONFIRM_SELECTED),
+               ("platform check", "platform-t4", "leaky-astro"),
+               ("damping study", "damping", "leaky-astro"),
+               ("damping study", "damping", "leaky-astro-pd")]
+READ_LABEL = {"leaky-layernorm": "LayerNorm", CONFIRM_SELECTED: "tuned astrocyte", "leaky-astro": "original astrocyte",
+              "leaky-astro-pd": "damped astrocyte"}
+
+
+def load_readout(folder: Path) -> list:
+    entries = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(folder).glob("models/*/run-*.json"))]
+    if not entries or any(e["status"] != "evaluated" or e["ticks"] != READ_T for e in entries):
+        raise SystemExit(f"{folder}: the read-out records are incomplete")
+    return entries
+
+
+def read_at(entry, split, tick, averaged: bool, window=READ_WINDOW) -> float:
+    record = entry["sets"][split]
+    return (record["averaged"][str(window)] if averaged else record["single"])[tick - 1]
+
+
+def read_extrapolation(entry, averaged: bool, window=READ_WINDOW) -> float:
+    return st.fmean((read_at(entry, "same-in", 4 * READ_T, averaged, window),
+                     read_at(entry, "same-long", 2 * READ_T, averaged, window),
+                     read_at(entry, "same-long", 4 * READ_T, averaged, window)))
+
+
+def read_arm(entries, study, variant) -> list:
+    return [e for e in entries if e["study"].startswith(study) and e["variant"] == variant]
+
+
+def read_settled(entry) -> bool:
+    trace = entry["sets"]["same-in"]["energyPerTick"]
+    tail = trace[-(len(trace) // 4):]
+    return math.log10(max(tail) / min(tail)) < 0.1  # as nglattice.readout.SETTLED
+
+
+def read_period(entry) -> float:
+    """Dominant period of the log activity energy after tick 48 (post hoc, for the text)."""
+    trace = np.log(np.array(entry["sets"]["same-in"]["energyPerTick"][48:]))
+    spectrum = np.abs(np.fft.rfft((trace - trace.mean()) * np.hanning(len(trace)), 4096))
+    frequency = np.fft.rfftfreq(4096)
+    allowed = (frequency > 1 / 40) & (frequency < 1 / 3)
+    return float(1 / frequency[allowed][spectrum[allowed].argmax()])
+
+
+def table_readout(entries) -> str:
+    rows = ["| Models | Regulator | Seeds | Single tick | Averaged | ≥ 0.9, single | ≥ 0.9, averaged | "
+            "9×9 @4T, single | 9×9 @4T, averaged |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    seen = set()
+    for title, study, candidate in READ_BLOCKS:
+        for v in ("leaky-layernorm", candidate):
+            if (study, v) in seen:
+                continue
+            seen.add((study, v))
+            arm = read_arm(entries, study, v)
+            single, averaged = ([read_extrapolation(e, how) for e in arm] for how in (False, True))
+            rows.append(f"| {title} | {READ_LABEL[v]} | {len(arm)} | {fmt(single)} | {fmt(averaged)} | "
+                        f"{sum(x >= 0.9 for x in single)} | {sum(x >= 0.9 for x in averaged)} | "
+                        f"{fmt(read_at(e, 'larger', 4 * READ_T, False) for e in arm)} | "
+                        f"{fmt(read_at(e, 'larger', 4 * READ_T, True) for e in arm)} |")
+    return "\n".join(rows)
+
+
+def readout_numbers(entries, recorded: dict) -> dict:
+    ln, astro = (read_arm(entries, "astro-confirm", v) for v in ("leaky-layernorm", CONFIRM_SELECTED))
+    out = {}
+
+    def gap(a, b, averaged, window=READ_WINDOW):
+        (ma, sa), (mb, sb) = (ms([read_extrapolation(e, averaged, window) for e in arm]) for arm in (a, b))
+        return ma, sa, mb, sb, ma - mb, math.hypot(sa, sb)
+
+    for name, averaged in (("single", False), ("avg", True)):
+        ma, sa, mb, sb, g, pooled = gap(ln, astro, averaged)
+        r = recorded["averaged" if averaged else "single"]
+        good = [sum(read_extrapolation(e, averaged) >= 0.9 for e in arm) for arm in (ln, astro)]
+        if abs(g - r["gap"]) > 1e-9 or abs(pooled - r["pooledSe"]) > 1e-9 or good != list(r["atLeast09"].values()):
+            raise SystemExit("the read-out records do not reproduce readout.json")
+        out.update({f"read_{name}_ln": f"{ma:.3f} ± {sa:.3f}", f"read_{name}_astro": f"{mb:.3f} ± {sb:.3f}",
+                    f"read_{name}_gap": f"{g:+.3f}", f"read_{name}_ratio": f"{g / pooled:.2f}",
+                    f"read_{name}_count_ln": str(good[0]), f"read_{name}_count_astro": str(good[1]),
+                    f"read_{name}_fisher_p": fmt_p(r["fisherP"])})
+    if (recorded["gapVerdict"], recorded["recoveryVerdict"]) != ("gap-not-shown", "recovers"):
+        raise SystemExit("the text of the paper was written for gap-not-shown and recovers")
+    out["read_closed"] = f"{100 * recorded['shareOfGapClosed']:.0f}%"
+    for w, word in ((7, "seven"), (21, "twenty_one"), (28, "twenty_eight")):
+        *_, g, pooled = gap(ln, astro, True, w)
+        out[f"read_window_{word}"] = f"{g / pooled:.2f}"
+    out["read_confident"] = f"{recorded['report']['readouts']['most confident of 14']['ratio']:.2f}"
+    for name, key in (("all", "all"), ("unseen", "unseen"), ("ln", "layernorm")):
+        g = recorded["gain"][key]
+        out[f"read_gain_{name}"] = f"{g['mean']:.3f} ± {g['se']:.3f}"
+    out["read_unseen_n"] = str(recorded["gain"]["unseen"]["n"])
+    for state, group in (("osc", [e for e in astro if not read_settled(e)]), ("settled", [e for e in astro if read_settled(e)])):
+        out.update({f"read_{state}_n": str(len(group)), f"read_{state}_single": f"{ms([read_extrapolation(e, False) for e in group])[0]:.3f}",
+                    f"read_{state}_avg": f"{ms([read_extrapolation(e, True) for e in group])[0]:.3f}"})
+    *_, g, pooled = gap(read_arm(entries, "astro-tuning-b", "leaky-layernorm"),
+                        read_arm(entries, "astro-tuning-b", CONFIRM_SELECTED), True)
+    out.update(read_stageb_gap=f"{g:+.3f}", read_stageb_ratio=f"{g / pooled:.2f}")
+    *_, g1, _ = gap(read_arm(entries, "astro-tuning-b", "leaky-layernorm"),
+                    read_arm(entries, "astro-tuning-b", CONFIRM_SELECTED), False)
+    out.update(read_stageb_single_gap=f"{g1:+.3f}", read_stageb_closed=f"{100 * (1 - g / g1):.0f}%")
+    tuned_b = read_arm(entries, "astro-tuning-b", CONFIRM_SELECTED)
+    for state, group in (("osc", [e for e in tuned_b if not read_settled(e)]), ("settled", [e for e in tuned_b if read_settled(e)])):
+        avg = [read_extrapolation(e, True) for e in group]
+        out.update({f"read_stageb_{state}_n": str(len(group)), f"read_stageb_{state}_avg": f"{ms(avg)[0]:.3f}",
+                    f"read_stageb_{state}_single": f"{ms([read_extrapolation(e, False) for e in group])[0]:.3f}",
+                    f"read_stageb_{state}_count": str(sum(x >= 0.9 for x in avg))})
+    # post hoc: both studies of the tuned astrocyte pooled
+    both = [read_arm(entries, "astro-confirm", v) + read_arm(entries, "astro-tuning-b", v)
+            for v in ("leaky-layernorm", CONFIRM_SELECTED)]
+    ma, _, mb, _, g, pooled = gap(*both, True)
+    out.update(read_pool_ln=f"{ma:.3f}", read_pool_astro=f"{mb:.3f}", read_pool_ratio=f"{g / pooled:.2f}",
+               read_pool_count_ln=str(sum(read_extrapolation(e, True) >= 0.9 for e in both[0])),
+               read_pool_count_astro=str(sum(read_extrapolation(e, True) >= 0.9 for e in both[1])))
+    # the original astrocyte setting ("published" in the log): descriptive against its own LayerNorm arm, post hoc against every LayerNorm model from T4s
+    pub, own = (read_arm(entries, "platform-t4", v) for v in ("leaky-astro", "leaky-layernorm"))
+    every = own + both[0]
+    for name, ref in (("own", own), ("every", every)):
+        ma, sa, mb, sb, g, pooled = gap(ref, pub, True)
+        out.update({f"read_pub_{name}_ln": f"{ma:.3f} ± {sa:.3f}", f"read_pub_{name}_ratio": f"{-g / pooled:.2f}",
+                    f"read_pub_{name}_count": f"{sum(read_extrapolation(e, True) >= 0.9 for e in ref)} of {len(ref)}",
+                    f"read_pub_{name}_larger": f"{ms([read_at(e, 'larger', 4 * READ_T, True) for e in ref])[0]:.3f}"})
+    values = [read_extrapolation(e, True) for e in pub]
+    m, se = ms(values)
+    out.update(read_pub_astro=f"{m:.3f} ± {se:.3f}", read_pub_min=f"{min(values):.3f}",
+               read_pub_single=f"{ms([read_extrapolation(e, False) for e in pub])[0]:.3f}",
+               read_pub_count=f"{sum(x >= 0.9 for x in values)} of {len(values)}",
+               read_pub_larger=f"{ms([read_at(e, 'larger', 4 * READ_T, True) for e in pub])[0]:.3f}",
+               read_pub_settled=str(sum(read_settled(e) for e in pub)))
+    single = [read_extrapolation(e, False) for e in pub]
+    out.update(read_pub_single_min=f"{min(single):.2f}", read_pub_single_max=f"{max(single):.2f}",
+               read_pub_own_p=fmt_p(recorded["replication"]["published astrocyte, T4"]["readouts"]["averaged 14"]["fisherP"]))
+    mi = read_arm(entries, "damping", "leaky-astro")
+    out.update(read_mi_count=f"{sum(read_extrapolation(e, True) >= 0.9 for e in mi)} of {len(mi)}",
+               read_mi_astro=f"{ms([read_extrapolation(e, True) for e in mi])[0]:.3f}")
+    for name, arm in (("ln", ln), ("astro", astro), ("pub", pub)):
+        out.update({f"read_flips_{name}": f"{st.fmean(e['sets']['same-long']['flipsPerMazeAfterT'] for e in arm):.1f}",
+                    f"read_some_{name}": f"{st.fmean(e['sets']['same-long']['solvedAtSomeTickFromT'] for e in arm):.3f}"})
+    periods = sorted(p for e in astro + pub if not read_settled(e) for p in [read_period(e)])
+    out.update(read_period_median=f"{st.median(periods):.0f}", read_period_min=f"{periods[0]:.0f}",
+               read_period_max=f"{periods[-1]:.0f}")
+    damped = read_arm(entries, "damping", "leaky-astro-pd")
+    out["read_damped_settled"] = f"{sum(map(read_settled, damped))} of {len(damped)}"
+    out.update({f"read_damped_{n}": f"{ms([read_extrapolation(e, a) for e in damped])[0]:.3f}"
+                for n, a in (("single", False), ("avg", True))})
+    return out
+
+
+def figure_readout(entries):
+    """(a) Exact-match on long mazes against the read-out tick; (b) extrapolation per model, single tick and averaged."""
+    arms = [("astro-confirm", "leaky-layernorm", "LayerNorm (30)", COLOR["leaky-layernorm"]),
+            ("astro-confirm", CONFIRM_SELECTED, "tuned astrocyte (30)", COLOR["leaky-astro"]),
+            ("platform-t4", "leaky-astro", "original astrocyte (15)", COLOR["leaky-astro-nodiff"])]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"width_ratios": [1.5, 1]}, layout="constrained")
+    ticks = range(1, 4 * READ_T + 1)
+    for study, v, label, colour in arms:
+        arm = read_arm(entries, study, v)
+        for averaged in (False, True):
+            xs = [t for t in ticks if not averaged or t >= READ_WINDOW]
+            left.plot(xs, [st.fmean(read_at(e, "same-long", t, averaged) for e in arm) for t in xs], color=colour,
+                      linewidth=2.0 if averaged else 0.9, alpha=1.0 if averaged else 0.75,
+                      linestyle="-" if averaged else (0, (4, 1.5)), label=label if averaged else None)
+    left.axvline(READ_T, color=MUTED, linewidth=0.8, linestyle=":")
+    left.text(READ_T + 1.5, 0.03, "T", fontsize=8, color=MUTED)
+    left.set_xticks([32, 64, 96, 128])
+    left.set_xlim(0, 129)
+    left.set_ylim(-0.02, 1.04)
+    left.set_xlabel("read-out tick", fontsize=8)
+    left.set_ylabel("exact-match, long mazes", fontsize=8)
+    left.set_title("(a) solid: averaged over 14 ticks; dashed: single tick", fontsize=8, color=INK, loc="left")
+    left.legend(fontsize=7, frameon=False, loc="lower right", bbox_to_anchor=(1.0, 0.06))
+    rng = np.random.default_rng(0)
+    for k, (study, v, label, colour) in enumerate(arms):
+        for e in read_arm(entries, study, v):
+            jitter = rng.uniform(-0.05, 0.05)
+            xs = [1.6 * k + jitter, 1.6 * k + 0.8 + jitter]
+            ys = [read_extrapolation(e, False), read_extrapolation(e, True)]
+            right.plot(xs, ys, color=colour, linewidth=0.7, alpha=0.45, zorder=2)
+            right.scatter(xs, ys, s=11, color=colour, edgecolors="white", linewidths=0.4, zorder=3)
+    right.axhline(0.9, color=MUTED, linewidth=0.8, linestyle=":")
+    right.set_xticks([1.6 * k + d for k in range(3) for d in (0, 0.8)], ["single", "aver."] * 3, fontsize=7)
+    for k, name in enumerate(("LayerNorm", "tuned", "original")):
+        right.text(1.6 * k + 0.4, -0.27, name, ha="center", fontsize=7.5, color=INK, clip_on=False)
+    right.set_ylim(-0.04, 1.04)
+    right.set_ylabel("extrapolation per model", fontsize=8)
+    right.set_title("(b)", fontsize=8, color=INK, loc="left")
+    for ax in (left, right):
+        style(ax)
+    right.grid(False, axis="x")
+    save(fig, "fig6-readout")
+
+
 def figure_larger(entries):
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
     factors = ("T", "2T", "4T", "8T")
@@ -952,6 +1149,11 @@ CAPTIONS = {
                       r"and ``Seeds $<$ 0.5'' count held-out extrapolation. The last two rows pool these seeds with the 15 "
                       r"per arm of stage B (Table~\ref{tab:tuning}); the two held-out families differ, so the pool is "
                       r"descriptive."),
+    "table_readout": ("tab:readout", r"The same models read in two ways, on the fresh mazes of the read-out check. "
+                      r"Extrapolation read at the single tick, as in every other table, and from the output probability "
+                      r"averaged over the 14 ticks up to that tick; exact-match on $9\times9$ mazes at 4T. Mean $\pm$ s.e. "
+                      r"over seeds. The rule covers the first two rows; the others are descriptive. The "
+                      r"confirmation, stage B and the platform check trained on NVIDIA T4s, the damping study on an MI300X."),
     "table_platform_seeds": ("tab:platform-seeds", r"Platform check per seed: held-out extrapolation of each MI300X "
                              r"model and of its T4 rerun (same seed, data and initial weights)."),
 }
@@ -993,6 +1195,8 @@ def main(argv=None) -> int:
                         help="folder of unpacked reruns of the platform check, with platform.json")
     parser.add_argument("--confirm", type=Path, default=None,
                         help="folder of unpacked fits of the confirmation at 30 seeds per arm, with confirmation.json")
+    parser.add_argument("--readout", type=Path, nargs="+", default=None,
+                        help="result folders of the read-out check (main part first, with readout.json)")
     parser.add_argument("--no-pdf", action="store_true")
     args = parser.parse_args(argv)
     runs = load_runs(args.packet)
@@ -1041,6 +1245,12 @@ def main(argv=None) -> int:
         figure_confirm(fits, stage_b)
         values["table_confirm"] = table_confirm(fits, stage_b)
         values.update(confirm_numbers(fits, stage_b, confirmation))
+    if args.readout:
+        entries_by_tick = [e for folder in args.readout for e in load_readout(folder)]
+        recorded = json.loads((args.readout[0] / "readout.json").read_text(encoding="utf-8"))
+        figure_readout(entries_by_tick)
+        values["table_readout"] = table_readout(entries_by_tick)
+        values.update(readout_numbers(entries_by_tick, recorded))
     write_latex(values)
     if not (HERE / "draft.md").exists():  # the supplement carries the LaTeX inputs only, not the superseded draft
         print(json.dumps({k: v for k, v in values.items() if not k.startswith("table_")}, indent=1))

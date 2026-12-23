@@ -1,6 +1,6 @@
 # Condensed research log
 
-This is a shortened version of the project log. The full log is about 4,400 lines. It is kept with the code and is
+This is a shortened version of the project log. The full log is about 4,800 lines. It is kept with the code and is
 available to the editor on request.
 
 **What is kept.** Every predeclared rule with the commit that fixed it, every amendment, every verdict, every lost
@@ -27,10 +27,13 @@ registry.
 | Reproduction check | 2026-11-27 22:11, `f318f38` | 2026-11-27 22:14 | T4 | follows the seed |
 | Platform check | 2026-12-01 14:27, `e64058c` | 2026-12-01 | T4 | no shift detected; held-out verdict not replicated |
 | Confirmation | 2026-12-13 01:56, `480c441` | 2026-12-13 11:08 | T4 | {{VERDICT_SHORT}} |
+| Read-out check | 2026-12-23 21:28, `4708cae` | 2026-12-23 21:31 | T4 | gap-not-shown; recovers |
+| Rhythm study | 2026-12-23 22:54, `238ea8b` | not started | T4 | running, see Section 5 |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
-runs. The full text of the rules is in Section 5 of the paper and in the code: `campaign.py`, `damping.py`,
-`heldout.py`, `tuning.py`, `platform_check.py` and `confirm.py`.
+runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
+evaluations. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
+`heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py` and `rhythm.py`.
 
 ## 2. Studies before the confirmation
 
@@ -186,3 +189,41 @@ at 19:39.
 ### Result
 
 {{VERDICT}}
+
+## 4. Read-out check
+
+**Why.** While the paper was being revised on 2026-12-23, the confirmation's models were read at every tick for the first
+time: 20 of the 60 models, 64 development mazes, on a laptop's CPU. Many astrocyte models solved a maze at some ticks of
+their cycle and not at others. The rule was then committed (`4708cae`, 21:28) before any evaluation under it.
+
+**What was run.** Evaluation only, on one Tesla T4: the 60 models of the confirmation (16:31 to 16:51 UTC) and, as a
+declared descriptive part, the 90 models of stage B, the platform check and the damping study (16:51 to 17:21 UTC), all on
+a fresh family of mazes. All 150 models were evaluated and none was rejected. The cells printed progress only; no number was
+read before both parts had ended. The browser held back the second download, and it was fetched from the runtime's file
+panel; both archives equal the hashes their cells had printed.
+
+**Result** (`5b114b8`, 22:26). `gap-not-shown` and `recovers`.
+
+| 30 models per arm | LayerNorm | `t2-244` | Gap | Pooled s.e. | At 0.9 or more |
+|---|---|---|---|---|---|
+| Single tick | 0.890 ± 0.029 | 0.540 ± 0.054 | 0.350 | 5.71 | 21 and 3 |
+| Averaged over 14 ticks | 0.901 ± 0.027 | 0.775 ± 0.058 | 0.126 | 1.97 | 22 and 20 |
+
+- The means criterion missed its bar of 2 by 0.03. Other windows, declared as descriptive: 2.31 (7 ticks), 1.92 (21), 1.96
+  (28); the most confident of 14 ticks: 2.01.
+- Mean gain of the astrocyte: 0.234 ± 0.041 over all 30 models, 0.193 ± 0.043 over the 14 not looked at before.
+- *The expectation was wrong.* Written before the run: a smaller gap that still holds.
+- *Stage B, descriptive:* averaging closes only 27% of its gap (0.315 to 0.230, 1.99 pooled s.e.), and its settled astrocyte
+  models do no worse than its oscillating ones.
+- *After the verdict, not declared:* stage B and the confirmation pooled, 45 models per arm, give 2.81 pooled s.e. The
+  original astrocyte against all 60 LayerNorm models trained on T4s reads 0.973 against 0.897 (3.49 pooled s.e.). The paper
+  reports only the declared comparison of that arm, as a lead.
+
+**What it changed in the paper,** as fixed with the rule: the title, the abstract, the introduction and the conclusion. No
+earlier verdict changed.
+
+## 5. Rhythm study: the original astrocyte on fresh seeds
+
+Declared on 2026-12-23 at 22:54 (`238ea8b`) to test the lead of Section 4: 20 fresh seeds of the original astrocyte against
+the 60 LayerNorm models already trained on T4s, both read from the averaged output on another fresh family of mazes. The
+rule is in `rhythm.py`. *Status: no fit has started.*

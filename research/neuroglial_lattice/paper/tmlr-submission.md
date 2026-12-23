@@ -7,17 +7,21 @@
 
 ## Сроки
 
-- **Сделано 23 декабря:** проверка на 30 сидах закончена, вердикт `confirmed` (LayerNorm 0.891, астроцит 0.536).
-- **Сделано 23 декабря:** статья и дополнительные материалы собраны, анонимность проверена.
-- **Подача:** до 4 января.
+- **Сделано 23 декабря:** проверка на 30 сидах закончена, вердикт `confirmed` (один такт: LayerNorm 0.891, астроцит 0.536).
+- **Сделано 23 декабря:** проверка чтения ответа, вердикт `gap-not-shown`; статья переписана под него: новые название,
+  аннотация, введение, заключение.
+- **Подача: 30–31 декабря 2026, не позже.** С 1 января у TMLR новые правила: взнос 20 долларов, список ключевых
+  утверждений, более высокий порог, а имена авторов отклонённых статей раскрываются.
+- **28–29 декабря:** автор читает статью целиком. Опыт «ритм» останавливается 29 декабря в 18:00; если он успеет, его
+  вердикт войдёт в раздел 6.2.
 
 ## Что уже готово
 
 - PDF по официальному шаблону TMLR, анонимный (`tmlr/main.pdf`). TMLR требует именно его стилевой файл.
-  Ограничения по страницам нет, но слишком длинная статья задерживает рецензирование. У нас 17 страниц.
+  Ограничения по страницам нет, но слишком длинная статья задерживает рецензирование. У нас 19 страниц: 11 основного текста, остальное — литература и приложения.
 - Дополнительные материалы: ZIP, анонимизированный, с проверкой по списку запрещённых строк
-  (`make_supplement.py`). Лимит TMLR — 100 МБ, только PDF или ZIP. Сейчас 73.2 МБ, вместе с прогонами
-  проверки.
+  (`make_supplement.py`). Лимит TMLR — 100 МБ, только PDF или ZIP. Сейчас 74.6 МБ, вместе с прогонами
+  проверки и записями чтения.
 - Ссылок на GitHub-репозиторий в статье нет и быть не должно: в адресе есть ваше имя, а рецензирование двойное
   слепое.
 
@@ -124,15 +128,13 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 
 ## Поля формы: готовы, можно копировать
 
-- **Название:** Slow Astrocyte-like Gain Control Does Not Outperform LayerNorm in a 3D Recurrent Lattice: Five
-  Predeclared Experiments on Maze Extrapolation
-- **Ключевые слова (черновик):** recurrent neural networks; normalization; LayerNorm; astrocytes; glia;
-  neuro-inspired machine learning; extrapolation; algorithmic reasoning; negative results; preregistration;
-  reproducibility
-- **TL;DR:** In a 3D recurrent lattice, slow astrocyte-like gain control keeps activity bounded but does not
-  extrapolate better than LayerNorm in any predeclared comparison; a confirmation with 30 fresh seeds per arm
-  shows the same gap.
-- **Дополнительные материалы:** `build/supplement.zip`, 73.2 МБ, анонимность проверена.
+- **Название:** When the Answer Oscillates: A Fixed Read-out Tick Overstates the Gap between Astrocyte-like Gain Control
+  and LayerNorm in a Recurrent Lattice
+- **Ключевые слова:** recurrent neural networks; evaluation; limit cycles; normalization; LayerNorm; astrocytes; glia;
+  neuro-inspired machine learning; extrapolation; algorithmic reasoning; negative results; reproducibility
+- **TL;DR:** Scored at a fixed step, astrocyte-like gain control in a recurrent lattice is clearly worse than LayerNorm; its
+  answer oscillates, and once the output is averaged over a cycle the gap is no longer shown.
+- **Дополнительные материалы:** `build/supplement.zip`, 74.6 МБ, анонимность проверена.
 - **Аннотация** (числа совпадают с PDF):
 
-> A recurrent lattice in which every cell exchanges signals with its 26 neighbours in three dimensions needs a mechanism that keeps its activity bounded, especially when it is run for longer than it was trained. We replace per-cell LayerNorm with slow, territorial gain control modelled on astrocytes and test it on a maze-path task built to reward "thinking longer", in five experiments whose decision rules were committed to a version-controlled log before their runs. Astrocytes kept the lattice stable but did not extrapolate better than LayerNorm in any predeclared comparison. On held-out mazes LayerNorm led by +0.225 (2.75 pooled standard errors, 15 seeds per arm), and tuning the astrocyte's time-constant bound and territory size did not close the gap (+0.317, 2.91 pooled standard errors on fresh seeds and mazes). Removing the astrocyte's oscillation with a derivative term did not improve extrapolation, the progressive loss of Bansal et al. (2022) improved every arm without changing their order, and on 7×7 mazes the instability that motivated a regulator disappeared. Margins at 15 seeds per arm are fragile: outcomes vary widely across seeds, the tuning verdict rests largely on five seeds that did poorly, and retraining the held-out comparison's seeds on another GPU platform kept its means but left the gap at 1.88 pooled standard errors, short of the bar fixed in advance. A predeclared confirmation with 30 fresh seeds per arm and fresh mazes found the tuned astrocyte behind LayerNorm again, both on means (difference +0.354, 5.83 pooled standard errors) and on the number of seeds that extrapolate (21 of 30 against 3 of 30). Trained on 5×5 mazes, no arm exceeded 0.66 exact-match on 9×9 mazes; the Deep Thinking recall network, trained on our task with the same budget, extrapolated to 0.805 ± 0.026, below the lattice with LayerNorm. We report the negative result and the procedure that kept the comparisons honest.
+> Recurrent networks that solve harder problems by iterating longer are usually scored at one fixed step. In a small 3D recurrent lattice trained on maze paths, we find that this choice can decide a comparison between two ways of keeping activity bounded: per-cell LayerNorm, and slow, territorial gain control modelled on astrocytes. Read at fixed ticks, the astrocyte did not extrapolate better than LayerNorm in any predeclared comparison: not on two maze sizes, not on held-out mazes (LayerNorm ahead by +0.225, 2.75 pooled standard errors; 1.88 when the same seeds were retrained on another GPU platform), and not after tuning, in a confirmation with 30 fresh seeds per arm (+0.354, 5.83 pooled standard errors; 21 against 3 seeds extrapolate). But the astrocyte's activity oscillates, and so does its answer. A further check, predeclared after an exploratory look, read the confirmation's 60 models on fresh mazes with the output probability averaged over 14 ticks, about one cycle. The gap fell from +0.350 to +0.126, 1.97 pooled standard errors against a bar of 2, and 22 against 20 seeds extrapolate. The tuned astrocyte is thus worse at a fixed tick and was not shown to be worse once the answer is averaged over a cycle. Averaging helped the models that oscillate; it did not help those that settled, nor a variant whose oscillation had been damped. With the original, untuned astrocyte every one of 15 seeds extrapolates after averaging, a descriptive result that needs fresh seeds. When a recurrent model does not settle, we suggest reporting its accuracy over a cycle and not at one step.
