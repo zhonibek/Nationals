@@ -4437,6 +4437,90 @@ whatever it says, including that it followed an exploratory look.
 - **reversed:** the paper is rewritten around that result.
 - **no-gain or hurts:** the exploratory observation is reported as one that did
   not hold.
+
+- **Journal update prepared 2026-12-23 22:26 local** (`date` immediately
+  before commit).
+
+**2026-12-23: result of the read-out check: `gap-not-shown` and `recovers`.**
+
+- **Runs.** One Tesla T4 on Colab, both parts from commit `4708cae`, which
+  holds the rule. Main part 16:31–16:51 UTC, 60 of 60 models; replication part
+  16:51–17:21 UTC, 90 of 90. No model was rejected, nothing diverged, and the
+  mazes' hashes equal the declared ones. Archive SHA-256: main
+  `df140b6dd37e…22e9`, replication `f64831196d9f…cc59`, equal to the lines the
+  cells printed. The browser held back the second download; it was fetched
+  from the runtime's file panel. No number was read before both parts ended.
+- **Question 1, does the gap survive averaging: `gap-not-shown`.**
+
+| Read-out, 30 models per arm | LayerNorm | tuned astrocyte | gap | pooled s.e. | at 0.9 or more |
+|---|---|---|---|---|---|
+| single tick | 0.890 ± 0.029 | 0.540 ± 0.054 | 0.350 | 5.71 | 21 and 3 |
+| averaged over 14 ticks | 0.901 ± 0.027 | 0.775 ± 0.058 | 0.126 | 1.97 | 22 and 20 (p = 0.78) |
+
+- **How close it was.** The means criterion missed its bar of 2 by 0.03, so
+  this is not evidence that the arms are equal. The declared other windows give
+  2.31 (7 ticks), 1.92 (21) and 1.96 (28); reading the most confident of the
+  last 14 ticks gives 2.01. Counts say neither in all of them. Averaging closes
+  64% of the gap.
+- **Question 2, does averaging recover the astrocyte's answer: `recovers`.**
+  Mean gain 0.234 ± 0.041 over all 30 models and 0.193 ± 0.043 over the 14 not
+  looked at before. LayerNorm gains 0.011 ± 0.003.
+- **We expected something else.** The expectation written above the rule was a
+  smaller gap that still holds. It did not hold on this rule.
+- **Settled and oscillating models.** The 21 oscillating astrocyte models go
+  from 0.586 to 0.913; the 9 settled ones from 0.434 to 0.453. The exploratory
+  look had picked 6 of those 9, so the 14 models not looked at contain few
+  settled ones, and their small gap (0.017) must not be read as typical.
+- **The single-tick result reproduces.** On these new mazes the confirmation's
+  rule gives 5.71 pooled s.e. and 21 against 3, as before (5.83, 21 against 3).
+
+**Replication part (descriptive, declared as such).** Extrapolation, single
+tick and averaged over 14 ticks:
+
+| Models | n | single tick | averaged | at 0.9 or more, averaged |
+|---|---|---|---|---|
+| stage B, LayerNorm | 15 | 0.884 ± 0.046 | 0.898 ± 0.044 | 11 |
+| stage B, tuned astrocyte | 15 | 0.569 ± 0.099 | 0.667 ± 0.107 | 8 |
+| platform check, LayerNorm | 15 | 0.873 ± 0.054 | 0.890 ± 0.047 | 10 |
+| platform check, published astrocyte | 15 | 0.707 ± 0.069 | 0.973 ± 0.006 | 15 |
+| MI300X damping study, LayerNorm | 10 | 0.879 ± 0.088 | 0.894 ± 0.079 | 8 |
+| MI300X damping study, published astrocyte | 10 | 0.663 ± 0.060 | 0.985 ± 0.005 | 10 |
+| MI300X damping study, damped astrocyte | 10 | 0.523 ± 0.134 | 0.541 ± 0.132 | 4 |
+
+- **Stage B** repeats the main part: a gap of 0.230, 1.99 pooled s.e.
+- **The damped astrocyte gains nothing.** Damping removed the rhythm, and its
+  models lose the answer all the same.
+- **The published, untuned astrocyte** (`leaky-astro`, τ ≥ 4, not the one the
+  tuning study selected) reaches 0.9 with every seed once averaged. On the
+  counts criterion that is 15 of 15 against 10 of 15 for LayerNorm (p = 0.042),
+  which the rule's wording calls `reversed`; on means it is ahead by 1.75
+  pooled s.e., which reads neither. On 9×9 mazes at 4T it reads 0.876 and
+  LayerNorm 0.680.
+
+**Looked at after the verdict (post hoc, not declared).**
+
+- Stage B and the main part pooled, 45 models per arm: averaged 0.900 and
+  0.739, 2.81 pooled s.e.; at 0.9 or more, 33 and 28. The tuned astrocyte is
+  probably behind on means, because a third of its models settle and forget.
+- The published astrocyte against all 60 LayerNorm models trained on T4s: 0.973
+  and 0.897, 3.49 pooled s.e.; 15 of 15 and 43 of 60 at 0.9 or more. On 9×9
+  mazes at 4T: 0.876 and 0.627.
+- The tuning study chose its setting by single-tick scores. That setting
+  settles more often, and the published one, which always oscillates, was
+  passed over.
+- Averaging hurts at the training tick T, for both arms: the 14 ticks before
+  T include ticks at which the answer has not formed yet.
+
+**What this does not show.** That the published astrocyte beats LayerNorm. It
+was one of several descriptive comparisons, its counts p-value is 0.042, and
+its 15 seeds were already known; the 10 MI300X seeds are among those 15. This
+needs fresh seeds and a rule written first.
+
+**For the paper**, as fixed before the run for `gap-not-shown`: the abstract,
+introduction and conclusion will say that the tuned astrocyte is worse at a
+fixed tick and was not shown to be worse once the answer is averaged over a
+cycle, "Does Not Replace" in the title changes, and the 1.97 is reported next
+to its bar. No earlier verdict changes.
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
