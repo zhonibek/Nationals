@@ -54,8 +54,10 @@
 
 **Название** (как в OpenReview): Innotech — University of Innovation & Technology, Powered by ASU®.
 
-**Ещё нужно от вас:** факультет или кафедра, город, страна и подтверждённая университетская почта в профиле
-OpenReview. Без неё 14 декабря профиль не активировали. Если почты нет, пишите на openreview.net/contact.
+**Факультет и место:** Faculty of Cybersecurity, Almaty, Kazakhstan. Всё это уже вписано в блок `\author` в
+`tmlr/main.tex`; в анонимном PDF оно не видно (проверено 23 декабря).
+
+**Почта Innotech** в OpenReview подтверждена (со слов автора, 23 декабря). Осталось убедиться, что профиль активен.
 
 ### 2. Сведения для формы подачи
 
@@ -117,17 +119,35 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 5. Текст вердикта для короткого журнала в `paper/build/verdict.md`, затем `make_supplement.py … --verdict`.
 6. Собрать PDF, проверить анонимность, прочитать статью целиком.
 
-## Поля формы, которые подготовлю я
-
-Аннотацию и TL;DR допишу после вердикта проверки.
+## Поля формы: готовы, можно копировать
 
 - **Название:** Slow Astrocyte-like Gain Control Does Not Outperform LayerNorm in a 3D Recurrent Lattice: Five
   Predeclared Experiments on Maze Extrapolation
 - **Ключевые слова (черновик):** recurrent neural networks; normalization; LayerNorm; astrocytes; glia;
   neuro-inspired machine learning; extrapolation; algorithmic reasoning; negative results; preregistration;
   reproducibility
-- **TL;DR (черновик):** In a 3D recurrent lattice, slow astrocyte-like gain control keeps activity bounded but does
-  not extrapolate better than LayerNorm in any of five predeclared experiments; the margins are fragile across seeds
-  and GPU platforms.
-- **Аннотация:** текст из `main.tex` без LaTeX-макросов, с числами.
-- **Дополнительные материалы:** `build/supplement.zip` после пересборки, с проверкой размера и анонимности.
+- **TL;DR:** In a 3D recurrent lattice, slow astrocyte-like gain control keeps activity bounded but does not
+  extrapolate better than LayerNorm in any predeclared comparison; a confirmation with 30 fresh seeds per arm
+  shows the same gap.
+- **Дополнительные материалы:** `build/supplement.zip`, 73.2 МБ, анонимность проверена.
+- **Аннотация** (числа совпадают с PDF):
+
+> A recurrent lattice in which every cell exchanges signals with its 26 neighbours in three dimensions needs a
+> mechanism that keeps its activity bounded, especially when it is run for longer than it was trained. We
+> replace per-cell LayerNorm with slow, territorial gain control modelled on astrocytes and test it on a maze-
+> path task built to reward "thinking longer", in five experiments whose decision rules were committed to a
+> version-controlled log before their runs. Astrocytes kept the lattice stable but did not extrapolate better
+> than LayerNorm in any predeclared comparison. On held-out mazes LayerNorm led by +0.225 (2.75 pooled
+> standard errors, 15 seeds per arm), and tuning the astrocyte's time-constant bound and territory size did
+> not close the gap (+0.317, 2.91 pooled standard errors on fresh seeds and mazes). Removing the astrocyte's
+> oscillation with a derivative term did not improve extrapolation, the progressive loss of Bansal et al.
+> (2022) improved every arm without changing their order, and on 7×7 mazes the instability that motivated a
+> regulator disappeared. Margins at 15 seeds per arm are fragile: outcomes vary widely across seeds, the
+> tuning verdict rests largely on five seeds that did poorly, and retraining the held-out comparison's seeds
+> on another GPU platform kept its means but left the gap at 1.88 pooled standard errors, short of the bar
+> fixed in advance. A predeclared confirmation with 30 fresh seeds per arm and fresh mazes found the tuned
+> astrocyte behind LayerNorm again, both on means (difference +0.354, 5.83 pooled standard errors) and on the
+> number of seeds that extrapolate (21 of 30 against 3 of 30). Trained on 5×5 mazes, no arm exceeded 0.66
+> exact-match on 9×9 mazes; the Deep Thinking recall network, trained on our task with the same budget,
+> extrapolated to 0.805 ± 0.026, below the lattice with LayerNorm. We report the negative result and the
+> procedure that kept the comparisons honest.
