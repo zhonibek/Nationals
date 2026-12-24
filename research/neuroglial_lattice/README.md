@@ -5052,6 +5052,25 @@ result of the study has been read.
 - **Journal update prepared 2026-12-24 10:42 local** (`date` immediately
   before commit).
 
+**2026-12-24: the evaluation of the rhythm study and the wider read-out check
+have started.** No result has been read.
+
+- **Where.** One Kaggle session with two Tesla T4s, internet off, started at
+  about 10:46 local. The rhythm study runs on the first GPU, the wider read-out
+  check on the second.
+- **Rhythm study.** Packet built from `c8fa1ab`: 20 new astrocytes and the 60
+  LayerNorm models, SHA-256 `2399b6724ec9…e5ac`. The session's log shows the same
+  hash and no different file.
+- **Wider read-out check.** The packet of 84 models recorded before, SHA-256
+  `b83db2fbf93c…9ee7`, also confirmed in the log.
+- **Cell.** `runs/rhythm/tools/eval_pair.py` with the two hashes filled in;
+  SHA-256 of the cell `c12285f17f44…4604`.
+- **What follows.** Both results are downloaded and checked, and then each
+  verdict is computed by its committed rule. The paper takes the texts written
+  before for those verdicts.
+- **Journal update prepared 2026-12-24 10:46 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
