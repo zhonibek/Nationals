@@ -5872,6 +5872,24 @@ folder.
 - **Journal update prepared 2026-12-25 01:13 local** (`date` immediately
   before commit).
 
+
+**2026-12-25: the pilot of the study of the cause has started.** No result has been
+read.
+
+- **Where.** One private Kaggle session with two Tesla T4s, internet off, free quota.
+  It was submitted at 01:17 local, after the rule was committed (`d29b93d`, 01:13),
+  and started at once.
+- **What.** Four fits: seeds 9,540,000 and 9,540,001 of `progressive` first, one per
+  GPU, then seeds 9,550,000 and 9,550,001 of `territory`.
+- **Checked in the session's log.** Both code packets have the expected SHA-256
+  (`545a2cc195cd…7699` and `25e5426c2ff5…8ca7`), and no file differs from commit
+  `d29b93d`. Both GPUs report as Tesla T4.
+- **What the log shows.** Start and end times, exit codes and hashes, no accuracy and
+  no loss. The archives are checked by a script that prints neither. After that one
+  number per network is read, in at T.
+- **Journal update prepared 2026-12-25 01:18 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
