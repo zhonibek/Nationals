@@ -5197,6 +5197,86 @@ verdicts.**
 - **Journal update prepared 2026-12-24 19:04 local** (`date` immediately
   before commit).
 
+### Swap check: can a network leave its answer? (predeclared 2026-12-24)
+
+**Why.** The exploratory look logged above swapped the maze under 12 trained
+models. All 6 astrocyte models solved the new maze; 4 of 6 LayerNorm models did
+not. This check asks whether that holds on models not looked at. Evaluation
+only, no training. The rule is `DECISION_RULE` in `nglattice/swap.py`; this
+entry is committed before any of its evaluations.
+
+**What is run.** 155 trained models on the fresh family `swap-2026-12-24`:
+
+- `main`, 80 models: the 20 original astrocytes of the rhythm study and the 60
+  LayerNorm models trained on T4s;
+- `rest`, 75 models: 45 tuned astrocytes (confirmation 30, stage B 15), the 15
+  original astrocytes of the platform check, and 15 models trained on 7x7 mazes
+  (no regulator, original astrocyte, LayerNorm; 5 each).
+
+A model runs a maze for 4T ticks. Then the input becomes the next maze of the
+set, the state is kept, and the model runs on. *Swap score:* mean exact-match on
+the new mazes over same-in and same-long, 4T ticks after the swap. *Own score:*
+the same without a swap. Both are read averaged over 14 ticks.
+
+**Question 1, primary.** The swap score of the original astrocyte against
+LayerNorm, **only on the models not swapped before: 14 and 54**. Two criteria,
+as in the confirmation: means beyond 2 pooled s.e.; models at 0.9 or more,
+Fisher p < 0.05.
+
+- `astrocyte-recovers`: both favour the astrocyte.
+- `astrocyte-recovers-on-means-only`, `-on-counts-only`: one does, the other
+  says neither.
+- `layernorm-recovers`: either favours LayerNorm.
+- `not-shown`: neither. `incomplete`: any of the 80 models is missing.
+
+**Question 2, is it the rhythm?** Loss = own score minus swap score, over the 80
+astrocyte models trained on 5x5 mazes that have an own score of at least 0.5,
+settled against oscillating. `rhythm-frees`, `settled-frees`, `not-shown`, or
+`too-few` with fewer than 5 models in a group.
+
+**Question 3, larger mazes.** Mean over 11x11 and 13x13 mazes at 8T, the 20
+fresh astrocytes against the 60 LayerNorm models, means criterion:
+`astrocyte-transfers-better`, `layernorm-transfers-better`, `not-shown`.
+
+**Question 4, reading at the energy peak.** Each maze read at the one tick of
+highest energy among the last 14. Gain in extrapolation over the declared single
+tick: `recovers` if above 2 s.e. both in the 30 tuned astrocytes of the
+confirmation and in the 20 fresh original ones; `recovers-in-one-arm`; `no-gain`.
+
+**What is not blind.** The own scores of all models on other mazes; which models
+settle; the 9x9 results, which favour the astrocyte; reading at the peak of the
+mean energy, which was computed on these models. New are the mazes, every swap
+outside the 12 models, the 11x11 and 13x13 mazes, and the peak of each single
+maze. The 12 models were the first six of each arm with 0.9 or more, so the
+models left for question 1 contain all the weak ones of both arms.
+
+**What we expect, written before the run.** `astrocyte-recovers`;
+`rhythm-frees`, with less confidence; `astrocyte-transfers-better`; `recovers`.
+Three of our last four expectations were wrong.
+
+**Descriptive whatever the verdict:** all models including the 12; the scores T,
+2T and 8T after the swap; how often the old answer is kept; the losses inside
+each arm; the 7x7 models; 11x11 and 13x13 at 2T and 4T.
+
+**What each outcome changes, fixed now.** Paper 1 makes no claim about any of
+this, and no outcome changes it.
+
+- `astrocyte-recovers`: a second study follows, with its own rule, that separates
+  the two differences between the regulators: per cell or per territory, instant
+  or slow.
+- Anything else for question 1: the look is reported as not confirmed, and no
+  training is built on it. The other questions keep their own verdicts.
+
+**Platform.** One private Kaggle session with two NVIDIA T4s, one packet on each.
+The log prints progress only. The numbers are first read by `decide` on this
+computer, after both parts have ended. The evaluation is deterministic, so a
+part lost with its session is run again from the same packet, and the loss is
+logged.
+
+- All 133 unit tests pass, 9 of them new.
+- **Journal update prepared 2026-12-24 19:18 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
