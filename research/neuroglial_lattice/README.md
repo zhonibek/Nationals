@@ -5402,6 +5402,43 @@ as in the swap check. The log prints progress only. The numbers are first read b
 - All 143 unit tests pass, 10 of them new.
 - **Journal update prepared 2026-12-24 21:06 local** (`date` immediately
   before commit).
+**2026-12-24: result of the swap check: `astrocyte-recovers`.** Both parts ended
+with exit code 0 after 81 minutes, 155 of 155 models evaluated, and both archives
+have the hash their log printed (`9c07fbf051e2…2cce`, `71f01eb89750…3aae`). The
+rule of the change check was committed first (`51137d0`). The numbers below were
+recomputed from the raw records by a second script.
+
+| Question | Verdict | Expected? |
+|---|---|---|
+| 1. Who solves the new maze? (primary) | `astrocyte-recovers` | yes |
+| 2. Is it the rhythm? | `not-shown` | no, we expected `rhythm-frees` |
+| 3. Larger mazes | `astrocyte-transfers-better` | yes |
+| 4. Reading at the energy peak | `recovers` | yes |
+
+- **Question 1.** Score on the new mazes: 14 original astrocytes 0.843 +- 0.055,
+  54 LayerNorm models 0.386 +- 0.049; 6.2 pooled s.e. At 0.9 or more: 6 of 14
+  against 7 of 54, Fisher p = 0.020. The same models without a swap: 0.840 and
+  0.893. So LayerNorm is not the weaker network; it fails when the maze changes
+  under it.
+- **Question 2.** The 9 settled astrocytes lose 0.102 +- 0.075, the 59
+  oscillating ones 0.009 +- 0.003: 1.2 pooled s.e. Eight of the nine settled ones
+  lose 0.10 or less, one loses 0.69. The 58 LayerNorm models, all settled, lose
+  0.533 +- 0.050. Settling alone therefore does not explain the failure.
+- **Question 3.** 11x11 and 13x13 mazes at 8T: 20 astrocytes 0.595 +- 0.065, 60
+  LayerNorm models 0.387 +- 0.031; 2.9 pooled s.e.
+- **Question 4.** Reading each maze at its energy peak gains 0.243 +- 0.041 in the
+  30 tuned astrocytes and 0.320 +- 0.066 in the 20 original ones.
+- **Descriptive.** Models that lose more than 0.1: LayerNorm 44 of 58, tuned
+  astrocytes 2 of 34, original ones 0 of 34. LayerNorm models hardly ever keep the
+  old answer (0.3% of the mazes); where they miss the new one they give neither. Trained on 7x7
+  mazes, five models each: astrocyte 0.001, LayerNorm 0.143 +- 0.067, no regulator
+  0.190 +- 0.114.
+- **Limits.** One task, one recipe, and no network was trained for a maze that
+  changes. The difference between the regulators (per cell or per territory,
+  instant or slow) is not separated yet; the rule asks for a second study on that.
+- **Change check.** Submitted at 21:13, in the queue; nothing evaluated yet.
+- **Journal update prepared 2026-12-24 21:15 local** (`date` immediately
+  before commit).
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
