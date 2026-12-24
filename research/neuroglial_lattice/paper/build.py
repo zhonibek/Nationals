@@ -966,9 +966,18 @@ def rhythm_numbers(entries, recorded: dict) -> dict:
         d, s = gap(*at)
         ratios.append(d / s)
     settled = sum(map(read_settled, astro))
-    out.update(rhy_gap=f"{g:+.3f}", rhy_ratio=f"{g / pooled:.2f}", rhy_p=fmt_p(recorded["primary"]["fisherP"]),
-               rhy_big_ratio=f"{h / big_pooled:.2f}", rhy_tick_worse=str(sum(r < -2 for r in ratios)),
+    minus = lambda x: x.replace("-", "−")  # a typographic minus; tex_cell turns it into $-$
+    out.update(rhy_gap=minus(f"{g:+.3f}"), rhy_ratio=minus(f"{g / pooled:.2f}"), rhy_p=fmt_p(recorded["primary"]["fisherP"]),
+               rhy_big_ratio=minus(f"{h / big_pooled:.2f}"), rhy_tick_worse=str(sum(r < -2 for r in ratios)),
                rhy_tick_better=str(sum(r > 2 for r in ratios)), rhy_settled=str(settled) if settled else "None")
+    # After the verdict, descriptive: the weakest fresh seed, its period, and both criteria without it.
+    weakest = min(range(len(astro)), key=lambda k: values[1][k])
+    rest = [v for k, v in enumerate(values[1]) if k != weakest]
+    periods = sorted(read_period(e) for k, e in enumerate(astro) if k != weakest)
+    g, pooled = gap(values[0], rest)
+    out.update(rhy_weak=f"{values[1][weakest]:.3f}", rhy_weak_period=f"{read_period(astro[weakest]):.0f}",
+               rhy_period_min=f"{periods[0]:.0f}", rhy_period_max=f"{periods[-1]:.0f}", rhy_rest=f"{ms(rest)[0]:.3f} ± {ms(rest)[1]:.3f}",
+               rhy_rest_ratio=minus(f"{g / pooled:.2f}"), rhy_rest_count=f"{sum(x >= 0.9 for x in rest)} of {len(rest)}")
     return out
 
 

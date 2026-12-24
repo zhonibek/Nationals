@@ -49,9 +49,10 @@ about one cycle. The gap fell from \numReadSingleGap{} to \numReadAvgGap{}, \num
 against a bar of 2, and \numReadAvgCountLn{} against \numReadAvgCountAstro{} seeds extrapolate. No better choice of tick does
 this: the gap is there at every tick of the cycle. The tuned astrocyte is thus worse at any one tick and was not shown to be
 worse once its output is averaged over a cycle. Averaging helped the
-models that oscillate; it did not help those that settled, nor a variant whose oscillation had been damped. With the
-original, untuned astrocyte every one of 15 seeds extrapolates after averaging, a descriptive result that needs fresh
-seeds. When a recurrent model does not settle, we suggest averaging its output over a cycle before scoring it.
+models that oscillate; it did not help those that settled, nor a variant whose oscillation had been damped.
+An earlier sign that the original, untuned astrocyte is better than LayerNorm once averaged did not hold on
+\numRhyNAstro{} fresh seeds (\numRhyAstroMean{} against \numRhyLnMean{}, \numRhyRatio{} pooled standard errors).
+When a recurrent model does not settle, we suggest averaging its output over a cycle before scoring it.
 \end{abstract}
 
 \section{Introduction}
@@ -86,9 +87,9 @@ version-controlled log before its runs; Table~\ref{tab:summary} lists all of the
         the two arms are equal.
   \item \textbf{Averaging helps where there is a rhythm.} It recovers the answer in models that keep oscillating, and almost
         nothing in models that settled or in a variant whose oscillation was removed by a derivative term.
-  \item \textbf{A lead.} The original, untuned astrocyte always oscillates. After averaging, all 15 of its seeds
-        extrapolate, against \numReadPubOwnCount{} for LayerNorm. This comparison was declared as descriptive, on known
-        seeds; we do not claim it.
+  \item \textbf{A lead that did not hold.} The original, untuned astrocyte never settled in the seeds we had, and after
+        averaging all 15 of them extrapolated. On fresh seeds neither predeclared criterion shows a difference from
+        LayerNorm (\numRhyRatio{} pooled standard errors; \numRhyCountAstro{} against \numRhyCountLn{} seeds).
 \end{itemize}
 
 \begin{table}[t]
@@ -98,8 +99,8 @@ version-controlled log before its runs; Table~\ref{tab:summary} lists all of the
 \caption{Every predeclared check and its outcome, in the order run. Full rules: Appendix~\ref{sec:rules}. Unless a row
 says otherwise, gaps are LayerNorm minus astrocyte in extrapolation read at single ticks, with the pooled s.e.\ (paired
 s.e.\ for platform shifts); rows 1--3 use the development sets, the others held-out sets. The reproduction and platform
-checks were declared after the verdicts that prompted them, the confirmation after a pre-submission review, and the
-read-out check after an exploratory look at 20 of its 60 models.}
+checks were declared after the verdicts that prompted them, the confirmation after a pre-submission review, the read-out
+check after an exploratory look at 20 of its 60 models, and the last two after the read-out check.}
 \label{tab:summary}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}}
 \toprule
@@ -129,6 +130,13 @@ ticks; and the astrocyte's gain from averaging above 2 s.e., also on the 14 mode
   & \numReadAvgGap{} (\numReadAvgRatio{} s.e.); seeds $\geq 0.9$: \numReadAvgCountLn{} against \numReadAvgCountAstro{}
     ($p \numReadAvgFisherP{}$); gain \numReadGainAll{}, on the 14 \numReadGainUnseen{} & \textbf{Gap not shown};
     averaging recovers the answer \\
+Rhythm check (20 fresh astrocyte seeds planned; 60 LayerNorm models already trained; T4) & The original astrocyte, averaged
+over 14 ticks: ahead of LayerNorm by $>2$ s.e., and more of its seeds $\geq 0.9$ (Fisher, $p < 0.05$); both needed
+  & Astrocyte minus LayerNorm \numRhyGap{} (\numRhyRatio{} s.e.); seeds $\geq 0.9$: \numRhyCountAstro{} against \numRhyCountLn{}
+    ($p \numRhyP{}$) & Not confirmed \\
+Wider read-out check (84 other models, T4) & Averaging gains $>2$ s.e.: oscillating lattices (and more than settled ones);
+$7\times7$ astrocyte; reference network
+  & \numWideOscGain{} (settled \numWideSettledGain{}); \numWideSevenGain{}; \numWideNetGain{} & Holds; no gain; recovers \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -429,9 +437,9 @@ in a mean over 30 seeds this largely cancels, and what remains is that a cycling
 time. Only combining the outputs brings the parts together. On average the combined answer even beats the shift $k$ that suits
 each tuned model best, chosen with the answers known: \numTickConfAveraged{} against \numTickConfBest{} (original astrocyte
 \numTickPubAveraged{} against \numTickPubBest{}; stage B, slightly behind, \numTickStagebAveraged{} against
-\numTickStagebBest{}). The original astrocyte (Section~\ref{sec:lead}) is different: its
-gap to LayerNorm passes the bar of 2 at \numTickPubOver{} of the 14 ticks and misses it at \numTickPubUnder{}, so there the
-choice of tick alone decides the verdict.
+\numTickStagebBest{}). The original astrocyte (Section~\ref{sec:lead}) looked different on its 15
+known seeds: its gap to LayerNorm passes the bar of 2 at \numTickPubOver{} of the 14 ticks and misses it at
+\numTickPubUnder{}, so there the choice of tick alone decides the verdict.
 
 \paragraph{Averaging recovers the answer where there is a rhythm.} The astrocyte's mean gain from averaging is
 \numReadGainAll{}, and \numReadGainUnseen{} on the \numReadUnseenN{} models not looked at before, so the second verdict is
@@ -456,15 +464,23 @@ ticks at which the answer has not formed yet.
 
 \paragraph{Damping, seen again.} The damped astrocyte gains almost nothing from averaging (\numReadDampedSingle{} to
 \numReadDampedAvg{}, descriptive), and \numReadDampedSettled{} of its models settle. This may be why damping did not
-help. We had taken the oscillation for the fault. It made the answer hard to read at a fixed tick, but over all
-studies the lattices that kept oscillating mostly held the answer once averaged, and most of those that stopped had lost some
+help. We had taken the oscillation for the fault. It made the answer hard to read at a fixed tick, but over the
+studies above the lattices that kept oscillating mostly held the answer once averaged, and most of those that stopped had lost some
 or all of it. Stage B alone does not show this difference, and we cannot say that the oscillation is what preserves the
 answer: both could follow from how a model was trained.
 
-\subsection{A lead: the original astrocyte}
+\paragraph{Tested on the other models.} That averaging helps where there is a rhythm describes the models above. Under a
+further predeclared rule we read the project's 75 other lattices, of seven kinds and on two maze sizes, and the reference
+networks of Appendix~\ref{sec:reference} in the same way (Table~\ref{tab:wide}).
+The description held: the \numWideOscN{} lattices that oscillate gain \numWideOscGain{}, the \numWideSettledN{} that settled
+\numWideSettledGain{}.
+On $7\times7$ mazes averaging is not shown to help the original astrocyte (\numWideSevenSingle{} single, \numWideSevenAveraged{}
+averaged; gain \numWideSevenGain{}, 5 seeds).
+The reference network of width 128 passes the same bar, but its gain is small (\numWideNetGain{}, 4 seeds).
+
+\subsection{The original astrocyte on fresh seeds}
 \label{sec:lead}
 
-% The rhythm study (README, "Rhythm study") tests this lead on fresh seeds; its verdict replaces or extends this subsection.
 The check also evaluated, as a declared descriptive part, the T4 reruns of the platform check. The original astrocyte
 ($\tau_{\min}=4$) does not settle in any of its 15 seeds. At single ticks it reads \numReadPubSingle{}, with seeds spread
 from \numReadPubSingleMin{} to \numReadPubSingleMax{}. Averaged, it reads \numReadPubAstro{}, and \numReadPubCount{} seeds
@@ -475,10 +491,32 @@ test, $p \numReadPubOwnP{}$; \numReadPubOwnRatio{} pooled s.e.\ on means). On $9
 \numReadPubCountTwentyEight{} of the 15 reach 0.9; with 7 ticks, half a cycle, \numReadPubCountSeven{}. Much of what looked like variation between seeds in this arm was variation in
 phase.
 
-We report this as a lead and claim nothing from it. The seeds were known, it is one of several descriptive comparisons,
-and on means it does not pass the bar we used elsewhere. It does show a trap in our own procedure: stage A of the
-tuning study chose its setting by single-tick scores, preferred a setting whose models settle more often, and passed over
-the one that always oscillates.
+This was only a lead. The seeds were known, it is one of several descriptive comparisons, and on means it does not pass the
+bar we used elsewhere. We therefore declared a test before training any new model: the original astrocyte on 20 fresh seeds,
+trained on NVIDIA T4s as in the pilot, against all 60 LayerNorm models we had already trained on T4s with the same recipe.
+Every model is read on another fresh family of mazes from the output averaged over the same 14 ticks, and the
+confirmation's two criteria decide. The LayerNorm models are not fresh: their averaged read-out on other mazes was known.
+
+\input{generated/rhythm.tex}
+
+The lead did not hold (Table~\ref{tab:rhythm}). The original astrocyte reads \numRhyAstro{} and LayerNorm \numRhyLn{}, a
+difference of \numRhyGap{} (\numRhyRatio{} pooled s.e.), and \numRhyCountAstro{} against \numRhyCountLn{} seeds reach 0.9
+($p \numRhyP{}$). Neither criterion shows a difference, and the predeclared verdict is \emph{not confirmed}.
+On $9\times9$ mazes at 4T, the secondary question, the astrocyte reads \numRhyBigAstro{} against \numRhyBigLn{}
+(\numRhyBigRatio{} pooled s.e.), which passes the means criterion.
+
+One fresh seed fails outright (\numRhyWeak{}), and it shows the limit of a fixed window. Its activity has a period of
+\numRhyWeakPeriod{} ticks, against \numRhyPeriodMin{} to \numRhyPeriodMax{} in the other 19, and even its averaged answer comes and
+goes. Without it the arm reads \numRhyRest{}, and neither criterion passes either (\numRhyRestRatio{} pooled s.e.;
+\numRhyRestCount{} seeds). This was computed after the verdict.
+
+At the declared single ticks the same models read \numRhySingleAstro{} against \numRhySingleLn{} (descriptive). Over the 14
+ticks of the last cycle LayerNorm is ahead by more than 2 pooled s.e.\ at \numRhyTickWorse{} of them, the astrocyte at
+\numRhyTickBetter{}. \numRhySettled{} of the new astrocyte models settled.
+
+The original astrocyte also shows a trap in our own procedure: stage A of the tuning study chose its setting by single-tick
+scores, preferred a setting whose models settle more often, and passed over the one that always oscillated in the seeds
+we had.
 
 \section{Discussion}
 
@@ -500,7 +538,7 @@ reported.
 (Figure~\ref{fig:seeds} in Appendix~\ref{sec:more}), and a mean with a standard error describes them poorly; at 5--15 seeds
 per arm one failed seed moves the mean by 0.06--0.2. Where a seed lands is not fixed by the seed alone: on the same GPU
 model reruns stayed on their side of 0.9, but on another platform \numPlatAstroCrossNine{} astrocyte and
-\numPlatLnCrossNine{} LayerNorm seeds changed sides. This is why the last two rules count the seeds that extrapolate as
+\numPlatLnCrossNine{} LayerNorm seeds changed sides. This is why the comparisons from the confirmation on count the seeds that extrapolate as
 well as comparing means.
 
 \paragraph{How strong the lattice is.} To anchor the absolute numbers we trained the recall network of
@@ -511,14 +549,17 @@ arms compared here are not weak models at this budget.
 \section{Limitations}
 
 \begin{itemize}
-  \item \textbf{Scope.} One task family, two maze sizes, one small lattice and 5--30 seeds per arm; the read-out check covers
-        the $5\times5$ task only. We did not compare with a 2D lattice, so the conclusions concern regulators inside this 3D
+  \item \textbf{Scope.} One task family, two maze sizes, one small lattice and 5--30 seeds per arm; regulators are compared by averaged
+        outputs on $5\times5$ mazes; on $7\times7$ only 5 seeds per arm were read that way. We did not compare with a 2D lattice, so the conclusions concern regulators inside this 3D
         lattice, not the value of the third dimension.
   \item \textbf{The read-out check.} It was prompted by an exploratory look at 20 of its 60 models, whose single-tick results
         were known. New were the mazes, the averaged read-out of the other 40 models and of the descriptive part. The
         window was fixed by a period we had already reported, and the verdict on means depends on it: a 7-tick window
         passes the bar, and so does reading at the most confident tick. In the 15 models per arm of stage B averaging closed
         only \numReadStagebClosed{} of the gap. Averaging was applied after training; no model was trained with an averaged read-out.
+  \item \textbf{The rhythm check.} Its 60 LayerNorm models were trained for earlier studies, and their averaged read-out on
+        other mazes was known when the rule was written. Neither arm was tuned for the averaged read-out. The verdict holds
+        for the $5\times5$ task, a 14-tick window and models trained with a loss on the last tick.
   \item \textbf{Astrocyte design and tuning.} Two settings were tuned, with 2 seeds per setting and single-tick scores for the
         selection; LayerNorm was not tuned. Other glial functions, such as gating plasticity, were not tested.
   \item \textbf{Platforms and training.} The first four campaigns trained on an MI300X, everything later on T4s with
@@ -539,8 +580,7 @@ than LayerNorm. On $5\times5$ mazes it did worse: before and after its oscillati
 after tuning, in a confirmation with 30 fresh seeds per arm. Much of that gap came from reading one moment. The astrocyte's answer comes
 and goes with its activity, and once the output is averaged over a cycle the tuned astrocyte was not shown to be worse,
 although the gap missed the bar only narrowly and a third of its models stay below 0.9 even then. The original astrocyte,
-which never settled, kept the answer in all 15 seeds we read this way; whether it extrapolates better than LayerNorm has to be tested on
-seeds that were not known when the question was asked. For models that iterate, the step at which the answer is read
+which looked better than LayerNorm after averaging on the seeds we knew, was not shown to be better on fresh ones. For models that iterate, the step at which the answer is read
 belongs among the design choices of an experiment, and it should be reported like one.
 
 \bibliography{refs}
@@ -552,7 +592,7 @@ belongs among the design choices of an experiment, and it should be reported lik
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
 committed, the seed ledgers, the per-run records of all \numModels{} models of the first campaigns, of the
 \numTuneFits{} tuning runs and their ten reruns, of the 30 platform-check reruns, of the confirmation's fits and of the
-reference fits, the per-tick records of the read-out check, and the script that builds every table and figure in this paper
+reference fits, the per-tick records of the wider read-out check, of the read-out check and of the rhythm check, and the script that builds every table and figure in this paper
 from those records. Its file \texttt{explorer.html} is an interactive version of Figure~\ref{fig:readout}: it shows the
 answer of every model of the read-out check at every tick, read there or averaged.
 
@@ -615,6 +655,26 @@ ticks.
         \emph{incomplete} if any of the 60 models is missing. Other windows, reading at the most confident tick, the split
         into settled and oscillating models, the larger mazes and the 90 models of three earlier studies were declared
         as descriptive.
+  \item \textbf{Rhythm check.} Declared after the read-out check, whose descriptive part suggested it, and before any of its
+        fits: the original astrocyte on 20 fresh seeds, trained as the pilot's arms on NVIDIA T4s, against the 60 LayerNorm
+        models already trained on T4s for the confirmation, stage B and the platform check. All are read on a fresh held-out
+        family from the output averaged over 14 ticks. \emph{Question 1}: the confirmation's two criteria on extrapolation.
+        The astrocyte is \emph{better} if both favour it, \emph{better on one criterion} if one does and the other shows no
+        difference; \emph{LayerNorm is better} if either favours LayerNorm; \emph{not confirmed} if neither shows a
+        difference; \emph{incomplete} with fewer than 15 preserved astrocyte seeds, or if any LayerNorm model is missing.
+        \emph{Question 2}, secondary: the means criterion on $9\times9$ mazes at 4T. The study stops at 20 preserved fits or
+        on 29 December 2026 at 18:00, whichever comes first. What each verdict would change in this paper was fixed with
+        the rule, and the text for each was written before any result was read.
+  \item \textbf{Wider read-out check.} Declared while the rhythm check's fits were running, and before any of its own
+        evaluations: every trained model of the project that had not been read averaged, that is the 75 lattices of the
+        pilot, the progressive-loss runs and the $7\times7$ replication and the 9 Deep Thinking reference networks, without
+        training, on fresh held-out families, with the same 14-tick window. Their accuracy at $T$, $2T$, $4T$ and $8T$ and
+        their energy were known. \emph{Question 1}: over the 75 lattices, split into settled and oscillating as before (a
+        drifting model counts as oscillating), the rhythm claim \emph{holds} if the oscillating models' mean gain exceeds
+        2 s.e.\ and exceeds the settled models' by more than 2 pooled s.e., and \emph{fails} otherwise. \emph{Question 2}: the
+        5 original astrocytes trained on $7\times7$ mazes, and \emph{question 3}: the 4 reference networks of width 128.
+        Averaging \emph{recovers} the answer if the mean gain exceeds 2 s.e., \emph{hurts} if it is below $-2$ s.e., and
+        shows \emph{no gain} otherwise. Everything else is descriptive, including every gap between arms of 5 seeds.
 \end{itemize}
 
 \section{Deviations, losses and blindness}
@@ -634,8 +694,8 @@ original-astrocyte arms were added, so their seeds are pooled in the held-out co
 GPU model, code and rules; a timing rule fixed in advance cut stage A from 3 seeds per setting to 2; and one stage A run
 recorded as lost was later found preserved, under a rule written before its archive was opened.
 
-\paragraph{Confirmation.} It ran on free T4s: most fits on Colab, because Kaggle started no GPU work in December 2026, and
-eight, four per arm, on Lightning AI's free credit, with the same training code and checks. The plan was one fit at a time on
+\paragraph{Confirmation.} It ran on free T4s: most fits on Colab, because our Kaggle sessions stayed in its queue while the
+study ran, and eight, four per arm, on Lightning AI's free credit, with the same training code and checks. The plan was one fit at a time on
 each platform. The last thirteen fits departed from it: up to three ran at once, each on its own GPU, and the two fits
 of a pair did not always share a machine. All used PyTorch 2.14.1, where stage B had used 2.11.0; the Lightning AI fits also
 ran with newer Python and NumPy versions than the Colab ones. When a Colab session ended between the two fits of a pair, the
@@ -650,13 +710,21 @@ own records before it counted, and all but eight also against the hash their cel
 among the last twelve fits, the printed hash was not kept. That they count was decided before any result was read, and without
 the last seven both criteria still favour LayerNorm at single ticks (computed after the result).
 
+\paragraph{Rhythm check and wider read-out check.} The 20 fits of the rhythm check were planned for Colab, one at a time.
+Colab's free limit was used up before the first one could start, so two amendments moved them to two Kaggle jobs of ten fits,
+two at a time on two T4s; each was committed before any of the fits it moved had started. All 20 fits ended normally and
+passed the check against their own records and the hash their job had printed; none was lost or replaced. They used PyTorch
+2.11.0, as stage B did. After all 20 were preserved, one session with two T4s evaluated them and the 60 LayerNorm models on
+one GPU, and the models of the wider read-out check on the other.
+
 \paragraph{Blindness.} It was broken once in the confirmation: while a replacement was being prepared, a broad text search by
 one agent printed excerpts of one finished LayerNorm fit's held-out report into the agent's working output. That fit had
 already been trained and evaluated, the values were not used, and no later decision depended on them. Without it, LayerNorm
 minus astrocyte is \numConfUnexposedGap{} (\numConfUnexposedRatio{} pooled s.e.), and the same rule gives
 \emph{\numConfUnexposedVerdict{}}, a descriptive check declared before any result was read. The agents also saw outputs of
 earlier, already reported experiments in the shared notebook; a scan that printed no values found no result of this study
-among them. In the read-out check the cells printed progress only, and no number was read before both of its parts had ended.
+among them. In the read-out check, the rhythm check and the wider read-out check the cells printed progress only, and no
+number was read before the evaluations had ended.
 
 \section{Further tables and figures}
 \label{sec:more}
@@ -666,6 +734,7 @@ among them. In the read-out check the cells printed progress only, and no number
 \input{generated/repro.tex}
 \input{generated/platform.tex}
 \input{generated/platform_seeds.tex}
+\input{generated/wide.tex}
 
 \begin{figure}[ht]
   \centering
@@ -721,7 +790,8 @@ training horizon in 4 of 5 runs.
 
 At width 128 the network extrapolates to \numRefWideExtrap{} at single ticks, or \numRefWideHeldout{} on the held-out sets
 (Table~\ref{tab:reference}). That is below the lattice with LayerNorm under the same training (\numProgLnExtrap{}) and close
-to the original astrocyte (\numProgAstroExtrap{}). On $9\times9$ mazes at $8T$ it reaches \numRefWideLargerEight{}, against
+to the original astrocyte (\numProgAstroExtrap{}). Read on the fresh mazes of the wider read-out check, it goes from
+\numWideNetSingle{} at single ticks to \numWideNetAveraged{} averaged over 14 ticks. On $9\times9$ mazes at $8T$ it reaches \numRefWideLargerEight{}, against
 \numProgLnLargerEight{} for the lattice with LayerNorm. At the lattices' parameter count it does not even fit the training
 distribution (in@T \numRefNarrowInt{}). Their models were trained on larger mazes with more examples, so this does not
 contradict the 97\% they report on large mazes.

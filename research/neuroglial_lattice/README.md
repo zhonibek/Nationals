@@ -5126,6 +5126,38 @@ are on this computer and in the study's Drive folder. `rhythm.json`
 - **Journal update prepared 2026-12-24 18:43 local** (`date` immediately
   before commit).
 
+**2026-12-24, a correction to the entry above, and the paper follows the
+verdicts.**
+
+- **Correction.** The entry says that seed 9,530,002 solves "almost none later".
+  That holds at the declared read-out ticks only. Its accuracy comes and goes:
+  on the long mazes up to 0.84 at some later ticks and 0 at others.
+- **Why averaging fails there** (computed after the verdict). The activity of
+  this seed has a period of 21 ticks, against 11 to 14 in the other 19. A window
+  of 14 ticks does not cover its cycle, so its averaged answer swings too.
+- **The verdict does not hang on this seed or on the window.** Without the
+  seed the arm reads 0.931 ± 0.022 (1.11 pooled s.e., 15 of 19 seeds), and
+  neither criterion passes. With windows of 7, 21 and 28 ticks, declared as
+  descriptive, the difference is −0.58, −0.22 and −0.41 pooled s.e.
+- **Paper.** `apply_rhythm.py` and `apply_wide.py` placed the prepared texts for
+  `not-confirmed`, `astrocyte-better-on-larger`, `holds`, `no-gain` and
+  `recovers`. The title stays. Edits beyond them:
+  - the reference network's gain is called small, as announced above;
+  - a paragraph on the seed above, marked as computed after the verdict;
+  - how the fits and the evaluation were run, in Appendix B;
+  - the tick-by-tick statement on the original astrocyte now says that it is
+    about its 15 known seeds.
+- **Another correction in Appendix B.** It said that Kaggle "started no GPU work
+  in December 2026". That was wrong: the platform check ran there on 1 and 2
+  December, and the rhythm study on 23 and 24 December. It now says that our
+  Kaggle sessions stayed in its queue while the confirmation ran.
+- **Length.** The main text is 12 pages, the PDF 22, with no undefined
+  reference. All 124 unit tests pass.
+- The condensed log, the guides and the submission sheet follow, with a
+  seventh key claim.
+- **Journal update prepared 2026-12-24 18:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

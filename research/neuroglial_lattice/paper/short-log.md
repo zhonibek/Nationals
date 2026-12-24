@@ -1,6 +1,6 @@
 # Condensed research log
 
-This is a shortened version of the project log. The full log is about 4,800 lines. It is kept with the code and is
+This is a shortened version of the project log. The full log is about 5,200 lines. It is kept with the code and is
 available to the editor on request.
 
 **What is kept.** Every predeclared rule with the commit that fixed it, every amendment, every verdict, every lost
@@ -28,6 +28,8 @@ registry.
 | Platform check | 2026-12-01 14:27, `e64058c` | 2026-12-01 | T4 | no shift detected; held-out verdict not replicated |
 | Confirmation | 2026-12-13 01:56, `480c441` | 2026-12-13 11:08 | T4 | {{VERDICT_SHORT}} |
 | Read-out check | 2026-12-23 21:28, `4708cae` | 2026-12-23 21:31 | T4 | gap-not-shown; recovers |
+| Rhythm study | 2026-12-23 22:54, `238ea8b` | 2026-12-23 23:41 | T4 | not-confirmed; astrocyte-better-on-larger |
+| Wider read-out check | 2026-12-24 02:44, `8f8c938` | 2026-12-24 10:46 | T4 | holds; no-gain; recovers |
 | Rhythm study | 2026-12-23 22:54, `238ea8b` | 2026-12-23 23:40 | T4 | running, see Section 5 |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
@@ -231,7 +233,46 @@ earlier verdict changed.
 
 Declared on 2026-12-23 at 22:54 (`238ea8b`) to test the lead of Section 4: 20 fresh seeds of the original astrocyte against
 the 60 LayerNorm models already trained on T4s, both read from the averaged output on another fresh family of mazes. The
-rule is in `rhythm.py`. Amendment 1, committed before any fit
-(`136f85c`, 23:23), gives fits 10 to 19 to one Kaggle job; fits 0 to 9 stay on Colab. Amendment 2 (2026-12-24), committed before any of fits 0
-to 9 and before any result was read, gives these to a second Kaggle job with the same cell, because Colab's free limit was
-used up. The paper's text for each verdict was written before any result was read. *Status: running, no result read.*
+rule is in `rhythm.py`. *Expectation, written before the fits:* the means criterion passes; the counts criterion is less certain.
+
+- **Amendment 1**, committed before any fit (`136f85c`, 23:23), gave fits 10 to 19 to one Kaggle job; fits 0 to 9 stayed on Colab.
+- **Amendment 2** (2026-12-24), committed before any of fits 0 to 9 and before any result was read, gave these to a second
+  Kaggle job with the same cell, because Colab's free limit was used up.
+- **Fits.** They ran from 23:41 on 2026-12-23 to about 07:50 on 2026-12-24, and all 20 ended normally. None was lost or replaced.
+- **The paper's text** for each verdict was committed before any result was read.
+- **Evaluation** on 2026-12-24 at 10:46, one session with two T4s, the wider read-out check on the second GPU. The log showed
+  progress only, and no number was read before both parts had ended.
+
+**Result** (`afe5ebb`). `not-confirmed`; on 9x9 mazes, the secondary question, `astrocyte-better-on-larger`.
+
+| Averaged over 14 ticks | Original astrocyte, 20 fresh | LayerNorm, 60 | Difference |
+|---|---|---|---|
+| Extrapolation | 0.885 ± 0.051 | 0.898 ± 0.021 | −0.013, −0.24 pooled s.e. |
+| At 0.9 or more | 15 of 20 | 43 of 60 | Fisher p = 1.00 |
+| 9x9 mazes at 4T | 0.774 ± 0.055 | 0.611 ± 0.030 | +0.163, 2.62 pooled s.e. |
+
+- *The expectation was wrong.* On the known seeds 15 of 15 had reached 0.9.
+- At single ticks LayerNorm is ahead by more than 2 pooled s.e. at each of the last 14 ticks. All 20 astrocytes oscillate, and
+  averaging raises them from 0.614 to 0.885.
+- *After the verdict, not declared:* one seed (9530002) fails outright, 0.002. Its activity has a period of 21 ticks, against 11
+  to 14 in the other 19, so a 14-tick window does not cover its cycle. Without it the arm reads 0.931 ± 0.022 and neither
+  criterion passes either (1.11 pooled s.e., 15 of 19 seeds). The declared other windows give −0.58 (7 ticks), −0.22 (21) and
+  −0.41 (28).
+
+## 6. Wider read-out check: 84 models never read averaged before
+
+Declared on 2026-12-24 at 02:44 (`8f8c938`), while the fits of Section 5 were running and before any of its own evaluations: all
+75 remaining lattices and the 9 reference networks, read without training on fresh mazes of the size each was trained on. The rule is in
+`readout_wide.py`. The models' accuracy at a few single ticks and their energy were known; no averaged number was.
+
+**Result** (`afe5ebb`). Mean gain of the averaged over the single-tick read-out, per model:
+
+| Question | Gain | Verdict | Expected |
+|---|---|---|---|
+| 1. The 23 oscillating lattices, against the 52 settled | 0.203 ± 0.048 against 0.014 ± 0.003 | holds | holds |
+| 2. Original astrocyte on 7x7, 5 seeds | 0.060 ± 0.056 | no-gain | recovers |
+| 3. Deep Thinking network of width 128, 4 seeds | 0.009 ± 0.004 | recovers | no-gain |
+
+- *Two of the three expectations were wrong.* On 7x7 mazes four of the five astrocytes had settled.
+- *One prepared sentence was weakened.* The text for `recovers` in question 3 said that the read-out "also matters for a published
+  architecture". The gain of 0.009 does not support that, so the paper calls it small instead.

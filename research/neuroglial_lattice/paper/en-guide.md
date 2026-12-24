@@ -63,7 +63,7 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 
 **Larger mazes.** Trained on 5×5, every model does poorly on 9×9 mazes: the best is 0.654 (LayerNorm with the progressive loss). None of the 50 slow-astrocyte models diverged; 5 of 5 unregulated and 4 of 5 τ = 1 pilot models did. On 7×7 → 13×13 the order of the 5×5 task is reversed: the unregulated lattice (0.804 at 4T, 0.812 at 8T) and the slow astrocyte (0.821 and 0.768) both score above LayerNorm (0.679 and 0.683). No rule covered this comparison, and with 5 seeds it is not resolved; the paper says so openly (Section 5.3).
 
-**5.6 Reference: the Deep Thinking network on our mazes** (descriptive; Appendix D and Table 13). The recall network of Bansal et al. (2022) was trained on our task with the budget of experiment 5.4 and the optimizer of their code. At width 128 (783,432 weights, 4 preserved seeds) it extrapolates to 0.805 ± 0.026, 0.802 on the held-out sets and 0.236 on 9×9 mazes at 8T. That is below the lattice with LayerNorm (0.976 and 0.654) and about level with the slow astrocyte (0.788). At width 20, with as many weights as the lattice, it does not even learn the training mazes (in@T 0.13). Three of the 12 fits were lost with the free Colab runtime; they are recorded in the log, and their seeds are never reused.
+**5.6 Reference: the Deep Thinking network on our mazes** (descriptive; Appendix D and Table 15). The recall network of Bansal et al. (2022) was trained on our task with the budget of experiment 5.4 and the optimizer of their code. At width 128 (783,432 weights, 4 preserved seeds) it extrapolates to 0.805 ± 0.026, 0.802 on the held-out sets and 0.236 on 9×9 mazes at 8T. That is below the lattice with LayerNorm (0.976 and 0.654) and about level with the slow astrocyte (0.788). At width 20, with as many weights as the lattice, it does not even learn the training mazes (in@T 0.13). Three of the 12 fits were lost with the free Colab runtime; they are recorded in the log, and their seeds are never reused.
 
 **5.7 Tuning the astrocyte** (Section 5.4 and Table 5). This answers the expected objection that the astrocyte was never tuned. Every rule was written in the log (README, section "Astrocyte tuning study") before the first run.
 
@@ -82,7 +82,7 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
   - The astrocyte's job means were 0.90, 0.62 and 0.19 (Kruskal–Wallis test, p = 0.013), and LayerNorm's 0.84, 0.86 and 0.96 (p = 0.17). Both tests were chosen after the data were seen.
   - Without the third job the gap would be 0.09 (0.8 s.e.), that is, "not resolved".
   - The code, library versions, driver and GPU model were the same in every job. But cuDNN chooses its kernels anew in each run, so the arithmetic may have differed between machines. The stage B records alone cannot tell seed chance from a machine effect.
-- **The reproduction check (Table 10).** Its rule was written in the log after the verdict but before any rerun (README, "Reproduction check"). The analysis code and the paper text for each reading were committed before the results were read.
+- **The reproduction check (Table 11).** Its rule was written in the log after the verdict but before any rerun (README, "Reproduction check"). The analysis code and the paper text for each reading were committed before the results were read.
   - The astrocyte's five seeds of job 1 and five seeds of job 3 were trained again together on one new Kaggle machine, with the same code and configuration.
   - The rule: if the difference D between the two groups exceeds 2 pooled s.e., the clustering "follows the seed"; otherwise it does not.
   - Result: **follows the seed**. Job-1 seeds 0.841 ± 0.087, job-3 seeds 0.118 ± 0.062. D = 0.722, or 6.76 s.e. (0.712 originally).
@@ -92,7 +92,7 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 - **One question left open here.** On the T4 LayerNorm matched the MI300X (0.887 and 0.885), while the original astrocyte scored 0.331 in stage A (2 seeds) against 0.660 on the MI300X. The reproduction check compared machines with the same GPU and could not answer this. The platform check (5.8) did: it was chance across runs, not the platform.
 - **How it ran.** Fit 0 ran on Colab and the other 41 on free T4s on Kaggle. Every archive was checked by hash and copied to Google Drive (58 files there, plus 13 for the reruns in a subfolder, all checked). Fit 0 was first recorded as lost; then its archive turned up on Drive. The rule for that case was written before the archive was opened.
 
-**5.8 The platform check: the held-out comparison on the T4** (Section 5.3 and Tables 11 and 12). Every rule was written in the log (README, "Platform check") before the first of its runs.
+**5.8 The platform check: the held-out comparison on the T4** (Section 5.3 and Tables 12 and 13). Every rule was written in the log (README, "Platform check") before the first of its runs.
 
 - **Why.** The pilot, the replication, the damping study and the progressive add-on trained on an AMD MI300X; the tuning study, the reference network and the reproduction check on NVIDIA T4s. The original astrocyte setting scored 0.331 on the T4 (2 seeds) against 0.660 on the MI300X. Does the T4 lower the astrocyte, and more than LayerNorm?
 - **The design: pairs.** The 30 naive models of the held-out comparison (15 astrocyte, 15 LayerNorm seeds) were each retrained once on Kaggle T4s with the same seed. The trainer draws the mazes and the initial weights on the CPU from the seed, so a pair differs only in the GPU, its kernels and the PyTorch build. All 30 pairs were valid: their first training step agreed to within 2·10⁻⁷ in the loss and 4·10⁻⁵ in the gradient norm.
@@ -153,7 +153,7 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 
 - **Question 2: does averaging recover the astrocyte's answer?** Verdict `recovers`: the gain is 0.234 ± 0.041, and 0.193 ± 0.043 on the 14 models we had not looked at. LayerNorm gains 0.011.
 - **Which models it helps.** The 21 that keep oscillating go from 0.586 to 0.913. The nine that settled go from 0.434 to 0.453, almost nothing. Every LayerNorm model settles.
-- **The original astrocyte (τ_min = 4)** never settles. After averaging all 15 of its seeds are above 0.9 (mean 0.973), against 10 of 15 for the LayerNorm reruns of the same check. This is a description, not evidence: the seeds were known. Fresh seeds are being tested (the rhythm study).
+- **The original astrocyte (τ_min = 4)** never settles. After averaging all 15 of its seeds are above 0.9 (mean 0.973), against 10 of 15 for the LayerNorm reruns of the same check. This is a description, not evidence: the seeds were known. On fresh seeds it did not hold (5.11).
 - **What speaks against us, and is in the paper.**
   - The bar was missed by only 0.03. With a 7-tick window (2.31) and at the most confident tick (2.01) the means criterion favours LayerNorm.
   - In the stage B models averaging closes only 27% of the gap (0.315 → 0.230, 1.99 s.e.), and there the settled models are no worse than the oscillating ones.
@@ -161,10 +161,26 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
   - We expected something else: a smaller gap that would hold. That expectation was written down before the check.
 - **What it changes in the older conclusions.** Damping (5.3) removed the oscillation, and in many models the answer went with it. Tuning (5.7) selected its setting by single ticks and so preferred the one that settles more often.
 
+**5.11 The rhythm check: 20 fresh seeds of the original astrocyte** (Section 6.2, Table 8). It tested the lead of 5.10. The rule was committed on 23 December at 22:54, before any of its fits; the text for every verdict was committed before any result was read.
+
+- **What was done.** The original, untuned astrocyte was trained on 20 fresh seeds and compared with the 60 LayerNorm models we already had, on fresh mazes, both read from the averaged output.
+- **Verdict `not-confirmed`.** The astrocyte reads 0.885 ± 0.051 and LayerNorm 0.898 ± 0.021 (−0.24 s.e.); 15 of 20 against 43 of 60 seeds reach 0.9.
+- **Secondary question, 9×9 mazes:** the astrocyte is ahead, 0.774 against 0.611 (2.62 s.e.). It was declared as secondary, and the paper reports it as that.
+- **Our expectation was wrong.** We had written down that the means criterion would pass.
+- **One seed fails completely (0.002).** Its activity has a period of 21 ticks, the other 19 have 11 to 14, so a 14-tick window does not cover its cycle. Without it the verdict would be the same (1.11 s.e.). This was computed afterwards.
+- **What to say about it.** A pattern on known seeds is a reason to run a test, not a result. We ran the test and it failed.
+
+**5.12 The wider read-out check: 84 more models** (Section 6.1, last paragraph; Table 14). Committed on 24 December at 02:44, before its evaluation. It asks whether "averaging helps where there is a rhythm" also holds for models we had never read that way.
+
+- **All 75 other lattices: `holds`.** The 23 that oscillate gain 0.203 ± 0.048, the 52 that settled 0.014 ± 0.003.
+- **The original astrocyte on 7×7 mazes: `no-gain`** (0.060 ± 0.056, 5 seeds). Four of the five had settled, so there was little to average.
+- **The Deep Thinking network: `recovers`,** but the gain is only 0.009 ± 0.004. The paper calls it small and builds nothing on it.
+- Two of our three written expectations were wrong (the second and the third).
+
 ## 6. What the paper does not claim
 
 - That the tuned astrocyte equals LayerNorm: only that no difference was shown after averaging, with the bar missed by 0.03.
-- That the original astrocyte beats LayerNorm: this is a lead on known seeds, and a separate study tests it.
+- That the original astrocyte beats LayerNorm: it looked so on known seeds, but on 20 fresh ones it did not hold. The lead on 9×9 mazes is a secondary result.
 - That the oscillation preserves the answer: we see an association, not a cause.
 - That astrocytes are useless, or useful, in general: one design, one task and one lattice size were tested.
 - That LayerNorm is always better: on 7×7 the unregulated lattice was as good.
@@ -179,7 +195,8 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 - **Table 5:** the astrocyte tuning: stage A (6 variants, 2 seeds each) and stage B (15 seeds each).
 - **Table 6:** the main check: 30 fresh seeds per arm; the two lower rows add stage B.
 - **Table 7:** the read-out check: the same models read at a single tick and averaged. The rule covers the first two rows; the rest is descriptive.
-- **Tables 8–13** (appendix): the 7×7 replication, the progressive loss, the reproduction check, the platform check (MI300X against the T4 rerun, means and then per seed) and the Deep Thinking reference.
+- **Table 8:** the rhythm check: 20 fresh seeds of the original astrocyte against 60 LayerNorm models. The rule covers the averaged columns of the first two rows.
+- **Tables 9–15** (appendix): the 7×7 replication, the progressive loss, the reproduction check, the platform check (MI300X against the T4 rerun, means and then per seed), the wider read-out check and the Deep Thinking reference.
 - **Figure 1:** energy per tick on a log scale. Unregulated: a straight line up; astrocytes: waves; LayerNorm: flat.
 - **Figure 2, the most important one.** Left: accuracy at every tick, dashed when read at that tick, solid when averaged. For the astrocytes the dashed line jumps and the solid one is steady. Right: each model before and after averaging.
 - **Figure 3** (appendix)**:** one point per seed; less oscillation does not mean better extrapolation.
@@ -199,7 +216,7 @@ Yes, in a predeclared study (Section 5.4): six settings of the τ bound and the 
 That is the question: can slow, territorial regulation replace fast normalization? A fast astrocyte (τ = 1) was also tested and did worse.
 
 **4. Why no Deep Thinking (recall) baseline on your mazes?**
-Now there is one: Appendix D and Table 13. Their architecture, trained on our task with the same budget and their optimizer, extrapolates to 0.805, below the lattice with LayerNorm (0.976). At the lattice's parameter count it does not learn the task. Their 97% comes from larger mazes and longer training, so absolute numbers remain incomparable; the limitations say so.
+Now there is one: Appendix D and Table 15. Their architecture, trained on our task with the same budget and their optimizer, extrapolates to 0.805, below the lattice with LayerNorm (0.976). At the lattice's parameter count it does not learn the task. Their 97% comes from larger mazes and longer training, so absolute numbers remain incomparable; the limitations say so.
 
 **5. The "preregistration" lives in your own repository. Why trust it?**
 We do not call it preregistration in an external registry; the paper says the commit history has to be taken on trust. The commit list with dates and the rule log are in the supplementary material.
@@ -253,16 +270,16 @@ Yes: the supplementary material contains the code, tests, seed ledger, records a
 Yes, and the paper says so: Appendix B names two AI coding agents, Claude Code and Codex, which launched some of the fits from written instructions. Answer questions about any other help just as honestly. TMLR policy allows language models as a tool and does not require disclosure, but the authors are fully responsible for the content.
 
 **22. Why did the tuned astrocyte barely extrapolate in the third job? Is this an artefact?**
-No: it follows the seeds. We checked this with a rule written before any rerun (Section 5.4, paragraph "A reproduction check", and Table 10). The five seeds of job 1 and the five of job 3 were trained again together on one new machine. They split as before (0.841 against 0.118; D = 0.722, 6.76 s.e.). So those five seeds simply did poorly: this is seed variance, not the machine. The stage B verdict uses all 30 fits and is unchanged, but it rests largely on those five seeds, and the paper says so. On 30 fresh seeds (Section 5.5) the conclusion no longer depends on a handful of seeds. Training on the T4 is not bitwise repeatable (seed values moved by 0.077 on average between runs), which the paper also reports.
+No: it follows the seeds. We checked this with a rule written before any rerun (Section 5.4, paragraph "A reproduction check", and Table 11). The five seeds of job 1 and the five of job 3 were trained again together on one new machine. They split as before (0.841 against 0.118; D = 0.722, 6.76 s.e.). So those five seeds simply did poorly: this is seed variance, not the machine. The stage B verdict uses all 30 fits and is unchanged, but it rests largely on those five seeds, and the paper says so. On 30 fresh seeds (Section 5.5) the conclusion no longer depends on a handful of seeds. Training on the T4 is not bitwise repeatable (seed values moved by 0.077 on average between runs), which the paper also reports.
 
 **23. Your models trained on two different GPU platforms. Does the result depend on the hardware?**
-We tested this with a predeclared check (Section 5.3, Tables 11 and 12). The 30 models of the held-out comparison were retrained on NVIDIA T4s with the same seeds, data and initial weights. The means did not move: −0.050 ± 0.078 for the astrocyte and +0.011 ± 0.078 for LayerNorm, so the low T4 value of the original astrocyte (0.331, 2 seeds) was chance across runs. But single seeds moved by 0.17–0.27 on average, and on the T4 the gap was 1.88 s.e. instead of 2.75, below our bar. The main check (Section 5.5) ran entirely on T4s, on 40 different GPUs, and there the gap of the tuned astrocyte was 5.83 s.e. Say it plainly: the direction is the same on both platforms, the margin is not robust at 15 seeds per arm, and per-seed outcomes depend on floating-point details. The paper reports this as a limitation, not as a confirmation. If asked whether this is new: it is not, and the paper says so. Summers & Dinneen (ICML 2021) and Zhuang et al. (MLSys 2022) report the same pattern, averages that do not move and single runs that do; we only measured it for this comparison. Missing the bar is also weak evidence against the effect: even if the MI300X gap were true, the T4 comparison would pass only about 72% of the time.
+We tested this with a predeclared check (Section 5.3, Tables 12 and 13). The 30 models of the held-out comparison were retrained on NVIDIA T4s with the same seeds, data and initial weights. The means did not move: −0.050 ± 0.078 for the astrocyte and +0.011 ± 0.078 for LayerNorm, so the low T4 value of the original astrocyte (0.331, 2 seeds) was chance across runs. But single seeds moved by 0.17–0.27 on average, and on the T4 the gap was 1.88 s.e. instead of 2.75, below our bar. The main check (Section 5.5) ran entirely on T4s, on 40 different GPUs, and there the gap of the tuned astrocyte was 5.83 s.e. Say it plainly: the direction is the same on both platforms, the margin is not robust at 15 seeds per arm, and per-seed outcomes depend on floating-point details. The paper reports this as a limitation, not as a confirmation. If asked whether this is new: it is not, and the paper says so. Summers & Dinneen (ICML 2021) and Zhuang et al. (MLSys 2022) report the same pattern, averages that do not move and single runs that do; we only measured it for this comparison. Missing the bar is also weak evidence against the effect: even if the MI300X gap were true, the T4 comparison would pass only about 72% of the time.
 
 **24. The title says that a single tick "overstates" the gap. Is that shown?**
 The earlier title ("Does Not Outperform") was replaced on 2026-12-23, as the read-out rule required for the verdict `gap-not-shown`. In the new one "Overstates" rests on 0.350 → 0.126 in the main check and 0.315 → 0.230 in stage B: in both, a single tick makes the gap larger. The paper never says "equal".
 
-**25. Table 1 has nine rows. Was all of this planned from the start?**
-Seven rows are the comparisons and checks up to 13 December, the eighth is the main check and the ninth the read-out check. Each rule was written before its own runs, but some checks were declared after the verdicts that prompted them. The caption of Table 1 says which.
+**25. Table 1 has eleven rows. Was all of this planned from the start?**
+Seven rows are the comparisons and checks up to 13 December, the eighth is the main check, the ninth the read-out check, and the last two followed from it: the rhythm check and the wider read-out check. Each rule was written before its own runs, but some checks were declared after the verdicts that prompted them. The caption of Table 1 says which.
 
 **26. Seven fits of the main check were lost and replaced. Did you pick convenient results?**
 No. The replacement rule was written in advance: the same variant, the next reserve seed, only once. No number of a lost fit was seen before its replacement was fixed. The causes were technical: four archives were not downloaded in time, two runtimes ended after the browser had suspended the tab, and one cell failed to parse. The losses fell on both arms (four and three). The condensed log in the supplement lists each of them.
@@ -286,7 +303,7 @@ They concluded that the pattern of convergence does not seem to matter for accur
 A good next experiment. We tested models that were already trained, and the limitations say so.
 
 **33. Perhaps you just read the answer at an unlucky tick?**
-No, and this was checked (after the verdict, and labelled so). Move the declared ticks 0 to 13 ticks earlier: the gap of the tuned astrocyte is 0.27–0.42 every time (4.0–6.4 s.e.). Averaging the 14 accuracies changes nothing either: 0.344 (6.16 s.e.). Only averaging the outputs closes the gap. The reason: a single tuned model's score moves by 0.41 (median) within the cycle and a LayerNorm model's by 0.006, but the models are in different phases, so the mean over 30 seeds is almost the same at every tick. The original astrocyte is different: its gap passes the bar at 6 of the 14 ticks and misses it at 8, so there the chosen tick decides.
+No, and this was checked (after the verdict, and labelled so). Move the declared ticks 0 to 13 ticks earlier: the gap of the tuned astrocyte is 0.27–0.42 every time (4.0–6.4 s.e.). Averaging the 14 accuracies changes nothing either: 0.344 (6.16 s.e.). Only averaging the outputs closes the gap. The reason: a single tuned model's score moves by 0.41 (median) within the cycle and a LayerNorm model's by 0.006, but the models are in different phases, so the mean over 30 seeds is almost the same at every tick. The original astrocyte looked different on its 15 known seeds: its gap passes the bar at 6 of the 14 ticks and misses it at 8. On the 20 fresh seeds LayerNorm is ahead by more than 2 s.e. at all 14.
 
 **34. Olszowiec et al. (2026) report that voting over iterations never helps. Why does averaging help here?**
 They voted over all iterations of looped language models, early ones included, and compared with the best single iteration. We average the last 14 ticks, about one period of a measured rhythm. On the same kind of comparison the averaged output is ahead for the tuned astrocyte in the confirmation (0.775 against 0.746 for each model's best tick, chosen with the answers known) and for the original astrocyte (0.973 against 0.946), and slightly behind in stage B (0.667 against 0.678). This was computed after the verdict and is descriptive. We do not claim that averaging helps in language models: the paper says it helps where there is a rhythm.

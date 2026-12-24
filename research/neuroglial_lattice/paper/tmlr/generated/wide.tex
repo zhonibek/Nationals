@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Wider read-out check: every trained model of the project that had not been read averaged before, on fresh mazes. Extrapolation at the single tick and averaged over the 14 ticks up to it, and the mean gain per model; mean $\pm$ s.e. over seeds. ``Oscillating'' counts the models whose energy varies by 0.1 decades or more over the last quarter of the ticks. The rule covers the oscillating against the settled lattices, the original astrocyte on $7\times7$ mazes and the reference network of width 128; the rest is descriptive.}
+\label{tab:wide}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Models} & \textbf{Network} & \textbf{Seeds} & \textbf{Oscillating} & \textbf{Single tick} & \textbf{Averaged} & \textbf{Gain} \\
+\midrule
+pilot, 5$\times$5 & LayerNorm & 5 & 0 & 0.893 $\pm$ 0.074 & 0.908 $\pm$ 0.069 & 0.014 $\pm$ 0.006 \\
+pilot, 5$\times$5 & astrocyte (original) & 5 & 5 & 0.652 $\pm$ 0.115 & 0.957 $\pm$ 0.028 & 0.304 $\pm$ 0.094 \\
+pilot, 5$\times$5 & astrocyte, no diffusion & 5 & 5 & 0.415 $\pm$ 0.097 & 0.911 $\pm$ 0.048 & 0.496 $\pm$ 0.085 \\
+pilot, 5$\times$5 & astrocyte, $\tau = 1$ & 5 & 2 & 0.360 $\pm$ 0.155 & 0.418 $\pm$ 0.160 & 0.058 $\pm$ 0.016 \\
+pilot, 5$\times$5 & no regulator & 5 & 5 & 0.002 $\pm$ 0.002 & 0.002 $\pm$ 0.002 & 0.000 $\pm$ 0.000 \\
+pilot, 5$\times$5 & ConvGRU & 5 & 0 & 0.463 $\pm$ 0.148 & 0.486 $\pm$ 0.147 & 0.024 $\pm$ 0.011 \\
+progressive loss, 5$\times$5 & LayerNorm & 5 & 0 & 0.971 $\pm$ 0.019 & 0.976 $\pm$ 0.016 & 0.005 $\pm$ 0.003 \\
+progressive loss, 5$\times$5 & astrocyte (original) & 5 & 5 & 0.789 $\pm$ 0.080 & 0.845 $\pm$ 0.050 & 0.056 $\pm$ 0.033 \\
+progressive loss, 5$\times$5 & astrocyte + damping & 5 & 0 & 0.624 $\pm$ 0.188 & 0.652 $\pm$ 0.175 & 0.029 $\pm$ 0.014 \\
+replication, 7$\times$7 & LayerNorm & 5 & 0 & 0.949 $\pm$ 0.024 & 0.963 $\pm$ 0.021 & 0.013 $\pm$ 0.004 \\
+replication, 7$\times$7 & astrocyte (original) & 5 & 1 & 0.912 $\pm$ 0.051 & 0.973 $\pm$ 0.010 & 0.060 $\pm$ 0.056 \\
+replication, 7$\times$7 & astrocyte, no diffusion & 5 & 0 & 0.828 $\pm$ 0.104 & 0.836 $\pm$ 0.100 & 0.008 $\pm$ 0.005 \\
+replication, 7$\times$7 & astrocyte, $\tau = 1$ & 5 & 0 & 0.595 $\pm$ 0.241 & 0.599 $\pm$ 0.242 & 0.004 $\pm$ 0.003 \\
+replication, 7$\times$7 & no regulator & 5 & 0 & 0.966 $\pm$ 0.019 & 0.970 $\pm$ 0.018 & 0.004 $\pm$ 0.002 \\
+replication, 7$\times$7 & ConvGRU & 5 & 0 & 0.392 $\pm$ 0.232 & 0.393 $\pm$ 0.233 & 0.001 $\pm$ 0.001 \\
+reference, 5$\times$5 & Deep Thinking recall, width 128 & 4 & 0 & 0.806 $\pm$ 0.021 & 0.816 $\pm$ 0.019 & 0.009 $\pm$ 0.004 \\
+reference, 5$\times$5 & Deep Thinking recall, width 20 & 5 & 4 & 0.011 $\pm$ 0.011 & 0.011 $\pm$ 0.011 & 0.000 $\pm$ 0.000 \\
+\bottomrule
+\end{tabular}}
+\end{table}

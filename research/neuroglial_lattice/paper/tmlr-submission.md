@@ -13,8 +13,9 @@
 - **Подача: с 4 января 2027.** Исправление от 24 декабря: прежний план «подать 30–31 декабря» невыполним. TMLR закрыл
   приём 1 декабря на ежегодный перерыв и откроет его 4 января 2027
   ([главная страница TMLR](https://jmlr.org/tmlr/)). Значит, действуют правила 2027 года, см. следующий раздел.
-- **До 4 января:** автор читает статью целиком и готовится к вопросам о ней. Опыт «ритм» останавливается, как объявлено,
-  29 декабря в 18:00; его вердикт войдёт в раздел 6.2.
+- **Сделано 24 декабря:** опыт «ритм», вердикт `not-confirmed` (0.885 против 0.898), и новая проверка чтения на 84 старых
+  моделях (`holds`, `no-gain`, `recovers`). Оба вошли в раздел 6, название статьи не меняется.
+- **До 4 января:** автор читает статью целиком и готовится к вопросам о ней.
 
 ## Правила TMLR с января 2027
 
@@ -35,8 +36,8 @@
 ## Что уже готово
 
 - PDF по официальному шаблону TMLR, анонимный (`tmlr/main.pdf`). TMLR требует именно его стилевой файл.
-  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 20 страниц: 11 с
-  небольшим основного текста (с разделом о ритме около 12), остальное — литература и приложения.
+  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 22 страницы: 12
+  основного текста, остальное — литература и приложения.
 - Дополнительные материалы: ZIP, анонимизированный, с проверкой по списку запрещённых строк
   (`make_supplement.py`). Лимит TMLR — 100 МБ, только PDF или ZIP. Сейчас 74.9 МБ, вместе с прогонами
   проверки и записями чтения.
@@ -128,7 +129,7 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
   трудов и arXiv разрешены.
 - Препринт на arXiv можно выложить в любое время, анонимно или с именем. Но в версии для TMLR не должно быть
   ссылки на версию с именем.
-- Выкладывать лучше после вердикта опыта «ритм», чтобы не менять текст через неделю. Первая подача в cs.LG требует
+- Вердикт опыта «ритм» получен 24 декабря, ждать больше нечего. Первая подача в cs.LG требует
   поручительства (endorsement) от автора, который там уже публиковался: запросить его нужно заранее. Решаете вы.
 
 ### 6. Квота
@@ -159,9 +160,9 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 - **Дополнительные материалы:** `build/supplement.zip`, 74.9 МБ, анонимность проверена.
 - **Аннотация** (числа совпадают с PDF):
 
-> Recurrent networks that solve harder problems by iterating longer are usually scored at one fixed step. In a small 3D recurrent lattice trained on maze paths, we find that reading one step can decide a comparison between two ways of keeping activity bounded: per-cell LayerNorm, and slow, territorial gain control modelled on astrocytes. Read at fixed ticks, the astrocyte did not extrapolate better than LayerNorm in any predeclared comparison: not on two maze sizes, not on held-out mazes (LayerNorm ahead by +0.225, 2.75 pooled standard errors; 1.88 when the same seeds were retrained on another GPU platform), and not after tuning, in a confirmation with 30 fresh seeds per arm (+0.354, 5.83 pooled standard errors; 21 against 3 seeds extrapolate). But the astrocyte's activity oscillates, and so does its answer. A further check, predeclared after an exploratory look, read the confirmation's 60 models on fresh mazes with the output probability averaged over 14 ticks, about one cycle. The gap fell from +0.350 to +0.126, 1.97 pooled standard errors against a bar of 2, and 22 against 20 seeds extrapolate. No better choice of tick does this: the gap is there at every tick of the cycle. The tuned astrocyte is thus worse at any one tick and was not shown to be worse once its output is averaged over a cycle. Averaging helped the models that oscillate; it did not help those that settled, nor a variant whose oscillation had been damped. With the original, untuned astrocyte every one of 15 seeds extrapolates after averaging, a descriptive result that needs fresh seeds. When a recurrent model does not settle, we suggest averaging its output over a cycle before scoring it.
+> Recurrent networks that solve harder problems by iterating longer are usually scored at one fixed step. In a small 3D recurrent lattice trained on maze paths, we find that reading one step can decide a comparison between two ways of keeping activity bounded: per-cell LayerNorm, and slow, territorial gain control modelled on astrocytes. Read at fixed ticks, the astrocyte did not extrapolate better than LayerNorm in any predeclared comparison: not on two maze sizes, not on held-out mazes (LayerNorm ahead by +0.225, 2.75 pooled standard errors; 1.88 when the same seeds were retrained on another GPU platform), and not after tuning, in a confirmation with 30 fresh seeds per arm (+0.354, 5.83 pooled standard errors; 21 against 3 seeds extrapolate). But the astrocyte's activity oscillates, and so does its answer. A further check, predeclared after an exploratory look, read the confirmation's 60 models on fresh mazes with the output probability averaged over 14 ticks, about one cycle. The gap fell from +0.350 to +0.126, 1.97 pooled standard errors against a bar of 2, and 22 against 20 seeds extrapolate. No better choice of tick does this: the gap is there at every tick of the cycle. The tuned astrocyte is thus worse at any one tick and was not shown to be worse once its output is averaged over a cycle. Averaging helped the models that oscillate; it did not help those that settled, nor a variant whose oscillation had been damped. An earlier sign that the original, untuned astrocyte is better than LayerNorm once averaged did not hold on 20 fresh seeds (0.885 against 0.898, −0.24 pooled standard errors). When a recurrent model does not settle, we suggest averaging its output over a cycle before scoring it.
 
-- **Ключевые утверждения** (новое поле, 2027; при вердикте опыта «ритм» добавить седьмое):
+- **Ключевые утверждения** (новое поле, 2027):
 
 > 1. Read at a single tick, astrocyte-like gain control did not extrapolate better than per-cell LayerNorm in any of our
 >    predeclared comparisons on 5×5 and 7×7 mazes. With 30 fresh seeds per arm LayerNorm leads by 0.354 (5.83 pooled
@@ -172,10 +173,14 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 > 3. The single-tick gap of the tuned astrocyte is not an unlucky choice of tick: it is between 0.27 and 0.42 at each of 14
 >    ticks, and averaging the accuracies instead of the outputs leaves it at 0.344.
 > 4. Averaging recovers the answer in tuned models that keep oscillating (0.586 to 0.913) and changes little in models that
->    settled (0.434 to 0.453) or in a variant whose oscillation was damped (0.523 to 0.541).
+>    settled (0.434 to 0.453) or in a variant whose oscillation was damped (0.523 to 0.541). A predeclared check on 75 other
+>    lattices agrees: the 23 oscillating ones gain 0.203, the 52 settled ones 0.014.
 > 5. Removing the oscillation with a derivative term did not close the single-tick gap.
 > 6. Retraining the same 30 seeds on another GPU platform moved neither arm's mean detectably, but 7 of 15 astrocyte and 6
 >    of 15 LayerNorm seeds changed sides of 0.9.
+> 7. An earlier sign that the original, untuned astrocyte beats LayerNorm once averaged did not hold on 20 fresh seeds: 0.885
+>    against 0.898 (−0.24 pooled standard errors), 15 of 20 against 43 of 60 seeds. On 9×9 mazes, a secondary question declared
+>    with it, the astrocyte was ahead (0.774 against 0.611, 2.62 pooled standard errors).
 
 - **Место в научных планах автора** (новое поле, 2027). Это должны быть ваши слова, редакция просит одно-два предложения.
   Каркас: «Zhanibek Kassimov: This is my [first] research paper. I want to understand [what interests you], and this
