@@ -252,7 +252,7 @@ Exact-match requires the whole solution to be right, which is the standard in ma
 A different architecture, short training (10,000 steps) and an untuned weight α. Our claim is comparative (between regulators), not about record accuracy.
 
 **16. What is new?**
-First, a predeclared check shows that reading at one tick can overstate a difference between architectures, and offers a read-out that needs no extra ticks. Second, the glia live in the same lattice as the cells they regulate and were tested against normalization. We do not overstate the novelty: cycles in such networks are known (Knutson et al., Anil et al.).
+First, a predeclared check shows that reading at one tick can overstate a difference between architectures. Reading the output averaged over a cycle is less exposed to this and needs no extra ticks; the averaging itself is not our invention (question 35). Second, the glia live in the same lattice as the cells they regulate and were tested against normalization. We do not overstate the novelty: cycles in such networks are known (Knutson et al., Anil et al.), and so is averaging the output (Inui et al., October 2026).
 
 **17. Does it matter that the lattice is 3D?**
 We did not compare with 2D. The conclusions concern regulators inside this 3D lattice.
@@ -307,6 +307,12 @@ No, and this was checked (after the verdict, and labelled so). Move the declared
 
 **34. Olszowiec et al. (2026) report that voting over iterations never helps. Why does averaging help here?**
 They voted over all iterations of looped language models, early ones included, and compared with the best single iteration. We average the last 14 ticks, about one period of a measured rhythm. On the same kind of comparison the averaged output is ahead for the tuned astrocyte in the confirmation (0.775 against 0.746 for each model's best tick, chosen with the answers known) and for the original astrocyte (0.973 against 0.946), and slightly behind in stage B (0.667 against 0.678). This was computed after the verdict and is descriptive. We do not claim that averaging helps in language models: the paper says it helps where there is a rhythm.
+
+**35. Inui et al. (October 2026) already average the output over the steps. What is left that is yours?**
+The averaging is not ours, and the paper says so plainly (Section 2, "Averaging along the trajectory"). They propose it to make a network solve mazes and Sudoku better, and they train the output head or the whole network for it. Our question is a different one: does the way of reading change the outcome of a comparison between two architectures? We take models that are already trained, train nothing, and fix the rule in advance. The answer: the gap falls from 0.350 to 0.126 and no longer passes the bar. Their paper does not ask this. We found it on 24 December, when every check in this paper had been evaluated, and Appendix B says so.
+
+**36. And the post by Agrawal on the Berkeley site (3 December 2026)?**
+It is a blog post and was not peer reviewed. A language model's accuracy jumps from pass to pass: 85.5, 84.0, 89.0, 83.0 and 88.0%. The explanation given is a cycle of two steps. The jumps are largely removed without training, by averaging the states of neighbouring passes and sharing one cache. What it has in common with us: the answer depends on the step at which it is read. The difference: there the cycle itself is damped, while we leave the cycle alone and average the output. In our lattice damping the cycle did not help (Section 5.2). We had seen this page before we wrote the rule, and the paper says so.
 
 ## 9. Replying to reviews in TMLR
 

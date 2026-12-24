@@ -5457,6 +5457,36 @@ been read.
   rule nor the packets were changed after that.
 - **Journal update prepared 2026-12-24 21:23 local** (`date` immediately
   before commit).
+**2026-12-24: two earlier works on cycles and averaging added to the paper.**
+Both were read in the original, and this journal names them here for the first
+time.
+
+- **Inui, Konishi and Kawahara, "Invariant-Measure Reasoners"** (arXiv
+  2610.10996, 7 October 2026). They show a maze solver whose state traces a loop
+  while its answer alternates between right and wrong, and they predict from the
+  output averaged over all steps, after training the output head or the whole
+  network for it.
+- **Agrawal, "Breaking the Limit Cycle in Looped Transformers"** (a post, not
+  peer reviewed, 3 December 2026). A language model's accuracy on GSM8K jumps
+  from pass to pass (85.5, 84.0, 89.0, 83.0, 88.0%). The post attributes this to
+  a cycle of period 2 and largely removes it by averaging the states of
+  consecutive passes and sharing one key-value cache.
+- **What this takes away.** Averaging the output is not our idea. The paper no
+  longer lists the averaged read-out among its contributions, and a new
+  paragraph in Section 2 says that it is not new.
+- **What is left.** Neither work asks whether the step at which the answer is read
+  changes a comparison between architectures. We still have not found one that
+  does.
+- **What we knew and when.** We saw the post on 2026-12-23, about half an hour
+  before the rule of the read-out check was committed (`4708cae`), and should have
+  named it there. We found the first paper on 2026-12-24 at about 20:30, after
+  every evaluation the paper reports had ended. No rule, window or analysis
+  changed. Appendix B and the condensed log say this.
+- **Length.** The main text still ends on page 12 of 22. Repeated sentences and a
+  few words were cut for it; no number, table or verdict changed.
+- **Guides.** Both have two new questions, 35 and 36, on these works.
+- **Journal update prepared 2026-12-24 21:53 local** (`date` immediately
+  before commit).
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

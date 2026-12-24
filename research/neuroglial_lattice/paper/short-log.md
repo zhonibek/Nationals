@@ -228,6 +228,13 @@ panel; both archives equal the hashes their cells had printed.
 **What it changed in the paper,** as fixed with the rule: the title, the abstract, the introduction and the conclusion. No
 earlier verdict changed.
 
+**Earlier work on averaging.** On 2026-12-23, about half an hour before the rule, we had seen a post on cycles in a looped
+language model (Agrawal, "Breaking the Limit Cycle in Looped Transformers", 2026-12-03), which averages states, and a short
+search had not found work that averages the output over a cycle. Such work exists: "Invariant-Measure Reasoners" (Inui,
+Konishi and Kawahara, arXiv 2610.10996, 2026-10-07). We found it on 2026-12-24 at about 20:30, after the evaluations of
+Sections 4 to 6 had ended. The paper now cites both and no longer lists the averaged read-out among its contributions. No
+rule, window or analysis changed.
+
 ## 5. Rhythm study: the original astrocyte on fresh seeds
 
 Declared on 2026-12-23 at 22:54 (`238ea8b`) to test the lead of Section 4: 20 fresh seeds of the original astrocyte against

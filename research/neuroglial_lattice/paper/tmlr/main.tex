@@ -142,7 +142,8 @@ $7\times7$ astrocyte; reference network
 \end{table}
 
 \paragraph{Contributions.} (i) Evidence from predeclared checks that scoring a recurrent model at one step can overstate
-a difference between architectures, and a read-out that costs no extra steps and is less exposed to this.
+a difference between architectures, and that averaging the output over a cycle, which costs no extra steps, is less
+exposed to this.
 (ii) A 3D lattice with glia-like territorial homeostasis living in the same grid as the neurons it regulates, and a
 negative result for it at fixed ticks, with a replication, a mechanism test, a tuning study and a confirmation.
 (iii) Two cautions about small recurrent models: the instability that motivates a regulator can vanish when the task
@@ -154,11 +155,10 @@ changes, and a margin near a predeclared bar can cross it when the same seeds ar
 iterated far beyond training (``overthinking'') and remedy it with input recall and a progressive loss; our lattice
 re-injects the input at every tick, and we test the progressive loss as an add-on. Other work decides per input how long to
 iterate \citep{graves2016adaptive,tranbao2025stop} or regularizes looped language models towards stable fixed points
-\citep{yang2026stars}. Lattices with bottom-up, lateral and top-down connections include horizontal gated recurrent units
-\citep{linsley2018learning}, Grid LSTMs \citep{kalchbrenner2016grid} and recurrent convolutional networks that grow under
-resource costs \citep{butkus2026growing}; neural cellular automata iterate one local rule over a grid
-\citep{mordvintsev2020growing}. Our gated baseline is a 3D convolutional GRU \citep{ballas2016delving}; the exploding
-activity of an unregulated recurrent map is the forward-pass counterpart of exploding gradients
+\citep{yang2026stars}. Related lattices include horizontal gated recurrent units \citep{linsley2018learning}, Grid LSTMs
+\citep{kalchbrenner2016grid}, convolutional networks that grow under resource costs \citep{butkus2026growing} and neural
+cellular automata \citep{mordvintsev2020growing}. Our gated baseline is a 3D convolutional GRU \citep{ballas2016delving};
+the exploding activity of an unregulated lattice is the forward counterpart of exploding gradients
 \citep{pascanu2013difficulty}.
 
 \paragraph{Cycles in networks that iterate.} That such networks need not settle is known. \citet{anil2022path} link
@@ -173,11 +173,17 @@ develop limit cycles whose phase carries the memory \citep{pals2024trained}.
 
 Whether an answer survives further iterations depends on the model. In tiny recursive models a Sudoku solved once almost
 always stays solved \citep{krishna2026finish}. \citet{viakhirev2026shallow} find settling models safe to iterate and
-marginal and drifting ones often not; none of their models loops. In looped language models the right token is sometimes found and
-lost again, yet a majority vote over all iterations never beats the best single one \citep{olszowiec2026monitoring}. Our
-slow regulator does create a loop, and an average over one period can beat the best single tick
-(Section~\ref{sec:readout}). We did not find earlier work that asks how the read-out step
-changes a comparison between architectures.
+marginal and drifting ones often not; none of their models loops. In looped language models the right token is sometimes
+found and lost again, yet a majority vote over all iterations never beats the best single one
+\citep{olszowiec2026monitoring}. In our lattice an average over one period can (Section~\ref{sec:readout}).
+
+\paragraph{Averaging along the trajectory.} This is not new. \citet{inui2026invariant} show a maze solver whose state
+traces a loop while its answer alternates between right and wrong. They predict from the output averaged over all steps and, after
+training the output head or the whole network for this, report more stable and in many settings more accurate answers.
+In a looped language model, \citet{agrawal2026limitcycle} attributes a sawtooth in accuracy from pass to pass to a cycle of
+period 2; averaging the states of consecutive passes and sharing one key--value cache largely remove it without training.
+We average outputs and train nothing for it. Our question is a different one, and we did not find it in earlier work: does
+the step at which the answer is read change a comparison between architectures?
 
 \paragraph{Glia and normalization.} Homeostatic plasticity keeps firing rates in a working range
 \citep{turrigiano2008selftuning}, and homeostatic control that is stable for single neurons can drive a recurrent network
@@ -190,8 +196,7 @@ neurons they regulate, or tests them against normalization on a task that reward
 \citep{ba2016layer} and divisive normalization \citep{carandini2012normalization} act at once and per unit or pool; our
 regulator is slow, shared over a territory and spatially coupled.
 
-\paragraph{Run-to-run variation.} Training a network twice with the same seed need not give the same model.
-\citet{summers2021nondeterminism} find that even a one-bit change in the initial weights leads to very different models;
+\paragraph{Run-to-run variation.} \citet{summers2021nondeterminism} find that even a one-bit change in the initial weights leads to very different models;
 \citet{zhuang2022randomness} find that nondeterminism from hardware and software leaves top-line accuracy almost unchanged
 while parts of the data distribution are far more sensitive. Our platform check (Section~\ref{sec:heldout}) shows the same
 pattern in a small recurrent model.
@@ -344,8 +349,7 @@ extrapolation changed by \numPlatAstroAbs{} (astrocyte) and \numPlatLnAbs{} (Lay
 (Table~\ref{tab:platform-seeds}). On the reruns alone, LayerNorm led by \numPlatReplGap{} with pooled s.e.\
 \numPlatReplPooled{} (\numPlatReplRatio{} s.e.). The direction held, but the gap did not pass the predeclared bar, so the
 held-out verdict is \emph{not replicated} on the second platform. The miss is weak evidence either way: had the MI300X gap
-been the true one, such a comparison would have passed with a probability of about \numPlatReplPower{} (computed after the
-result).
+been the true one, such a comparison would have passed with a probability of about \numPlatReplPower{} (computed afterwards).
 
 \subsection{Tuning the astrocyte does not close the gap}
 \label{sec:tuning}
@@ -476,7 +480,7 @@ The description held: the \numWideOscN{} lattices that oscillate gain \numWideOs
 \numWideSettledGain{}.
 On $7\times7$ mazes averaging is not shown to help the original astrocyte (\numWideSevenSingle{} single, \numWideSevenAveraged{}
 averaged; gain \numWideSevenGain{}, 5 seeds).
-The reference network of width 128 passes the same bar, but its gain is small (\numWideNetGain{}, 4 seeds).
+The reference network of width 128 passes the bar, but its gain is small (\numWideNetGain{}, 4 seeds).
 
 \subsection{The original astrocyte on fresh seeds}
 \label{sec:lead}
@@ -536,16 +540,14 @@ unchanged. Apply the same read-out to every arm, and select hyperparameters with
 reported.
 
 \paragraph{Seeds.} At a single tick, outcomes spread over the whole range from failure to near-perfect
-(Figure~\ref{fig:seeds} in Appendix~\ref{sec:more}), and a mean with a standard error describes them poorly; at 5--15 seeds
+(Figure~\ref{fig:seeds} in Appendix~\ref{sec:more}), and a mean describes them poorly; at 5--15 seeds
 per arm one failed seed moves the mean by 0.06--0.2. Where a seed lands is not fixed by the seed alone: on the same GPU
 model reruns stayed on their side of 0.9, but on another platform \numPlatAstroCrossNine{} astrocyte and
-\numPlatLnCrossNine{} LayerNorm seeds changed sides. This is why the comparisons from the confirmation on count the seeds that extrapolate as
-well as comparing means.
+\numPlatLnCrossNine{} LayerNorm seeds changed sides.
 
 \paragraph{How strong the lattice is.} To anchor the absolute numbers we trained the recall network of
 \citet{bansal2022endtoend} on our task with the same budget (Appendix~\ref{sec:reference}). At their maze width it
-extrapolates to \numRefWideExtrap{}, below the lattice with LayerNorm and the progressive loss (\numProgLnExtrap{}). The
-arms compared here are not weak models at this budget.
+extrapolates to \numRefWideExtrap{}, below the lattice with LayerNorm and the progressive loss (\numProgLnExtrap{}).
 
 \section{Limitations}
 
@@ -557,7 +559,7 @@ arms compared here are not weak models at this budget.
         were known. New were the mazes, the averaged read-out of the other 40 models and of the descriptive part. The
         window was fixed by a period we had already reported, and the verdict on means depends on it: a 7-tick window
         passes the bar, and so does reading at the most confident tick. In the 15 models per arm of stage B averaging closed
-        only \numReadStagebClosed{} of the gap. Averaging was applied after training; no model was trained with an averaged read-out.
+        only \numReadStagebClosed{} of the gap. Averaging was applied after training; unlike \citet{inui2026invariant}, we trained no model for it.
   \item \textbf{The rhythm check.} Its 60 LayerNorm models were trained for earlier studies, and their averaged read-out on
         other mazes was known when the rule was written. Neither arm was tuned for the averaged read-out. The verdict holds
         for the $5\times5$ task, a 14-tick window and models trained with a loss on the last tick.
@@ -717,6 +719,11 @@ two at a time on two T4s; each was committed before any of the fits it moved had
 passed the check against their own records and the hash their job had printed; none was lost or replaced. They used PyTorch
 2.11.0, as stage B did. After all 20 were preserved, one session with two T4s evaluated them and the 60 LayerNorm models on
 one GPU, and the models of the wider read-out check on the other.
+
+\paragraph{Earlier work on averaging.} When we wrote the rule of the read-out check we knew the post of
+\citet{agrawal2026limitcycle} on cycles in a looped language model, and a short search had not found work that averages the
+output over a cycle. We found the paper of \citet{inui2026invariant}, public since October 2026, only after every check reported here had been evaluated.
+No rule, window or analysis was changed because of it.
 
 \paragraph{Blindness.} It was broken once in the confirmation: while a replacement was being prepared, a broad text search by
 one agent printed excerpts of one finished LayerNorm fit's held-out report into the agent's working output. That fit had
