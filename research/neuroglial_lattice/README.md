@@ -5034,6 +5034,24 @@ result of the study has been read.
 - **Journal update prepared 2026-12-24 03:47 local** (`date` immediately
   before commit).
 
+**2026-12-24: rhythm study, all 20 fits preserved, before the evaluation.** No
+result of the study has been read.
+
+- **Second Kaggle job.** It ended as "Successfully ran in 14601.8s". Fits 0–9
+  ended with exit code 0 after 47 to 49 minutes each.
+- **Preserved.** Checked blind with `runs/rhythm/tools/collect.py`, as fits
+  10–19 were: archives, files, packet, variants, seeds (9,530,000–9,530,009) and
+  completion are all as planned. The archives and logs are on this computer and
+  in the study's Drive folder, where the upload of all 20 files was confirmed.
+  SHA-256 of the downloaded output: `d9be5db6d656…8ebf`.
+- **The training part is closed:** 20 of 20 planned fits, none lost, none
+  replaced. The seeds are in `nglattice/consumed_seeds.json`.
+- **Next.** The evaluation packet is built from this commit. One Kaggle session
+  with two T4s then runs the rhythm study's evaluation on one GPU and the wider
+  read-out check on the other.
+- **Journal update prepared 2026-12-24 10:42 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
