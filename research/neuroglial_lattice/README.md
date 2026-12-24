@@ -5683,6 +5683,26 @@ as in the swap check. The log prints progress only. The numbers are first read b
 - **Journal update prepared 2026-12-25 00:07 local** (`date` immediately
   before commit).
 
+
+**2026-12-25: the evaluation of the wider swap check has started.** No result has
+been read.
+
+- **Where.** One private Kaggle session with two Tesla T4s, internet off. It was
+  submitted at 00:12 local, after the rule was committed (`9449bc0`, 00:07), and
+  started at once.
+- **First GPU.** The damping study, the progressive-loss runs and the Deep Thinking
+  networks, 54 models, packet SHA-256 `f8638e8d3d85…0fd4`.
+- **Second GPU.** The pilot and three arms of the 7x7 replication, 45 models, packet
+  SHA-256 `1b9fd361f077…671c`.
+- **Checked in the session's log.** Both hashes match, no file differs from commit
+  `9449bc0`, and both processes report a Tesla T4. The first 5x5 models took 32 to
+  42 seconds each.
+- **The second count is ready.** A separate script that recomputes the verdicts from
+  the raw records was written before any result was seen; it agrees with `decide`
+  on three invented sets of records.
+- **Journal update prepared 2026-12-25 00:15 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
