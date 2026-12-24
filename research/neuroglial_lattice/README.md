@@ -5890,6 +5890,31 @@ read.
 - **Journal update prepared 2026-12-25 01:18 local** (`date` immediately
   before commit).
 
+
+**2026-12-25: the pilot of the study of the cause: both arms learn the task.**
+
+- **The one number that was read.** Accuracy on the training task after the last step
+  (in at T): `progressive` 0.996 and 1.000, `territory` 1.000 and 1.000. The bar was
+  0.9 for at least one network of each arm. Both arms go on, and these four networks
+  count among the 40.
+- **What stays unread.** The held-out scores that each fit computed for itself.
+  Nothing about a change of the maze has been computed.
+- **Custody.** All four fits ended with exit code 0. The session took 1 h 50 min. The
+  bundle has the SHA-256 that the session printed (`29fee283f1cd…648b`). Each archive
+  matches its own line in the log; seeds, settings and file hashes are the planned
+  ones. The archives are on the computer and in the private Drive folder, and the
+  Drive copy was fetched again and has the same hash.
+- **Time.** 61 and 63 minutes per fit for `progressive`, 46 and 48 for `territory`,
+  including the held-out scoring. The other 36 fits need about 16 hours of a session
+  with two T4s.
+- **The second count is ready.** A separate script that recounts the verdicts from the
+  raw records was written while the pilot was running. It agrees with `decide` on 40
+  invented sets of records.
+- **Next.** The other 36 fits, seeds 9,540,002 to 9,540,019 and 9,550,002 to
+  9,550,019, with the same packets. No code changes.
+- **Journal update prepared 2026-12-25 03:49 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
