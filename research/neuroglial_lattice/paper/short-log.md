@@ -254,7 +254,8 @@ rule is in `rhythm.py`. *Expectation, written before the fits:* the means criter
 - At single ticks LayerNorm is ahead by more than 2 pooled s.e. at each of the last 14 ticks. All 20 astrocytes oscillate, and
   averaging raises them from 0.614 to 0.885.
 - *After the verdict, not declared:* one seed (9530002) fails outright, 0.002. Its activity has a period of 21 ticks, against 11
-  to 14 in the other 19, so a 14-tick window does not cover its cycle. Without it the arm reads 0.931 ± 0.022 and neither
+  to 14 in the other 19, and it shows the answer at only 20% of its ticks (median of the others 65%). Averaging over its whole
+  cycle fails too (0.013 with 21 ticks). Without it the arm reads 0.931 ± 0.022 and neither
   criterion passes either (1.11 pooled s.e., 15 of 19 seeds). The declared other windows give −0.58 (7 ticks), −0.22 (21) and
   −0.41 (28).
 

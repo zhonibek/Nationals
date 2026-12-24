@@ -5158,6 +5158,45 @@ verdicts.**
 - **Journal update prepared 2026-12-24 18:47 local** (`date` immediately
   before commit).
 
+**2026-12-24, another correction, and an exploratory look for the next study.**
+
+- **Correction.** The entry above says that averaging fails on seed 9,530,002
+  because a window of 14 ticks does not cover its cycle of 21. That reason is
+  wrong. Averaged over 21 ticks the seed reads 0.013. The answer is visible
+  for too small a part of the cycle: 20% of the last 60 ticks solve half of
+  the long mazes, against a median of 65% in the other 19. Section 6.2, the
+  condensed log and the guides now say this. No verdict changes.
+- **What follows is exploratory.** It was looked at after every verdict, with
+  no rule fixed first, and proves nothing. It is recorded because it will shape
+  the next rule. No model was trained and no new maze set was used up.
+- **From the saved records.**
+  - *Reading at the energy peak.* One tick per set, the one with the highest
+    mean energy among the last 14, uses no label. It reads 0.768 for the tuned
+    astrocyte of the confirmation (averaged 0.775, declared tick 0.540) and
+    0.922 for the 20 fresh original astrocytes (0.885, 0.614). At the energy
+    trough they read 0.349 and 0.437.
+  - *Larger mazes.* Among models with 0.9 or more on 5x5 mazes, averaged, the
+    15 fresh astrocytes solve 0.866 of the 9x9 mazes at 4T and the 43
+    LayerNorm models 0.707. On 13x13 the models trained on 7x7 read 0.850
+    (original astrocyte), 0.820 (no regulator) and 0.716 (LayerNorm), 5 seeds
+    each. The progressive-loss runs go the other way: 0.520 against 0.700.
+- **From trained models on this computer,** 64 long mazes of the held-out
+  family of 2026-11-17, forward passes only, a few seconds per model:
+  - *Is the answer only quieter at the trough?* No. In 4 fresh astrocytes,
+    scaling the top layer up to its peak volume did not bring the answer back in
+    the quiet quarter of the ticks (0.06, 0.48, 0.00, 0.02).
+  - *A swapped maze.* After 96 ticks the input was replaced by another maze,
+    with the state kept. The first 6 fresh astrocytes with 0.9 or more solve
+    0.91 to 1.00 of the new mazes 96 ticks later. Of the first 6 LayerNorm
+    models of the confirmation with 0.9 or more, two reach 0.98 and 0.84, and
+    four stay between 0.00 and 0.03, although they solve the same mazes from
+    scratch (0.92 to 1.00).
+- **What it suggests, untested.** An oscillating model may solve the maze again
+  in every cycle, while a settled one may be unable to leave its answer. Any
+  claim needs a rule and fresh mazes first.
+- **Journal update prepared 2026-12-24 19:04 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -167,7 +167,7 @@ Result: **0.885 ± 0.063 against 0.660 ± 0.053, a difference of 0.225 = 2.75 s.
 - **Verdict `not-confirmed`.** The astrocyte reads 0.885 ± 0.051 and LayerNorm 0.898 ± 0.021 (−0.24 s.e.); 15 of 20 against 43 of 60 seeds reach 0.9.
 - **Secondary question, 9×9 mazes:** the astrocyte is ahead, 0.774 against 0.611 (2.62 s.e.). It was declared as secondary, and the paper reports it as that.
 - **Our expectation was wrong.** We had written down that the means criterion would pass.
-- **One seed fails completely (0.002).** Its activity has a period of 21 ticks, the other 19 have 11 to 14, so a 14-tick window does not cover its cycle. Without it the verdict would be the same (1.11 s.e.). This was computed afterwards.
+- **One seed fails completely (0.002).** Its activity has a period of 21 ticks, the other 19 have 11 to 14, and it shows the answer at only 20% of its ticks (median of the others 65%). Averaging over its whole cycle does not help either (0.013). So averaging has a limit: the answer must be visible for more than a small part of the cycle. Without it the verdict would be the same (1.11 s.e.). This was computed afterwards.
 - **What to say about it.** A pattern on known seeds is a reason to run a test, not a result. We ran the test and it failed.
 
 **5.12 The wider read-out check: 84 more models** (Section 6.1, last paragraph; Table 14). Committed on 24 December at 02:44, before its evaluation. It asks whether "averaging helps where there is a rhythm" also holds for models we had never read that way.

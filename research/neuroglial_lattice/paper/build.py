@@ -975,6 +975,11 @@ def rhythm_numbers(entries, recorded: dict) -> dict:
     rest = [v for k, v in enumerate(values[1]) if k != weakest]
     periods = sorted(read_period(e) for k, e in enumerate(astro) if k != weakest)
     g, pooled = gap(values[0], rest)
+    # How much of the time each answer can be read: long mazes, last 60 ticks, share of ticks that solve half of them.
+    share = [st.fmean(x >= 0.5 for x in e["sets"]["same-long"]["single"][-60:]) for e in astro]
+    cycle = [astro[weakest]["sets"][k]["averaged"]["21"][q * READ_T - 1] for k, q in (("same-in", 4), ("same-long", 2), ("same-long", 4))]
+    out.update(rhy_weak_cycle=f"{st.fmean(cycle):.3f}", rhy_weak_share=f"{100 * share[weakest]:.0f}%",
+               rhy_rest_share=f"{100 * st.median(v for k, v in enumerate(share) if k != weakest):.0f}%")
     out.update(rhy_weak=f"{values[1][weakest]:.3f}", rhy_weak_period=f"{read_period(astro[weakest]):.0f}",
                rhy_period_min=f"{periods[0]:.0f}", rhy_period_max=f"{periods[-1]:.0f}", rhy_rest=f"{ms(rest)[0]:.3f} ± {ms(rest)[1]:.3f}",
                rhy_rest_ratio=minus(f"{g / pooled:.2f}"), rhy_rest_count=f"{sum(x >= 0.9 for x in rest)} of {len(rest)}")
