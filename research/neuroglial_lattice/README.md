@@ -5487,6 +5487,69 @@ time.
 - **Guides.** Both have two new questions, 35 and 36, on these works.
 - **Journal update prepared 2026-12-24 21:53 local** (`date` immediately
   before commit).
+
+**2026-12-24: result of the change check: `not-cheaper`. The look is not
+confirmed.** Both parts ended with exit code 0 after 66 minutes, 155 of 155
+models evaluated, and both archives have the hash their log printed
+(`148dfac3934b…3b27`, `41f6c55c5b31…66ba`). The numbers were first read at 22:28
+local, after both parts had ended. A second script, written before any result was
+seen, recomputed every verdict from the raw records and agrees.
+
+| Question | Verdict | Expected? |
+|---|---|---|
+| 1. Does the cost follow the change? (primary) | `not-cheaper` | no, we expected `cost-follows-the-change` |
+| 2. Who can go on safely? | `astrocyte-safer` | yes |
+| 3. Who answers sooner? 5x5, 9x9, 13x13 | `not-shown`, `astrocyte-sooner`, `astrocyte-sooner` | yes, all three |
+| 4. Another kind of change | `not-shown` | no, we expected `holds` |
+| 5. Replication | `not-replicated` | no, we expected `replicates` |
+
+- **Question 1.** The 14 original astrocytes, 9x9: cost after a change of 4 cells
+  over cost from zero 0.855 +- 0.099; the bar was 0.5. Cost after the change in
+  13x13 over 5x5: 7.20 +- 0.65; the bar was 1.5. From zero the same ratio is
+  6.22 +- 0.18, so the cost grows with the maze as much as it does from zero.
+- **Question 2.** Share of the 5x5 problems kept: 14 astrocytes 0.955 +- 0.020,
+  54 LayerNorm models 0.559 +- 0.050; 7.4 pooled s.e. At 0.9 or more: 11 of 14
+  against 19 of 54, Fisher p = 0.006.
+- **Question 3.** Ticks with the cheaper of the two ways, astrocytes and
+  LayerNorm: 25.6 +- 2.1 and 25.1 +- 1.2 in 5x5; 124 +- 17 and 174 +- 10 in 9x9
+  (2.5 pooled s.e.); 200 +- 15 and 234 +- 5 in 13x13 (2.1 pooled s.e.).
+- **Question 4.** `door` over zero in 9x9: 0.902 +- 0.076.
+- **Question 5.** The first ratio of question 1 is 0.850 +- 0.037 in the 45 tuned
+  astrocytes and 0.645 +- 0.053 in the 15 earlier original ones: `not-cheaper` in
+  both arms.
+
+**Why the look misled us** (descriptive, computed after the verdicts were read; it
+changes none of them).
+
+- **It used the strongest networks.** Its 6 astrocytes had been picked for a score
+  of 0.9 or more. Here they solve 96% of the 9x9 problems from zero and have the
+  ratio 0.356 +- 0.068. The 14 others solve 68% and have 0.855.
+- **A problem that is never solved costs the whole budget, both ways.** On the
+  problems a model solves both ways, the 14 astrocytes need 92 ticks from zero and
+  41 after the change in 9x9 (ratio 0.444 +- 0.037). In 13x13 it is 149 and 30
+  (0.205 +- 0.031), for the 11 models that have such problems, on average 16 of
+  48. This flatters going on, because the problems lost by going on are left out.
+  Even so the 9x9 ratio would not have passed the bar.
+- **In 5x5 the astrocytes' losses are not due to the change.** Of the problems
+  solved from zero they lose 6% when nothing changes at all, 5% after 4 cells and
+  3% after another maze. LayerNorm loses 9%, 45% and 64%. In 9x9 the case without
+  a change was not run; after 4 cells astrocytes lose 24% and LayerNorm 55%.
+- **Part of the lead in question 3 has nothing to do with going on.** From zero
+  alone the astrocytes are already ahead in larger mazes: 142 +- 13 and 177 +- 9
+  ticks in 9x9 (2.2 pooled s.e.), 221 +- 7 and 238 +- 5 in 13x13 (1.9). That is 35
+  of the 50 ticks and 17 of the 35. In 5x5 LayerNorm is faster from zero, 26.0 +-
+  1.2 against 35.5 +- 0.6 (7.2); going on first brings the astrocytes level.
+
+**What follows, by the rule.** The look is reported as not confirmed, and the
+training pilot, which the rule tied to `cost-follows-the-change`, does not follow.
+Paper 1 is not changed. Question 2 points the same way as the swap check, but the
+models are the same, so it is not independent evidence.
+
+- **Limits.** One task, one recipe, and no network was trained to go on after a
+  change.
+- **Journal update prepared 2026-12-24 22:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
