@@ -5071,6 +5071,61 @@ have started.** No result has been read.
 - **Journal update prepared 2026-12-24 10:46 local** (`date` immediately
   before commit).
 
+**2026-12-24, rhythm study: verdict `not-confirmed`; on larger mazes
+`astrocyte-better-on-larger`.** The lead did not hold on fresh seeds.
+
+Averaged read-out, fresh mazes, mean ± s.e. over seeds:
+
+| | Original astrocyte (20 fresh) | LayerNorm (60) | Difference |
+|---|---|---|---|
+| Extrapolation (question 1) | 0.885 ± 0.051 | 0.898 ± 0.021 | −0.013, −0.24 pooled s.e. |
+| Seeds at 0.9 or more | 15 of 20 | 43 of 60 | Fisher p = 1.00 |
+| 9×9 mazes at 4T (question 2) | 0.774 ± 0.055 | 0.611 ± 0.030 | +0.163, 2.62 pooled s.e. |
+
+- **The expectation was wrong.** Written before the fits: the means criterion
+  passes. Neither criterion does.
+- **What differs from the lead.** On the known seeds all 15 astrocytes reached
+  0.9; of the fresh ones 15 of 20 do. Seed 9,530,002 solves every same-in maze
+  at T and almost none later, with either read-out (0.002 averaged). The other
+  four read 0.64 to 0.85.
+- **What repeats.** Every fresh astrocyte oscillates, and averaging raises the
+  arm from 0.614 to 0.885. At single ticks LayerNorm is ahead by more than 2
+  pooled s.e. at each of the last 14 ticks.
+- **Question 2** was declared as secondary and is reported as that. It does not
+  change the verdict of question 1.
+
+**Wider read-out check: `holds`, `no-gain`, `recovers`.** Mean gain from
+averaging per model, over 84 models:
+
+| Question | Gain | Verdict | Expected |
+|---|---|---|---|
+| 1. The 23 oscillating lattices | 0.203 ± 0.048 | holds | holds |
+| 1. The 52 settled lattices | 0.014 ± 0.003 | | |
+| 2. Original astrocyte on 7×7 (5 seeds) | 0.060 ± 0.056 | no-gain | recovers |
+| 3. Deep Thinking, width 128 (4 seeds) | 0.009 ± 0.004 | recovers | no-gain |
+
+- **Two of three expectations were wrong.** On 7×7 mazes four of the five
+  astrocytes had settled, so there was little to average; the fifth oscillates
+  and gains 0.286.
+- **Question 3 passes its bar with a very small gain:** 0.806 to 0.816. The
+  text written for `recovers` adds "so the read-out also matters for a
+  published architecture". The rule says the paper *may* say so. It will not: a
+  gain of 0.009 does not support that. This weakens a prepared claim and is the
+  only change of that kind.
+
+**How it was run and checked.** One Kaggle session of 4,190.9 s on two Tesla
+T4s; both evaluations ended with exit code 0. The archives have the hashes the log
+printed (`5de964d027b8…4398` and `0d9e9ee2e932…babe`), and the mazes are the
+committed ones. A separate script recomputed both verdicts and all 492
+single-tick curves from the per-maze files without a difference. The log showed
+progress only, and no number was read before both parts had ended. Both archives
+are on this computer and in the study's Drive folder. `rhythm.json`
+`2f3c2cf084cc…24fe`, `wide.json` `ef3e8e0a2521…2fe9`.
+
+- **What follows.** The paper takes the texts written before for these verdicts.
+- **Journal update prepared 2026-12-24 18:43 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
