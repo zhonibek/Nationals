@@ -8,6 +8,7 @@ through the lattice for as many ticks as the task needs.
 Regulators keep the activity in a working range:
   none       nothing
   layernorm  per cell, over channels, every tick (the deep-learning baseline)
+  layernorm-territory  the same, with the mean and variance of a whole territory of cells
   astro      slow astrocyte-like units, one per territory of cells, coupled to their neighbours by diffusion
 """
 from __future__ import annotations
@@ -20,7 +21,7 @@ import torch.nn.functional as F
 from torch import nn
 
 CELLS = ("leaky", "gru")
-REGULATORS = ("none", "layernorm", "astro")
+REGULATORS = ("none", "layernorm", "astro", "layernorm-territory")
 ENERGY_LIMIT = 1e6  # mean h^2 above this (or a non-finite value) counts as divergence
 
 
@@ -50,9 +51,9 @@ class LatticeConfig:
             raise ValueError("leak must be in (0, 1]")
         if len(self.territory) != 3 or any(int(t) < 1 for t in self.territory):
             raise ValueError("territory must be three positive sizes (z, y, x)")
+        if self.regulator in ("astro", "layernorm-territory") and self.depth % int(self.territory[0]):
+            raise ValueError("depth must be a multiple of the territory depth")
         if self.regulator == "astro":
-            if self.depth % int(self.territory[0]):
-                raise ValueError("depth must be a multiple of the territory depth")
             if self.astro_channels < 1 or self.astro_tau_min < 1.0:
                 raise ValueError("astro_channels must be positive and astro_tau_min at least 1")
             if self.astro_fixed_tau is not None and self.astro_fixed_tau < 1.0:
@@ -77,6 +78,26 @@ class ChannelLayerNorm(nn.Module):
         mean = x.mean(1, keepdim=True)
         var = x.var(1, keepdim=True, unbiased=False)
         return (x - mean) * torch.rsqrt(var + self.eps) * self.weight + self.bias
+
+
+class TerritoryLayerNorm(ChannelLayerNorm):
+    """LayerNorm with one mean and one variance for a whole territory: all channels of as many cells as one astrocyte
+    covers. Nothing else changes, so a territory of a single cell gives ChannelLayerNorm."""
+
+    def __init__(self, channels: int, territory: Iterable[int], eps: float = 1e-5):
+        super().__init__(channels, eps)
+        self.territory = tuple(int(t) for t in territory)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if any(n % t for n, t in zip(x.shape[2:], self.territory)):
+            raise ValueError(f"lattice {tuple(x.shape[2:])} is not a multiple of the territory {self.territory}")
+
+        def pooled(v):
+            coarse = F.avg_pool3d(v.mean(1, keepdim=True), self.territory, self.territory)
+            return F.interpolate(coarse, size=x.shape[2:], mode="nearest")
+
+        centred = x - pooled(x)
+        return centred * torch.rsqrt(pooled(centred.pow(2)) + self.eps) * self.weight + self.bias
 
 
 class Astrocytes(nn.Module):
@@ -202,7 +223,8 @@ class NeuroglialLattice(nn.Module):
         else:
             self.gates = nn.Conv3d(2 * c, 2 * c, 3, padding=1)
             self.candidate = nn.Conv3d(2 * c, c, 3, padding=1)
-        self.norm = ChannelLayerNorm(c) if config.regulator == "layernorm" else None
+        self.norm = (ChannelLayerNorm(c) if config.regulator == "layernorm" else
+                     TerritoryLayerNorm(c, config.territory) if config.regulator == "layernorm-territory" else None)
         self.astro = (Astrocytes(c, config.territory, config.astro_channels, config.astro_tau_min,
                                  config.astro_diffusion, config.astro_fixed_tau, damping=config.astro_damping)
                       if config.regulator == "astro" else None)

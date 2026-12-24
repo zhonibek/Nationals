@@ -39,4 +39,10 @@ TUNING_VARIANTS: dict[str, dict] = {
     for tau in TUNING_TAU_MIN for territory in TUNING_TERRITORIES
 }
 
-ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS}
+# Study of the cause (predeclared 2026-12-25): LayerNorm with exactly one change, the pool of its mean and variance. The
+# territory is the astrocyte's, 2 x 4 x 4 cells. The other arm of that study is leaky-layernorm with the progressive loss.
+CAUSE_VARIANTS: dict[str, dict] = {
+    "leaky-layernorm-territory": {"cell": "leaky", "regulator": "layernorm-territory"},
+}
+
+ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS, **CAUSE_VARIANTS}

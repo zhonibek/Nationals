@@ -5763,6 +5763,115 @@ had ended. The second script agrees on every verdict.
 - **Journal update prepared 2026-12-25 00:55 local** (`date` immediately
   before commit).
 
+
+## Study of the cause: one change to LayerNorm at a time (predeclared 2026-12-25, before any of its fits)
+
+**Question.** When the maze changes mid-run, networks with LayerNorm usually fail to
+solve the new one, and networks with astrocytes usually solve it (swap check, wider
+swap check). The two regulators differ in at least six ways, so that comparison does
+not say why. Here LayerNorm gets one change at a time.
+
+**Two arms, 20 fresh seeds each, trained on NVIDIA T4s.**
+
+| Arm | The one change | Seeds |
+|---|---|---|
+| `progressive` | training with the progressive loss of Bansal et al. (2022), weight 0.01 | 9,540,000 to 9,540,019 |
+| `territory` | one mean and one variance for all channels of 2x4x4 cells, not of one cell | 9,550,000 to 9,550,019 |
+
+The rest is the recipe of the reference: 5x5 mazes, T = 32, 10,000 steps, batch 64,
+32 channels, 6 layers. The territory arm has as many weights as plain LayerNorm and
+starts from the same ones when the seed is the same.
+
+**Reference.** The 60 LayerNorm networks trained on T4s with this recipe, all of them
+already in the swap check. They are evaluated again in one session with the new
+networks. Their old records only check that the evaluation repeats.
+
+**Why these two.**
+
+- The progressive loss is the known remedy, and five networks were too few to judge
+  it (`unclear` in the wider swap check).
+- The territory is our main suspect. LayerNorm brings every cell to full size, even
+  one that gets almost no signal, so no cell can go quiet and the old maze may stay
+  in the state. An astrocyte sees 32 cells together. How strongly it regulates is
+  hardly a difference: the learned strength of the 35 original astrocytes trained on
+  T4s is 0.43 on average (0.33 to 0.52), and 0.5 would remove the scale completely.
+- What speaks against the suspect: a lattice with no regulator, where any cell can
+  go quiet, also loses part of its score on 7x7 mazes. Two of five networks do, 0.99
+  to 0.61 and 0.96 to 0.42.
+
+**Rule** (`nglattice/cause.py`, fixed in this commit). Mazes and measures are those of
+the swap check. The score after the change is exact-match on the new mazes 4T ticks
+after every maze was replaced, state kept, averaged over 14 ticks. Two criteria: means
+beyond 2 pooled s.e., and the number of networks at 0.9 or more (two-sided Fisher
+p < 0.05). Both arms are primary, with no correction for there being two.
+
+| Verdict of an arm | When |
+|---|---|
+| `repairs` | both criteria favour the arm, and its mean loss plus 2 s.e. is below 0.1 |
+| `helps` | both criteria favour the arm |
+| `not-shown` | they do not both favour it |
+| `worse` | one of them favours the reference |
+| `cannot-solve` | fewer than 10 of its 20 networks reach 0.5 without a change |
+| `incomplete` | a network of the arm or of the reference is missing |
+
+The second question of each arm is its price: the score without a change, by the means
+criterion (`costs`, `gains` or `no-cost-shown`). All else is descriptive, including
+every comparison with the astrocyte.
+
+**Size.** Simulated from the known reference before any fit. If an arm repairs none,
+half, 60% or all of its networks and leaves the others as they are, the rule shows it
+in 0%, 74%, 88% and 100% of cases. `repairs` is strict: one network of 20 that fails
+completely already makes it `helps`.
+
+**Pilot.** The first two seeds of each arm run first. Only one number is read, the
+accuracy on the training task after the last step (in at T). The arm goes on if at
+least one of its two networks reaches 0.9, as 59 of the 60 reference networks do; then
+both count among the 20. Otherwise it ends as `does-not-learn`. If the training code
+has to change after the pilot, these networks stay in the record and fresh seeds
+replace them. Nothing about a change of the maze is computed before all networks of
+both arms are trained. Each fit also scores itself on held-out mazes; in the pilot
+these numbers stay unread.
+
+**What is not blind.** The reference: 0.383 +- 0.046 after the change, 8 of 60 at 0.9
+or more. The five MI300X networks with the progressive loss: three keep their score,
+two lose it. The rule was tried on known networks: 20 astrocytes in place of an arm
+give `repairs`, 20 of the LayerNorm networks give `not-shown`. No network of the
+territory arm has been trained; it was only checked that three steps run.
+
+**What we expect, written before any fit.** `progressive`: `helps`, `no-cost-shown`.
+`territory`: `helps`, with little confidence. In the last three checks eight of our
+seventeen expectations were wrong.
+
+**What each outcome changes, fixed now.**
+
+- **`progressive`.** `repairs`: the paper names this loss as a remedy, and the
+  abstract limits the claim to LayerNorm trained the usual way. `helps`: a partial remedy, with
+  its numbers. `not-shown` or `worse`: the paper says that the known remedy is not
+  shown to be enough on this task.
+- **`territory`.** `repairs`: the paper says that normalizing every cell on its own is
+  the cause on this task, and that a changed LayerNorm does what the astrocyte does,
+  so the astrocyte is not needed for this property. `helps`: it is part of the cause.
+  In both cases the next step, under its own rule, is the reverse change: an astrocyte
+  that sees one cell. `not-shown` or `worse`: the paper does not name the territory as
+  the cause. The next candidates are subtracting the mean and measuring the input of
+  the cell instead of its state.
+- **`cannot-solve` or `does-not-learn`.** Reported; nothing follows about the cause.
+
+**Limits known now.** One task and one maze size. The reference was trained in earlier
+weeks; its four larger batches (13 to 15 networks) score 0.28 to 0.45 after the
+change, so batches differ little compared with the astrocyte's 0.92. The territory arm is one
+change in the code, but it does two things: differences in size between cells survive,
+and a cell can fall silent. This study cannot tell them apart.
+
+**Platform.** Private Kaggle sessions with two NVIDIA T4s, internet off, free quota
+only. The pilot takes about two hours, the other 36 fits about 18. Every archive is
+checked against the hash in its log and kept on the computer and in the private Drive
+folder.
+
+- All 167 unit tests pass, 15 of them new. Nothing has been trained yet.
+- **Journal update prepared 2026-12-25 01:13 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
