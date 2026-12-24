@@ -5550,6 +5550,50 @@ models are the same, so it is not independent evidence.
 - **Journal update prepared 2026-12-24 22:31 local** (`date` immediately
   before commit).
 
+
+**2026-12-24: decision to merge. The swap check and the change check join paper
+1.** The author decided this today, after both results had been read. No run was
+started.
+
+- **It departs from both rules.** The rules of the two checks, committed before
+  their runs (`f0f68c1`, `51137d0`), say that paper 1 makes no claim about them and
+  that no outcome changes it. The results were read at about 21:14 and at 22:28,
+  the decision came later. The paper will say this where it presents the checks
+  and in its list of deviations.
+- **Why.** The main question of the change check was not confirmed, so a second
+  paper would rest on one result, on the same networks. That result speaks to the
+  question paper 1 leaves open: once the answer is averaged over a cycle, what
+  still separates the two regulators?
+- **Fixed now.**
+  - Both checks enter in full, with every verdict, including the four that went
+    against our expectation: `not-shown` for the rhythm, `not-cheaper`,
+    `not-shown` for the moved wall, `not-replicated`.
+  - What paper 1 claims today keeps its numbers and its limits.
+  - Whatever was computed after a verdict is labelled so.
+  - Any further check gets its own rule, committed before its runs, and is
+    reported whatever its outcome.
+- **Descriptive, computed today after the verdicts.** Of the 60 LayerNorm models
+  46 score 0.9 or more in the usual averaged test (in and long at 4T). After a new
+  maze 8 of the 46 still do and 30 fall below 0.5. Over the 60 models the two
+  scores are almost unrelated (r = 0.07); over the 20 fresh original astrocytes r
+  = 0.98. Share of 5x5 problems solved after the goal moved by 0, 2, 4, 8 and 16
+  cells, models not looked at: LayerNorm (54) 0.90, 0.68, 0.55, 0.45, 0.43;
+  original astrocyte (14) 0.93, 0.94, 0.95, 0.96, 0.96.
+- **A correction.** The swap check's rule and its result speak of two differences
+  between the regulators, per cell or per territory and instant or slow. The code
+  has more. LayerNorm also subtracts the mean, removes the scale completely and
+  works on the input of the cell. The astrocyte only multiplies, corrects the scale
+  by a learned degree, measures the energy of the state, and has learned channels
+  and diffusion. A study of the cause has to change one of these at a time.
+- **Two more works to cite,** both found today. Labovich (arXiv 2604.15259) argues
+  that recall together with outer normalization gives looped networks locally
+  attractive fixed points. Takashiro et al. (arXiv 2604.01577) train a recurrent
+  model whose state is kept between observations.
+- **Where things are.** The plan of the merged paper is `paper/merge-plan.md`. The
+  standalone paper 1 stays available as of `ffda359`.
+- **Journal update prepared 2026-12-24 22:55 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
