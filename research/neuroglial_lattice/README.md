@@ -5703,6 +5703,66 @@ been read.
 - **Journal update prepared 2026-12-25 00:15 local** (`date` immediately
   before commit).
 
+
+**2026-12-25: result of the wider swap check: `astrocyte-recovers` on a second
+platform.** Both parts ended with exit code 0 after 40 minutes, 99 of 99 models
+evaluated, and both archives have the hash their log printed (`31e6faf3c1ea…7660`,
+`68873786776a…5327`). The numbers were first read at 00:54 local, after both parts
+had ended. The second script agrees on every verdict.
+
+| Question | Verdict | Expected? |
+|---|---|---|
+| 1. Another platform (primary) | `astrocyte-recovers` | yes |
+| 2. Does the progressive loss repair LayerNorm? | `unclear` | no, we expected `loses` |
+| 3. The Deep Thinking network | `unclear` | no, we expected `keeps` |
+| 4. Astrocyte without diffusion; damped; fast | `unclear`; `keeps`; `unclear` | only the damped one |
+
+- **Question 1.** Score after the change: 15 astrocytes 0.975 +- 0.008, 15
+  LayerNorm models 0.310 +- 0.092; 7.2 pooled s.e. At 0.9 or more: 14 of 15 against
+  2 of 15, Fisher p < 0.0001. Without a change the same models read 0.980 +- 0.007
+  and 0.884 +- 0.068 (1.4 pooled s.e.; 14 and 12 of 15), and neither criterion shows
+  a difference.
+- **Question 2.** Mean loss 0.321 +- 0.193. The five models split: three keep their
+  score (1.00 to 1.00, 0.99 to 0.97, 0.99 to 0.99), two lose it (0.91 to 0.03, 0.97
+  to 0.27).
+- **Question 3.** Mean loss 0.042 +- 0.037. Mean plus 2 s.e. is 0.116, the bar was
+  0.1. Three of the four models lose 0.01 or less, one goes from 0.79 to 0.64.
+- **Question 4.** Without diffusion 0.086 +- 0.082: eight of nine models keep their
+  score, one goes from 0.76 to 0.02. Damped 0.027 +- 0.022, 5 models. Fast 0.162 +-
+  0.147: three of four keep it, one goes from 0.92 to 0.32.
+
+**Descriptive** (the comparisons below were chosen after the verdicts were read).
+
+- **Gated lattices.** Too few for a verdict, as the rule said. All three that solve
+  the usual test (1.00, 0.99, 0.94) score 0.00 after the change. The two on 7x7 mazes
+  still show the old answer in 60% and 42% of the mazes. LayerNorm models show it in
+  0.1%: they give neither answer.
+- **The usual test gives no warning, again.** Of the 12 LayerNorm models at 0.9 or
+  more, 2 stay there after the change and 9 fall below 0.5.
+- **Small changes, 5x5.** Share of problems solved after the goal moved by 0, 2, 4, 8
+  and 16 cells: LayerNorm 0.94, 0.67, 0.57, 0.50, 0.44; astrocyte 0.99 every time;
+  Deep Thinking 0.87, 0.86, 0.83, 0.82, 0.80; LayerNorm with the progressive loss
+  0.97, 0.79, 0.74, 0.70, 0.63.
+- **Three readings on this platform.** Single tick at 4T: LayerNorm 0.880, astrocyte
+  0.655. Averaged: 0.884 and 0.980. After a new maze: 0.310 and 0.975.
+
+**What follows, by the rule.**
+
+- Question 1 adds no limit to the main result.
+- Questions 2 and 3 have no answer. The paper reports the five and the four models
+  and says that they are too few; it claims neither a remedy nor that the published
+  architecture is free of the problem.
+- Question 4: the damped astrocyte hardly oscillates and keeps the property, so the
+  oscillation is not studied as its cause. This agrees with question 2 of the swap
+  check. Diffusion and slowness stay open.
+- The gated lattices are a lead, not a result. A claim about them needs its own rule
+  and more models.
+
+- **Limits.** In groups this small one failed model decides the word. The 30 models
+  of question 1 share their seeds with T4 reruns of the swap check. One task.
+- **Journal update prepared 2026-12-25 00:55 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
