@@ -1,13 +1,12 @@
 # План объединённой статьи
 
-*Составлен 24 декабря 2026, после решения объединить статьи 1 и 2. Этот план ничего не запускает: каждый запуск требует
+*Составлен 24 декабря 2026, после решения объединить статьи 1 и 2; обновлён 25 декабря по итогам проверки 99 сетей. Этот план ничего не запускает: каждый запуск требует
 отдельного согласия автора и своего правила, записанного в журнал до запуска.*
 
-> **Поправка 25 декабря.** Сам опыт со сменой задачи на ходу не наш. Bansal et al. (2022), которых статья 1 цитирует по другому
-> поводу, уже подменяли лабиринт и сдвигали цель на два шага: сети, которые видят вход на каждом такте, справлялись (97–100%).
-> Наши сети тоже видят вход на каждом такте, но с LayerNorm большинство не справляется. Значит, наш вклад такой: **это
-> известное свойство пропадает с LayerNorm, а обычная оценка этого не показывает.** Аннотацию и ключевые утверждения переписать
-> под это после проверки 99 сетей (правило в журнале, 25 декабря).
+> **Что известно и что наше.** Сам опыт со сменой задачи на ходу не наш. Bansal et al. (2022), которых статья 1 цитирует по
+> другому поводу, уже подменяли лабиринт и сдвигали цель на два шага: сети, которые видят вход на каждом такте, справлялись
+> (97–100%). Наши сети тоже видят вход на каждом такте, но с LayerNorm большинство не справляется. Наш вклад: **это известное
+> свойство у одних архитектур пропадает, и обычная оценка этого не показывает.**
 
 ## Главная мысль
 
@@ -28,6 +27,10 @@
 Первые две строки из проверки «ритм» (60 и 20 сетей), первая из них описательная. Третья из проверки «подмена», главный
 вопрос, только сети, на которые раньше не смотрели (54 и 14 из тех же 60 и 20).
 
+**Повторилось на другой платформе** (проверка 99 сетей, главный вопрос, по 15 сетей с MI300X): без смены лабиринта 0.884 и
+0.980, разница не показана; после смены LayerNorm 0.310 ± 0.092, астроцит 0.975 ± 0.008, 7.2 s.e. На одном такте там же впереди
+LayerNorm, 0.880 против 0.655 (описательно).
+
 ![Черновик главного рисунка](figures/plan-blank-start.png)
 
 *Черновик главного рисунка, 54 и 14 сетей. Слева: лабиринт заменили на ходу. Справа: чем больше клеток ответа меняется, тем
@@ -35,7 +38,8 @@
 
 **Обычная проверка об этом не предупреждает** (посчитано после вердиктов). 46 из 60 сетей LayerNorm набирают в ней 0.9 и
 больше. После нового лабиринта на этом уровне остаются 8, а 30 падают ниже 0.5. Связи между двумя оценками у LayerNorm почти
-нет (r = 0.07), у исходного астроцита она почти полная (r = 0.98).
+нет (r = 0.07), у исходного астроцита она почти полная (r = 0.98). На второй платформе то же: из 12 хороших сетей LayerNorm на
+уровне остаются 2.
 
 ## Название и аннотация, черновик
 
@@ -46,23 +50,24 @@
 > Recurrent networks that solve harder problems by iterating longer are usually scored in one way: start from a blank state,
 > run a fixed number of steps, read the last one. This assumes that the answer is steady where it is read, and that it does
 > not depend on where the state started. We show that each assumption can decide a comparison between two architectures. In a
-> small 3D recurrent lattice trained on maze paths we compare two ways of keeping activity bounded: per-cell LayerNorm, and
-> slow, territorial gain control modelled on astrocytes. Read at fixed steps, LayerNorm wins (0.884 against 0.614). But the
-> astrocyte's answer oscillates, and averaged over one cycle the two are not shown to differ (0.898 and 0.885). If the maze is
-> replaced while the network runs, the order reverses: on networks we had not looked at, astrocytes solve 0.843 of the new
-> mazes and LayerNorm 0.386, 6.2 pooled standard errors apart. Moving the goal by two cells is enough to hurt LayerNorm. The
-> usual score gives no warning: of 46 LayerNorm networks at 0.9 or more, 8 stay there. Every check had a rule fixed before its
-> runs, and we report those that failed: the oscillation was not shown to cause the robustness, and going on from an old state
-> did not halve the cost of starting again, as we had expected. We suggest two additions to the usual protocol: average over a
-> cycle, and test from a used state.
+> small 3D recurrent lattice trained on maze paths we compare per-cell LayerNorm with slow, territorial gain control modelled
+> on astrocytes. Read at fixed steps, LayerNorm wins (0.884 against 0.614). But the astrocyte's answer oscillates, and averaged
+> over one cycle the two are not shown to differ (0.898 and 0.885). Networks that see their input at every step have been
+> reported to recover when the maze is replaced while they run (Bansal et al., 2022). Ours see it at every step too, and with
+> LayerNorm most do not recover: they solve 0.386 of the new mazes, the astrocyte 0.843, on networks we had not looked at.
+> Networks trained on a second platform give 0.310 and 0.975. The usual score gives no warning: of 58 LayerNorm networks at 0.9
+> or more, 10 stay there. Every check had a rule fixed before its runs, and we report those that failed or gave no answer: the
+> oscillation was not shown to cause the robustness, going on from an old state did not halve the cost of starting again, and
+> five networks were too few to tell whether a known training loss repairs LayerNorm. We suggest two additions to the usual
+> protocol: average over a cycle, and test from a used state.
 
 ## Ключевые утверждения (публичное поле формы TMLR)
 
 1. Reading a recurrent network at one step can decide a comparison between architectures: averaging the output over a cycle
    removed most of a gap that 30 seeds per arm had confirmed.
-2. Starting every run from a blank state hides a second difference: when the maze changes mid-run, networks with per-cell
-   LayerNorm mostly fail and networks with slow territorial gain control mostly do not.
-3. For LayerNorm the usual score does not predict this.
+2. Networks that see their input at every step are known to recover when the maze changes mid-run. With per-cell LayerNorm most
+   of ours do not; with slow territorial gain control they do. Shown on two training platforms.
+3. The usual score, which starts every run from a blank state, does not show which LayerNorm networks fail.
 4. The difference is not shown to come from the oscillation, and going on is not shown to save computation.
 5. *(только если сделан шаг 2)* Which property of the regulator is responsible.
 
@@ -80,26 +85,26 @@
 | 8 Discussion | 0.7 | две добавки к обычной проверке | раздел 7 |
 | 9 Limitations, 10 Conclusion | 0.8 | | разделы 8 и 9 |
 
-**В приложение уходят:** сводная таблица всех проверок (станет 13 строк вместо 11), таблицы пилота, демпфера, held-out и
+**В приложение уходят:** сводная таблица всех проверок (станет 14 строк вместо 11), таблицы пилота, демпфера, held-out и
 настройки, вывод о том, почему контур колеблется, полные правила двух новых проверок.
 
 ## Чего не хватает
 
-### Шаг 1. Готовые сети, без обучения: около часа Kaggle
+### Шаг 1. Готовые сети: сделано 25 декабря
 
-99 уже обученных сетей ни разу не проверялись с новым лабиринтом. Это самый дешёвый способ ответить на главные вопросы
-рецензентов.
+99 сетей, правило `9449bc0`, итог `ae6fbea`.
 
-| Сети | Сколько | Что узнаем |
+| Сети | Вердикт | Что видно |
 |---|---|---|
-| LayerNorm с прогрессивной функцией потерь | 5 | чинит ли проблему уже известный способ обучения |
-| Решётка с ячейкой GRU, 5×5 и 7×7 | 10 | есть ли проблема у обычной рекуррентной ячейки |
-| Deep Thinking, ширина 128 | 4 | есть ли она у опубликованной архитектуры |
-| Астроцит без диффузии, быстрый, с демпфером | 10, 10, 15 | какая часть астроцита нужна |
-| LayerNorm и астроцит с MI300X, те же сиды | 15, 15 | повторяется ли результат на другой платформе |
-| Остальные | 15 | описательно |
+| LayerNorm и астроцит с MI300X, по 15 | `astrocyte-recovers` | главный результат повторился |
+| LayerNorm с прогрессивной функцией потерь, 5 | `unclear` | три сети держат уровень, две падают почти до нуля |
+| Deep Thinking, ширина 128, 4 | `unclear` | три сети держат, одна теряет 0.15; до `keeps` не хватило чуть-чуть |
+| Астроцит с демпфером, 10 | `keeps` | дело не в колебаниях |
+| Астроцит без диффузии, 10, и быстрый, 10 | `unclear` | почти все держат, по одной сети падает |
+| GRU, 10 | мало для вердикта | все три сети, которые умеют решать, падают до 0.00; на 7×7 две из них продолжают показывать старый ответ |
 
-**Риск.** Если проблема найдётся только у нашей решётки с LayerNorm, главная мысль сузится, и статья скажет это прямо.
+**Что это меняет.** Дело не только в LayerNorm: обычная ячейка GRU, похоже, тоже не справляется, причём по-другому. Но трёх
+сетей мало, в статье это наблюдение, а не вывод.
 
 ### Шаг 2. Опыт о причине: около 40 прогонов, 16 часов Kaggle
 
@@ -112,12 +117,14 @@
 - **что измеряется:** вход клетки или энергия её состояния;
 - **что добавлено:** у астроцита есть обучаемые каналы и обмен между территориями.
 
-Поэтому сравнивать надо сети, которые отличаются ровно одним. Два варианта, выбор после шага 1:
+Поэтому сравнивать надо сети, которые отличаются от LayerNorm ровно одним. По итогам шага 1 предлагаю две ветви по 20 сидов:
 
-- **Починить LayerNorm:** считать его по территории или сделать медленным. Две новые ветви по 20 сидов. Вывод сразу полезен
-  на практике.
-- **Испортить астроцит:** дать каждой клетке свой астроцит или сделать его быстрым. Быстрый уже есть, но на длинном счёте он
-  сам теряет ответ.
+- **LayerNorm с прогрессивной функцией потерь.** На пяти сетях ответа нет, а рецензент спросит об этом первым: это известное
+  средство из статьи Bansal et al.
+- **LayerNorm по территории из 32 клеток**, а не по одной клетке. Проверяет главное отличие от астроцита и сразу даёт совет, как
+  исправить сеть.
+
+Сначала 4 пробных прогона: если новая ветвь не учится решать лабиринты, схему меняем.
 
 Подсказка для выбора: на 7×7 сети совсем без регулятора тоже теряют ответ (0.98 до смены, 0.79 после, 5 сетей). Возможно,
 LayerNorm ничего не ломает, а астроцит добавляет устойчивость.
@@ -133,13 +140,14 @@ LayerNorm ничего не ломает, а астроцит добавляет
   Мы показываем, что его мало: с LayerNorm свойство пропадает. Их архитектура есть среди наших 99 сетей.
 - **Почему не сбросить состояние?** Сбросить можно, и продолжать у нас не вышло дешевле. Но в потоке задач никто не скажет,
   когда сбрасывать, и сети без сброса уже строят (Takashiro et al.). Обычная оценка об этой зависимости молчит.
-- **Одна задача и маленькая сеть.** Верно, стоит в ограничениях. Шаг 1 добавит GRU и опубликованную архитектуру.
+- **Одна задача и маленькая сеть.** Верно, стоит в ограничениях. GRU и опубликованная архитектура проверены, но сетей мало.
+- **Bansal et al. предлагают функцию потерь, которая это чинит.** На пяти сетях она помогла трём. Ответит шаг 2.
 - **Это же независимость от пути, Anil et al.** Они связывают её с хорошим переносом на трудные задачи. У нас LayerNorm
   переносит хорошо, а от старта зависит. Их меру мы не считали.
 - **Нормализация даёт устойчивые точки, Labovich.** Устойчивость рядом с точкой не значит, что точка одна. В той работе
   нормализация стоит снаружи шага, у нас внутри; это надо сказать.
 - **Усреднение уже известно.** Да, Inui et al. Наш вопрос другой: меняет ли чтение исход сравнения.
-- **Вы добавили удачный результат, уже зная его.** Да, и статья это говорит. Показаны все 13 проверок, включая неудачные.
+- **Вы добавили удачный результат, уже зная его.** Да, и статья это говорит. Показаны все 14 проверок, включая неудачные.
 
 ## Чего статья не утверждает
 
@@ -161,7 +169,7 @@ LayerNorm ничего не ломает, а астроцит добавляет
 
 | Когда | Что | Что нужно от автора |
 |---|---|---|
-| 25 декабря | шаг 1: правило, запуск, результат | согласие на запуск |
+| 25 декабря | шаг 1: сделан | |
 | 26 декабря | выбор схемы шага 2, правило, код, тесты | согласие на запуск |
 | 27–31 декабря | прогоны шага 2; одновременно текст разделов 1–6 | выбрать название |
 | 1–4 января | раздел 7, приложение, дополнение, разборы | |
