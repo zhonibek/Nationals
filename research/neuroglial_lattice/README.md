@@ -5277,6 +5277,28 @@ logged.
 - **Journal update prepared 2026-12-24 19:18 local** (`date` immediately
   before commit).
 
+**2026-12-24: the evaluation of the swap check has started.** No result has been
+read.
+
+- **Where.** One private Kaggle session with two Tesla T4s, internet off, started
+  at about 19:27 local, after the rule was committed (`f0f68c1`, 19:18).
+- **First GPU.** 20 original astrocytes and 60 LayerNorm models, packet SHA-256
+  `0c0ff0a5f32a…4c7e`.
+- **Second GPU.** 45 tuned astrocytes, 15 earlier original astrocytes and 15
+  models trained on 7x7, packet SHA-256 `bf61d60592ec…6847`.
+- **Checked in the session's log.** Both hashes match, no file differs from
+  commit `f0f68c1`, and both processes report a Tesla T4. After about 15 minutes
+  15 of 80 and 14 of 75 models were evaluated, about one minute per model.
+- **An earlier work the rule should have named.** Anil et al. (2022,
+  arXiv 2211.09961), cited in paper 1, already start a network from the fixed
+  point of a different input and compare where it ends (their asymptotic
+  alignment score), and relate this to extrapolation on mazes. Starting from
+  another problem's state is therefore not new in itself. What this check asks is
+  whether the kind of regulator decides if the new maze is solved. The rule, the
+  sets and the thresholds stay as committed.
+- **Journal update prepared 2026-12-24 19:43 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
