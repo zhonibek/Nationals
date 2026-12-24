@@ -30,7 +30,6 @@ registry.
 | Read-out check | 2026-12-23 21:28, `4708cae` | 2026-12-23 21:31 | T4 | gap-not-shown; recovers |
 | Rhythm study | 2026-12-23 22:54, `238ea8b` | 2026-12-23 23:41 | T4 | not-confirmed; astrocyte-better-on-larger |
 | Wider read-out check | 2026-12-24 02:44, `8f8c938` | 2026-12-24 10:46 | T4 | holds; no-gain; recovers |
-| Rhythm study | 2026-12-23 22:54, `238ea8b` | 2026-12-23 23:40 | T4 | running, see Section 5 |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
