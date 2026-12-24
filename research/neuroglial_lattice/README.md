@@ -5299,6 +5299,109 @@ read.
 - **Journal update prepared 2026-12-24 19:43 local** (`date` immediately
   before commit).
 
+### Change check: does the cost follow the change or the problem? (predeclared 2026-12-24)
+
+**Why.** A user changes one thing and the network starts from zero. If the state
+is kept, a small change might need little work. This is a check of that idea on
+trained models. Evaluation only, no training. The rule is `DECISION_RULE` in
+`nglattice/change.py`; this entry is committed before any of its evaluations.
+
+**The look it comes from (exploratory, not evidence).** The 12 models of the
+earlier look (6 original astrocytes, 6 LayerNorm), a few development mazes, CPU.
+
+- The first version compared different targets: small changes came with long
+  paths and large ones with short paths. It said that starting again is much
+  faster after a large change. That was mostly an effect of the path lengths.
+- The second version keeps the target and changes only the older problem. Mean
+  ticks to the first valid route, astrocytes, 5x5: goal 2 cells away 14, 4 cells
+  19, 8 cells 30, 16 cells 38, 24 cells 39; from zero 36 (16 mazes).
+- Three of the astrocytes in 13x13 mazes, 4 mazes each: 125 to 157 ticks from
+  zero, 14 to 15 after a change of 4 cells. In 9x9, twice 6 mazes: 71 to 78
+  against 13 to 46.
+- LayerNorm, 5x5: from zero 13 to 36 ticks. Going on after 4 cells cost more than
+  starting from zero in all six models, and four of the six left more than a third
+  of the mazes unsolved.
+- Also tried the same evening and dropped: letting the network's own certainty
+  stop it (right after the change it is certain of the old answer), a faster
+  internal clock, low-precision ticks, shrinking the state instead of a reset, and
+  cutting weak training runs early.
+
+**What is run.** The 155 models of the swap check, on 240 fresh problems. A
+target is a maze, a start and a goal. Paths of 25-48 cells in 5x5 mazes (128
+problems), 49-96 in 9x9 (64) and 97-144 in 13x13 (48). Each target is solved from
+a zero state and from the state left by an older problem that ran for 128 or 256
+ticks:
+
+- `goal-d`: the goal of the same maze was another room, d cells away along the
+  maze, so exactly d cells of the answer change (0 to 32);
+- `door`: one passage of the path was closed and another one open, chosen for the
+  smallest change of the answer;
+- `other`: another maze.
+
+**Cost:** ticks after the change until the answer, read at one tick, is the valid
+route. A perfect maze has one simple route, so whoever uses the answer can check
+it without knowing the solution. An unsolved problem costs its whole budget, 128
+or 256 ticks.
+
+**Question 1, primary:** the 14 fresh original astrocytes not looked at before.
+
+- *Cheaper:* cost after `goal-4` over cost from zero, 9x9, mean plus 2 s.e. below
+  0.5.
+- *Flat:* cost after `goal-4` in 13x13 over 5x5, mean plus 2 s.e. below 1.5.
+- `cost-follows-the-change` if both, `cheaper-but-grows` if only the first,
+  `not-cheaper` otherwise.
+
+**Question 2, who can go on safely?** Share of the 5x5 problems kept after
+`goal-4`, the 14 astrocytes against the 54 LayerNorm models not looked at, only
+models that solve at least half from zero. Means and counts criteria as before:
+`astrocyte-safer`, `-on-means-only`, `-on-counts-only`, `layernorm-safer`,
+`not-shown`.
+
+**Question 3, who answers the changed problem sooner?** Each model takes the
+cheaper of two ways: from zero, or going on for 32 ticks and then from zero if
+there is no valid route. Means criterion, one verdict for each maze size:
+`astrocyte-sooner`, `layernorm-sooner`, `not-shown`.
+
+**Question 4, another kind of change.** `holds` if `door` costs less than from
+zero in 9x9 for the 14 astrocytes, by 2 s.e.; `not-shown` otherwise.
+
+**Question 5, replication.** Question 1 again on the 45 tuned astrocytes and on
+the 15 earlier original ones: `replicates`, `replicates-in-one-arm`,
+`not-replicated`.
+
+**What is not blind.** The look above; the own scores of all models; the
+LayerNorm models' speed from zero on 5x5. The swap check is running on the same
+models, and none of its numbers has been read. It asks a related question with a
+whole new maze, so the two are not independent evidence.
+
+**What we expect, written before the run.** `cost-follows-the-change`;
+`astrocyte-safer`; for question 3 `not-shown` in 5x5 and `astrocyte-sooner` in
+9x9 and 13x13; `holds`; `replicates`, with less confidence.
+
+**Earlier work.** Reusing a plan after a small change is classical search: D*
+Lite (Koenig and Likhachev, AAAI 2002). HRM-Agent (arXiv 2510.22832) carries the
+state of a recurrent reasoner through changing mazes and reports faster
+convergence; S-AI-Recursive (arXiv 2605.13872) starts from stored states of
+compatible problems; StreamDEQ (arXiv 2204.13492) goes on from frame to frame;
+Anil et al. (arXiv 2211.09961) start a network from another input's fixed point.
+We did not find the cost measured against the size of the change with the target
+held fixed, nor a comparison of regulators in this respect.
+
+**What each outcome changes, fixed now.** Paper 1 makes no claim about this, and
+no outcome changes it.
+
+- `cost-follows-the-change`: a training pilot follows, with its own rule: does
+  training on a stream of small changes give a network that can go on safely?
+- Anything else for question 1: the look is reported as not confirmed. The other
+  questions keep their own verdicts.
+
+**Platform.** One private Kaggle session with two NVIDIA T4s, one packet on each,
+as in the swap check. The log prints progress only. The numbers are first read by
+`decide` on this computer, after both parts have ended.
+
+- All 143 unit tests pass, 10 of them new.
+- **Journal update prepared 2026-12-24 21:06 local** (`date` immediately
+  before commit).
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
