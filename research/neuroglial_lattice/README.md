@@ -5439,6 +5439,24 @@ recomputed from the raw records by a second script.
 - **Change check.** Submitted at 21:13, in the queue; nothing evaluated yet.
 - **Journal update prepared 2026-12-24 21:15 local** (`date` immediately
   before commit).
+**2026-12-24: the evaluation of the change check has started.** No result has
+been read.
+
+- **Where.** One private Kaggle session with two Tesla T4s, internet off. It was
+  submitted at 21:13 and started at about 21:21 local, after the rule was
+  committed (`51137d0`, 21:06).
+- **First GPU.** 20 original astrocytes and 60 LayerNorm models, packet SHA-256
+  `d7b2a06e7c37…a23f`.
+- **Second GPU.** 45 tuned astrocytes, 15 earlier original astrocytes and 15
+  models trained on 7x7, packet SHA-256 `1738838a3b84…bd24`.
+- **Checked in the session's log.** Both hashes match, no file differs from
+  commit `51137d0`, and both processes report a Tesla T4. The first model of each
+  part took about 50 seconds.
+- **Order of events.** The swap check's numbers were read at about 21:14, after
+  this rule was committed and while this run was still in the queue. Neither the
+  rule nor the packets were changed after that.
+- **Journal update prepared 2026-12-24 21:23 local** (`date` immediately
+  before commit).
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
