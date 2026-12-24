@@ -5594,6 +5594,95 @@ started.
 - **Journal update prepared 2026-12-24 22:55 local** (`date` immediately
   before commit).
 
+
+### Wider swap check: is it only LayerNorm in our lattice? (predeclared 2026-12-25)
+
+**First, a correction about earlier work.** Bansal et al. (2022, arXiv
+2202.05826), whom paper 1 cites for recall and the progressive loss, have already
+done both of our experiments on mazes (their Section 5.2, Figures 7 and 13, Table
+7). After 50 iterations they moved the end of a maze two steps closer to the start,
+and they let a network go on with maze A from the features of maze B. Networks with
+recall solved the new problem: on 13x13 mazes 97%, and 100% when trained with their
+loss, at the best iteration; without recall 0%. The rules of the swap check and of
+the change check should have named this. Changing the maze while a network runs is
+not our idea, and neither is a small move of the goal.
+
+What is left to us: our lattices have recall too, the input enters at every tick,
+and with per-cell LayerNorm most of them still fail after the change. We found no
+mention of normalization in that paper, no comparison of regulators, and no
+question whether the usual score shows the failure. The merged paper has to be
+written around this.
+
+**Why this check.** 99 trained networks of the project have never been given a new
+maze while they run. Among them are four of the architecture of Bansal et al. and
+five LayerNorm lattices trained with their loss. Evaluation only, no training. The
+rule is `DECISION_RULE` in `nglattice/swap_wide.py`; this entry is committed before
+any of its evaluations.
+
+**What is run.** The mazes, the change and the measures of the swap check: a
+network runs a maze for 4T ticks, the input becomes the next maze, the state is
+kept. *Own score:* without a change. *Swap score:* 4T ticks after it. *Loss:* own
+minus swap score. All are averaged over 14 ticks. The 5x5 networks also get the
+small changes of the change check, descriptive.
+
+| Networks | Models | Question |
+|---|---|---|
+| Original astrocyte and LayerNorm from the MI300X, 5x5 | 15 and 15 | 1 |
+| LayerNorm with the progressive loss | 5 | 2 |
+| Deep Thinking recall network, width 128 | 4 | 3 |
+| Astrocyte without diffusion; damped; fast (tau = 1) | 10; 10; 10 | 4 |
+| Gated lattices; no regulator; Deep Thinking, width 20; astrocytes with the progressive loss | 10; 5; 5; 10 | descriptive |
+
+**Question 1, primary: another platform.** Swap score of the 15 astrocytes against
+the 15 LayerNorm models, with the two criteria and the words of the swap check.
+
+**Questions 2 to 4.** One word for each group, from its models that solve at least
+half of the mazes without a change: `keeps` if their mean loss plus 2 s.e. is below
+0.1, `loses` if it minus 2 s.e. is above 0.1, `unclear` otherwise, `too-few` with
+fewer than 3 such models, `incomplete` if a model is missing.
+
+2. Does a known way of training, the progressive loss, repair LayerNorm?
+3. Does the published architecture keep the property on our task?
+4. Which parts of the astrocyte can be left out?
+
+**What is not blind.** The result of the swap check. The own scores of all 99
+networks on other mazes: at least half is solved by 14 of the 15 LayerNorm models
+and all 15 astrocytes from the MI300X, all 5 LayerNorm models with the progressive
+loss, all 4 wide Deep Thinking networks, 9 of the 10 without diffusion, 5 of the 10
+damped ones and 4 of the 10 fast ones. Only 3 of the 10 gated lattices do, too few
+for a verdict, so they are descriptive. The 30 models of question 1 have the same
+seeds as the 30 T4 reruns, which were in the swap check: this is another platform,
+not fresh seeds.
+
+**What we expect, written before the run.** Question 1 `astrocyte-recovers`.
+Question 2 `loses`, with little confidence. Question 3 `keeps`, as Bansal et al.
+report. Question 4 `keeps` without diffusion and damped; `keeps` for the fast one,
+with little confidence. In the last two checks four of our eleven expectations were
+wrong.
+
+**What each outcome changes, fixed now.**
+
+- Question 1: anything but `astrocyte-recovers` goes into the abstract as a limit.
+- Question 2: `keeps` limits the claim to LayerNorm trained the usual way, the
+  paper names the progressive loss as a remedy, and the study of the cause also
+  varies the loss. `loses`: the paper says that this remedy is not enough here.
+- Question 3: `keeps` means the failure is not general to recurrent solvers, and
+  the abstract says so. `loses` means the finding of Bansal et al. does not carry
+  over to our task and training budget.
+- Question 4: a part whose removal `keeps` the property is not studied as its
+  cause.
+
+**Limits known now.** Groups of 4 to 10 models, so their standard errors are rough.
+One task.
+
+**Platform.** One private Kaggle session with two NVIDIA T4s, one packet on each,
+as in the swap check. The log prints progress only. The numbers are first read by
+`decide` on this computer, after both parts have ended.
+
+- All 152 unit tests pass, 9 of them new.
+- **Journal update prepared 2026-12-25 00:07 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
