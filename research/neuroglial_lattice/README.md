@@ -5915,6 +5915,22 @@ read.
 - **Journal update prepared 2026-12-25 03:49 local** (`date` immediately
   before commit).
 
+
+**2026-12-25: study of the cause: 24 of the other 36 fits have started.** No result has
+been read.
+
+- **Where.** Two private Kaggle sessions at the same time, each with two Tesla T4s,
+  internet off, free quota. They started at 18:10 and 18:11 local.
+- **First session.** `progressive`, runs 2 to 11 (seeds 9,540,002 to 9,540,011).
+- **Second session.** `territory`, runs 2 to 15 (seeds 9,550,002 to 9,550,015).
+- **Checked in both logs.** The packets are those of the pilot, with the same SHA-256
+  and commit `d29b93d`, no file differs, and all four GPUs report as Tesla T4.
+- **Still to start.** `progressive` runs 12 to 19 when one of the two sessions ends,
+  because two at a time is the limit, and `territory` runs 16 to 19 when the weekly
+  quota renews. The split into sessions changes no seed and no setting.
+- **Journal update prepared 2026-12-25 18:13 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
