@@ -5977,6 +5977,94 @@ result has been read.
 - **Journal update prepared 2026-12-26 00:37 local** (`date` immediately
   before commit).
 
+
+## The reverse change: an astrocyte that sees one cell (predeclared 2026-12-26, before the verdict of the study of the cause)
+
+**Question.** The study of the cause gives LayerNorm the astrocyte's territory. If that
+helps, the reverse should hurt: an astrocyte that sees one cell should lose what the
+original has, a state that lets go of the old maze. Only both directions together make
+the territory a cause on this task and not just a remedy.
+
+**Condition.** The study starts only if the `territory` arm of the study of the cause
+ends as `repairs` or `helps`. Otherwise nothing is trained and this rule stays unused.
+When this was written, 28 of the 40 networks of that study were preserved, 8 were in
+training, 4 had not started, and nothing about a change of the maze had been computed for
+any of them.
+
+**The arm.** 20 fresh seeds, 9,560,000 to 9,560,019, variant `leaky-astro-onecell`,
+trained on NVIDIA T4s with the usual recipe (5x5 mazes, T = 32, 10,000 steps, batch 64).
+It is the original astrocyte with one change, what a unit sees: one unit per cell, not
+one per 2x4x4 cells, and no diffusion between units. It has as many weights as the
+original and starts from the same ones when the seed is the same. A test checks that a
+change in one cell reaches the gain of that cell only.
+
+**Reference.** The 35 original astrocyte networks trained on T4s with this recipe (20 of
+the rhythm study, 15 of the platform check), evaluated again in one session with the arm.
+Their old records only check that the evaluation repeats.
+
+**Rule** (`nglattice/onecell.py`, fixed in this commit). Mazes and measures are those of
+the swap check. Loss is the score without a change minus the score after it, over
+networks that reach 0.5 without a change. Two criteria on the score after the change:
+means beyond 2 pooled s.e., and the number of networks at 0.9 or more (two-sided Fisher
+p < 0.05).
+
+| Verdict | When |
+|---|---|
+| `loses` | both criteria favour the reference, and the arm's mean loss is larger by more than 2 pooled s.e. |
+| `weaker` | both favour the reference, but that larger loss is not there: it solves less in general |
+| `keeps` | neither favours the reference, and the arm's mean loss plus 2 s.e. is below 0.1 |
+| `unclear` | anything else |
+| `cannot-solve` | fewer than 10 of its 20 networks reach 0.5 without a change |
+| `incomplete` | a network of the arm or of the reference is missing |
+
+Second question, the price: the score without a change, by the means criterion (`costs`,
+`gains` or `no-cost-shown`). All else is descriptive, including every comparison with
+LayerNorm.
+
+**Size.** Simulated from networks measured earlier. If none, a quarter, half, 60%, three
+quarters or all of the arm behave like the 60 LayerNorm networks and the rest like the
+reference, the rule says `loses` in 0%, 6%, 64%, 88%, 99% and 100% of cases. With none it
+says `keeps` in over 99%. With a quarter it mostly says `unclear` (88%).
+
+**Pilot.** The first two seeds run first. Only their accuracy on the training task is
+read (in at T). The arm goes on if at least one reaches 0.9; then both count among the
+20. Otherwise it ends as `does-not-learn`. Nothing about a change of the maze is computed
+before all 20 are trained.
+
+**What is not blind.** The reference: its 34 networks that reach 0.5 score 0.943 +- 0.014
+after the change. Ten astrocyte networks without diffusion were `unclear` in the
+wider swap check (loss 0.086 +- 0.082); the five of them on 5x5 mazes lost nothing.
+No network with one unit per cell has been trained.
+
+**What we expect, written now.** `loses`, with little confidence, and `no-cost-shown`.
+The reason for `loses`: the learned strength of the original is close to the value that
+removes the scale completely, so one unit per cell should bring almost every active cell
+to the same size, as LayerNorm does. The reason for doubt: an astrocyte only multiplies.
+It never subtracts the mean, so a cell whose channels are all at zero stays at zero, which
+LayerNorm does not allow.
+
+**What each outcome changes, fixed now.**
+
+- `loses`: the paper says that both directions agree and names the territory as a cause
+  on this task, or as part of the cause if the first direction gave only `helps`.
+- `keeps`: the paper says that a territory is enough to help LayerNorm but that the
+  astrocyte does not need one, so something else in it does the job too. The next
+  candidates are subtracting the mean and measuring the input of the cell instead of its
+  state.
+- `weaker` or `unclear`: reported; the paper rests on one direction and says so.
+- `cannot-solve` or `does-not-learn`: reported; nothing follows about the cause.
+
+**Limits known now.** One task and one maze size. The change is one idea but two
+settings, territory and diffusion, and this study cannot tell them apart.
+
+**Platform.** Private Kaggle sessions with two NVIDIA T4s, internet off, free quota only.
+Earlier astrocyte fits took 46 to 49 minutes, two at a time, so about 8 hours in all.
+
+- All 178 unit tests pass, 11 of them new. The files of the study of the cause are
+  unchanged, except that the list of variants has one more entry.
+- **Journal update prepared 2026-12-26 03:58 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -45,4 +45,11 @@ CAUSE_VARIANTS: dict[str, dict] = {
     "leaky-layernorm-territory": {"cell": "leaky", "regulator": "layernorm-territory"},
 }
 
-ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS, **CAUSE_VARIANTS}
+# The reverse change (predeclared 2026-12-26, nglattice/onecell.py): the original astrocyte with one change, what it sees.
+# One unit per cell and no diffusion between units, so nothing reaches a cell's regulator from any other cell.
+ONECELL_VARIANTS: dict[str, dict] = {
+    "leaky-astro-onecell": {"cell": "leaky", "regulator": "astro", "territory": (1, 1, 1), "astro_diffusion": False},
+}
+
+ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS, **CAUSE_VARIANTS,
+                                 **ONECELL_VARIANTS}
