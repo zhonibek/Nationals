@@ -5958,6 +5958,25 @@ fits of the study of the cause were running. No result of that study is known.
 - **Journal update prepared 2026-12-25 18:33 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: study of the cause: 24 more fits preserved, the next 8 started.** No
+result has been read.
+
+- **Preserved.** `progressive` runs 2 to 11 and `territory` runs 2 to 15. All 24 fits
+  ended with exit code 0. Both bundles have the SHA-256 that their session printed
+  (`2bfd199c1bfb…9a2c`, `ca6636e8f6d5…1059`). Every archive matches its own line in the
+  log, and seeds, settings and file hashes are the planned ones. With the pilot 28 of
+  the 40 networks are preserved, 12 and 16.
+- **Copies.** On the computer and in the private Drive folder. The Drive copies were
+  fetched again and have the same hashes.
+- **Started.** `progressive` runs 12 to 19 at 00:34 local, one private Kaggle session
+  with two Tesla T4s, internet off. The packet is the same, no file differs from commit
+  `d29b93d`, and both GPUs report as Tesla T4.
+- **Left.** `territory` runs 16 to 19, when the weekly quota renews. Then the evaluation
+  of all 40 networks and of the reference in one session.
+- **Journal update prepared 2026-12-26 00:37 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
