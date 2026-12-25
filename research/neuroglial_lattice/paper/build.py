@@ -1325,7 +1325,7 @@ CAPTIONS = {
                    r"over the last quarter of the ticks. The rule covers the oscillating against the settled lattices, the "
                    r"original astrocyte on $7\times7$ mazes and the reference network of width 128; the rest is descriptive."),
     "table_readout": ("tab:readout", r"The same models read in two ways, on the fresh mazes of the read-out check. "
-                      r"Extrapolation read at the single tick, as in every other table, and from the output probability "
+                      r"Extrapolation read at the single tick and from the output probability "
                       r"averaged over the 14 ticks up to that tick; exact-match on $9\times9$ mazes at 4T. Mean $\pm$ s.e. "
                       r"over seeds. The rule covers the first two rows; the others are descriptive. The "
                       r"confirmation, stage B and the platform check trained on NVIDIA T4s, the damping study on an MI300X."),

@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Every network trained before the study of Section~\ref{sec:cause}, in the usual test and after a new maze, averaged read-out: exact-match over the \emph{in} and \emph{long} mazes at 4T, from zero and 4T ticks after every maze was replaced with the state kept. Mean $\pm$ s.e.\ over networks; the last two columns count networks at 0.9 or more. Section~\ref{sec:blank} says which groups a rule covers; the table itself is descriptive.}
+\label{tab:swapall}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Trained on} & \textbf{Networks} & \textbf{Number} & \textbf{Usual test} & \textbf{After a new maze} & \textbf{$\geq$ 0.9, usual} & \textbf{$\geq$ 0.9, after} \\
+\midrule
+T4, 5$\times$5 & LayerNorm & 60 & 0.903 $\pm$ 0.020 & 0.383 $\pm$ 0.046 & 46 & 8 \\
+T4, 5$\times$5 & original astrocyte, fresh seeds & 20 & 0.886 $\pm$ 0.051 & 0.888 $\pm$ 0.041 & 14 & 12 \\
+T4, 5$\times$5 & original astrocyte, earlier seeds & 15 & 0.974 $\pm$ 0.006 & 0.968 $\pm$ 0.008 & 15 & 14 \\
+T4, 5$\times$5 & tuned astrocyte & 45 & 0.745 $\pm$ 0.053 & 0.708 $\pm$ 0.057 & 29 & 27 \\
+MI300X, 5$\times$5 & LayerNorm & 15 & 0.884 $\pm$ 0.068 & 0.310 $\pm$ 0.092 & 12 & 2 \\
+MI300X, 5$\times$5 & original astrocyte & 15 & 0.980 $\pm$ 0.007 & 0.975 $\pm$ 0.008 & 14 & 14 \\
+MI300X, 5$\times$5 & damped astrocyte & 10 & 0.511 $\pm$ 0.138 & 0.441 $\pm$ 0.151 & 4 & 4 \\
+MI300X, 5$\times$5 & astrocyte, no diffusion & 5 & 0.918 $\pm$ 0.043 & 0.917 $\pm$ 0.040 & 4 & 4 \\
+MI300X, 5$\times$5 & astrocyte, $\tau = 1$ & 5 & 0.274 $\pm$ 0.176 & 0.065 $\pm$ 0.063 & 1 & 0 \\
+MI300X, 5$\times$5 & no regulator & 5 & 0.003 $\pm$ 0.002 & 0.000 $\pm$ 0.000 & 0 & 0 \\
+MI300X, 5$\times$5 & ConvGRU & 5 & 0.423 $\pm$ 0.147 & 0.000 $\pm$ 0.000 & 1 & 0 \\
+MI300X, 5$\times$5 & LayerNorm, progressive loss & 5 & 0.972 $\pm$ 0.017 & 0.651 $\pm$ 0.208 & 5 & 3 \\
+MI300X, 5$\times$5 & original astrocyte, progressive loss & 5 & 0.827 $\pm$ 0.058 & 0.800 $\pm$ 0.064 & 2 & 2 \\
+MI300X, 5$\times$5 & damped astrocyte, progressive loss & 5 & 0.614 $\pm$ 0.200 & 0.458 $\pm$ 0.209 & 2 & 1 \\
+T4, 5$\times$5 & Deep Thinking recall, width 128 & 4 & 0.840 $\pm$ 0.024 & 0.798 $\pm$ 0.056 & 1 & 0 \\
+T4, 5$\times$5 & Deep Thinking recall, width 20 & 5 & 0.017 $\pm$ 0.017 & 0.017 $\pm$ 0.017 & 0 & 0 \\
+MI300X, 7$\times$7 & LayerNorm & 5 & 0.969 $\pm$ 0.021 & 0.826 $\pm$ 0.083 & 4 & 2 \\
+MI300X, 7$\times$7 & original astrocyte & 5 & 0.981 $\pm$ 0.007 & 0.980 $\pm$ 0.007 & 5 & 5 \\
+MI300X, 7$\times$7 & no regulator & 5 & 0.977 $\pm$ 0.013 & 0.787 $\pm$ 0.116 & 5 & 3 \\
+MI300X, 7$\times$7 & astrocyte, no diffusion & 5 & 0.821 $\pm$ 0.121 & 0.593 $\pm$ 0.238 & 3 & 3 \\
+MI300X, 7$\times$7 & astrocyte, $\tau = 1$ & 5 & 0.602 $\pm$ 0.241 & 0.593 $\pm$ 0.237 & 3 & 3 \\
+MI300X, 7$\times$7 & ConvGRU & 5 & 0.395 $\pm$ 0.232 & 0.000 $\pm$ 0.000 & 2 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}

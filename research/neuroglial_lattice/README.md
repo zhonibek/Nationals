@@ -5931,6 +5931,33 @@ been read.
 - **Journal update prepared 2026-12-25 18:13 local** (`date` immediately
   before commit).
 
+
+**2026-12-25: first draft of Sections 1 to 6 of the merged paper.** Written while the
+fits of the study of the cause were running. No result of that study is known.
+
+- **Where.** `paper/tmlr/merged.tex`, 9 of 12 pages so far. Section 7 waits for the
+  study of the cause, Sections 8 to 10 follow it. The standalone paper 1 stays in
+  `paper/tmlr/main.tex`.
+- **What is new in the text.** The two assumptions of the usual test, a table with the
+  same 60 and 20 networks tested in three ways, the section on the blank start, and a
+  part on earlier work that changed the problem under a running network.
+- **What it says about the two late checks.** That their rules promised to change
+  nothing in this paper, that the decision came after their results, and that the four
+  results against our expectation are in it too.
+- **Numbers.** `paper/build_merged.py` reads the raw records of the three checks and
+  stops if a number that a rule covers differs from the recorded verdict. All agree.
+  The numbers typed by hand in Section 4 were recomputed from the run records and agree.
+- **New figure.** Beside the course around the change it shows every network in both
+  tests. One of the 20 fresh astrocytes solves nothing in the usual test and 0.23 of
+  the mazes after a change.
+- **The common build script was out of date.** `paper/build_all.sh` did not know the
+  folders of the rhythm study and the wider read-out check, so it stopped at paper 1.
+  It now builds both papers in one go, and no number of paper 1 changed.
+- **A correction.** The result of the swap check above gives the standard error of the
+  54 LayerNorm networks as 0.049. It is 0.048 (0.04846). Nothing else depends on it.
+- **Journal update prepared 2026-12-25 18:33 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
