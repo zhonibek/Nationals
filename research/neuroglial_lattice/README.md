@@ -6169,6 +6169,28 @@ Only its accuracy on the training task will be read.
 - **Journal update prepared 2026-12-26 09:55 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: the pilot of the reverse change: both networks learn the task.**
+
+- **The one number that was read.** Accuracy on the training task after the last step
+  (in at T): 1.000 and 1.000, where the bar was 0.9 for at least one of them. The arm
+  goes on, and both networks count among the 20.
+- **What stays unread.** The held-out scores that each fit computed for itself. Nothing
+  about a change of the maze has been computed for this arm.
+- **Custody.** One private Kaggle session with two Tesla T4s, internet off, free quota,
+  from 11:03 to 12:03 local after 70 minutes in the queue. Both fits ended with exit
+  code 0. The packet has the expected hash, and no file differs from commit `bad5229`.
+  The bundle has the SHA-256 that the session printed (`f99e00004af7…c82c`), each
+  archive matches its own line in the log, and seeds, settings and file hashes are the
+  planned ones. The Drive copy was fetched again and has the same hash.
+- **Time.** 57 and 60 minutes per fit. The rule had assumed 46 to 49, as for the original
+  astrocyte, but one unit per cell takes longer. The other 18 fits need about 9 hours of a session with two T4s,
+  not 7. That changes no seed and no setting.
+- **Submitted at 12:09 and 12:11 local.** The other 18 fits in two private sessions, runs
+  2 to 11 and runs 12 to 19, with the same packet. Both are waiting in the queue.
+- **Journal update prepared 2026-12-26 12:17 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
