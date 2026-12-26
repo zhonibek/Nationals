@@ -6065,6 +6065,24 @@ Earlier astrocyte fits took 46 to 49 minutes, two at a time, so about 8 hours in
 - **Journal update prepared 2026-12-26 03:58 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: study of the cause: 36 of 40 networks preserved, the last 4 started.** No
+result has been read.
+
+- **Preserved.** `progressive` runs 12 to 19, all with exit code 0. The bundle has the
+  SHA-256 that the session printed (`18816d2e2799…350c`). Every archive matches its own
+  line in the log, and seeds, settings and file hashes are the planned ones. The arm is
+  complete with 20 networks; `territory` has 16.
+- **Copies.** On the computer and in the private Drive folder. The Drive copy was fetched
+  again and has the same hash.
+- **Started.** `territory` runs 16 to 19 at 05:04 local, after the weekly quota had
+  renewed. One private Kaggle session with two Tesla T4s, internet off. The packet is the
+  same, and no file differs from commit `d29b93d`.
+- **Next.** The evaluation of all 40 networks and of the reference in one session, then
+  the verdict. If it points at the territory, the pilot of the reverse change follows.
+- **Journal update prepared 2026-12-26 05:05 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
