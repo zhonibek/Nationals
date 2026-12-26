@@ -6103,6 +6103,72 @@ submitted.** No result has been read.
 - **Journal update prepared 2026-12-26 08:51 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: result of the study of the cause: `territory` `helps`, `progressive`
+`not-shown`.** Decided by the rule of `d29b93d`. All 40 networks and the 60 of the
+reference were evaluated in one session.
+
+| | LayerNorm (60) | with the progressive loss (20) | one mean and variance per territory (20) |
+|---|---|---|---|
+| after a new maze | 0.383 +- 0.046 | 0.429 +- 0.090 | **0.830 +- 0.053** |
+| difference from LayerNorm | | 0.5 s.e. | 6.3 s.e. |
+| networks at 0.9 or more | 8 of 60 | 4 of 20 (p = 0.48) | 12 of 20 (p = 0.0001) |
+| without a change | 0.903 +- 0.020 | 0.902 +- 0.037 | 0.931 +- 0.037 |
+| loss, networks that reach 0.5 | 0.533 +- 0.050 | 0.476 +- 0.084 | 0.104 +- 0.045 |
+| verdict | | `not-shown` | `helps` |
+| price in the usual test | | `no-cost-shown` | `no-cost-shown` |
+
+- **Why `helps` and not `repairs`.** The mean loss plus 2 s.e. is 0.193, and the bar was
+  0.1. Of the 19 networks that reach 0.5 without a change, 15 lose 0.10 or less, three
+  lose 0.15, 0.31 and 0.36, and one falls from 0.99 to 0.20.
+- **Against what we expected.** `progressive`: we expected `helps`, which was wrong, and
+  `no-cost-shown`, which was right. `territory`: we expected `helps`, with little
+  confidence, and that was right.
+
+**What this changes, as fixed before the first fit.**
+
+- The territory is part of the cause on this task. How many cells share one mean and
+  variance decides much of whether a LayerNorm network can leave its old answer. The paper says
+  "part of the cause" and not "the cause", because the verdict is `helps`.
+- The paper says that the known remedy, the progressive loss, is not shown to be enough
+  on this task. With 20 networks this is now an answer for our recipe and its weight of 0.01.
+  It says nothing about the networks of Bansal et al., who train longer on other mazes.
+- The condition of the reverse change is met (`onecell may-start` passes).
+
+**Computed after the verdicts, descriptive.**
+
+- Against the 20 fresh astrocytes (0.888 +- 0.041 after a new maze) the territory arm is
+  0.9 s.e. lower, against all 35 (0.923 +- 0.025) 1.6 s.e. That is no proof that they
+  are equal. No able astrocyte network (0 of 34) loses more than 0.10, 4 of 19 of the
+  territory arm do.
+- None of the 20 networks of the territory arm oscillates. Read at a single tick they
+  score 0.929 without a change and 0.829 after one; the 20 fresh astrocytes score 0.649 and 0.586.
+  So recovering from a change does not need the oscillation, and one change to LayerNorm
+  gives an answer that is steady and mostly survives a new maze.
+- The usual test still gives little warning: 12 of the 17 networks of the territory arm
+  at 0.9 or more stay there, 4 of 15 with the progressive loss, 8 of 46 in the reference.
+
+**Checks.**
+
+- The evaluation waited 36 minutes in the queue and ran from 09:13 to 09:50 local on two
+  Tesla T4s, internet off. Both packets had the expected hashes, no file differed from
+  commit `9b45640`, and all 100 networks were evaluated. The archives have the hashes
+  that the session printed (`491961a4b474…e8bf`, `ee9aad458e0d…5ebb`), and the Drive
+  copies were fetched again and match.
+- The reference repeats its records of the swap check exactly: the largest difference
+  over the 60 networks is 0 in both scores.
+- A second script that shares no code with the first gives the same verdicts and the same
+  numbers. The paper's build script, written before the result, recomputes them too.
+- Both seed ranges, 9,540,000 to 9,540,019 and 9,550,000 to 9,550,019, are now in the
+  ledger. No fit was lost or replaced.
+
+**Next.** The pilot of the reverse change, seeds 9,560,000 and 9,560,001, was submitted
+at 09:52 local, after the verdict and without any change to its rule or code (`bad5229`).
+Only its accuracy on the training task will be read.
+
+- **Journal update prepared 2026-12-26 09:55 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

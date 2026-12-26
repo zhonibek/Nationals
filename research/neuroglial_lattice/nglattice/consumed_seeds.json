@@ -150,6 +150,16 @@
       "first": 9530000,
       "last": 9530019,
       "note": "astro-rhythm runs 0-19 (rhythm study, runs/rhythm), 2026-12-23/24, leaky-astro as in the pilot, 10,000 steps, Kaggle T4s in two jobs (10-19, then 0-9), all 20 completed, none lost"
+    },
+    {
+      "first": 9540000,
+      "last": 9540019,
+      "note": "cause-progressive runs 0-19 (study of the cause, runs/cause), 2026-12-25/26, LayerNorm with the progressive loss, weight 0.01, 10,000 steps, Kaggle T4s, all 20 completed, none lost"
+    },
+    {
+      "first": 9550000,
+      "last": 9550019,
+      "note": "cause-territory runs 0-19 (study of the cause, runs/cause), 2026-12-25/26, leaky-layernorm-territory, 10,000 steps, Kaggle T4s, all 20 completed, none lost"
     }
   ]
 }
