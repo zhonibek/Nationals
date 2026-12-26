@@ -6428,6 +6428,24 @@ repeats a set of blank starts whose ticks are on record.
 - **Journal update prepared 2026-12-27 00:33 local** (`date` immediately
   before commit).
 
+
+## Merged paper: design and rule of the early change, written before its result (2026-12-27)
+
+The evaluation of the early change waited about two and a half hours in the queue and is
+running now. Nothing of it has been read. Prepared meanwhile:
+
+- `paper/tmlr/merged.tex`: Section 7 describes the second look (the maze replaced at T, a
+  new maze solved if its answer shows at any of the next 4T ticks, LayerNorm as a
+  control), says that the rule was written with the numbers of the reverse change known,
+  and that there will be no third attempt. Appendix A has the full rule. One draft note
+  marks the place of the result.
+- `paper/build_merged.py`: `early_numbers` counts the scores, losses and tests from the raw
+  records and stops if they differ from the recorded verdict. It agrees with
+  `nglattice.early decide` on five invented cases, one per verdict it can give
+  (`loses`, `keeps`, `weaker`, `cannot-solve`, `control-fails`).
+- **Journal update prepared 2026-12-27 03:13 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

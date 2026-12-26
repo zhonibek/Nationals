@@ -568,6 +568,13 @@ single tick this falls to \numOneArmInTwo{} at $2T$ and \numOneArmInFour{} at $4
 tick. Two of the four that hold an answer without a change (\numOneRigidOwn{}) go on showing the old maze's for a large part of the mazes (\numOneRigidOld{}); the other two lose only \numOneOtherLoss{}. The state seems to freeze, on a
 right answer or on a wrong one. That is the direction we had expected, but in networks whose answer was mostly gone before the maze changed it is not evidence about recovery.
 
+\paragraph{A second look, with an earlier change.} At $T$ all of these networks still answer, so we asked the question again there, without training. Each maze
+is replaced after $T$ ticks instead of $4T$, on 512 mazes that nothing else has used. A new maze counts as solved if the output is its answer at \emph{any} of the next $4T$ ticks, so
+no network has to hold an answer. The blank score is the same from a blank state, and the loss is the difference between the two. The verdicts are defined as before on these scores, and the
+\numCauseNRef{} LayerNorm networks serve as a control: put in place of the arm, they must come out as \emph{loses}, or the measure misses a failure we know of. A second question repeats the comparison of the
+\numCauseN{} territory networks with LayerNorm. This rule was written after the numbers above had been read, and they point towards \emph{loses}. It also says that there will be no third attempt with
+these networks. \pending{Result of the early change.}
+
 \section{Discussion}
 \label{sec:discussion}
 
@@ -846,6 +853,14 @@ at single ticks, and so does the change check; the read-out check and the other 
         it is \emph{weaker} if both favour the reference without that larger loss; it \emph{keeps} if neither favours the reference and its mean loss plus 2 s.e.\ is
         below 0.1; it is \emph{unclear} otherwise. The price is judged as above. A pilot of two seeds read only the accuracy on the training task at $T$, with
         the bar and the consequence of the study of the regulator. What each verdict would change in this paper was fixed with the rule.
+  \item \textbf{Early change.} Declared after the reverse change had ended as \emph{cannot solve} and its numbers had been read. No training. The networks of the reverse
+        change, 20 and 35, and those of the study of the regulator, 60 with LayerNorm and 20 with one mean and variance per territory. 512 fresh $5\times5$ mazes, 256 \emph{in} and
+        256 \emph{long}. A network runs a maze for $T$ ticks; the maze is replaced by the next one of its set, the state is kept, and the network runs $4T$ more ticks. A new maze is solved if
+        the output, read at one tick, is its answer at any of these ticks. The blank score is the same from a blank state; the loss is taken over networks with a blank score of
+        at least 0.5. The verdicts \emph{loses}, \emph{weaker}, \emph{keeps}, \emph{unclear} and \emph{cannot solve} are those of the reverse change with these scores. The \emph{control fails} if the 60 LayerNorm
+        networks in place of the arm do not come out as \emph{loses}. Second question, territory networks against LayerNorm on the score after the change: \emph{helps} if both of the swap
+        check's criteria favour the territory, \emph{worse} if either favours LayerNorm, \emph{not shown} otherwise. What each verdict would change in this paper was fixed with the rule, and so
+        was that no third attempt would follow with these networks.
 \end{itemize}
 
 \section{Deviations, losses and blindness}

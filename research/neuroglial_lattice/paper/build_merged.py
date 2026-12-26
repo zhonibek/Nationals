@@ -3,7 +3,7 @@
     python paper/build_merged.py [--runs runs]
 
 Reads runs/swap/out, runs/change/out, runs/swap-wide/out and, once they have ended, runs/cause/out (the study of the cause) and
-runs/onecell/out (the reverse change), one JSON file per network, never a hand-copied number. Writes paper/tmlr/generated/merged-numbers.tex and swapall.tex, and
+runs/onecell/out and runs/early/out (the reverse and the early change), one JSON file per network, never a hand-copied number. Writes paper/tmlr/generated/merged-numbers.tex and swapall.tex, and
 paper/figures/fig7-blankstart.* and fig8-cause.*. Every number that
 a predeclared rule covers is recomputed here and compared with the verdict recorded when the check ended; a difference stops
 the script. Needs numpy and matplotlib; build.py makes everything else.
@@ -336,6 +336,50 @@ def onecell_numbers(O, verdict) -> dict:
     return out
 
 
+EARLY_SETS = ("early-in", "early-long")
+
+
+def early_solved(e, before, within=128) -> float:
+    """Share of new mazes answered at some tick after the change, the change coming after `before` ticks on the older maze."""
+    return st.fmean(st.fmean(0 < t <= within for t in e["early"][s][str(before)]["first"]) for s in EARLY_SETS)
+
+
+def early_numbers(L, verdict) -> dict:
+    """The early change: every maze replaced at T instead of 4T; solved if the new answer shows at any of the next 4T ticks."""
+    kind = lambda e: ("arm" if e["variant"] == "leaky-astro-onecell" else "ref" if e["variant"] == ASTRO else "ln" if e["variant"] == LN else "terr")
+    groups = {name: [e for e in L if kind(e) == name] for name in ("arm", "ref", "ln", "terr")}
+    if [len(g) for g in groups.values()] != [20, 35, 60, 20]:
+        raise SystemExit("early change: unexpected networks")
+    new, blank = {n: [early_solved(e, 32) for e in g] for n, g in groups.items()}, {n: [early_solved(e, 0) for e in g] for n, g in groups.items()}
+    lost = {n: [b - a for a, b in zip(new[n], blank[n]) if b >= ABLE] for n in groups}
+    count = lambda n: sum(v >= GOOD for v in new[n])
+    pairs = {"arm": ("ref", verdict["primary"]["after"]), "ln": ("ref", verdict["control"]["after"]), "terr": ("ln", verdict["territory"]["after"])}
+    out = {"early_verdict": verdict["verdict"].replace("-", " "), "early_primary": verdict["primary"]["verdict"].replace("-", " "),
+           "early_control": verdict["control"]["verdict"].replace("-", " "), "early_territory": verdict["territory"]["verdict"].replace("-", " "),
+           "early_repeated": f"{verdict['repeated']['identical']} of {verdict['repeated']['networks']}"}
+    for name, (base, recorded) in pairs.items():
+        p = fisher(count(name), len(new[name]), count(base), len(new[base]))
+        equal(ratio(new[base], new[name]), recorded["ratio"], f"early change, {name}, ratio")
+        equal(p, recorded["fisherP"], f"early change, {name}, p")
+        out |= {f"early_{name}_ratio": f"{ratio(new[base], new[name]):.1f}".replace("-", "−"), f"early_{name}_p": fmt_p(p),
+                f"early_{name}_blank_ratio": f"{ratio(blank[base], blank[name]):.1f}".replace("-", "−")}
+    for name, side in (("arm", verdict["primary"]["loss"]["arm"]), ("ref", verdict["primary"]["loss"]["reference"]), ("ln", verdict["control"]["loss"]["arm"])):
+        if side is not None:
+            equal(ms(lost[name])[0], side["mean"], f"early change, loss of {name}")
+    for name, group in groups.items():
+        at = lambda key, t: st.fmean(st.fmean(e["early"][s]["32"][key][t - 1] for s in EARLY_SETS) for e in group)
+        m, s = ms(lost[name]) if len(lost[name]) > 1 else (math.nan, math.nan)
+        out |= {f"early_{name}_n": str(len(group)), f"early_{name}_new": fmt(new[name]), f"early_{name}_blank": fmt(blank[name]),
+                f"early_{name}_new_mean": f"{ms(new[name])[0]:.3f}", f"early_{name}_count": f"{count(name)} of {len(group)}",
+                f"early_{name}_able": str(len(lost[name])), f"early_{name}_loss": f"{m:.3f} ± {s:.3f}", f"early_{name}_upper": f"{m + 2 * s:.3f}",
+                f"early_{name}_losers": str(sum(v > 0.1 for v in lost[name])), f"early_{name}_silent": str(sum(v < 0.01 for v in new[name])),
+                f"early_{name}_knew": f"{st.fmean(st.fmean(st.fmean(e['early'][s]['32']['knew']) for s in EARLY_SETS) for e in group):.3f}",
+                f"early_{name}_old_end": f"{at('old', 128):.3f}", f"early_{name}_new_end": f"{at('new', 128):.3f}"}
+        out |= {f"early_{name}_at_{word}": f"{ms([early_solved(e, b) for e in group])[0]:.3f}"
+                for word, b in (("eight", 8), ("sixteen", 16), ("two", 64), ("four", 128))}
+    return out
+
+
 def kept(e) -> float:
     """As nglattice.change.kept: one minus the drop in 5x5 problems solved when the goal moved by 4 cells instead of a start from zero."""
     return 1.0 - (solved(e, "zero") - solved(e, "goal-4"))
@@ -481,6 +525,8 @@ def main(argv=None) -> int:
         cause_figure(K, S)
     if list((runs / "onecell" / "out").glob("*/onecell.json")):
         values |= onecell_numbers(*load(runs / "onecell" / "out"))
+    if list((runs / "early" / "out").glob("*/early.json")):
+        values |= early_numbers(*load(runs / "early" / "out"))
     out = HERE / "tmlr" / "generated"
     macros = [rf"\newcommand{{\num{''.join(p.capitalize() for p in key.split('_'))}}}{{{tex_cell(v)}}}" for key, v in values.items()]
     (out / "merged-numbers.tex").write_text("% generated by paper/build_merged.py from the run records; do not edit\n" + "\n".join(macros) + "\n",
