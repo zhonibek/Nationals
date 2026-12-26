@@ -82,7 +82,7 @@ def fisher_two_sided(a: int, n1: int, b: int, n2: int) -> float:
     k, n = a + b, n1 + n2
     prob = lambda x: math.comb(n1, x) * math.comb(n2, k - x) / math.comb(n, k)
     observed = prob(a)
-    return min(1.0, sum(prob(x) for x in range(max(0, k - n2), min(k, n1) + 1) if prob(x) <= observed + 1e-12))
+    return min(1.0, sum(prob(x) for x in range(max(0, k - n2), min(k, n1) + 1) if prob(x) <= observed * (1 + 1e-9)))
 
 
 def decide(fits, selected: str) -> dict:

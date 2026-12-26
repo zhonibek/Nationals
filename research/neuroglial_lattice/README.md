@@ -6446,6 +6446,72 @@ running now. Nothing of it has been read. Prepared meanwhile:
 - **Journal update prepared 2026-12-27 03:13 local** (`date` immediately
   before commit).
 
+
+## The early change: verdict `loses` (2026-12-27)
+
+**An astrocyte that sees one cell cannot leave the first maze. With the maze replaced at T,
+it solves 0.099 of the new ones; the original astrocyte solves 0.993.** The rule is
+`1e3d97d`, written with the numbers of the reverse change known. This is the second attempt
+at the question; the first ended as `cannot-solve`.
+
+| Group | Networks | From a blank state | After the change at T | At 0.9 or more | Mean loss |
+|---|---|---|---|---|---|
+| Astrocyte that sees one cell | 20 | 0.944 ± 0.023 | **0.099 ± 0.068** | 2 of 20 | 0.844 ± 0.068 |
+| Original astrocyte | 35 | 0.998 ± 0.001 | **0.993 ± 0.002** | 35 of 35 | 0.005 ± 0.002 |
+| LayerNorm (control) | 60 | 0.991 ± 0.003 | 0.423 ± 0.050 | 12 of 60 | 0.569 ± 0.050 |
+| LayerNorm, one mean and variance per territory | 20 | 0.998 ± 0.001 | 0.872 ± 0.048 | 15 of 20 | |
+
+- **Question 1: `loses`.** -13.2 pooled s.e. on the mean, p = 1.3e-12 on the count, and a
+  larger loss by 0.839 ± 0.068. All 20 networks have a blank score of at least 0.5.
+- **Control: passes.** LayerNorm against the original astrocyte comes out as `loses` too
+  (-11.4 s.e.).
+- **Question 2: `helps`.** One mean and variance per territory, 6.5 s.e. above plain
+  LayerNorm, p = 0.00002. The first direction also holds for an early change.
+- **Expectations.** All three were right (`loses`, control passes, `helps`). With the numbers
+  that were known this was the likely outcome, and it should be read so.
+
+**What follows, as fixed before the run.** The paper says that both directions agree, that
+the second one took two attempts, and why. The words stay "part of the cause".
+
+**Descriptive, looked at after the verdict.**
+
+- 18 of the 20 networks solve less than 1% of the new mazes. The other two (runs 18 and 19)
+  solve 0.99, and they were also the two that lost almost nothing in the reverse change.
+- The time of the change hardly matters: 0.100, 0.099, 0.099, 0.099 and 0.097 after 8, 16,
+  32, 64 and 128 ticks. LayerNorm: 0.436, 0.428, 0.423, 0.424, 0.425.
+- **Eight ticks are enough to fix which maze is solved.** After 8 ticks the output is almost
+  never an answer (0.003). The maze is then replaced, and 24 ticks later these networks show
+  the answer of the *first* maze in 0.770 of the cases, while the second one is in their
+  input. 18 of 20 networks reach 0.5 there; of the original astrocytes none does (0.014),
+  of the LayerNorm networks 18 of 60.
+- This speaks to a limit named in the rule. The state is not dead after the change: it goes
+  on computing, but on the maze it saw first. No rule covers this, and no mechanism follows
+  from it.
+- The old answer then fades: 0.131 of the old mazes are still shown 4T after the change at T.
+
+**Limits.** One task, one maze size, one lattice. The arm differs from the original in two
+settings, territory and diffusion, and this check cannot separate them. It also starts a
+little lower from a blank state (-2.4 s.e.); the loss takes that into account.
+
+**Checks.**
+
+- Queue 2 h 22 min, run 25 minutes 41 seconds on two T4s, both parts exit 0. All 135
+  networks evaluated. Archives (`1a6e368a…dc9c`, `7ef3d2ff…cb0b`) match the hashes in the
+  log, and the Drive copies match.
+- All 135 networks repeat their recorded blank starts of the change check at exactly the
+  same ticks.
+- A second script that shares no code with the first gives the same verdicts. **It disagreed
+  on one number:** p of the control, 4.3e-16 against 2.5e-13. The second script is right.
+  `tuning.fisher_two_sided` compared table probabilities with an absolute tolerance of 1e-12,
+  so that for tiny p it also counted tables that are more likely than the observed one. Fixed today with
+  a relative tolerance and a test. Over all 27,225 tables with groups of 15, 20, 30, 35 and
+  60 networks the old version was off by at most 2.1e-12 and crossed 0.05 nowhere, so no
+  verdict of this project changes. `early.json` stays as the committed rule wrote it.
+- *Correction to the entry before this one.* It says that the paper's count was tried on one
+  invented case per possible verdict. `unclear` was missing; tried now, it agrees.
+- **Journal update prepared 2026-12-27 03:35 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from nglattice import heldout, tuning
@@ -83,6 +84,11 @@ class DecideTests(unittest.TestCase):
     def test_fisher_matches_known_value(self):
         # 12 of 15 against 2 of 15, the counts of the 2026-11-17 held-out evaluation (reported p = 0.0007)
         self.assertAlmostEqual(tuning.fisher_two_sided(12, 15, 2, 15), 0.000679, places=6)
+
+    def test_fisher_has_no_absolute_tolerance(self):
+        # 35 of 35 against 12 of 60: only the observed table counts; until 2026-12-27 a tolerance of 1e-12 let less likely ones in
+        exact = math.comb(60, 12) / math.comb(95, 47)
+        self.assertAlmostEqual(tuning.fisher_two_sided(35, 35, 12, 60) / exact, 1.0, places=6)
 
 
 class ReproduceTests(unittest.TestCase):
