@@ -6327,6 +6327,22 @@ to say that the numbers above were known.
 - **Journal update prepared 2026-12-26 23:55 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: merged paper: the result of the reverse change, the conclusion, and no
+draft notes left.**
+
+- Section 7 reports the verdict `cannot-solve`, the price, and the look after the
+  verdict, marked as such. It says that the claim about the territory rests on LayerNorm
+  alone. The abstract, the introduction, the limitations and the table of all checks name
+  the missing answer too, and the limitations name the weakness of our pilot.
+- Section 10, the conclusion, is written. The main text is now 13 pages; the plan was
+  about 12.
+- All numbers come from the records through `paper/build_merged.py`. The script stops if
+  a verdict's number or a sentence without a number does not hold any more. No older
+  number has changed.
+- **Journal update prepared 2026-12-26 23:57 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

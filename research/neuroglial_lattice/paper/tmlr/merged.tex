@@ -56,8 +56,8 @@ astrocyte \numSwapAstroMean{} (\numSwapRatio{} pooled standard errors); networks
 \numBothGoodStay{} stay there. Part of the cause is how many cells share one normalization: a LayerNorm that takes its mean and variance over 32 cells
 instead of one solves \numCauseTerritoryAfterMean{} of the new mazes, while a known training loss is not shown to help. The comparisons had rules fixed before their
 runs, and we report what failed: the
-oscillation was not shown to cause the robustness, and going on from an old state did not halve the cost of starting again.
-We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left
+oscillation was not shown to cause the robustness, going on from an old state did not halve the cost of starting again, and the
+reverse experiment, an astrocyte that sees one cell, gave no answer. We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left
 behind.
 \end{abstract}
 
@@ -130,8 +130,9 @@ with LayerNorm most do not recover, so access to the input is not enough. What w
 can decide which of two architectures looks better, from comparisons whose rules were fixed before their runs.
 
 Those rules were committed to the project's version-controlled log. Table~\ref{tab:summary} in the appendix lists every check with
-its outcome, including the ones that failed. Two of these limit the story. The oscillation was not shown to be what lets the
-astrocyte recover, and going on from an old state was not shown to be much cheaper than starting again.
+its outcome, including the ones that failed. Three of these limit the story. The oscillation was not shown to be what lets the
+astrocyte recover, and going on from an old state was not shown to be much cheaper than starting again. An astrocyte without its
+territory was meant to test the cause from the other side, but it loses its answer even when nothing changes.
 
 \paragraph{Contributions.} (i) Evidence that reading a recurrent network at one step can overstate a difference between
 architectures, and that averaging the output over a cycle, which costs no extra steps, is less exposed to this. (ii) Evidence that a
@@ -549,14 +550,23 @@ score \numCauseAstroOwnSingle{} and \numCauseAstroAfterSingle{}. A regulator can
 Section~\ref{sec:notwhy}. The astrocyte still loses less: none of its \numCauseAstroAble{} networks that solve half of the mazes loses more than 0.10. The two groups were not
 compared by a rule, and the territory arm is not shown to be as good.
 
-\paragraph{The other direction.} If a shared territory helps LayerNorm, an astrocyte without one should lose what the original has. We trained 20 fresh
+\paragraph{The other direction has no answer.} If a shared territory helps LayerNorm, an astrocyte without one should lose what the original has. We trained \numOneArmN{} fresh
 astrocyte networks with one unit per cell and no diffusion between units, so that a cell's regulator sees that cell alone. They have as many weights as the
-original and start from the same ones when the seed is the same. The reference is the 35 original astrocyte networks trained on T4s, evaluated again in the
+original and start from the same ones when the seed is the same. The reference is the \numOneRefN{} original astrocyte networks trained on T4s, evaluated again in the
 same session, with the score of Section~\ref{sec:swap}. The arm \emph{loses} the ability to recover if both criteria favour the reference and its mean loss is larger by more than 2 pooled s.e.;
 it \emph{keeps} it if neither criterion does and its mean loss plus 2 s.e.\ is below 0.1. The rule, and what each verdict would change in this paper, was committed before
-the verdicts above were known. Nothing about a change of the maze was computed before all 20 networks had been trained.
+the verdicts above were known. Nothing about a change of the maze was computed before all networks had been trained.
 
-\pending{\textbf{Draft note.} The result of the reverse change follows here. This paragraph and the rule in the appendix were written before it was known.}
+The networks solve \numOneArmAfter{} of the new mazes, against \numOneRefAfter{} for the original (\numOneRatio{} pooled s.e.). But they solve only
+\numOneArmOwn{} without any change, against \numOneRefOwn{} (\numOneOwnRatio{} pooled s.e.), and \numOneArmAble{} of \numOneArmN{} reach 0.5 there, where the rule asked for 10. The verdict is therefore
+\emph{cannot solve}, and nothing follows from this arm about recovery. We had expected \emph{loses}. What the arm does show is its price: without the
+territory and the diffusion the astrocyte loses most of its usual score (\emph{\numOnePrice{}}). Our claim that the territory matters for recovery rests on LayerNorm alone.
+
+Computed after the verdict: the networks learn the task and then lose the answer. At $T$ every one of them solves at least 0.9 of the \emph{in} mazes, \numOneArmInT{} on average; read at a
+single tick this falls to \numOneArmInTwo{} at $2T$ and \numOneArmInFour{} at $4T$, and averaging does not bring it back (\numOneArmInFourAvg{}, against
+\numOneRefInFourAvg{} for the original). Of the \numOneArmN{} networks \numOneArmSettled{} settle, and none of the originals does. After the new maze \numOneArmSilent{} networks show its answer at no
+tick. Two of the four that hold an answer without a change (\numOneRigidOwn{}) go on showing the old maze's for a large part of the mazes (\numOneRigidOld{}); the other two lose only \numOneOtherLoss{}. The state seems to freeze, on a
+right answer or on a wrong one. That is the direction we had expected, but in networks whose answer was mostly gone before the maze changed it is not evidence about recovery.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -602,7 +612,8 @@ do not know why the remaining networks fail.
         networks share their seeds with some of them. The networks that keep or lose their score were trained by one recipe, with a loss on the last tick only.
   \item \textbf{The study of the regulator.} Its reference networks were trained in earlier weeks and their scores were known when the rule was written. The
         change to one mean and variance per territory is a single change in the code, but it does two things: differences in size between cells survive, and
-        a cell can fall silent. The study cannot tell them apart.
+        a cell can fall silent. The study cannot tell them apart. The reverse change gave no answer, so the role of the territory in recovery is shown in one direction only.
+        Its pilot read the accuracy at $T$, while the rule needed networks that keep their answer until $4T$; reading the usual test in the pilot would have shown this after two networks.
   \item \textbf{Astrocyte design and tuning.} Two settings were tuned, with 2 seeds per setting and single-tick scores for the selection; LayerNorm was not
         tuned. Other glial functions, such as gating plasticity, were not tested.
   \item \textbf{Platforms and training.} The first four campaigns trained on an MI300X, everything later on T4s, and training was not bitwise repeatable.
@@ -615,7 +626,16 @@ do not know why the remaining networks fail.
 \end{itemize}
 
 \section{Conclusion}
-\pending{\textbf{Draft note.} Written after Section~\ref{sec:cause}.}
+Two habits of the usual test, reading the last step and starting from a blank state, decided which of two regulators looked better in our recurrent maze solvers.
+At the last step LayerNorm was ahead. Averaged over a cycle neither was shown to be ahead. When the maze was replaced under the running network, the astrocyte-like regulator recovered and most
+LayerNorm networks did not, on two training platforms, and their usual score gave no warning.
+
+Part of the reason is how many cells share one normalization. Taken over 32 cells instead of one, LayerNorm gives a steady answer and mostly survives a new maze, at no price that we could
+show. What else matters is open. The oscillation was not shown to help, a known training loss was not shown to help, and the reverse experiment on the
+astrocyte gave no answer.
+
+All of this comes from one small lattice and one task. We do not claim that LayerNorm fails in recurrent networks in general, or that astrocytes are the way to repair it. We suggest that a network meant to
+keep its state from one problem to the next be tested from a used one. The test needs no training, and in our case it changed the conclusion.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
@@ -694,7 +714,11 @@ Study of the regulator (two arms of 20 fresh seeds, 60 LayerNorm networks as ref
 check's criteria; \emph{repairs} if its mean loss plus 2 s.e.\ is also below 0.1
   & One mean and variance per territory \numCauseTerritoryAfter{} against \numCauseRef{} (\numCauseTerritoryRatio{} s.e.), loss plus 2 s.e.\ \numCauseTerritoryUpper{};
     progressive loss \numCauseProgressiveAfter{} (\numCauseProgressiveRatio{} s.e.)
-  & \textbf{Territory helps}; progressive loss not shown \\
+  & \textbf{Territory helps}; progressive loss not shown \\[2pt]
+Reverse change (20 fresh seeds of an astrocyte that sees one cell, 35 original astrocyte networks as reference; T4) & After a new maze, by the swap check's criteria and the
+mean loss; needs 10 networks at 0.5 or more in the usual test
+  & \numOneArmAble{} networks reach 0.5; usual test \numOneArmOwn{} against \numOneRefOwn{} (\numOneOwnRatio{} s.e.), new maze \numOneArmAfter{} against \numOneRefAfter{}
+  & Cannot solve: no answer about recovery; costs in the usual test \\
 \bottomrule
 \end{longtable}
 \endgroup

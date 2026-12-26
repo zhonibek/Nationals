@@ -310,8 +310,8 @@ def onecell_numbers(O, verdict) -> dict:
     for name, key in (("ref", "reference"), ("arm", "arm")):
         equal(lost[name][0], verdict["kept"][key]["loss"]["mean"], f"reverse change, loss of the {key}")
     pooled = math.hypot(lost["ref"][1], lost["arm"][1])
-    out = {"one_verdict": verdict["verdict"].replace("-", " "), "one_price": verdict["price"].replace("-", " "), "one_ratio": f"{ratio(a, b):.1f}",
-           "one_p": fmt_p(p), "one_own_ratio": f"{usual:.1f}", "one_loss_ratio": f"{(lost['arm'][0] - lost['ref'][0]) / pooled:.1f}"}
+    out = {"one_verdict": verdict["verdict"].replace("-", " "), "one_price": verdict["price"].replace("-", " "), "one_ratio": f"{ratio(a, b):.1f}".replace("-", "−"),
+           "one_p": fmt_p(p), "one_own_ratio": f"{usual:.1f}".replace("-", "−"), "one_loss_ratio": f"{(lost['arm'][0] - lost['ref'][0]) / pooled:.1f}"}
     for name, group in (("ref", ref), ("arm", arm)):
         worst = max(able[name], key=loss)
         out |= {f"one_{name}_n": str(len(group)), f"one_{name}_own": fmt(own(e) for e in group), f"one_{name}_after": fmt(after(e) for e in group),
@@ -322,6 +322,17 @@ def onecell_numbers(O, verdict) -> dict:
                 f"one_{name}_own_single": f"{ms([own(e, 'single') for e in group])[0]:.3f}",
                 f"one_{name}_after_single": f"{ms([after(e, 'single') for e in group])[0]:.3f}",
                 f"one_{name}_old": f"{100 * st.fmean(old_answer(e) for e in group):.1f}%"}
+        course = lambda how, t: st.fmean((e["sets"]["same-in"]["averaged"]["14"] if how else e["sets"]["same-in"]["single"])[t - 1] for e in group)
+        out |= {f"one_{name}_in_{word}": f"{course(how, t):.3f}" for word, how, t in (("t", 0, 32), ("two", 0, 64), ("four", 0, 128), ("four_avg", 1, 128))}
+    # the sentences of Section 7 that carry no number of their own
+    first = lambda e: [e["swap"][s]["single"][:128] for s in SPLITS]
+    silent = [e for e in arm if max(map(max, first(e))) < 0.01]
+    rigid = [e for e in able["arm"] if after(e) < 0.01]
+    if any(e["sets"]["same-in"]["single"][31] < GOOD for e in arm) or len(rigid) != 2 or min(map(old_answer, rigid)) < 0.6 or any(map(settled, ref)):
+        raise SystemExit("reverse change: a sentence of Section 7 does not hold any more")
+    out |= {"one_arm_silent": str(len(silent)), "one_rigid_own": " and ".join(f"{own(e):.2f}" for e in rigid),
+            "one_rigid_old": " and ".join(f"{old_answer(e):.2f}" for e in rigid),
+            "one_other_loss": " and ".join(f"{loss(e):.2f}" for e in able["arm"] if e not in rigid)}
     return out
 
 
