@@ -259,23 +259,37 @@ def cause_arms(K) -> tuple[list, dict]:
     return [e for e in K if not e["study"].startswith("cause-")], arms
 
 
-def cause_numbers(K, verdict) -> dict:
+def cause_numbers(K, verdict, S) -> dict:
     ref, arms = cause_arms(K)
+    astro = pick(S, ASTRO, study="astro-rhythm")
+    able = lambda arm: [e for e in arm if own(e) >= ABLE]
     out = {"cause_n": str(len(arms["territory"])), "cause_n_ref": str(len(ref)), "cause_ref": fmt(after(e) for e in ref),
-           "cause_own_ref": fmt(own(e) for e in ref), "cause_count_ref": f"{sum(after(e) >= GOOD for e in ref)} of {len(ref)}"}
+           "cause_own_ref": fmt(own(e) for e in ref), "cause_count_ref": f"{sum(after(e) >= GOOD for e in ref)} of {len(ref)}",
+           "cause_ref_mean": f"{ms([after(e) for e in ref])[0]:.3f}", "cause_loss_ref": fmt(loss(e) for e in able(ref)),
+           "cause_astro_own": fmt(own(e) for e in astro), "cause_astro_after": fmt(after(e) for e in astro),
+           "cause_astro_count": f"{sum(after(e) >= GOOD for e in astro)} of {len(astro)}", "cause_astro_loss": fmt(loss(e) for e in able(astro)),
+           "cause_astro_able": str(len(able(astro))), "cause_astro_own_single": f"{ms([own(e, 'single') for e in astro])[0]:.3f}",
+           "cause_astro_after_single": f"{ms([after(e, 'single') for e in astro])[0]:.3f}"}
+    if len(astro) != len(arms["territory"]) or any(loss(e) > 0.1 for e in able(astro)) or any(not settled(e) for e in arms["territory"]):
+        raise SystemExit("study of the cause: a sentence of Section 7 does not hold any more")
     for name, arm in arms.items():
         recorded = verdict["arms"][name]
-        a, b, able = [after(e) for e in ref], [after(e) for e in arm], [e for e in arm if own(e) >= ABLE]
+        a, b, solving = [after(e) for e in ref], [after(e) for e in arm], able(arm)
+        worst = max(solving, key=loss)
         p = fisher(sum(v >= GOOD for v in b), len(b), sum(v >= GOOD for v in a), len(a))
         equal(ratio(a, b), recorded["afterTheChange"]["ratio"], f"study of the cause, {name}, ratio")
         equal(p, recorded["afterTheChange"]["fisherP"], f"study of the cause, {name}, p")
         equal(ratio([own(e) for e in ref], [own(e) for e in arm]), recorded["usualTest"]["ratio"], f"study of the cause, {name}, price")
-        m, s = ms([loss(e) for e in able])
+        m, s = ms([loss(e) for e in solving])
         out |= {f"cause_{name}_verdict": recorded["verdict"].replace("-", " "), f"cause_{name}_price": recorded["price"].replace("-", " "),
                 f"cause_{name}_after": fmt(b), f"cause_{name}_own": fmt(own(e) for e in arm), f"cause_{name}_ratio": f"{ratio(a, b):.1f}",
                 f"cause_{name}_p": fmt_p(p), f"cause_{name}_count": f"{sum(v >= GOOD for v in b)} of {len(b)}",
                 f"cause_{name}_own_ratio": f"{ratio([own(e) for e in ref], [own(e) for e in arm]):.1f}",
-                f"cause_{name}_able": str(len(able)), f"cause_{name}_loss": fmt(loss(e) for e in able), f"cause_{name}_upper": f"{m + 2 * s:.3f}",
+                f"cause_{name}_able": str(len(solving)), f"cause_{name}_loss": fmt(loss(e) for e in solving), f"cause_{name}_upper": f"{m + 2 * s:.3f}",
+                f"cause_{name}_after_mean": f"{ms(b)[0]:.3f}", f"cause_{name}_losers": str(sum(loss(e) > 0.1 for e in solving)),
+                f"cause_{name}_worst": f"{own(worst):.2f} to {after(worst):.2f}",
+                f"cause_{name}_own_single": f"{ms([own(e, 'single') for e in arm])[0]:.3f}",
+                f"cause_{name}_after_single": f"{ms([after(e, 'single') for e in arm])[0]:.3f}",
                 f"cause_{name}_below": str(sum(v < ABLE for v in b)),
                 f"cause_{name}_old": f"{100 * st.fmean(old_answer(e) for e in arm):.1f}%"}
     return out
@@ -422,7 +436,7 @@ def main(argv=None) -> int:
               **course_numbers(S), **strength_numbers(runs), "networks_all": str(len(S) + len(W))}
     if list((runs / "cause" / "out").glob("*/cause.json")):
         K, cause = load(runs / "cause" / "out")
-        values |= cause_numbers(K, cause)
+        values |= cause_numbers(K, cause, S)
         cause_figure(K, S)
     out = HERE / "tmlr" / "generated"
     macros = [rf"\newcommand{{\num{''.join(p.capitalize() for p in key.split('_'))}}}{{{tex_cell(v)}}}" for key, v in values.items()]

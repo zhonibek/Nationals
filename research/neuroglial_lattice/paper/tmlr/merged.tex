@@ -53,8 +53,9 @@ input at every step have been reported to recover from this \citep{bansal2022end
 LayerNorm most do not recover: on networks that we had not looked at, LayerNorm solves \numSwapLnMean{} of the new mazes and the
 astrocyte \numSwapAstroMean{} (\numSwapRatio{} pooled standard errors); networks trained on a second platform give
 \numWswLnMean{} and \numWswAstroMean{}. The usual score gives no warning: of \numBothGoodN{} LayerNorm networks at 0.9 or more,
-\numBothGoodStay{} stay there. The comparisons of the two regulators had rules fixed before their runs, and we report
-what failed: the
+\numBothGoodStay{} stay there. Part of the cause is how many cells share one normalization: a LayerNorm that takes its mean and variance over 32 cells
+instead of one solves \numCauseTerritoryAfterMean{} of the new mazes, while a known training loss is not shown to help. The comparisons had rules fixed before their
+runs, and we report what failed: the
 oscillation was not shown to cause the robustness, and going on from an old state did not halve the cost of starting again.
 We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left
 behind.
@@ -117,6 +118,9 @@ New maze, state kept, averaged & \numThreeNewLn{} & \numThreeNewAstro{} & \emph{
         \numWswLnMean{} on networks trained on another platform.
   \item \textbf{The usual score gives no warning.} Of \numBothGoodN{} LayerNorm networks that score 0.9 or more in the usual test,
         \numBothGoodStay{} still do after the maze has changed (counted after the verdicts).
+  \item \textbf{Part of the cause is the size of the territory.} LayerNorm with one mean and one variance for 32 cells instead of one cell solves
+        \numCauseTerritoryAfterMean{} of the new mazes, against \numCauseRefMean{}. The progressive loss of \citet{bansal2022endtoend}, the known remedy, is not
+        shown to help (\numCauseProgressiveAfterMean{}).
 \end{itemize}
 
 \paragraph{What was known and what we add.} Neither test is our invention. \citet{inui2026invariant} predict from outputs averaged
@@ -132,7 +136,8 @@ astrocyte recover, and going on from an old state was not shown to be much cheap
 \paragraph{Contributions.} (i) Evidence that reading a recurrent network at one step can overstate a difference between
 architectures, and that averaging the output over a cycle, which costs no extra steps, is less exposed to this. (ii) Evidence that a
 network can solve its task from a blank start and fail when the problem changes under it, that how often this happens depends on the
-kind of regulator, and that the usual score does not show it. (iii) A 3D lattice with astrocyte-like territorial gain control in the
+kind of regulator, and that the usual score does not show it. (iii) An experiment that changes one property of the regulator at a time
+and finds that normalizing over a territory instead of a single cell removes much of the failure. (iv) A 3D lattice with astrocyte-like territorial gain control in the
 same grid as the cells it regulates, and a negative result for it in the usual test, with a replication, a mechanism test, a tuning
 study and a confirmation.
 
@@ -170,7 +175,8 @@ that converge to cycles, and conclude that this does not seem to matter for accu
 to the solution. In our lattice the cycle leaves that set, so the tick matters. \citet{park2026looped} report that damping slow oscillatory
 modes of looped reasoners indiscriminately can disrupt the computation they support, which agrees with our damping study, and in
 neuroscience the phase of a limit cycle can carry a memory \citep{pals2024trained}. Whether an answer survives further iterations depends
-on the model \citep{krishna2026finish,viakhirev2026shallow}. Averaging along the trajectory is not new either. \citet{inui2026invariant}
+on the model \citep{krishna2026finish,viakhirev2026shallow}. \citet{buehlmaier2026spectral} describes a small looped transformer whose state settles while the right
+answer is there only for a few iterations before. Averaging along the trajectory is not new either. \citet{inui2026invariant}
 show a maze solver whose answer alternates between right and wrong along a loop; they predict from the output averaged over all steps,
 after training for it. \citet{agrawal2026limitcycle} removes most of a sawtooth in the accuracy of a looped language model by averaging
 consecutive passes and sharing one key--value cache. In another such model a majority vote over all iterations never beat the best single
@@ -184,7 +190,9 @@ neuron--astrocyte networks have been related to Transformers \citep{kozachkov202
 \citep{dong2026agmp} and support anomaly detection \citep{iskar2025multiscale}. To our knowledge none places the astrocytes in the same
 lattice as the neurons they regulate, or tests them against normalization on a task that rewards running longer. LayerNorm and divisive
 normalization \citep{carandini2012normalization} act at once and per unit or pool; our regulator is slow, shared over a territory and
-spatially coupled.
+spatially coupled. Normalizing over a local neighbourhood is not new. \citet{ren2017normalizing} describe batch, layer and divisive normalization as one operation
+with different pools, and \citet{ortiz2020local} normalize image features over a window and a group of channels, because global statistics
+can wash out local signals. We did not find work that asks what the size of the pool does to a state that has to be left.
 
 \section{Model, task and protocol}
 \label{sec:model}
@@ -490,7 +498,53 @@ favour it, and it \emph{repairs} if in addition the mean loss of its networks pl
 the usual score. Before the first run we also fixed what each verdict would change in this paper. Nothing about a change of the maze was
 computed before all 40 networks had been trained.
 
-\pending{\textbf{Draft note.} The result follows here when the evaluation of the 40 networks has ended.}
+\begin{table}[t]
+\centering
+\caption{The study of the regulator: exact-match, mean $\pm$ s.e.\ over networks, averaged read-out. The loss is taken over the networks that reach 0.5 in the
+usual test. The last column is descriptive; those 20 networks are the ones of Section~\ref{sec:swap}.}
+\label{tab:cause}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & LayerNorm & progressive & territory & astrocyte \\
+\midrule
+Networks & \numCauseNRef{} & \numCauseN{} & \numCauseN{} & \numCauseN{} \\
+Usual test & \numCauseOwnRef{} & \numCauseProgressiveOwn{} & \numCauseTerritoryOwn{} & \numCauseAstroOwn{} \\
+After a new maze & \numCauseRef{} & \numCauseProgressiveAfter{} & \numCauseTerritoryAfter{} & \numCauseAstroAfter{} \\
+At 0.9 or more after it & \numCauseCountRef{} & \numCauseProgressiveCount{} & \numCauseTerritoryCount{} & \numCauseAstroCount{} \\
+Loss & \numCauseLossRef{} & \numCauseProgressiveLoss{} & \numCauseTerritoryLoss{} & \numCauseAstroLoss{} \\
+Verdict (price) & & \emph{not shown} (\numCauseProgressivePrice{}) & \emph{helps} (\numCauseTerritoryPrice{}) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/fig8-cause.pdf}
+  \caption{One change to LayerNorm at a time. (a) Every network after a new maze, with the mean and s.e.\ of its group. (b) The mean course on long mazes
+  after the change. The two middle groups are the predeclared arms; the astrocyte is shown for comparison.}
+  \label{fig:cause}
+\end{figure}
+
+\paragraph{Normalizing over a territory helps.} The networks with one mean and one variance per territory solve \numCauseTerritoryAfter{} of the new
+mazes, against \numCauseRef{} for LayerNorm (\numCauseTerritoryRatio{} pooled s.e.); \numCauseTerritoryCount{} against \numCauseCountRef{} stay at 0.9 or
+more ($p \numCauseTerritoryP{}$). The arm \emph{helps}, and in the usual test no price is shown (Table~\ref{tab:cause}, Figure~\ref{fig:cause}). It does not
+\emph{repair}: the mean loss plus 2 s.e.\ is \numCauseTerritoryUpper{}, above the bar of 0.1. Of its \numCauseTerritoryAble{} networks that solve at least
+half of the mazes in the usual test, \numCauseTerritoryLosers{} lose more than 0.10, and the worst goes from \numCauseTerritoryWorst{}. How many cells
+share one normalization is thus part of the cause on this task, and not all of it.
+
+\paragraph{The progressive loss is not shown to help.} With it LayerNorm solves \numCauseProgressiveAfter{} of the new mazes
+(\numCauseProgressiveRatio{} pooled s.e.; \numCauseProgressiveCount{} at 0.9 or more, $p \numCauseProgressiveP{}$), and \numCauseProgressiveBelow{} of the
+\numCauseN{} networks fall below 0.5. We had expected it to help. This holds for our recipe and the weight of 0.01; \citet{bansal2022endtoend} trained on other
+mazes and for longer.
+
+\paragraph{Recovery without a rhythm.} The next numbers were computed after the verdicts. None of the \numCauseN{} territory networks oscillates. Read at a
+single tick they score \numCauseTerritoryOwnSingle{} in the usual test and \numCauseTerritoryAfterSingle{} after a new maze; the fresh astrocyte networks
+score \numCauseAstroOwnSingle{} and \numCauseAstroAfterSingle{}. A regulator can therefore recover without oscillating, which agrees with
+Section~\ref{sec:notwhy}. The astrocyte still loses less: none of its \numCauseAstroAble{} networks that solve half of the mazes loses more than 0.10. The two groups were not
+compared by a rule, and the territory arm is not shown to be as good.
+
+\pending{\textbf{Draft note.} The reverse change follows here: an astrocyte that sees one cell. Its rule was committed before the verdict above.}
 
 \section{Discussion}
 \label{sec:discussion}
@@ -516,7 +570,9 @@ wrong one for a network that goes on running while its input changes and nobody 
 Treat every arm the same way, choose hyperparameters with the scores that will be reported, and show the networks one by one. Outcomes spread over the
 whole range from failure to near-perfect in both tests, and a mean describes them poorly.
 
-\pending{\textbf{Draft note.} A paragraph on the cause follows here after the result of Section~\ref{sec:cause}.}
+\paragraph{Which regulator to choose.} On our task a LayerNorm over a small territory has the better half of both regulators: its answer is steady, so a single
+step reads it well, and it mostly survives a new maze. It costs no weights and no price was shown in the usual test. We tested one size of the territory, on one task, and
+do not know why the remaining networks fail.
 
 \section{Limitations}
 \label{sec:limits}
@@ -621,7 +677,12 @@ Change check (the same 155 networks, T4) & Ticks to the route after the goal mov
 Wider swap check (99 other networks, T4) & The swap check's criteria on 15 networks per arm trained on the MI300X; a group \emph{keeps} its score if
 its mean loss plus 2 s.e.\ is below 0.1
   & \numWswAstro{} against \numWswLn{} (\numWswRatio{} s.e.); $\geq 0.9$: \numWswCountAstro{} against \numWswCountLn{}
-  & \textbf{Astrocyte recovers}; four groups unclear \\
+  & \textbf{Astrocyte recovers}; four groups unclear \\[2pt]
+Study of the regulator (two arms of 20 fresh seeds, 60 LayerNorm networks as reference; T4) & After a new maze, each arm against LayerNorm by the swap
+check's criteria; \emph{repairs} if its mean loss plus 2 s.e.\ is also below 0.1
+  & One mean and variance per territory \numCauseTerritoryAfter{} against \numCauseRef{} (\numCauseTerritoryRatio{} s.e.), loss plus 2 s.e.\ \numCauseTerritoryUpper{};
+    progressive loss \numCauseProgressiveAfter{} (\numCauseProgressiveRatio{} s.e.)
+  & \textbf{Territory helps}; progressive loss not shown \\
 \bottomrule
 \end{longtable}
 \endgroup
