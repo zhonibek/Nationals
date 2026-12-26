@@ -6191,6 +6191,25 @@ Only its accuracy on the training task will be read.
 - **Journal update prepared 2026-12-26 12:17 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: reverse change: all 20 networks preserved, the evaluation is submitted.**
+No result has been read.
+
+- **Preserved.** Runs 2 to 19, all with exit code 0, 55 to 58 minutes each. The two
+  sessions ended at 17:56 and 18:55 local. Both bundles have the SHA-256 that their
+  session printed (`f772a867a729…0656` and `88826f969221…4b4f`). Every archive matches
+  its own line in the log, and seeds, settings and file hashes are the planned ones.
+  With the two pilot networks the arm is complete. The Drive copies were fetched again
+  and have the same hashes.
+- **Submitted at 19:43 local.** One private Kaggle session with two Tesla T4s, internet
+  off: the 20 networks of the arm on one card, the 35 original astrocyte networks of the
+  reference on the other. Both packets hold the code of commit `f863e56`
+  (`735508dd758a…56a3` and `c6fc6d4bd884…cf74`), 22 files each and none different from
+  that commit; the rule and its code are unchanged since `bad5229`. The session is
+  waiting in the queue.
+- **Journal update prepared 2026-12-26 19:45 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
