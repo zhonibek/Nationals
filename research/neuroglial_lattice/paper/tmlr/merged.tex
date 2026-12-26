@@ -152,15 +152,20 @@ input how long to iterate \citep{graves2016adaptive,tranbao2025stop} or regulari
 automata \citep{mordvintsev2020growing}. Our gated baseline is a 3D convolutional GRU \citep{ballas2016delving}; the exploding activity
 of an unregulated lattice is the forward counterpart of exploding gradients \citep{pascanu2013difficulty}.
 
-\paragraph{Does the answer depend on the start?} \citet{anil2022path} call a network path independent if it reaches the same steady
+\paragraph{Does the answer depend on the start?} A driven recurrent network need not forget its initial state; \citet{ceni2020echo} count how many
+stable responses it has to one input. \citet{anil2022path} call a network path independent if it reaches the same steady
 behaviour from any initial state. They measure this by starting a network from the fixed points of other inputs and comparing where
 it ends, and find that it goes along with extrapolation to harder problems. In our lattices the two come apart: most LayerNorm networks
 extrapolate well from a blank start and still depend on the start (we did not compute their measure). \citet{bansal2022endtoend} had looked at the same property on mazes.
 With recall their networks reached a peak accuracy of 97\% after the state had been exchanged for that of another maze, 100\% with the
 progressive loss, and 0\% without recall. \citet{labovich2026stability} finds that recall together with a normalization after each step
 gives looped networks fixed points that attract nearby states. That does not say that there is only one such point, and in our lattice
-the normalization acts inside the step, on the input of a cell. \citet{geiping2025scaling} train a normalized looped language model from
-random initial states and report similar behaviour from different starts. Training of this kind may be a remedy. We train from a blank state,
+the normalization acts inside the step, on the input of a cell. In recursive reasoners \citet{lai2026fractal} find basins of attraction with fractal
+structure, and \citet{shi2026input} see the trap that we study: after an entry of a Sudoku had been filled in under a network that had settled on a wrong answer, it never
+reached the right one from that state, but did in 74\% of the restarts with a correct entry. They use changes of the input to search for the answer of one problem, and do not ask
+which part of the network makes the state hard to leave. \citet{geiping2025scaling} train a normalized looped language model from
+random initial states and report similar behaviour from different starts. \citet{etcheverry2026reasoning} train cellular automata on mazes and puzzles
+and at times exchange the problem and its target under a state that is already running; we found no test of that ability alone in their paper. Training of either kind may be a remedy. We train from a blank state,
 as is usual for maze solvers.
 
 \paragraph{Networks that keep their state.} Some recent models are meant to carry their state from one problem to the next.

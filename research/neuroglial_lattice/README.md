@@ -6222,6 +6222,31 @@ evaluation is still in the queue and no result has been read.
 - **Journal update prepared 2026-12-26 19:47 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: more earlier work found; four references added to the merged paper.** The
+evaluation of the reverse change has not been read.
+
+Seven web searches for work on normalization and leaving an old state. None of the
+papers found asks whether the pool of the normalization decides this. Four papers belong
+in the related work and were checked in their text (one by its abstract only):
+
+- Shi et al. 2026 (arXiv 2610.18547): recursive reasoners that had settled on a wrong
+  Sudoku answer never left it when one entry of the input was filled in (0 of 602 cases
+  with a correct entry); restarted from the usual state, 74% reached the right answer.
+  This is the trap of our swap check, seen from another side.
+- Etcheverry et al. 2026 (arXiv 2609.36126): cellular automata for mazes and puzzles; in
+  training the problem is at times exchanged under a running state. A possible remedy
+  that we have not tested.
+- Ceni et al. 2020 (Physica D 412): the general notion, how many stable responses a
+  driven recurrent network has to one input.
+- Lai et al. 2026 (arXiv 2609.04963, abstract only): fractal basins of attraction in
+  recursive reasoners.
+
+This is still a search by keywords. It does not prove that nothing else exists.
+
+- **Journal update prepared 2026-12-26 20:36 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
