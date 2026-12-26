@@ -377,6 +377,16 @@ def early_numbers(L, verdict) -> dict:
                 f"early_{name}_old_end": f"{at('old', 128):.3f}", f"early_{name}_new_end": f"{at('new', 128):.3f}"}
         out |= {f"early_{name}_at_{word}": f"{ms([early_solved(e, b) for e in group])[0]:.3f}"
                 for word, b in (("eight", 8), ("sixteen", 16), ("two", 64), ("four", 128))}
+        # the maze is replaced after 8 ticks: how often is the first maze's answer shown later on, all networks at one tick and each at its own best
+        course = [[st.fmean(e["early"][s]["8"]["old"][t] for s in EARLY_SETS) for t in range(128)] for e in group]
+        mean = [st.fmean(c[t] for c in course) for t in range(128)]
+        out |= {f"early_{name}_first_knew": f"{st.fmean(st.fmean(st.fmean(e['early'][s]['8']['knew']) for s in EARLY_SETS) for e in group):.3f}",
+                f"early_{name}_first_peak": f"{max(mean):.3f}", f"early_{name}_first_tick": str(mean.index(max(mean)) + 1),
+                f"early_{name}_first_count": f"{sum(max(c) >= ABLE for c in course)} of {len(group)}"}
+    # the sentences of Section 7 that carry no number of their own
+    rest = [v for v in new["arm"] if v >= 0.01]
+    if len(lost["arm"]) != 20 or len(rest) != 2 or min(rest) < GOOD or verdict["repeated"] != {"networks": 135, "identical": 135}:
+        raise SystemExit("early change: a sentence of Section 7 does not hold any more")
     return out
 
 

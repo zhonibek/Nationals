@@ -19,7 +19,6 @@
 \input{generated/merged-numbers.tex}
 
 \newcommand{\figdir}{../figures}
-\newcommand{\pending}[1]{\par\medskip\noindent\fbox{\parbox{0.97\linewidth}{\small #1}}\par\medskip}  % draft only
 \raggedbottom  % no stretched paragraph gaps on pages that end before a float
 \newcommand{\size}[1]{\expandafter\dropplus#1\relax}  % a difference without its plus sign
 \def\dropplus#1#2\relax{\if#1+#2\else#1#2\fi}
@@ -54,10 +53,10 @@ LayerNorm most do not recover: on networks that we had not looked at, LayerNorm 
 astrocyte \numSwapAstroMean{} (\numSwapRatio{} pooled standard errors); networks trained on a second platform give
 \numWswLnMean{} and \numWswAstroMean{}. The usual score gives no warning: of \numBothGoodN{} LayerNorm networks at 0.9 or more,
 \numBothGoodStay{} stay there. Part of the cause is how many cells share one normalization: a LayerNorm that takes its mean and variance over 32 cells
-instead of one solves \numCauseTerritoryAfterMean{} of the new mazes, while a known training loss is not shown to help. The comparisons had rules fixed before their
-runs, and we report what failed: the
-oscillation was not shown to cause the robustness, going on from an old state did not halve the cost of starting again, and the
-reverse experiment, an astrocyte that sees one cell, gave no answer. We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left
+instead of one solves \numCauseTerritoryAfterMean{} of the new mazes. With the maze replaced earlier, an astrocyte that sees only one cell solves \numEarlyArmNewMean{} where the original
+solves \numEarlyRefNewMean{}. The comparisons had rules fixed before their runs, and we report what failed: the
+oscillation was not shown to cause the robustness, a known training loss was not shown to help, going on from an old state did not halve the cost of starting again,
+and the astrocyte experiment gave its answer only at the second attempt. We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left
 behind.
 \end{abstract}
 
@@ -120,7 +119,8 @@ New maze, state kept, averaged & \numThreeNewLn{} & \numThreeNewAstro{} & \emph{
         \numBothGoodStay{} still do after the maze has changed (counted after the verdicts).
   \item \textbf{Part of the cause is the size of the territory.} LayerNorm with one mean and one variance for 32 cells instead of one cell solves
         \numCauseTerritoryAfterMean{} of the new mazes, against \numCauseRefMean{}. The progressive loss of \citet{bansal2022endtoend}, the known remedy, is not
-        shown to help (\numCauseProgressiveAfterMean{}).
+        shown to help (\numCauseProgressiveAfterMean{}). The other way round, most astrocyte networks whose units see one cell each cannot leave the first maze: with the maze
+        replaced after $T$ steps they solve \numEarlyArmNewMean{} of the new ones on average, against \numEarlyRefNewMean{} for the original.
 \end{itemize}
 
 \paragraph{What was known and what we add.} Neither test is our invention. \citet{inui2026invariant} predict from outputs averaged
@@ -130,15 +130,15 @@ with LayerNorm most do not recover, so access to the input is not enough. What w
 can decide which of two architectures looks better, from comparisons whose rules were fixed before their runs.
 
 Those rules were committed to the project's version-controlled log. Table~\ref{tab:summary} in the appendix lists every check with
-its outcome, including the ones that failed. Three of these limit the story. The oscillation was not shown to be what lets the
-astrocyte recover, and going on from an old state was not shown to be much cheaper than starting again. An astrocyte without its
-territory was meant to test the cause from the other side, but it loses its answer even when nothing changes.
+its outcome, including the ones that failed. Three things limit the story. The oscillation was not shown to be what lets the
+astrocyte recover, and going on from an old state was not shown to be much cheaper than starting again. The test of the cause from the other
+side, an astrocyte without its territory, took two attempts: in the first the networks had lost their answer before the maze changed.
 
 \paragraph{Contributions.} (i) Evidence that reading a recurrent network at one step can overstate a difference between
 architectures, and that averaging the output over a cycle, which costs no extra steps, is less exposed to this. (ii) Evidence that a
 network can solve its task from a blank start and fail when the problem changes under it, that how often this happens depends on the
 kind of regulator, and that the usual score does not show it. (iii) An experiment that changes one property of the regulator at a time
-and finds that normalizing over a territory instead of a single cell removes much of the failure. (iv) A 3D lattice with astrocyte-like territorial gain control in the
+and finds that normalizing over a territory instead of a single cell removes much of the failure, and that an astrocyte without its territory fails too. (iv) A 3D lattice with astrocyte-like territorial gain control in the
 same grid as the cells it regulates, and a negative result for it in the usual test, with a replication, a mechanism test, a tuning
 study and a confirmation.
 
@@ -550,7 +550,7 @@ score \numCauseAstroOwnSingle{} and \numCauseAstroAfterSingle{}. A regulator can
 Section~\ref{sec:notwhy}. The astrocyte still loses less: none of its \numCauseAstroAble{} networks that solve half of the mazes loses more than 0.10. The two groups were not
 compared by a rule, and the territory arm is not shown to be as good.
 
-\paragraph{The other direction has no answer.} If a shared territory helps LayerNorm, an astrocyte without one should lose what the original has. We trained \numOneArmN{} fresh
+\paragraph{The other direction, first attempt: no answer.} If a shared territory helps LayerNorm, an astrocyte without one should lose what the original has. We trained \numOneArmN{} fresh
 astrocyte networks with one unit per cell and no diffusion between units, so that a cell's regulator sees that cell alone. They have as many weights as the
 original and start from the same ones when the seed is the same. The reference is the \numOneRefN{} original astrocyte networks trained on T4s, evaluated again in the
 same session, with the score of Section~\ref{sec:swap}. The arm \emph{loses} the ability to recover if both criteria favour the reference and its mean loss is larger by more than 2 pooled s.e.;
@@ -560,7 +560,7 @@ the verdicts above were known. Nothing about a change of the maze was computed b
 The networks solve \numOneArmAfter{} of the new mazes, against \numOneRefAfter{} for the original (\numOneRatio{} pooled s.e.). But they solve only
 \numOneArmOwn{} without any change, against \numOneRefOwn{} (\numOneOwnRatio{} pooled s.e.), and \numOneArmAble{} of \numOneArmN{} reach 0.5 there, where the rule asked for 10. The verdict is therefore
 \emph{cannot solve}, and nothing follows from this arm about recovery. We had expected \emph{loses}. What the arm does show is its price: without the
-territory and the diffusion the astrocyte loses most of its usual score (\emph{\numOnePrice{}}). Our claim that the territory matters for recovery rests on LayerNorm alone.
+territory and the diffusion the astrocyte loses most of its usual score (\emph{\numOnePrice{}}).
 
 Computed after the verdict: the networks learn the task and then lose the answer. At $T$ every one of them solves at least 0.9 of the \emph{in} mazes, \numOneArmInT{} on average; read at a
 single tick this falls to \numOneArmInTwo{} at $2T$ and \numOneArmInFour{} at $4T$, and averaging does not bring it back (\numOneArmInFourAvg{}, against
@@ -568,12 +568,25 @@ single tick this falls to \numOneArmInTwo{} at $2T$ and \numOneArmInFour{} at $4
 tick. Two of the four that hold an answer without a change (\numOneRigidOwn{}) go on showing the old maze's for a large part of the mazes (\numOneRigidOld{}); the other two lose only \numOneOtherLoss{}. The state seems to freeze, on a
 right answer or on a wrong one. That is the direction we had expected, but in networks whose answer was mostly gone before the maze changed it is not evidence about recovery.
 
-\paragraph{A second look, with an earlier change.} At $T$ all of these networks still answer, so we asked the question again there, without training. Each maze
+\paragraph{Second attempt, with an earlier change.} At $T$ all of these networks still answer, so we asked the question again there, without training. Each maze
 is replaced after $T$ ticks instead of $4T$, on 512 mazes that nothing else has used. A new maze counts as solved if the output is its answer at \emph{any} of the next $4T$ ticks, so
 no network has to hold an answer. The blank score is the same from a blank state, and the loss is the difference between the two. The verdicts are defined as before on these scores, and the
 \numCauseNRef{} LayerNorm networks serve as a control: put in place of the arm, they must come out as \emph{loses}, or the measure misses a failure we know of. A second question repeats the comparison of the
 \numCauseN{} territory networks with LayerNorm. This rule was written after the numbers above had been read, and they point towards \emph{loses}. It also says that there will be no third attempt with
-these networks. \pending{Result of the early change.}
+these networks.
+
+The verdict is \emph{loses}. The networks that see one cell solve \numEarlyArmNew{} of the new mazes, against \numEarlyRefNew{} for the original (\numEarlyArmRatio{} pooled s.e.); \numEarlyArmCount{} against
+\numEarlyRefCount{} are at 0.9 or more ($p \numEarlyArmP{}$). From a blank state the same networks solve \numEarlyArmBlank{} and \numEarlyRefBlank{}, so the mean loss is \numEarlyArmLoss{} against
+\numEarlyRefLoss{}. The control comes out as it must: LayerNorm solves \numEarlyLnNew{} (\numEarlyLnRatio{} pooled s.e.). The second question is answered as after a change at $4T$: with one mean
+and variance per territory LayerNorm solves \numEarlyTerrNew{} (\numEarlyTerrRatio{} pooled s.e.\ above plain LayerNorm, $p \numEarlyTerrP{}$), and the territory \emph{helps}. All three outcomes were
+expected. Both directions thus agree: a LayerNorm that shares its statistics over a territory mostly recovers, and an astrocyte that no longer shares its unit mostly does not. We still call this part
+of the cause. A quarter of the territory networks stay below 0.9, and the astrocyte arm changed two settings at once, the territory and the diffusion.
+
+Computed after the verdict: \numEarlyArmSilent{} of the \numEarlyArmN{} networks solve less than 1\% of the new mazes, and the other two almost all of them. The time of the change hardly matters
+(\numEarlyArmAtEight{} after 8 ticks, \numEarlyArmAtFour{} after $4T$). These networks seem to keep to the first maze they see. After 8 ticks the output is almost never an answer
+(\numEarlyArmFirstKnew{}). If the maze is replaced at that moment, the output \numEarlyArmFirstTick{} ticks later is the answer of the \emph{first} maze in \numEarlyArmFirstPeak{} of the cases, although the
+input has shown the second one since. This share reaches 0.5 at some tick in \numEarlyArmFirstCount{} networks, against \numEarlyRefFirstCount{} original astrocytes and \numEarlyLnFirstCount{} LayerNorm networks. The state is
+therefore not dead after the change. It goes on computing, on the old problem. Why a unit that sees one cell has this effect we do not know.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -614,13 +627,14 @@ do not know why the remaining networks fail.
         fixed by a period we had already reported, and the verdict on means depends on it: a 7-tick window passes the bar, and so does reading at the most
         confident tick. In the 15 networks per arm of stage B averaging closed only \numReadStagebClosed{} of the gap. The LayerNorm networks of the check on fresh seeds had
         been trained for earlier studies.
-  \item \textbf{The used start.} The checks replace the maze once, after $4T$ ticks, and score the answer $4T$ ticks later. The first
+  \item \textbf{The used start.} The checks of Section~\ref{sec:blank} replace the maze once, after $4T$ ticks, and score the answer $4T$ ticks later. The first
         one followed a look at 12 of its networks, which its primary question leaves out. The change check used the same networks, and the MI300X
         networks share their seeds with some of them. The networks that keep or lose their score were trained by one recipe, with a loss on the last tick only.
   \item \textbf{The study of the regulator.} Its reference networks were trained in earlier weeks and their scores were known when the rule was written. The
         change to one mean and variance per territory is a single change in the code, but it does two things: differences in size between cells survive, and
-        a cell can fall silent. The study cannot tell them apart. The reverse change gave no answer, so the role of the territory in recovery is shown in one direction only.
-        Its pilot read the accuracy at $T$, while the rule needed networks that keep their answer until $4T$; reading the usual test in the pilot would have shown this after two networks.
+        a cell can fall silent. The study cannot tell them apart, and neither can the astrocyte arm tell the territory from the diffusion. The question of the other direction was asked twice.
+        The first attempt could not answer it: its pilot read the accuracy at $T$, while the rule needed networks that keep their answer until $4T$. The rule of the second one was written with the
+        numbers of the first in view, and its measure gives credit for an answer shown at any tick, which is easier than the one of Section~\ref{sec:swap}.
   \item \textbf{Astrocyte design and tuning.} Two settings were tuned, with 2 seeds per setting and single-tick scores for the selection; LayerNorm was not
         tuned. Other glial functions, such as gating plasticity, were not tested.
   \item \textbf{Platforms and training.} The first four campaigns trained on an MI300X, everything later on T4s, and training was not bitwise repeatable.
@@ -638,8 +652,8 @@ At the last step LayerNorm was ahead. Averaged over a cycle neither was shown to
 LayerNorm networks did not, on two training platforms, and their usual score gave no warning.
 
 Part of the reason is how many cells share one normalization. Taken over 32 cells instead of one, LayerNorm gives a steady answer and mostly survives a new maze, at no price that we could
-show. What else matters is open. The oscillation was not shown to help, a known training loss was not shown to help, and the reverse experiment on the
-astrocyte gave no answer.
+show. An astrocyte-like regulator that sees one cell instead of 32 keeps to the first maze and rarely solves the next. What else matters is open. The oscillation was not shown to help, and
+neither was a known training loss.
 
 All of this comes from one small lattice and one task. We do not claim that LayerNorm fails in recurrent networks in general, or that astrocytes are the way to repair it. We suggest that a network meant to
 keep its state from one problem to the next be tested from a used one. The test needs no training, and in our case it changed the conclusion.
@@ -666,7 +680,8 @@ says otherwise, gaps are LayerNorm minus astrocyte in extrapolation read at sing
 s.e.\ for platform shifts); rows 1--3 use the development sets, the others held-out sets. The reproduction and platform
 checks were declared after the verdicts that prompted them, the confirmation after a pre-submission review, the read-out
 check after an exploratory look at 20 of its 60 models, the next two after the read-out check, the swap check after an exploratory look
-at 12 networks, and the wider swap check after the verdict of the swap check.}\label{tab:summary}\\
+at 12 networks, the wider swap check after the verdict of the swap check, the reverse change while the networks of the study of the regulator were training, and the early change
+with the numbers of the reverse change known.}\label{tab:summary}\\
 \toprule
 \textbf{Check (seeds, GPU)} & \textbf{Rule fixed in advance} & \textbf{Outcome} & \textbf{Verdict} \\
 \midrule
@@ -725,7 +740,10 @@ check's criteria; \emph{repairs} if its mean loss plus 2 s.e.\ is also below 0.1
 Reverse change (20 fresh seeds of an astrocyte that sees one cell, 35 original astrocyte networks as reference; T4) & After a new maze, by the swap check's criteria and the
 mean loss; needs 10 networks at 0.5 or more in the usual test
   & \numOneArmAble{} networks reach 0.5; usual test \numOneArmOwn{} against \numOneRefOwn{} (\numOneOwnRatio{} s.e.), new maze \numOneArmAfter{} against \numOneRefAfter{}
-  & Cannot solve: no answer about recovery; costs in the usual test \\
+  & Cannot solve: no answer about recovery; costs in the usual test \\[2pt]
+Early change (the networks of the last two checks, 135 in all; T4) & New mazes solved at any of the $4T$ ticks after a change at $T$: the same criteria and the mean loss, with LayerNorm as a control that must lose
+  & \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} s.e.); control \numEarlyLnNew{}; one mean and variance per territory \numEarlyTerrNew{} (\numEarlyTerrRatio{} s.e.)
+  & \textbf{Loses} (second attempt); territory helps LayerNorm again \\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -736,7 +754,7 @@ mean loss; needs 10 networks at 0.5 or more in the usual test
 Every rule was written into the project's version-controlled log, and committed, before any run of its experiment; a
 condensed version of the log and the commit list are in the supplementary material. Means are over seeds and the pooled
 standard error is $\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$. The checks up to the confirmation read the answer
-at single ticks, and so does the change check; the read-out check and the other later ones read it averaged over 14 ticks.
+at single ticks, and so do the change check and the early change; the read-out check and the other later ones read it averaged over 14 ticks.
 \begin{itemize}
   \item \textbf{Pilot.} Positive only if (1) astrocytes diverge in no more seeds than LayerNorm, (2) their in@T is at
         most 0.02 below LayerNorm's, and (3) on at least one of in@4T, long@2T, long@4T they beat LayerNorm by more than
@@ -903,10 +921,19 @@ passed the check against their own records and the hash their job had printed; n
 2.11.0, as stage B did. After all 20 were preserved, one session with two T4s evaluated them and the 60 LayerNorm models on
 one GPU, and the models of the wider read-out check on the other.
 
+\paragraph{Studies of the regulator.} The 60 fits of the study and of the reverse change ran on T4s on Kaggle; none was lost or replaced. The rule of the reverse change was committed before
+the verdict of the study was known. It turned out unable to answer its question, for the reason given in Section~\ref{sec:limits}, and we did not change it. The early change is a new rule for the same
+question and the same networks, and Table~\ref{tab:summary} shows both.
+
+\paragraph{A numerical error in one test.} For tiny $p$ our function for Fisher's exact test also counted some tables that are more likely than the observed one, because it compared probabilities with
+an absolute tolerance of $10^{-12}$. A second script that recounts each verdict showed this after the last check. For the group sizes we use, 10 to 60 networks, the error is below $10^{-10}$, so no verdict and
+no printed number changes.
+
 \paragraph{Earlier work on averaging.} When we wrote the rule of the read-out check we knew the post of
 \citet{agrawal2026limitcycle} on cycles in a looped language model, and a short search had not found work that averages the
-output over a cycle. We found the paper of \citet{inui2026invariant}, public since October 2026, only after every check reported here had been evaluated.
-No rule, window or analysis was changed because of it.
+output over a cycle. We found the paper of \citet{inui2026invariant}, public since October 2026, after the read-out check, the rhythm check and the wider read-out check had been
+evaluated and while the swap check was running. The rules of the later checks were written after that. They keep the window of the read-out check, and no rule,
+window or analysis was changed because of the paper.
 
 \paragraph{Blindness.} It was broken once in the confirmation: while a replacement was being prepared, a broad text search by
 one agent printed excerpts of one finished LayerNorm fit's held-out report into the agent's working output. That fit had
@@ -914,8 +941,8 @@ already been trained and evaluated, the values were not used, and no later decis
 minus astrocyte is \numConfUnexposedGap{} (\numConfUnexposedRatio{} pooled s.e.), and the same rule gives
 \emph{\numConfUnexposedVerdict{}}, a descriptive check declared before any result was read. The agents also saw outputs of
 earlier, already reported experiments in the shared notebook; a scan that printed no values found no result of this study
-among them. In the read-out check, the rhythm check and the wider read-out check the cells printed progress only, and no
-number was read before the evaluations had ended.
+among them. In the read-out check and in every check after it the cells printed progress only, and no
+number was read before the evaluations had ended, apart from the training accuracy at $T$ of the pilots.
 
 \paragraph{The two checks that join this paper late.} The rules of the swap check and of the change check, committed before their runs, say that
 this paper makes no claim about them and that no outcome changes it. They were meant for a second study. The author decided to include them after their

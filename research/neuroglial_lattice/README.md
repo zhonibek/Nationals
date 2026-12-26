@@ -6512,6 +6512,29 @@ little lower from a blank state (-2.4 s.e.); the loss takes that into account.
 - **Journal update prepared 2026-12-27 03:35 local** (`date` immediately
   before commit).
 
+
+## Merged paper: result of the early change (2026-12-27)
+
+`paper/tmlr/merged.tex` now says what was fixed for the verdict `loses`.
+
+- **Section 7.** Both attempts stand next to each other, the first without an answer. Both
+  directions agree, and the words stay "part of the cause". The look at the first 8 ticks is
+  marked as computed after the verdict.
+- **Abstract, introduction, limitations, conclusion, Table of checks, Appendix A.** They no
+  longer say that the experiment on the astrocyte gave no answer. They say that it took two
+  attempts, that the second rule was written with the numbers of the first in view, and that
+  its measure is easier than the one of the swap check.
+- **A sentence that had become false, corrected.** Appendix B said that the paper of Inui et
+  al. was found after every check had been evaluated. That was true of the first paper alone.
+  In the merged one it was found on 2026-12-24, while the swap check was running, and five
+  later checks were declared after that. The text now says so.
+- **Appendix B** also names the numerical error in Fisher's test. No printed number changes.
+- Numbers come from `paper/build_merged.py`, which recounts the verdict from the raw records.
+  All older numbers are unchanged. 31 pages, no undefined references. The main text now ends
+  on page 14, two more than planned; it has to be shortened before submission.
+- **Journal update prepared 2026-12-27 03:39 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
