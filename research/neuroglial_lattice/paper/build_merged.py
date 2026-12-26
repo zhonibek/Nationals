@@ -1,9 +1,10 @@
-"""Numbers, tables and the main figure of the merged paper's Section 6, from the raw records of three finished checks.
+"""Numbers, tables and figures of the merged paper's Sections 6 and 7, from the raw records of the finished checks.
 
     python paper/build_merged.py [--runs runs]
 
-Reads runs/swap/out, runs/change/out and runs/swap-wide/out (one JSON file per network), never a hand-copied number. Writes
-paper/tmlr/generated/merged-numbers.tex, three.tex and swapall.tex, and paper/figures/fig7-blankstart.*. Every number that
+Reads runs/swap/out, runs/change/out, runs/swap-wide/out and, once the study of the cause has ended, runs/cause/out (one JSON
+file per network), never a hand-copied number. Writes paper/tmlr/generated/merged-numbers.tex and swapall.tex, and
+paper/figures/fig7-blankstart.* and fig8-cause.*. Every number that
 a predeclared rule covers is recomputed here and compared with the verdict recorded when the check ended; a difference stops
 the script. Needs numpy and matplotlib; build.py makes everything else.
 """
@@ -18,7 +19,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from build import COLOR, GRID, HERE, INK, MUTED, fmt, markdown_table_to_tex, ms, save, style, tex_cell
+from build import COLOR, GRID, HERE, INK, MUTED, fmt, fmt_p, markdown_table_to_tex, ms, save, spread, style, tex_cell
 
 LN, ASTRO, TUNED, DAMPED = "leaky-layernorm", "leaky-astro", "leaky-astro-t2-244", "leaky-astro-pd"
 SPLITS = ("same-in", "same-long")
@@ -249,6 +250,37 @@ def change_numbers(C, verdict) -> dict:
     return out
 
 
+ARMS = {"progressive": "cause-progressive", "territory": "cause-territory"}
+
+
+def cause_arms(K) -> tuple[list, dict]:
+    """The 60 LayerNorm networks as evaluated again in the study's own session, and its two arms."""
+    arms = {name: [e for e in K if e["study"].split("-r")[0] == study] for name, study in ARMS.items()}
+    return [e for e in K if not e["study"].startswith("cause-")], arms
+
+
+def cause_numbers(K, verdict) -> dict:
+    ref, arms = cause_arms(K)
+    out = {"cause_n": str(len(arms["territory"])), "cause_n_ref": str(len(ref)), "cause_ref": fmt(after(e) for e in ref),
+           "cause_own_ref": fmt(own(e) for e in ref), "cause_count_ref": f"{sum(after(e) >= GOOD for e in ref)} of {len(ref)}"}
+    for name, arm in arms.items():
+        recorded = verdict["arms"][name]
+        a, b, able = [after(e) for e in ref], [after(e) for e in arm], [e for e in arm if own(e) >= ABLE]
+        p = fisher(sum(v >= GOOD for v in b), len(b), sum(v >= GOOD for v in a), len(a))
+        equal(ratio(a, b), recorded["afterTheChange"]["ratio"], f"study of the cause, {name}, ratio")
+        equal(p, recorded["afterTheChange"]["fisherP"], f"study of the cause, {name}, p")
+        equal(ratio([own(e) for e in ref], [own(e) for e in arm]), recorded["usualTest"]["ratio"], f"study of the cause, {name}, price")
+        m, s = ms([loss(e) for e in able])
+        out |= {f"cause_{name}_verdict": recorded["verdict"].replace("-", " "), f"cause_{name}_price": recorded["price"].replace("-", " "),
+                f"cause_{name}_after": fmt(b), f"cause_{name}_own": fmt(own(e) for e in arm), f"cause_{name}_ratio": f"{ratio(a, b):.1f}",
+                f"cause_{name}_p": fmt_p(p), f"cause_{name}_count": f"{sum(v >= GOOD for v in b)} of {len(b)}",
+                f"cause_{name}_own_ratio": f"{ratio([own(e) for e in ref], [own(e) for e in arm]):.1f}",
+                f"cause_{name}_able": str(len(able)), f"cause_{name}_loss": fmt(loss(e) for e in able), f"cause_{name}_upper": f"{m + 2 * s:.3f}",
+                f"cause_{name}_below": str(sum(v < ABLE for v in b)),
+                f"cause_{name}_old": f"{100 * st.fmean(old_answer(e) for e in arm):.1f}%"}
+    return out
+
+
 def kept(e) -> float:
     """As nglattice.change.kept: one minus the drop in 5x5 problems solved when the goal moved by 4 cells instead of a start from zero."""
     return 1.0 - (solved(e, "zero") - solved(e, "goal-4"))
@@ -343,6 +375,44 @@ def figure(S, C):
     save(fig, "fig7-blankstart")
 
 
+def cause_figure(K, S):
+    """(a) every network after the change, one column per arm; (b) the course after the change."""
+    ref, arms = cause_arms(K)
+    columns = (("LayerNorm", COLOR[LN], "o", ref), ("progressive\nloss", "#a3195b", "D", arms["progressive"]),
+               ("one per\nterritory", "#1baf7a", "^", arms["territory"]), ("astrocyte", COLOR[ASTRO], "s", pick(S, ASTRO, study="astro-rhythm")))
+    fig, (dots, course) = plt.subplots(1, 2, figsize=(9.2, 3.0), gridspec_kw={"width_ratios": [1.3, 1], "wspace": 0.2})
+    ends = []
+    for x, (name, colour, marker, arm) in enumerate(columns):
+        values = sorted(after(e) for e in arm)
+        column = []  # each dot goes to the free place nearest to the middle of its column
+        for v in values:
+            side = next(d for k in range(200) for d in (0.055 * ((k + 1) // 2) * (1 if k % 2 else -1),)
+                        if all(abs(d - q) > 0.05 or abs(v - w) > 0.03 for q, w in column))
+            column.append((side, v))
+        dots.scatter([x + d for d, _ in column], values, s=17, marker=marker, color=colour, edgecolors="white", linewidths=0.5, zorder=3)
+        m, s = ms(values)
+        dots.errorbar(x + 0.44, m, yerr=s, color=INK, marker="_", markersize=9, markeredgewidth=1.8, linewidth=1.1, zorder=4)
+        curve = np.array([[np.nan if v is None else v for v in e["swap"]["same-long"]["averaged"]] for e in arm], float).mean(0)
+        course.plot(np.arange(1, 257), curve, color=colour, linewidth=1.8, solid_capstyle="round")
+        ends.append(curve[-1])
+    dots.set_xticks(range(4), [f"{name}\n({len(arm)})" for name, _, _, arm in columns])
+    dots.set_xlim(-0.5, 3.65)
+    dots.set_ylabel("exact-match after a new maze", fontsize=8)
+    dots.set_title("(a) Each network, with mean and s.e.", fontsize=8.5, color=INK, loc="left")
+    for y, end, (name, *_) in zip(spread(ends, 0.075), ends, columns):
+        course.annotate(name.replace("\n", " "), (256, end), (263, y), fontsize=7.5, color=INK, va="center", annotation_clip=False)
+    course.set(xlim=(0, 256), xticks=[0, 64, 128, 192, 256])
+    course.set_xlabel("ticks after the change", fontsize=8)
+    course.set_title("(b) Course on long mazes", fontsize=8.5, color=INK, loc="left")
+    for ax in (dots, course):
+        ax.set_ylim(-0.03, 1.04)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+        ax.grid(False, axis="x")
+    save(fig, "fig8-cause")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--runs", type=Path, default=HERE.parent / "runs")
@@ -350,6 +420,10 @@ def main(argv=None) -> int:
     (S, swap), (C, change), (W, wide) = (load(runs / name / "out") for name in ("swap", "change", "swap-wide"))
     values = {**swap_numbers(S, swap), **wide_numbers(W, wide, S), **change_numbers(C, change),
               **course_numbers(S), **strength_numbers(runs), "networks_all": str(len(S) + len(W))}
+    if list((runs / "cause" / "out").glob("*/cause.json")):
+        K, cause = load(runs / "cause" / "out")
+        values |= cause_numbers(K, cause)
+        cause_figure(K, S)
     out = HERE / "tmlr" / "generated"
     macros = [rf"\newcommand{{\num{''.join(p.capitalize() for p in key.split('_'))}}}{{{tex_cell(v)}}}" for key, v in values.items()]
     (out / "merged-numbers.tex").write_text("% generated by paper/build_merged.py from the run records; do not edit\n" + "\n".join(macros) + "\n",

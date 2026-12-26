@@ -473,9 +473,24 @@ $5\times5$ ones, but on larger mazes it is already ahead from a blank state.
 
 \section{Which part of the regulator}
 \label{sec:cause}
-\pending{\textbf{Draft note.} This section follows when the study of the cause has ended. Its rule was committed before its first run. Two arms
-of 20 fresh seeds change one thing about LayerNorm each: the progressive loss of \citet{bansal2022endtoend}, or one mean and one variance for a
-whole territory of 32 cells instead of one cell. Both are compared with the 60 LayerNorm networks above.}
+
+The two regulators differ in at least six ways (Section~\ref{sec:model}), so the comparison of Section~\ref{sec:blank} does not say which of them
+matters. We therefore went back to LayerNorm and changed one thing at a time.
+
+\paragraph{Two changes.} \emph{Progressive} trains LayerNorm lattices with the progressive loss of \citet{bansal2022endtoend} at their weight of 0.01,
+the known remedy, for which our earlier five networks were too few. \emph{Territory} takes one mean and one variance over all channels of a territory
+of $2\times4\times4$ cells instead of over one cell. This was our main suspect. LayerNorm brings every cell to full size, even one that receives
+almost no signal, so no cell can go quiet and the old maze may stay in the state; an astrocyte measures 32 cells together. The arm has as many
+weights as plain LayerNorm and starts from the same ones when the seed is the same. One observation spoke against the suspect in advance: without
+any regulator, where a cell is free to go quiet, two of five lattices on $7\times7$ mazes also lose a large part of their score.
+
+\paragraph{Rule.} Each arm has 20 fresh seeds, trained on T4s with the recipe of the reference, which is the \numSwapGoodOf{} LayerNorm networks of
+Section~\ref{sec:swap}, evaluated again in the same session. The score is that of the check in Section~\ref{sec:swap}. An arm \emph{helps} if both of our criteria
+favour it, and it \emph{repairs} if in addition the mean loss of its networks plus 2 s.e.\ is below 0.1. The price of the change is judged by the means criterion on
+the usual score. Before the first run we also fixed what each verdict would change in this paper. Nothing about a change of the maze was
+computed before all 40 networks had been trained.
+
+\pending{\textbf{Draft note.} The result follows here when the evaluation of the 40 networks has ended.}
 
 \section{Discussion, limitations and conclusion}
 \pending{\textbf{Draft note.} Sections 8 to 10 are written after Section~\ref{sec:cause}.}

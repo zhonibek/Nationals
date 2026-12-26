@@ -6083,6 +6083,26 @@ result has been read.
 - **Journal update prepared 2026-12-26 05:05 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: study of the cause: all 40 networks preserved, the evaluation is
+submitted.** No result has been read.
+
+- **Preserved.** `territory` runs 16 to 19, all with exit code 0. The bundle has the
+  SHA-256 that the session printed (`e1bfddacf5f0…3e52`). Every archive matches its own
+  line in the log, and seeds, settings and file hashes are the planned ones. Both arms
+  are complete with 20 networks. The Drive copy was fetched again and has the same hash.
+- **Submitted at 08:36 local.** One private Kaggle session with two Tesla T4s, internet
+  off: the 40 networks on one card, the 60 LayerNorm networks of the reference on the
+  other. Both packets hold the code of commit `9b45640` (`da2e42768cfd…d7a0` and
+  `d987f6ce85f2…fc90`); the rule and its code are unchanged since `d29b93d`. The session
+  is still waiting in the queue.
+- **Written before the result.** The first half of Section 7 of the merged paper (what
+  is compared and by which rule), and the code for its numbers and its figure. The code
+  recomputes both verdicts and stops if they differ from the recorded ones. It was tried
+  on invented records, made by relabelling known networks.
+- **Journal update prepared 2026-12-26 08:51 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
