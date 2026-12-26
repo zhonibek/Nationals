@@ -6343,6 +6343,91 @@ draft notes left.**
 - **Journal update prepared 2026-12-26 23:57 local** (`date` immediately
   before commit).
 
+
+## The early change: replace the maze while the answer is still right (predeclared 2026-12-27, after the result of the reverse change)
+
+**Question.** The reverse change ended as `cannot-solve`. Its networks had lost their
+answer before the maze was replaced at 4T, so it could not say whether an astrocyte that
+sees one cell can still leave an old maze. At T = 32 all 20 networks answer. Can they leave
+the maze if it is replaced there?
+
+**This is a second look.** The question has failed once, and the numbers of that study
+were read before this rule was written. Known and pointing towards `loses`: after a change
+at 4T, 18 of the 20 networks show the new answer at no tick, and two go on showing the
+old one. The paper will report both verdicts and this order. No network of the project has
+ever had its maze replaced before tick 96, so the result itself is not known.
+
+**Networks.** No training. The 20 of the arm and the 35 original astrocytes of the reverse
+change, and, for two comparisons with a known side, the 60 LayerNorm networks and the 20
+with one mean and variance per territory of the study of the cause: 135 in all.
+
+**Mazes and measure.** 512 fresh 5x5 mazes, 256 *in* and 256 *long* (seeds 8,500,111 and
+8,500,112, used nowhere else). A network runs a maze for T ticks. Then the maze is replaced by
+the next one of its set, the state is kept, and the network runs 4T more ticks. The new
+maze counts as solved if the output, read at one tick, is its answer at *any* of these
+ticks. So no network has to hold its answer, which is what the arm cannot do. The blank
+score is the same from a blank state; loss is the blank score minus the score after the
+change, over networks with a blank score of at least 0.5.
+
+**Rule** (`nglattice/early.py`, fixed in this commit). Two criteria on the score after the
+change: means beyond 2 pooled s.e., and the number of networks at 0.9 or more (two-sided
+Fisher p < 0.05).
+
+| Verdict | When |
+|---|---|
+| `loses` | both criteria favour the original, and the arm's mean loss is larger by more than 2 pooled s.e. |
+| `weaker` | both favour the original, but that larger loss is not there |
+| `keeps` | neither favours the original, and the arm's mean loss plus 2 s.e. is below 0.1 |
+| `unclear` | anything else |
+| `cannot-solve` | fewer than 10 of the 20 have a blank score of at least 0.5 |
+| `control-fails` | the 60 LayerNorm networks in place of the arm do not come out as `loses` |
+| `incomplete` | a network is missing |
+
+*Why a control.* LayerNorm networks are known to fail after a change at 4T. If this new
+measure does not see that failure, it cannot be trusted about the arm either.
+
+*Question 2.* Does the first direction hold for an early change? The 20 territory networks
+against the 60 with plain LayerNorm, on the score after the change: `helps` if both
+criteria favour the territory, `worse` if either favours plain LayerNorm, `not-shown`
+otherwise.
+
+All else is descriptive: changes after 8, 16, 64 and 128 ticks, the course of the old and
+the new answer, and the share solved within T.
+
+**Size.** Simulated from the changes at 4T that are on record. If none, a quarter, half,
+60%, three quarters or all of the arm behave like LayerNorm and the rest like the original,
+the rule says `loses` in 0%, 33%, 85%, 96%, 99% and 100% of cases. With none it says
+`keeps` in 97%.
+
+**What we expect, written now.** `loses`, with fair confidence, because of what is known.
+The control passes, and question 2 says `helps`.
+
+**What each outcome changes, fixed now.**
+
+- `loses`: the paper says that both directions agree, that the second one took two
+  attempts, and why. The words stay "part of the cause".
+- `keeps`: the paper says that the astrocyte does not need its territory to leave an old
+  maze, only to hold an answer. The look after the last verdict was then misleading, and
+  the paper says that as well.
+- `weaker`, `unclear`, `cannot-solve` or `control-fails`: reported. Section 7 goes on
+  resting on one direction. There will be no third attempt with these networks.
+- Question 2, if not `helps`: the claim about the territory is limited to a change at 4T,
+  in Section 7, in the abstract and in the conclusion.
+
+**Limits known now.** One task and one maze size. The change is one idea but two settings,
+territory and diffusion. And `loses` would not tell an old answer that holds on from a
+state that after T ticks no longer responds to anything; the share of old answers after
+the change is recorded, but no rule rests on it.
+
+**Platform.** One private Kaggle session with two NVIDIA T4s, internet off, free quota
+only, about half an hour plus the queue. As a check of the evaluation, every network also
+repeats a set of blank starts whose ticks are on record.
+
+- 10 new unit tests pass. The whole path was tried on a CPU with two networks and four
+  mazes; only shapes were looked at, no score.
+- **Journal update prepared 2026-12-27 00:33 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
