@@ -67,8 +67,12 @@ class RuleTests(unittest.TestCase):
         r = onecell.decide(arm(0.95) + reference(), reference())
         self.assertEqual((r["repeated"]["networks"], r["repeated"]["largestSwap"], r["verdictWithEarlierRecords"]), (35, 0, "keeps"))
 
-    def test_seeds_are_fresh(self):
-        campaign.check_seed_range(onecell.FIRST_SEED, onecell.FIRST_SEED + onecell.PER_ARM - 1)
+    def test_seeds_are_used_once(self):
+        """The range is in the ledger, is refused for a new campaign and overlaps nothing else."""
+        first, last = onecell.FIRST_SEED, onecell.FIRST_SEED + onecell.PER_ARM - 1
+        with self.assertRaises(ValueError):
+            campaign.check_seed_range(first, last)
+        campaign.check_seed_range(first, last, [r for r in campaign.consumed_ranges() if tuple(r[:2]) != (first, last)])
         self.assertIn(onecell.ARM, ALL_VARIANTS)
 
     def test_pack_refuses_other_networks(self):

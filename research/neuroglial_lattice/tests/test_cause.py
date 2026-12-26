@@ -73,10 +73,13 @@ class RuleTests(unittest.TestCase):
         self.assertIsNone(cause.arm_of("cause-progressive", "leaky-layernorm-territory"))
         self.assertIsNone(cause.arm_of("progressive", "leaky-layernorm"))
 
-    def test_seeds_are_fresh_and_apart(self):
+    def test_seeds_are_used_once_and_apart(self):
+        """Each range is in the ledger, is refused for a new campaign and overlaps nothing else."""
         ranges = [(first, first + cause.PER_ARM - 1) for _, _, _, first in cause.ARMS.values()]
         for first, last in ranges:
-            campaign.check_seed_range(first, last)
+            with self.assertRaises(ValueError):
+                campaign.check_seed_range(first, last)
+            campaign.check_seed_range(first, last, [r for r in campaign.consumed_ranges() if tuple(r[:2]) != (first, last)])
         self.assertLess(ranges[0][1], ranges[1][0])
         self.assertTrue(all(v in ALL_VARIANTS for _, v, _, _ in cause.ARMS.values()))
 

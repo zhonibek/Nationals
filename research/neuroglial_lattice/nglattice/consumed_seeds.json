@@ -160,6 +160,11 @@
       "first": 9550000,
       "last": 9550019,
       "note": "cause-territory runs 0-19 (study of the cause, runs/cause), 2026-12-25/26, leaky-layernorm-territory, 10,000 steps, Kaggle T4s, all 20 completed, none lost"
+    },
+    {
+      "first": 9560000,
+      "last": 9560019,
+      "note": "onecell runs 0-19 (reverse change, runs/onecell), 2026-12-26, leaky-astro-onecell, 10,000 steps, Kaggle T4s, all 20 completed, none lost"
     }
   ]
 }

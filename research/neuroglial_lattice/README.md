@@ -6247,6 +6247,86 @@ This is still a search by keywords. It does not prove that nothing else exists.
 - **Journal update prepared 2026-12-26 20:36 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: result of the reverse change: `cannot-solve`, and the price is `costs`.**
+Decided by the rule of `bad5229`. All 20 networks and the 35 of the reference were
+evaluated in one session.
+
+| | original astrocyte (35) | astrocyte that sees one cell (20) |
+|---|---|---|
+| without a change | 0.924 +- 0.030 | **0.247 +- 0.065** (-9.5 s.e.) |
+| networks that reach 0.5 without a change | 34 of 35 | **4 of 20** (the rule needs 10) |
+| after a new maze | 0.923 +- 0.025 | 0.073 +- 0.050 (-15.3 s.e.) |
+| networks at 0.9 or more after it | 26 of 35 | 0 of 20 |
+| loss, networks that reach 0.5 | 0.008 +- 0.003 | 0.394 +- 0.213 (4 networks) |
+
+- **What this means.** The question of the study has no answer. After the change the arm
+  is far behind, but it is already far behind without one, so the rule does not count
+  that as losing the ability to recover.
+- **Against what we expected.** `loses`, with little confidence: wrong. `no-cost-shown`:
+  wrong too.
+
+**What this changes, as fixed before the first fit.**
+
+- Nothing follows about the cause of recovery. The paper reports the result, rests on
+  one direction and says so. It keeps the words "part of the cause", which come from the
+  first direction only.
+- The second question does have an answer. Taking the territory and the diffusion away
+  from the astrocyte costs most of its score in the usual test.
+
+**A weakness of our plan.** The pilot asked for the accuracy at T = 32, but the rule
+scores the answer at 4T = 128. Both pilot networks were at 1.000 at T, so the arm went on,
+and at 4T they score 0.21 and 0.03. A pilot that had also read the usual test at 4T would
+have stopped this arm after two networks. It would not have needed anything about a
+change of the maze.
+
+**Computed after the verdict, descriptive.**
+
+- The networks do learn. At T = 32 the arm solves 0.987 of the *in* mazes, and all 20
+  networks reach 0.9. Then the answer goes away: 0.528 at 64 ticks and 0.312 at 128, read
+  at a single tick. The original astrocyte also swings at single ticks (0.706 at 128),
+  but its average over 14 ticks stays at 0.958; that of the arm falls to 0.340.
+- 13 of the 20 networks settle; none of the 35 originals does. With one unit per cell
+  most of the rhythm is gone.
+- After the change 18 of the 20 networks show the new answer at no tick (best single tick
+  below 0.01 on *in* and on *long*). From a blank state the same networks have a mean
+  best tick of 0.99 on *in*.
+- The networks that hold an answer keep the old one: runs 4 and 16 score 0.78 and 0.75
+  without a change, and 128 ticks after it both still show the old maze's answer for 0.63
+  of the mazes.
+  In the LayerNorm networks that share is 0.003. The two others that reach 0.5 (runs 18
+  and 19) do not settle and lose 0.02 and 0.03.
+- So the state looks frozen, on a right or on a wrong answer. This points the way we had
+  expected, but it is a look after the verdict at networks that had mostly lost their
+  answer before the maze was changed. It is no substitute for the test.
+- The diffusion alone is probably not the reason: five networks without it, trained
+  on the MI300X, score 0.918 +- 0.043 in the usual test.
+
+**Checks.**
+
+- The evaluation waited 3 hours and 14 minutes in the queue and ran from 22:57 to 23:19
+  local on two Tesla T4s, internet off. Both packets had the expected hashes, and all 55
+  networks were evaluated. The archives have the hashes that the session printed
+  (`4f160244691f…51e2`, `68dd7af7ffc8…1cfb`), and the Drive copies were fetched again and
+  match.
+- The reference repeats its records of the swap check exactly: the largest difference
+  over the 35 networks is 0 in both scores. With the old records the verdict is the same.
+- A second script that shares no code with the first gives the same verdict and the same
+  numbers. The paper's build script, written before the result, recomputes them too.
+- The seeds 9,560,000 to 9,560,019 are now in the ledger. No fit was lost or replaced.
+- Two unit tests demanded that a study's seeds are unused, so they fail once the ledger holds
+  them. The one of the study of the cause has failed since this morning's verdict, unnoticed
+  because the tests were not run after it. Both now check that the range is in the ledger,
+  is refused for a new campaign and overlaps nothing else. No result depends on them.
+
+**Next.** Section 7 of the merged paper gets this result. The question itself can still
+be asked fairly, without training: replace the maze at T = 32, when all 20 networks show
+the right answer, and score T ticks later. That needs a rule of its own, which would have
+to say that the numbers above were known.
+
+- **Journal update prepared 2026-12-26 23:55 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
