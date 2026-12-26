@@ -544,7 +544,14 @@ score \numCauseAstroOwnSingle{} and \numCauseAstroAfterSingle{}. A regulator can
 Section~\ref{sec:notwhy}. The astrocyte still loses less: none of its \numCauseAstroAble{} networks that solve half of the mazes loses more than 0.10. The two groups were not
 compared by a rule, and the territory arm is not shown to be as good.
 
-\pending{\textbf{Draft note.} The reverse change follows here: an astrocyte that sees one cell. Its rule was committed before the verdict above.}
+\paragraph{The other direction.} If a shared territory helps LayerNorm, an astrocyte without one should lose what the original has. We trained 20 fresh
+astrocyte networks with one unit per cell and no diffusion between units, so that a cell's regulator sees that cell alone. They have as many weights as the
+original and start from the same ones when the seed is the same. The reference is the 35 original astrocyte networks trained on T4s, evaluated again in the
+same session, with the score of Section~\ref{sec:swap}. The arm \emph{loses} the ability to recover if both criteria favour the reference and its mean loss is larger by more than 2 pooled s.e.;
+it \emph{keeps} it if neither criterion does and its mean loss plus 2 s.e.\ is below 0.1. The rule, and what each verdict would change in this paper, was committed before
+the verdicts above were known. Nothing about a change of the maze was computed before all 20 networks had been trained.
+
+\pending{\textbf{Draft note.} The result of the reverse change follows here. This paragraph and the rule in the appendix were written before it was known.}
 
 \section{Discussion}
 \label{sec:discussion}
@@ -802,6 +809,14 @@ at single ticks, and so does the change check; the read-out check and the other 
         \emph{gains} or \emph{no cost shown}. A pilot of two seeds per arm read only the accuracy on the training task at $T$; an arm went on if one of the two reached
         0.9, and both then counted among the 20. Nothing about a change of the maze was computed before all 40 networks were trained. What each
         verdict would change in this paper was fixed with the rule.
+  \item \textbf{Reverse change.} Declared while the study of the regulator was training, before its verdict, and started only because the territory arm
+        \emph{helps}; had it not, nothing would have been trained. One arm of 20 fresh seeds trained on T4s with the recipe of the $5\times5$ task: the original astrocyte
+        with one unit per cell and no diffusion. Reference: the 35 original astrocyte networks trained on T4s, evaluated again in the same session, on the mazes and with the
+        measures of the swap check. The arm \emph{cannot solve} the task if fewer than 10 of its networks have a usual score of at least 0.5; it \emph{loses} if both of the
+        swap check's criteria favour the reference and the mean loss of its networks with a usual score of at least 0.5 exceeds the reference's by more than 2 pooled s.e.;
+        it is \emph{weaker} if both favour the reference without that larger loss; it \emph{keeps} if neither favours the reference and its mean loss plus 2 s.e.\ is
+        below 0.1; it is \emph{unclear} otherwise. The price is judged as above. A pilot of two seeds read only the accuracy on the training task at $T$, with
+        the bar and the consequence of the study of the regulator. What each verdict would change in this paper was fixed with the rule.
 \end{itemize}
 
 \section{Deviations, losses and blindness}

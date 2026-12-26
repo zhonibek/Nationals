@@ -6210,6 +6210,18 @@ No result has been read.
 - **Journal update prepared 2026-12-26 19:45 local** (`date` immediately
   before commit).
 
+
+**2026-12-26: merged paper: the reverse change described before its result.** The
+evaluation is still in the queue and no result has been read.
+
+- Section 7 now says what the reverse change compares and by which rule, and the
+  appendix holds the full rule.
+- `paper/build_merged.py` computes the numbers for it, recomputes the verdict's
+  quantities and stops if they differ from the recorded ones. It was tried on invented
+  records, made by relabelling known networks. All older numbers are unchanged.
+- **Journal update prepared 2026-12-26 19:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
