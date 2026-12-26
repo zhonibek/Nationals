@@ -492,8 +492,62 @@ computed before all 40 networks had been trained.
 
 \pending{\textbf{Draft note.} The result follows here when the evaluation of the 40 networks has ended.}
 
-\section{Discussion, limitations and conclusion}
-\pending{\textbf{Draft note.} Sections 8 to 10 are written after Section~\ref{sec:cause}.}
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What a fixed step measures.} For a network that settles, the score at a late step says whether the answer was found and kept. For a
+network that cycles, it also says how much of the cycle shows the answer. Two arms with different dynamics are then compared on different things.
+Thirty seeds per arm gave a gap of \numConfRatio{} pooled s.e.\ at single ticks, and a change in the read-out alone closed \numReadClosed{} of it on
+fresh mazes. More seeds would not have revealed this. They made the gap more certain, and it was real, but it did not mean what we took it to mean.
+
+\paragraph{What a blank start measures.} Every run of the usual test begins in the same state. The test therefore cannot tell a network that finds its
+answer from the input alone from one that also needs the right state to begin in. Most of our LayerNorm networks are of the second kind, and nothing in their
+usual score says so. If the moment of a change is known, the state can be reset, and the usual score is then the right one. It is the
+wrong one for a network that goes on running while its input changes and nobody tells it when.
+
+\paragraph{What we suggest.} Two additions to the usual protocol, both without training.
+\begin{itemize}
+  \item \emph{Read over a cycle.} Record accuracy at every step and look at the curve before choosing a summary. If a network does not settle,
+        average its output over a cycle and score that, next to the accuracy at single steps. This takes a short buffer. Averaging the accuracies instead is not enough: it
+        left our gap unchanged.
+  \item \emph{Start from a used state.} Replace the problem under the running network, keep the state, and score the answer after the usual number of
+        steps. This costs one more pass over the test set.
+\end{itemize}
+Treat every arm the same way, choose hyperparameters with the scores that will be reported, and show the networks one by one. Outcomes spread over the
+whole range from failure to near-perfect in both tests, and a mean describes them poorly.
+
+\pending{\textbf{Draft note.} A paragraph on the cause follows here after the result of Section~\ref{sec:cause}.}
+
+\section{Limitations}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Scope.} One task family, mostly one maze size, and one small lattice. We did not compare with a 2D lattice, so the conclusions concern
+        regulators inside this 3D lattice, not the value of the third dimension. None of our networks was trained on a changing input, and we have not tested a
+        task whose input changes by itself.
+  \item \textbf{The read-out check.} It was prompted by an exploratory look at 20 of its 60 networks, whose single-tick results were known. The window was
+        fixed by a period we had already reported, and the verdict on means depends on it: a 7-tick window passes the bar, and so does reading at the most
+        confident tick. In the 15 networks per arm of stage B averaging closed only \numReadStagebClosed{} of the gap. The LayerNorm networks of the check on fresh seeds had
+        been trained for earlier studies.
+  \item \textbf{The used start.} The checks replace the maze once, after $4T$ ticks, and score the answer $4T$ ticks later. The first
+        one followed a look at 12 of its networks, which its primary question leaves out. The change check used the same networks, and the MI300X
+        networks share their seeds with some of them. The networks that keep or lose their score were trained by one recipe, with a loss on the last tick only.
+  \item \textbf{The study of the regulator.} Its reference networks were trained in earlier weeks and their scores were known when the rule was written. The
+        change to one mean and variance per territory is a single change in the code, but it does two things: differences in size between cells survive, and
+        a cell can fall silent. The study cannot tell them apart.
+  \item \textbf{Astrocyte design and tuning.} Two settings were tuned, with 2 seeds per setting and single-tick scores for the selection; LayerNorm was not
+        tuned. Other glial functions, such as gating plasticity, were not tested.
+  \item \textbf{Platforms and training.} The first four campaigns trained on an MI300X, everything later on T4s, and training was not bitwise repeatable.
+        On another platform \numPlatAstroCrossNine{} astrocyte and \numPlatLnCrossNine{} LayerNorm seeds changed sides of 0.9. Training was short, and the
+        weight of the progressive loss was taken from \citet{bansal2022endtoend}, whose maze sizes and training length differ from ours, so absolute numbers
+        are not comparable across papers.
+  \item \textbf{Predeclaration.} The rules were committed to our own repository; commit times are recorded by the repository, not by an
+        independent registry. The supplementary material contains a condensed log and the commit list, and the full log is available to the editor on
+        request, but a reader has to trust that history.
+\end{itemize}
+
+\section{Conclusion}
+\pending{\textbf{Draft note.} Written after Section~\ref{sec:cause}.}
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
@@ -677,6 +731,16 @@ at single ticks, and so does the change check; the read-out check and the other 
         (usual score at least 0.5) \emph{keep} their score if their mean loss plus 2 s.e.\ is below 0.1, \emph{lose} it if the mean minus 2 s.e.\ is above
         0.1, and are \emph{unclear} otherwise, or \emph{too few} below three. The groups are the 5 LayerNorm networks trained with the progressive loss,
         the 4 reference networks of width 128, and the astrocyte without diffusion (10), damped (10) and with $\tau = 1$ (10).
+  \item \textbf{Study of the regulator.} Declared after the wider swap check and before any of its fits: two arms of 20 fresh seeds trained on T4s with the
+        recipe of the $5\times5$ task, each LayerNorm with one change. \emph{Progressive}: the progressive loss with weight 0.01. \emph{Territory}: one mean and one
+        variance for all channels of $2\times4\times4$ cells. Reference: the 60 LayerNorm networks trained on T4s, evaluated again in the same session, on the
+        mazes and with the measures of the swap check. One verdict per arm, both primary and not corrected for being two. The arm \emph{cannot solve} the
+        task if fewer than 10 of its networks have a usual score of at least 0.5; it is \emph{worse} if either of the swap check's two criteria favours
+        the reference; the effect is \emph{not shown} if they do not both favour the arm; the arm \emph{helps} if they do, and \emph{repairs} if in addition the mean loss of its
+        networks with a usual score of at least 0.5, plus 2 s.e., is below 0.1. The price of a change is the usual score by the means criterion: \emph{costs},
+        \emph{gains} or \emph{no cost shown}. A pilot of two seeds per arm read only the accuracy on the training task at $T$; an arm went on if one of the two reached
+        0.9, and both then counted among the 20. Nothing about a change of the maze was computed before all 40 networks were trained. What each
+        verdict would change in this paper was fixed with the rule.
 \end{itemize}
 
 \section{Deviations, losses and blindness}
