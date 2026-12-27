@@ -7002,6 +7002,56 @@ cell is quiet in any group). The share below a quarter of that level separates t
 - **Journal update prepared 2026-12-28 00:01 local** (`date` immediately
   before commit).
 
+
+## Verdict of the reading check: `not-read-in`, all five answers as expected (2026-12-28)
+
+**Run.** One private Kaggle session with two NVIDIA T4s, 38.7 minutes, code of `611a84e`, 185 networks, 512 fresh mazes. It had
+waited in the queue for two and a half hours. Archives, equal to the session's log: `reading-layernorm-results.zip`, SHA-256
+`91dbde5d…e7c3`, and `reading-others-results.zip`, `fba25ffc…12b8`. All checks passed; no network was rejected. The verdict was
+computed twice, by `nglattice.reading` and by a script written before the run that shares no code with it. Both agree.
+
+**Primary question**, 54 LayerNorm networks not looked at before; 41 of them lose at least 0.1 after a change of the maze.
+
+| What was done to the kept state or the input | Restored share of the loss |
+|---|---|
+| The two bottom layers, where the input arrives, are cleared | 0.726 ± 0.058 |
+| The four upper layers are cleared | 0.016 ± 0.008 |
+| The new maze enters four times as loud for 16 ticks | 0.691 ± 0.056 |
+| A third maze enters four times as loud for 16 ticks, then the new one | 0.045 ± 0.030 |
+
+1. *The place*: `bottom`. 2. *The loud input*: `heard`.
+3. *The sign*: `warns`. Loudness, measured in the usual run before any change, goes with the score after a change: Spearman 0.76
+   (p = 0.00001). The usual score does not: 0.07 (p = 0.61).
+4. *The pool*: `pool-sets-it`. Loudness is 0.599 over a territory and 0.321 per cell (11.4 pooled s.e.); 0.601 for the original
+   astrocytes and 0.086 for those that see one cell (20.6).
+5. *Another platform*: `warns`, Spearman 0.60 over 15 networks (p = 0.019).
+
+**In plain words.** Most LayerNorm networks miss the next maze because they do not read it. The new walls reach the bottom layers
+as before, but the activity that is already there is three times as large. Speak louder for 16 ticks, or silence the two layers,
+and most of them solve the new maze.
+
+**Descriptive, computed after the verdict.**
+
+| The 54 networks by loudness | Usual score | After a change |
+|---|---|---|
+| Quietest third, 0.17 to 0.28 | 0.90 | 0.06 |
+| Middle third, 0.29 to 0.35 | 0.84 | 0.37 |
+| Loudest third, 0.35 to 0.53 | 0.94 | 0.70 |
+
+Twice the input restores 0.36, eight times 0.84. Over all 185 networks of every kind the correlation of loudness and score after a
+change is 0.83. The share of quiet cells from the silence check goes with that score too (0.59 over the 54).
+
+**What it does not explain.** 10 of the 41 losing networks get back less than half when the bottom layers are cleared, and 13 when the
+input is loud. And astrocytes that see one cell are not freed by a loud input (0.07 before and after): they lose their
+answer even without a change.
+
+**What this changes, as fixed before.** The paper names a quiet input as the reason why the next maze is missed on this task, and
+offers loudness as a warning sign that needs no change of the problem. Whether it is a cause in training as well is the
+question of the remedies, whose pilot is running.
+
+- **Journal update prepared 2026-12-28 00:11 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
