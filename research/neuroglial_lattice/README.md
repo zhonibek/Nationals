@@ -7281,6 +7281,31 @@ again. `holds-on`: the paper says that the old route stays. In every case the pa
 - **Journal update prepared 2026-12-28 03:59 local** (`date` immediately
   before commit).
 
+
+## The stream: eight mazes in a row, the state never cleared (predeclared 2026-12-28)
+
+**Why.** Every check so far changed the maze once. A network in use would meet one problem after another. Does the score stay where the first
+change puts it, fall further, or come back?
+
+**Rule** (`nglattice/stream.py`, fixed in this commit). Evaluation only: the 60 LayerNorm networks per cell, the 20 with one mean and variance per
+territory and the 35 original astrocytes trained on T4s, and the 512 mazes of the reading check. Each network solves eight mazes in a row, 4T ticks
+each; the state is never cleared; every answer is averaged over 14 ticks.
+
+1. Primary, the 54 LayerNorm networks that were not in the look of the reading check. D is the mean score on mazes 3 to 8 minus the score on maze 2.
+   `stays` if D plus and minus 2 s.e. lies within 0.05 of zero, otherwise `gets-worse`, `recovers` or `unclear`.
+2. The networks per territory against the same 54 on mazes 3 to 8, by the two criteria of the earlier checks: `helps` or `not-shown`.
+
+**What we expect.** 1: `stays`, with fair confidence. 2: `helps`, with good confidence.
+
+**What follows.** One sentence in the paper, with the numbers, whatever comes out: that the score stays after further changes, falls, or recovers in part.
+`not-shown` in question 2 would mean that the advantage of the larger pool does not last, and the paper would say so where it recommends it.
+
+**Platform.** The same Colab session, one NVIDIA T4, about 45 minutes, after the check above. Packets as before.
+
+- 3 new unit tests, and a second, independent count written before the run; the two agree on two made-up studies.
+- **Journal update prepared 2026-12-28 04:12 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
