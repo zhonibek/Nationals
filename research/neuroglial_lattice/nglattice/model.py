@@ -9,6 +9,7 @@ Regulators keep the activity in a working range:
   none       nothing
   layernorm  per cell, over channels, every tick (the deep-learning baseline)
   layernorm-territory  the same, with the mean and variance of a whole territory of cells
+  layernorm-split  per cell, but the recurrent signal and the input are normalized separately and then added
   astro      slow astrocyte-like units, one per territory of cells, coupled to their neighbours by diffusion
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ import torch.nn.functional as F
 from torch import nn
 
 CELLS = ("leaky", "gru")
-REGULATORS = ("none", "layernorm", "astro", "layernorm-territory")
+REGULATORS = ("none", "layernorm", "astro", "layernorm-territory", "layernorm-split")
 ENERGY_LIMIT = 1e6  # mean h^2 above this (or a non-finite value) counts as divergence
 
 
@@ -39,6 +40,7 @@ class LatticeConfig:
     astro_diffusion: bool = True
     astro_fixed_tau: float | None = None  # 1.0 for the "fast" ablation: the astrocyte follows activity instantly
     astro_damping: bool = False  # damping study: add a fast term on (current log energy - slow state)
+    input_gain: float = 1.0  # the encoded input is multiplied by this at every tick, in training and in use
 
     def validate(self) -> None:
         if self.cell not in CELLS:
@@ -49,6 +51,10 @@ class LatticeConfig:
             raise ValueError("in_channels and channels must be positive and depth at least 2")
         if not 0.0 < self.leak <= 1.0:
             raise ValueError("leak must be in (0, 1]")
+        if not self.input_gain > 0.0:
+            raise ValueError("input_gain must be positive")
+        if self.regulator == "layernorm-split" and self.cell != "leaky":
+            raise ValueError("layernorm-split needs the leaky cell, whose drive is a plain sum")
         if len(self.territory) != 3 or any(int(t) < 1 for t in self.territory):
             raise ValueError("territory must be three positive sizes (z, y, x)")
         if self.regulator in ("astro", "layernorm-territory") and self.depth % int(self.territory[0]):
@@ -63,6 +69,18 @@ class LatticeConfig:
         record = asdict(self)
         record["territory"] = list(self.territory)
         return record
+
+
+class Encoder(nn.Conv2d):
+    """The 1x1 input layer with a fixed gain, so that every caller gets the input as loud as the lattice does."""
+
+    def __init__(self, in_channels: int, channels: int, gain: float = 1.0):
+        super().__init__(in_channels, channels, 1)
+        self.gain = float(gain)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        encoded = super().forward(x)
+        return encoded if self.gain == 1.0 else encoded * self.gain
 
 
 class ChannelLayerNorm(nn.Module):
@@ -217,18 +235,30 @@ class NeuroglialLattice(nn.Module):
         config.validate()
         self.config = config
         c = config.channels
-        self.encode = nn.Conv2d(config.in_channels, c, 1)
+        self.encode = Encoder(config.in_channels, c, config.input_gain)
         if config.cell == "leaky":
             self.neighbours = nn.Conv3d(c, c, 3, padding=1)
         else:
             self.gates = nn.Conv3d(2 * c, 2 * c, 3, padding=1)
             self.candidate = nn.Conv3d(2 * c, c, 3, padding=1)
-        self.norm = (ChannelLayerNorm(c) if config.regulator == "layernorm" else
+        self.norm = (ChannelLayerNorm(c) if config.regulator in ("layernorm", "layernorm-split") else
                      TerritoryLayerNorm(c, config.territory) if config.regulator == "layernorm-territory" else None)
         self.astro = (Astrocytes(c, config.territory, config.astro_channels, config.astro_tau_min,
                                  config.astro_diffusion, config.astro_fixed_tau, damping=config.astro_damping)
                       if config.regulator == "astro" else None)
         self.readout = nn.Conv2d(c, out_channels, 1)
+        self.norm_input = ChannelLayerNorm(c) if config.regulator == "layernorm-split" else None
+
+    def heard(self, inject: torch.Tensor) -> torch.Tensor:
+        """The input as it enters the sum with the recurrent signal; only the bottom layer has one."""
+        if self.norm_input is None:
+            return inject
+        return torch.cat([self.norm_input(inject[:, :, :1]), inject[:, :, 1:]], 2)
+
+    def drive(self, h: torch.Tensor, inject: torch.Tensor) -> tuple:
+        """(recurrent signal, input), the two terms whose sum drives a leaky cell, before any gain."""
+        recurrent = self.neighbours(h)
+        return (self.norm(recurrent) if self.norm_input is not None else recurrent), self.heard(inject)
 
     def regulate(self, pre: torch.Tensor, h: torch.Tensor, state):
         if self.norm is not None:
@@ -240,20 +270,26 @@ class NeuroglialLattice(nn.Module):
 
     def tick(self, h: torch.Tensor, inject: torch.Tensor, state):
         if self.config.cell == "leaky":
-            pre, state = self.regulate(self.neighbours(h) + inject, h, state)
+            if self.norm_input is not None:
+                recurrent, heard = self.drive(h, inject)
+                pre = recurrent + heard
+            else:
+                pre, state = self.regulate(self.neighbours(h) + inject, h, state)
             lam = self.config.leak
             return (1.0 - lam) * h + lam * F.relu(pre), state
         update, reset = torch.sigmoid(self.gates(torch.cat([h, inject], 1))).chunk(2, 1)
         pre, state = self.regulate(self.candidate(torch.cat([reset * h, inject], 1)), h, state)
         return (1.0 - update) * h + update * torch.tanh(pre), state
 
-    def forward(self, x: torch.Tensor, ticks, record_energy: bool = False, no_grad_ticks: int = 0):
+    def forward(self, x: torch.Tensor, ticks, record_energy: bool = False, no_grad_ticks: int = 0, start: tuple | None = None,
+                keep: bool = False):
         """Run the lattice and read the top layer at each requested tick.
 
         `ticks` is an int or a collection of ints. Returns ({tick: logits (batch, out, H, W)}, energy) where
         energy is (batch, max tick) mean h^2 per tick when `record_energy`, else None. The first `no_grad_ticks`
         ticks run without tracking gradients, so a loss on a later tick trains only the ticks after them (the
-        progressive loss of Bansal et al., 2022).
+        progressive loss of Bansal et al., 2022). `start` is a (cells, regulator) state to begin from instead of a blank one,
+        and with `keep` the final state is left in `self.kept` in the same form, without gradients.
         """
         readout_at = {int(ticks)} if isinstance(ticks, int) else {int(t) for t in ticks}
         if not readout_at or min(readout_at) < 1:
@@ -264,8 +300,11 @@ class NeuroglialLattice(nn.Module):
         c, depth = self.config.channels, self.config.depth
         encoded = self.encode(x).unsqueeze(2)
         inject = torch.cat([encoded, encoded.new_zeros(batch, c, depth - 1, height, width)], 2)  # bottom layer only
-        h = x.new_zeros(batch, c, depth, height, width)
-        state = self.astro.init_state(h) if self.astro is not None else None
+        if start is None:
+            h = x.new_zeros(batch, c, depth, height, width)
+            state = self.astro.init_state(h) if self.astro is not None else None
+        else:
+            h, state = start
         outputs, energies = {}, []
         for t in range(1, max(readout_at) + 1):
             if t <= no_grad_ticks:
@@ -277,6 +316,8 @@ class NeuroglialLattice(nn.Module):
                 energies.append(h.detach().pow(2).mean(dim=(1, 2, 3, 4)))
             if t in readout_at:
                 outputs[t] = self.readout(h[:, :, -1])
+        if keep:
+            self.kept = h.detach(), None if state is None else state.detach()
         return outputs, (torch.stack(energies, 1) if record_energy else None)
 
 

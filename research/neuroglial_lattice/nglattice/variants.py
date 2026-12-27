@@ -51,5 +51,13 @@ ONECELL_VARIANTS: dict[str, dict] = {
     "leaky-astro-onecell": {"cell": "leaky", "regulator": "astro", "territory": (1, 1, 1), "astro_diffusion": False},
 }
 
+# The remedies (predeclared 2026-12-27, nglattice/remedies.py): LayerNorm per cell with an input that stays loud. In the first the
+# encoded input is four times as large, in the second the input is normalized apart from the recurrent signal, as in the LSTM
+# equations of Ba et al. (2016). The third arm of that study is leaky-layernorm trained from used states (train.py --used-start).
+REMEDY_VARIANTS: dict[str, dict] = {
+    "leaky-layernorm-loud": {"cell": "leaky", "regulator": "layernorm", "input_gain": 4.0},
+    "leaky-layernorm-split": {"cell": "leaky", "regulator": "layernorm-split"},
+}
+
 ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS, **CAUSE_VARIANTS,
-                                 **ONECELL_VARIANTS}
+                                 **ONECELL_VARIANTS, **REMEDY_VARIANTS}

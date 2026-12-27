@@ -6747,6 +6747,71 @@ maze sits, not how training could avoid it. Four times the input is one value, t
 - **Journal update prepared 2026-12-27 20:56 local** (`date` immediately
   before commit).
 
+
+## The remedies: LayerNorm per cell with an input that stays loud (predeclared 2026-12-27, before the verdict of the reading check)
+
+**Question.** The look above says that a LayerNorm network misses the next maze because its input
+is quiet next to its own activity. If that is the cause, a network must recover when its input
+stays loud, although every cell still has a mean and a variance of its own. And can training
+do it, if the network meets used states while it learns?
+
+**Three arms, 20 fresh seeds each, trained on NVIDIA T4s.** All are LayerNorm per cell with one change.
+
+| Arm | The one change | Seeds |
+|---|---|---|
+| `loud` | the encoded input is multiplied by 4 at every tick, in training and in use | 9,570,000 to 9,570,019 |
+| `split` | the recurrent signal and the input are normalized separately, then added | 9,580,000 to 9,580,019 |
+| `used` | half of the training batches start from the state that the batch before left | 9,600,000 to 9,600,019 |
+
+The rest is the recipe of the reference: 5x5 mazes, T = 32, 10,000 steps, batch 64. `loud` and `used` have as
+many weights as plain LayerNorm and, for the same seed, start from the same ones; `split` has 64 more, the
+scale and shift of the second normalization. Why these: four is the factor with which the look made
+failing networks hear the new maze, about as loud as the input is on the first tick from a blank state.
+`split` is not our idea. The LayerNorm paper (Ba et al., 2016) normalizes the sum in its plain recurrent
+network and the two terms apart in its LSTM. `used` is the obvious remedy, and it costs nothing.
+
+**Rule** (`nglattice/remedies.py`, fixed in this commit). Reference, mazes, measures and verdicts are those of the
+study of the cause (`d29b93d`): the 60 LayerNorm networks trained on T4s, evaluated again in the same session;
+`repairs`, `helps`, `not-shown`, `worse`, `cannot-solve` or `incomplete` for each arm; the price in the usual test
+`costs`, `gains` or `no-cost-shown`. A third question for each arm is its loudness, measured before any
+change of the maze: `louder`, `quieter` or `not-shown` against the reference, beyond 2 pooled s.e. The arms `loud`
+and `split` test the cause only if they are `louder`, because training may turn the input down again.
+
+**Pilot, with the lesson of the reverse change.** The first two seeds of each arm run first. Two numbers are
+read, without any change of the maze: accuracy on the training task at T, and the mean over *in* and
+*long* at 4T. An arm goes on if one of its two networks has at least 0.9 in the first **and at
+least 0.5 in the second**, because the rule needs networks that still have their answer at 4T. Otherwise it ends as
+`does-not-hold`. Nothing about a change of the maze is computed before all 60 networks are trained.
+
+**What is not blind.** The reference: 0.383 +- 0.046 after the change, loudness of six of its
+networks. The reading check is in the queue and nothing of it has been read. No network of any
+arm has been trained; four steps of each were run on a CPU to see that the loop works.
+
+**What we expect, written before any fit.** `loud`: `louder`, and `helps`. `split`: `louder`, and `helps`, with less confidence.
+`used`: `helps` or `repairs`, with fair confidence, and `louder` with little. No cost shown for any.
+
+**What each outcome changes, fixed now.**
+
+- `loud` or `split` is `louder` and `helps` or `repairs`: the paper says that a quiet input is a cause of the failure on
+  this task, and that keeping it loud is enough although every cell is normalized alone.
+- `louder` but `not-shown` or `worse`: the paper says that a loud input is not enough, and loudness stays a sign, not a cause.
+- Not `louder`: that arm says nothing about the cause.
+- `used` `helps` or `repairs`: the paper recommends it as the simplest remedy, with its numbers. Otherwise the paper says that
+  this training did not help here.
+- `does-not-hold` or `cannot-solve`: reported; nothing follows.
+
+**Limits known now.** One task and one maze size. Four times the input is one value and is not tuned. Two
+fits run on one GPU at the same time, to save the free quota; each is its own process, and the
+reference was trained one at a time.
+
+**Platform.** Private Kaggle sessions with two NVIDIA T4s, internet off, free quota only. The pilot takes two to three
+hours, the other 54 fits 14 to 21, over two weeks of quota.
+
+- 10 new unit tests. The configuration of a lattice has one more entry, the gain of the input. Older
+  records do not have it and load with a gain of 1; the older tests pass.
+- **Journal update prepared 2026-12-27 21:11 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

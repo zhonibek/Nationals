@@ -160,10 +160,13 @@ def evaluate(model, x_np, y_np, device, change: int = CHANGE, after: int = AFTER
         h, state, squares = blank, blank_state, []
         for t in range(1, change + 1):
             if t > change - WINDOW:
-                drive = (model.neighbours(h) + older)[:, :, 0]
-                squares.append(centred(drive, 1).pow(2).mean())
+                recurrent, heard = model.drive(h, older)
+                squares.append(centred((recurrent + heard)[:, :, 0], 1).pow(2).mean())
             h, state = model.tick(h, older, state)
-        step = centred(model.encode.weight[:, 0, 0, 0], 0).pow(2).mean().sqrt()  # what one opened wall adds
+        cells = x.new_zeros(2, x.shape[1], 1, 1)
+        cells[1, 0] = 1.0  # a wall and an open cell
+        wall, opened_cell = model.heard(model.encode(cells).unsqueeze(2)).flatten(1)
+        step = centred(opened_cell - wall, 0).pow(2).mean().sqrt()  # what one opened wall adds
         loudness = float((step / torch.stack(squares).sqrt()).mean())
         old_view = bottom_layers(h)
         middle = [old_view[mask].mean(0) for mask in (opened, ~opened)]

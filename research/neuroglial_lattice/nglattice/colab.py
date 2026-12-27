@@ -189,8 +189,8 @@ def fit(root: Path, index: int, work: Path) -> Path:
     return archive
 
 
-def batch(root: Path, indices, work: Path, gpus: int, poll: float = 30.0, launch=None) -> list:
-    """Run several planned fits, at most one per GPU at a time, each exactly as `fit` runs it.
+def batch(root: Path, indices, work: Path, gpus: int, poll: float = 30.0, launch=None, per_gpu: int = 1) -> list:
+    """Run several planned fits, at most `per_gpu` per GPU at a time, each exactly as `fit` runs it.
 
     Each fit is its own process that sees one GPU (CUDA_VISIBLE_DEVICES), so a fit on GPU 1 is the same computation as
     a fit alone. Console output goes to <work>/console-NN.log; <work>/batch.json is rewritten after every fit.
@@ -211,17 +211,18 @@ def batch(root: Path, indices, work: Path, gpus: int, poll: float = 30.0, launch
     pending, running, done = list(indices), {}, []
     clock = time.monotonic()
     while pending or running:
-        for gpu in range(gpus):
-            if pending and gpu not in running:
+        for place in range(gpus * per_gpu):
+            gpu = place % gpus
+            if pending and place not in running:
                 index = pending.pop(0)
-                running[gpu] = (index, launch(index, gpu), time.monotonic())
+                running[place] = (index, launch(index, gpu), time.monotonic())
                 print(f"[{round(time.monotonic() - clock)} s] fit {index} started on GPU {gpu}", flush=True)
         time.sleep(poll)
-        for gpu, (index, proc, begin) in list(running.items()):
-            code = proc.poll()
+        for place, (index, proc, begin) in list(running.items()):
+            code, gpu = proc.poll(), place % gpus
             if code is None:
                 continue
-            del running[gpu]
+            del running[place]
             done.append({"index": index, "gpu": gpu, "exitCode": code, "seconds": round(time.monotonic() - begin, 1)})
             print(f"[{round(time.monotonic() - clock)} s] fit {index} on GPU {gpu} ended with exit {code}", flush=True)
             (work / "batch.json").write_text(json.dumps({"done": done, "pending": pending}, indent=2), encoding="utf-8")
@@ -311,6 +312,7 @@ def main(argv=None) -> int:
     p.add_argument("--indices", type=int, nargs="+", required=True)
     p.add_argument("--work", type=Path, required=True)
     p.add_argument("--gpus", type=int, default=1)
+    p.add_argument("--per-gpu", type=int, default=1, help="fits on one GPU at the same time")
     sub.add_parser("summarize").add_argument("folder", type=Path)
     args = parser.parse_args(argv)
     if args.command == "batch":
@@ -319,7 +321,7 @@ def main(argv=None) -> int:
         from .train import require_t4
 
         require_t4()  # the parent checks the GPU too, before any fit starts
-        done = batch(args.root, args.indices, args.work, args.gpus)
+        done = batch(args.root, args.indices, args.work, args.gpus, per_gpu=args.per_gpu)
         print(json.dumps(done, indent=2))
         return 0 if all(d["exitCode"] == 0 for d in done) else 1
     if args.command == "plan":

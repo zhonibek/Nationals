@@ -147,9 +147,11 @@ class TerritoryNormTests(unittest.TestCase):
             LatticeConfig(regulator="layernorm-territory", depth=5).validate()
 
     def test_old_checkpoints_keep_their_configuration(self):
-        old = LatticeConfig(regulator="layernorm").to_dict()
-        self.assertEqual(set(old), {"in_channels", "channels", "depth", "cell", "regulator", "leak", "territory", "astro_channels",
-                                    "astro_tau_min", "astro_diffusion", "astro_fixed_tau", "astro_damping"})
+        new = LatticeConfig(regulator="layernorm").to_dict()
+        old = {"in_channels", "channels", "depth", "cell", "regulator", "leak", "territory", "astro_channels",
+               "astro_tau_min", "astro_diffusion", "astro_fixed_tau", "astro_damping"}
+        self.assertEqual(set(new) - old, {"input_gain"})  # added 2026-12-27; a record without it means a gain of 1
+        self.assertEqual(LatticeConfig(**{k: v for k, v in new.items() if k in old}).to_dict(), new)
 
 
 if __name__ == "__main__":

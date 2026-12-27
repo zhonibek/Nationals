@@ -122,6 +122,13 @@ def progressive_split(rng, ticks: int) -> tuple[int, int]:
     return n, k
 
 
+def from_used_state(model, x, ticks: int, left, used: bool):
+    """One training pass and the state it leaves, without gradients. It begins from `left`, the state of the batch before, if
+    `used`, and otherwise (or before there is one) from a blank state."""
+    outputs, _ = model(x, ticks, start=left if used else None, keep=True)
+    return outputs, model.kept
+
+
 def astro_summary(model) -> dict | None:
     """Learned regulator parameters, for the record (None for variants without astrocytes)."""
     astro = model.astro
@@ -197,6 +204,8 @@ def main(argv=None) -> int:
     parser.add_argument("--log-every", type=int, default=100)
     parser.add_argument("--progressive", type=float, default=0.0,
                         help="weight alpha of the progressive loss of Bansal et al. 2022 (0 = off, the pilot's training)")
+    parser.add_argument("--used-start", type=float, default=0.0,
+                        help="probability that a training batch starts from the state the last batch left, not from a blank one")
     parser.add_argument("--recipe", choices=RECIPES, default="lattice",
                         help="lattice: AdamW, clip --clip (every lattice run); dt: the Deep Thinking code's recipe")
     parser.add_argument("--deadline-utc", default=None,
@@ -215,6 +224,8 @@ def main(argv=None) -> int:
         parser.error(str(error))
     if not 0.0 <= args.progressive <= 1.0:
         parser.error("--progressive must be between 0 and 1")
+    if not 0.0 <= args.used_start <= 1.0 or (args.used_start and (args.progressive or args.recipe == "dt")):
+        parser.error("--used-start is a probability and goes with neither --progressive nor --recipe dt")
     if args.recipe == "dt" and ALL_VARIANTS[args.variant].get("arch") != "dt-recall":
         parser.error("--recipe dt is the reference network's recipe; lattice variants train with --recipe lattice")
     gpu = require_mi300x() if args.approved_amd_mi300x else require_t4()
@@ -227,6 +238,7 @@ def main(argv=None) -> int:
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     split_rng = np.random.default_rng([args.seed, 1])  # separate stream: the mazes do not depend on --progressive
+    start_rng, left = np.random.default_rng([args.seed, 2]), None  # and not on --used-start either
     config = build_config(args.variant, args)
     model = build_model(config).to(device)
     optimizer, schedule = make_optimizer(model, args)
@@ -247,7 +259,10 @@ def main(argv=None) -> int:
         for step in range(1, args.steps + 1):
             xb, yb, _ = tasks.make_batch(rng, args.batch, args.maze_cells, 2, args.train_max_len)
             x, y = torch.from_numpy(xb).to(device), torch.from_numpy(yb).to(device)
-            outputs, _ = model(x, args.ticks)
+            if args.used_start > 0:
+                outputs, left = from_used_state(model, x, args.ticks, left, start_rng.random() < args.used_start)
+            else:
+                outputs, _ = model(x, args.ticks)
             loss = F.binary_cross_entropy_with_logits(outputs[args.ticks][:, 0], y)
             if args.progressive > 0:
                 skipped, trained = progressive_split(split_rng, args.ticks)
