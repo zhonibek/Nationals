@@ -6633,6 +6633,27 @@ text of the closest papers was read in the passages that matter here, not from e
 - **Journal update prepared 2026-12-27 18:41 local** (`date` immediately
   before commit).
 
+
+## Both guides rewritten for the merged paper (2026-12-27)
+
+`paper/ru-guide.md` and `paper/en-guide.md` described the first paper only. They now follow the
+merged one. The paper itself was not touched.
+
+- **Contents.** The three tests on one page, a glossary, the model, every experiment in order
+  with its verdict, what the paper does not claim, tables and figures, 31 questions with
+  answers, five numbers to know by heart, and the steps before submission. Failed expectations,
+  the second attempt and the error in Fisher's test have questions of their own.
+- **Same structure in both.** Sections and question numbers are identical, so that the meaning can be
+  read in Russian and the answer practised aloud in English.
+- **Check.** Results that a rule covers were filled in from the number files of the paper. The
+  numbers in both guides agree line by line. Every measured value typed by hand stands in the
+  PDF, except the 0.42 in "between 0.27 and 0.42", which stands in the number files only.
+- The Word versions (13 and 12 pages) were built again and looked at. They stay out of the
+  repository, as before.
+- `paper/tmlr-submission.md` points to the guides for the interview.
+- **Journal update prepared 2026-12-27 19:02 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
