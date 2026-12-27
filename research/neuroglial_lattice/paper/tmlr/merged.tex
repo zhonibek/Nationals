@@ -1,6 +1,6 @@
 % Merged paper, draft: the read-out study (main.tex) together with the swap, change and wider swap checks. Numbers come from
 % generated/numbers.tex (../build.py) and generated/merged-numbers.tex (../build_merged.py); do not type numbers from the
-% tables into the text by hand. Sections 7 to 10 follow when the study of the cause has ended; the plan is ../merge-plan.md.
+% tables into the text by hand. The plan is ../merge-plan.md; the longer text before the cut of 2026-12-27 is in commit ff6f400.
 \documentclass[10pt]{article}
 
 \usepackage{tmlr}            % submission (anonymous)
@@ -19,6 +19,7 @@
 \input{generated/merged-numbers.tex}
 
 \newcommand{\figdir}{../figures}
+\setlength{\belowcaptionskip}{3pt}  % captions of tables stand above them
 \raggedbottom  % no stretched paragraph gaps on pages that end before a float
 \newcommand{\size}[1]{\expandafter\dropplus#1\relax}  % a difference without its plus sign
 \def\dropplus#1#2\relax{\if#1+#2\else#1#2\fi}
@@ -52,12 +53,11 @@ input at every step have been reported to recover from this \citep{bansal2022end
 LayerNorm most do not recover: on networks that we had not looked at, LayerNorm solves \numSwapLnMean{} of the new mazes and the
 astrocyte \numSwapAstroMean{} (\numSwapRatio{} pooled standard errors); networks trained on a second platform give
 \numWswLnMean{} and \numWswAstroMean{}. The usual score gives no warning: of \numBothGoodN{} LayerNorm networks at 0.9 or more,
-\numBothGoodStay{} stay there. Part of the cause is how many cells share one normalization: a LayerNorm that takes its mean and variance over 32 cells
-instead of one solves \numCauseTerritoryAfterMean{} of the new mazes. With the maze replaced earlier, an astrocyte that sees only one cell solves \numEarlyArmNewMean{} where the original
-solves \numEarlyRefNewMean{}. The comparisons had rules fixed before their runs, and we report what failed: the
-oscillation was not shown to cause the robustness, a known training loss was not shown to help, going on from an old state did not halve the cost of starting again,
-and the astrocyte experiment gave its answer only at the second attempt. We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left
-behind.
+\numBothGoodStay{} stay there. Part of the cause is how many cells share one normalization. With its mean and variance taken over 32 cells
+instead of one, LayerNorm solves \numCauseTerritoryAfterMean{} of the new mazes. In the other direction, at the second attempt and with the maze replaced earlier, an
+astrocyte that sees only one cell solves \numEarlyArmNewMean{} where the original solves \numEarlyRefNewMean{}. Rules were fixed before the runs, and we report what failed: the
+oscillation was not shown to cause the robustness, a known training loss was not shown to help, and going on from an old state did not halve the cost of starting
+again. We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left behind.
 \end{abstract}
 
 \section{Introduction}
@@ -107,86 +107,71 @@ New maze, state kept, averaged & \numThreeNewLn{} & \numThreeNewAstro{} & \emph{
 
 \paragraph{What we found.}
 \begin{itemize}
-  \item \textbf{At the last step of a blank start, LayerNorm wins.} The astrocyte did not extrapolate better in any comparison at
-        fixed ticks. In a confirmation with 30 fresh seeds per arm LayerNorm led by \numConfRatio{} pooled standard errors.
+  \item \textbf{At the last step of a blank start, LayerNorm wins.} The astrocyte extrapolated better in no comparison at fixed ticks, and in a
+        confirmation with 30 fresh seeds per arm LayerNorm led by \numConfRatio{} pooled standard errors.
   \item \textbf{Averaged over a cycle, the gap is not shown any more.} The astrocyte's activity oscillates, and its answer comes and
-        goes with it. When the same 60 networks are read from the output averaged over 14 ticks, about one cycle, \numReadClosed{} of
-        the gap closes.
-  \item \textbf{When the maze changes mid-run, the order turns round.} Astrocyte networks solve the new maze and most LayerNorm
-        networks do not: \numSwapAstroMean{} against \numSwapLnMean{} on networks we had not looked at, \numWswAstroMean{} against
-        \numWswLnMean{} on networks trained on another platform.
-  \item \textbf{The usual score gives no warning.} Of \numBothGoodN{} LayerNorm networks that score 0.9 or more in the usual test,
-        \numBothGoodStay{} still do after the maze has changed (counted after the verdicts).
+        goes with it. When the same 60 networks are read from the output averaged over 14 ticks, about one cycle, \numReadClosed{} of the gap closes.
+  \item \textbf{When the maze changes mid-run, the order turns round.} Astrocyte networks solve \numSwapAstroMean{} of the new mazes and
+        LayerNorm networks \numSwapLnMean{}; on another platform it is \numWswAstroMean{} against \numWswLnMean{}. The usual score gives no warning: of
+        \numBothGoodN{} LayerNorm networks at 0.9 or more, \numBothGoodStay{} still are after the change (counted after the verdicts).
   \item \textbf{Part of the cause is the size of the territory.} LayerNorm with one mean and one variance for 32 cells instead of one cell solves
-        \numCauseTerritoryAfterMean{} of the new mazes, against \numCauseRefMean{}. The progressive loss of \citet{bansal2022endtoend}, the known remedy, is not
-        shown to help (\numCauseProgressiveAfterMean{}). The other way round, most astrocyte networks whose units see one cell each cannot leave the first maze: with the maze
-        replaced after $T$ steps they solve \numEarlyArmNewMean{} of the new ones on average, against \numEarlyRefNewMean{} for the original.
+        \numCauseTerritoryAfterMean{} of the new mazes, against \numCauseRefMean{}. The other way round, most astrocyte networks whose units see one cell each cannot leave the
+        first maze: with an earlier change they solve \numEarlyArmNewMean{} of the new ones, against \numEarlyRefNewMean{} for the original.
 \end{itemize}
 
 \paragraph{What was known and what we add.} Neither test is our invention. \citet{inui2026invariant} predict from outputs averaged
 along the trajectory. \citet{bansal2022endtoend} gave a running maze solver the state of another maze and moved the goal under it.
-Their networks that see the input at every step recovered, those without it did not. Ours see the input at every step as well, and
-with LayerNorm most do not recover, so access to the input is not enough. What we add is evidence that both habits of the usual test
-can decide which of two architectures looks better, from comparisons whose rules were fixed before their runs.
+Their networks that see the input at every step recovered, those without it did not. Ours see it at every step as well, and
+with LayerNorm most do not recover, so access to the input is not enough. We add (i) evidence that reading a recurrent network at one step can overstate a
+difference between architectures, and that averaging the output over a cycle, which costs no extra steps, is less exposed to this; (ii) evidence that a
+network can solve its task from a blank start and fail when the problem changes under it, and that how often this happens depends on the
+kind of regulator; (iii) experiments that change how many cells the regulator sees, in both directions; and (iv) a 3D lattice with astrocyte-like territorial gain control in the
+same grid as the cells it regulates, and a negative result for it in the usual test.
 
-Those rules were committed to the project's version-controlled log. Table~\ref{tab:summary} in the appendix lists every check with
+Every decision rule was committed to the project's version-controlled log before its runs, and Table~\ref{tab:summary} lists every check with
 its outcome, including the ones that failed. Three things limit the story. The oscillation was not shown to be what lets the
-astrocyte recover, and going on from an old state was not shown to be much cheaper than starting again. The test of the cause from the other
-side, an astrocyte without its territory, took two attempts: in the first the networks had lost their answer before the maze changed.
-
-\paragraph{Contributions.} (i) Evidence that reading a recurrent network at one step can overstate a difference between
-architectures, and that averaging the output over a cycle, which costs no extra steps, is less exposed to this. (ii) Evidence that a
-network can solve its task from a blank start and fail when the problem changes under it, that how often this happens depends on the
-kind of regulator, and that the usual score does not show it. (iii) An experiment that changes one property of the regulator at a time
-and finds that normalizing over a territory instead of a single cell removes much of the failure, and that an astrocyte without its territory fails too. (iv) A 3D lattice with astrocyte-like territorial gain control in the
-same grid as the cells it regulates, and a negative result for it in the usual test, with a replication, a mechanism test, a tuning
-study and a confirmation.
+astrocyte recover. Going on from an old state was not shown to be much cheaper than starting again. And the test with an astrocyte that sees one cell took two attempts:
+in the first the networks had lost their answer before the maze changed.
 
 \section{Related work}
 
 \paragraph{Recurrent networks that think longer.} \citet{bansal2022endtoend} find that recurrent maze solvers degrade when iterated
-far beyond training (``overthinking''). They remedy it by showing the network its input at every step, which they call recall, and by a
+far beyond training. They remedy it by showing the network its input at every step, which they call recall, and by a
 progressive loss. Our lattice receives its input at every tick, and we test the progressive loss as an add-on. Other work decides per
 input how long to iterate \citep{graves2016adaptive,tranbao2025stop} or regularizes looped language models towards stable fixed points
-\citep{yang2026stars}. Related lattices include horizontal gated recurrent units \citep{linsley2018learning}, Grid LSTMs
-\citep{kalchbrenner2016grid}, convolutional networks that grow under resource costs \citep{butkus2026growing} and neural cellular
+\citep{yang2026stars}. Related lattices are horizontal gated recurrent units \citep{linsley2018learning}, Grid LSTMs
+\citep{kalchbrenner2016grid}, growing convolutional networks \citep{butkus2026growing} and neural cellular
 automata \citep{mordvintsev2020growing}. Our gated baseline is a 3D convolutional GRU \citep{ballas2016delving}; the exploding activity
 of an unregulated lattice is the forward counterpart of exploding gradients \citep{pascanu2013difficulty}.
 
 \paragraph{Does the answer depend on the start?} A driven recurrent network need not forget its initial state; \citet{ceni2020echo} count how many
 stable responses it has to one input. \citet{anil2022path} call a network path independent if it reaches the same steady
-behaviour from any initial state. They measure this by starting a network from the fixed points of other inputs and comparing where
-it ends, and find that it goes along with extrapolation to harder problems. In our lattices the two come apart: most LayerNorm networks
+behaviour from any initial state, and find that this goes along with extrapolation to harder problems. In our lattices the two come apart: most LayerNorm networks
 extrapolate well from a blank start and still depend on the start (we did not compute their measure). \citet{bansal2022endtoend} had looked at the same property on mazes.
 With recall their networks reached a peak accuracy of 97\% after the state had been exchanged for that of another maze, 100\% with the
 progressive loss, and 0\% without recall. \citet{labovich2026stability} finds that recall together with a normalization after each step
-gives looped networks fixed points that attract nearby states. That does not say that there is only one such point, and in our lattice
-the normalization acts inside the step, on the input of a cell. In recursive reasoners \citet{lai2026fractal} find basins of attraction with fractal
+gives looped networks fixed points that attract nearby states. That does not say that there is only one such point, and our
+normalization acts inside the step. In recursive reasoners \citet{lai2026fractal} find basins of attraction with fractal
 structure, and \citet{shi2026input} see the trap that we study: after an entry of a Sudoku had been filled in under a network that had settled on a wrong answer, it never
-reached the right one from that state, but did in 74\% of the restarts with a correct entry. They use changes of the input to search for the answer of one problem, and do not ask
-which part of the network makes the state hard to leave. \citet{geiping2025scaling} train a normalized looped language model from
-random initial states and report similar behaviour from different starts. \citet{etcheverry2026reasoning} train cellular automata on mazes and puzzles
-and at times exchange the problem and its target under a state that is already running; we found no test of that ability alone in their paper. Training of either kind may be a remedy. We train from a blank state,
-as is usual for maze solvers.
+reached the right one from that state, but did in 74\% of the restarts with a correct entry. They do not ask
+which part of the network makes the state hard to leave. Training may be a remedy: \citet{geiping2025scaling} train a looped language model from
+random initial states and report similar behaviour from different starts, and \citet{etcheverry2026reasoning} at times exchange the problem and its target under a running
+cellular automaton. We train from a blank state.
 
-\paragraph{Networks that keep their state.} Some recent models are meant to carry their state from one problem to the next.
-\citet{takashiro2026exploration} keep a latent state across the observations of a stream. \citet{dang2025hrmagent} carry the state of a
-recurrent reasoner through mazes that change, and see signs that it reuses its earlier computation. \citet{ertenli2022recycling} go on
-from frame to frame in a video. Such models have no blank start, so for them the property we test matters
-most. In
-classical search, repairing an old plan after a small change is standard \citep{koenig2002dstar}.
+\paragraph{Networks that keep their state.} The property matters most for models that have no blank start. \citet{takashiro2026exploration} keep a latent state across the
+observations of a stream, \citet{dang2025hrmagent} carry the state of a recurrent reasoner through mazes that change, and see signs that it reuses its earlier computation, and
+\citet{ertenli2022recycling} go on from frame to frame in a video. In classical search, repairing an old plan after a small change is standard \citep{koenig2002dstar}.
 
-\paragraph{Cycles and averaging.} That iterated networks need not settle is known. \citet{knutson2024logical} find published maze solvers
+\paragraph{Cycles and averaging.} \citet{knutson2024logical} find published maze solvers
 that converge to cycles, and conclude that this does not seem to matter for accuracy as long as the cycle stays among states that decode
 to the solution. In our lattice the cycle leaves that set, so the tick matters. \citet{park2026looped} report that damping slow oscillatory
 modes of looped reasoners indiscriminately can disrupt the computation they support, which agrees with our damping study, and in
 neuroscience the phase of a limit cycle can carry a memory \citep{pals2024trained}. Whether an answer survives further iterations depends
-on the model \citep{krishna2026finish,viakhirev2026shallow}. \citet{buehlmaier2026spectral} describes a small looped transformer whose state settles while the right
-answer is there only for a few iterations before. Averaging along the trajectory is not new either. \citet{inui2026invariant}
+on the model \citep{krishna2026finish,viakhirev2026shallow,buehlmaier2026spectral}. Averaging along the trajectory is not new either. \citet{inui2026invariant}
 show a maze solver whose answer alternates between right and wrong along a loop; they predict from the output averaged over all steps,
 after training for it. \citet{agrawal2026limitcycle} removes most of a sawtooth in the accuracy of a looped language model by averaging
 consecutive passes and sharing one key--value cache. In another such model a majority vote over all iterations never beat the best single
-one \citep{olszowiec2026monitoring}; in our lattice an average over one period can. We average outputs and train nothing for it. We did
+one \citep{olszowiec2026monitoring}. We average outputs and train nothing for it. We did
 not find earlier work that asks whether the step at which the answer is read changes a comparison between architectures.
 
 \paragraph{Glia and normalization.} Homeostatic plasticity keeps firing rates in a working range \citep{turrigiano2008selftuning}, and
@@ -195,10 +180,10 @@ neuron--astrocyte networks have been related to Transformers \citep{kozachkov202
 \citep{kozachkov2023associative}, and astrocyte-inspired mechanisms compress memory \citep{mia2026rmaat}, gate plasticity
 \citep{dong2026agmp} and support anomaly detection \citep{iskar2025multiscale}. To our knowledge none places the astrocytes in the same
 lattice as the neurons they regulate, or tests them against normalization on a task that rewards running longer. LayerNorm and divisive
-normalization \citep{carandini2012normalization} act at once and per unit or pool; our regulator is slow, shared over a territory and
-spatially coupled. Normalizing over a local neighbourhood is not new. \citet{ren2017normalizing} describe batch, layer and divisive normalization as one operation
-with different pools, and \citet{ortiz2020local} normalize image features over a window and a group of channels, because global statistics
-can wash out local signals. We did not find work that asks what the size of the pool does to a state that has to be left.
+normalization \citep{carandini2012normalization} act at once; our regulator is slow and
+spatially coupled. Normalizing over a local neighbourhood is not new: \citet{ren2017normalizing} describe batch, layer and divisive normalization as one operation
+with different pools, and \citet{ortiz2020local} normalize image features over a window and a group of channels. We did not find work that asks what the size of the pool
+does to a state that has to be left.
 
 \section{Model, task and protocol}
 \label{sec:model}
@@ -211,7 +196,7 @@ $1\times1$ convolution reads the top layer. The cell is
   h \leftarrow (1-\lambda)\,h + \lambda\,\mathrm{ReLU}\big(g \odot (W * h + u)\big), \qquad \lambda = 0.5,
 \end{equation}
 where $u$ is the injected input and $g$ the gain set by the regulator. It is unbounded. The gated baseline is a 3D ConvGRU with $C=13$,
-parameter-matched (27{,}483 parameters against 27{,}841--28{,}150 for the leaky lattices).
+parameter-matched (27{,}483 against 27{,}841--28{,}150).
 
 \paragraph{Regulators.} \emph{None}: $g=1$. \emph{LayerNorm}: each cell's pre-activation is normalized over its channels at every tick.
 \emph{Astrocyte}: one astrocyte per territory of $2\times4\times4$ cells, with a slow state $s$ of one log-energy channel and four learned
@@ -281,26 +266,25 @@ This section scores every network from a blank state at fixed ticks. Tables and 
 \paragraph{Astrocytes stabilize the lattice but do not help it extrapolate.} In the pilot (Table~\ref{tab:pilot}) every astrocyte variant
 kept its lattices bounded, whereas 4 of 5 unregulated lattices diverged when run past their training horizon. But the astrocyte was below
 LayerNorm on every extrapolation cell (in@4T 0.675 against 0.924; long@4T 0.588 against 0.842), by 1.07--1.24 pooled standard errors. On
-$7\times7$ mazes (Table~\ref{tab:7x7}) the verdict was again negative, and there no unregulated lattice diverged: on this task there was no
-instability for a regulator to remove. The progressive loss raised every arm and left the order unchanged (descriptive,
+$7\times7$ mazes (Table~\ref{tab:7x7}) the verdict was again negative, and no unregulated lattice diverged there. The progressive loss raised every arm and left the order unchanged (descriptive,
 Table~\ref{tab:progressive}).
 
 \paragraph{Damping the oscillation does not close the gap.} The energy of the astrocyte lattice does not settle. It swings over two decades
-with a period of about 14 ticks, while that of LayerNorm stays flat (Figure~\ref{fig:energy}). We took this for the fault and added the
-derivative term. It cut the energy range from 2.44 to 0.48 decades, but extrapolation went down and not up (damped $-$ original $= -0.139$,
+with a period of about 14 ticks, while that of LayerNorm stays flat (Figure~\ref{fig:energy}). We added the
+derivative term to stop it. It cut the energy range from 2.44 to 0.48 decades, but extrapolation went down and not up (damped $-$ original $= -0.139$,
 pooled s.e.\ 0.147) and stayed far below LayerNorm ($-0.356$, pooled s.e.\ 0.162; Table~\ref{tab:damping}). The verdict was \emph{mechanism
 not supported}.
 
 \paragraph{Fresh mazes, another platform, tuning.} On held-out mazes (Table~\ref{tab:heldout}) LayerNorm led by \size{\numHeldoutGap}
 (\numHeldoutRatio{} pooled s.e., 15 seeds per arm), as predeclared. When the same 30 networks were trained again on the second platform, with
 the same seeds, mazes and initial weights, it led by \size{\numPlatReplGap} (\numPlatReplRatio{} pooled s.e.): the same direction, but under the
-bar of 2, so the verdict there is \emph{not replicated}. Neither arm's mean had moved between the platforms, but single networks had:
+bar of 2, so the verdict there is \emph{not replicated}. The means had not moved, but
 \numPlatAstroCrossNine{} astrocyte and \numPlatLnCrossNine{} LayerNorm seeds landed on the other side of 0.9 (Tables~\ref{tab:platform}
-and~\ref{tab:platform-seeds}). Such swings from run to run are known in small models \citep{summers2021nondeterminism,zhuang2022randomness}.
-We then tuned the two settings of the astrocyte that we judged most likely to matter, the lower bound on its time constant and its
+and~\ref{tab:platform-seeds}), as is known from small models \citep{summers2021nondeterminism,zhuang2022randomness}.
+We then tuned the lower bound on the astrocyte's time constant and its
 territory. On 15 fresh seeds per arm, stage~B of that
-study, the tuned one stayed behind by \size{\numTuneGap} (\numTuneRatio{} pooled s.e.; Table~\ref{tab:tuning}). A reproduction check showed that this
-verdict rests largely on five seeds, which did poorly again when they were trained on another machine (Table~\ref{tab:repro}).
+study, the tuned one stayed behind by \size{\numTuneGap} (\numTuneRatio{} pooled s.e.; Table~\ref{tab:tuning}), a
+verdict that rests largely on five seeds, which did poorly again on another machine (Table~\ref{tab:repro}).
 
 \input{generated/confirm.tex}
 
@@ -309,7 +293,7 @@ comparison before any of its runs: the tuned astrocyte against LayerNorm, 30 fre
 of Section~\ref{sec:protocol}. Both favoured LayerNorm (Table~\ref{tab:confirm}, Figure~\ref{fig:confirm}): \numConfLn{} against
 \numConfAstro{}, a difference of \size{\numConfGap} (\numConfRatio{} pooled s.e.), and
 \numConfCountLn{} against \numConfCountAstro{} networks at
-0.9 or more ($p \numConfFisherP{}$). The verdict is \emph{confirmed}. By the usual test the question was settled.
+0.9 or more ($p \numConfFisherP{}$). The verdict is \emph{confirmed}.
 
 \section{The last step}
 \label{sec:readout}
@@ -317,7 +301,7 @@ of Section~\ref{sec:protocol}. Both favoured LayerNorm (Table~\ref{tab:confirm},
 \subsection{The answer oscillates too}
 
 Every result so far reads the answer at one tick, and the astrocyte's activity oscillates. While revising an earlier version of this paper we
-looked for the first time at the output of the confirmation's networks at every tick. The look was exploratory: 20 of the 60 networks, 64
+looked for the first time at the output of the confirmation's networks at every tick: 20 of the 60 networks, 64
 development mazes. Many astrocyte networks that fail at $4T$ solve the same mazes at other ticks. We then wrote a rule before any further
 evaluation. All 60 networks are read on a fresh family of mazes, once at the single tick and once averaged over 14 ticks. Does the gap
 survive averaging, on the confirmation's two criteria? Does averaging recover the astrocyte's answer, over all 30 of its networks and also
@@ -336,55 +320,47 @@ over the \numReadUnseenN{} we had not looked at?
 \paragraph{The gap is not shown any more.} At single ticks the confirmation repeats on the new mazes (\size{\numReadSingleGap},
 \numReadSingleRatio{} pooled s.e.). Averaged, the gap is \size{\numReadAvgGap} (\numReadAvgLn{} against \numReadAvgAstro{}), \numReadAvgRatio{}
 pooled s.e., and \numReadAvgCountLn{} against \numReadAvgCountAstro{} networks reach 0.9 ($p \numReadAvgFisherP{}$; Table~\ref{tab:readout}).
-Neither criterion passes, and the verdict is \emph{gap not shown}. Averaging closed \numReadClosed{} of the gap. We had expected, and written
-down, a smaller gap that would still hold.
+Neither criterion passes, and the verdict is \emph{gap not shown}. Averaging closed \numReadClosed{} of the gap. We had expected a smaller gap that would still hold.
 
 This is not evidence that the two arms are equal. The means criterion missed its bar by 0.03, and two of four other ways of combining the
 last ticks, declared as descriptive, pass it (\numReadWindowSeven{} with 7 ticks, \numReadConfident{} at the most confident tick, against
 \numReadWindowTwentyOne{} with 21 and \numReadWindowTwentyEight{} with 28). In the 15 networks per arm of stage~B averaging closed
-only \numReadStagebClosed{} of the gap. The tuned astrocyte is probably still somewhat behind on average, because of a group of networks
-described below.
+only \numReadStagebClosed{} of the gap. The tuned astrocyte is probably still somewhat behind on average.
 
 \paragraph{It is not the choice of tick.} Read $k$ ticks earlier, for every $k$ from 0 to 13, the gap lies between \numTickConfRatioMin{} and
 \numTickConfRatioMax{} pooled s.e., and averaging the 14 accuracies instead of the 14 outputs leaves it where it was
-(\numTickConfAccuracyRatio{}; both computed afterwards). The networks are in different phases, so in a mean over 30 seeds the choice of tick
-largely cancels, and what remains is that a cycling network shows its answer only part of the time. After tick $T$ a long maze switches between
-solved and unsolved \numReadFlipsAstro{} times in the tuned astrocyte and \numReadFlipsLn{} times in LayerNorm. At some tick from $T$ on, a score
-no read-out can reach without knowing the answer, the two solve almost the same share of these mazes, \numReadSomeAstro{} and \numReadSomeLn{}.
-At a fixed tick the arms differ mostly in how much of the time the answer can be read, not in whether it was found.
+(\numTickConfAccuracyRatio{}; both computed afterwards). The networks are in different phases, so the choice of tick
+largely cancels in a mean over seeds; what remains is that a cycling network shows its answer only part of the time. After tick $T$ a long maze switches between
+solved and unsolved \numReadFlipsAstro{} times in the tuned astrocyte and \numReadFlipsLn{} times in LayerNorm. At some tick from $T$ on
+the two solve almost the same share of these mazes, \numReadSomeAstro{} and \numReadSomeLn{}: the arms differ mostly in how much of the time the answer can be read, not in whether it was found.
 
 \paragraph{Averaging helps where there is a rhythm.} The astrocyte gains \numReadGainAll{} from averaging, and \numReadGainUnseen{} on the
 \numReadUnseenN{} networks not looked at before, so the second verdict is \emph{recovers}; LayerNorm gains \numReadGainLn{}. We call a network
 settled if its energy varies by less than 0.1 decades over the last quarter of the ticks. The \numReadOscN{} tuned networks that oscillate go
 from \numReadOscSingle{} to \numReadOscAvg{}, the \numReadSettledN{} that settled from \numReadSettledSingle{} to \numReadSettledAvg{}. All
 LayerNorm networks settle too, and most of them keep the answer. The damped astrocyte, whose networks mostly settle, gains almost nothing
-(\numReadDampedSingle{} to \numReadDampedAvg{}), which may be why damping did not help: the oscillation made the answer hard to read at one tick,
-but it was not what destroyed it. Under a further rule we read 84 other networks in the same way (Table~\ref{tab:wide}), and the description
+(\numReadDampedSingle{} to \numReadDampedAvg{}): the oscillation made the answer hard to read at one tick,
+but it was not what destroyed it. A further rule covered 84 other networks (Table~\ref{tab:wide}), and the description
 held: the \numWideOscN{} lattices that oscillate gain \numWideOscGain{}, the \numWideSettledN{} that settled \numWideSettledGain{}. On
-$7\times7$ mazes averaging is not shown to help the original astrocyte (gain \numWideSevenGain{}, 5 seeds). Reading each maze at the one tick of
-highest energy among the last 14 also recovers much of the answer, by \numSwapPeakTuned{} for the tuned and \numSwapPeakOriginal{} for the
-original astrocyte; this was the fourth question of the check in Section~\ref{sec:swap}.
+$7\times7$ mazes averaging is not shown to help the original astrocyte (gain \numWideSevenGain{}, 5 seeds).
 
 \subsection{The original astrocyte on fresh seeds}
 \label{sec:lead}
 
 A descriptive part of the same check looked like a lead. The original astrocyte, which never settled in the 15 seeds we had, read
-\numReadPubSingle{} at single ticks and \numReadPubAstro{} averaged, and \numReadPubCount{} networks reached 0.9 against \numReadPubOwnCount{}
+\numReadPubAstro{} averaged, and \numReadPubCount{} networks reached 0.9 against \numReadPubOwnCount{}
 for LayerNorm. Those seeds were known, so we declared a test before training any new network: 20 fresh seeds of the original astrocyte against
 all 60 LayerNorm networks trained on T4s with the same recipe, averaged read-out, another fresh family of mazes, the same two criteria.
 
 The lead did not hold (Table~\ref{tab:rhythm}). The original astrocyte reads \numRhyAstro{} and LayerNorm \numRhyLn{} (\numRhyRatio{} pooled
-s.e.), and \numRhyCountAstro{} against \numRhyCountLn{} networks reach 0.9 ($p \numRhyP{}$). The verdict is \emph{not confirmed}. At single ticks
-the same networks read \numRhySingleAstro{} against \numRhySingleLn{} (descriptive). One fresh seed fails outright, and it shows a limit of a
-fixed window: its period is \numRhyWeakPeriod{} ticks, against \numRhyPeriodMin{} to \numRhyPeriodMax{} in the other 19, and it shows the answer
-for only \numRhyWeakShare{} of the time.
-
+s.e.), and \numRhyCountAstro{} against \numRhyCountLn{} networks reach 0.9 ($p \numRhyP{}$). The verdict is \emph{not confirmed}. One fresh seed fails outright, and it shows a limit of a
+fixed window: its period is \numRhyWeakPeriod{} ticks, against \numRhyPeriodMin{} to \numRhyPeriodMax{} in the other 19.
 On larger mazes the averaged astrocyte is ahead in both checks that asked, each time as a secondary question with the means criterion alone:
 \numRhyBigAstro{} against \numRhyBigLn{} on $9\times9$ mazes (\numRhyBigRatio{} pooled s.e.), and \numSwapBigAstro{} against \numSwapBigLn{} on
 $11\times11$ and $13\times13$ mazes at $8T$ (\numSwapBigRatio{}).
 
 So the first assumption had decided the comparison. With it, LayerNorm was ahead by \numConfRatio{} pooled standard errors; without it, on mazes
-of the training size, neither regulator was shown to be better. What still separates them?
+of the training size, neither regulator was shown to be better.
 
 \section{The blank start}
 \label{sec:blank}
@@ -395,7 +371,7 @@ of the training size, neither regulator was shown to be better. What still separ
 So far every run began from a blank state. We now replace the maze while the network runs and keep the state (Section~\ref{sec:protocol}). If the
 answer belongs to the maze, the start should not matter.
 
-\paragraph{How these checks came about.} While looking for the next study we had changed the maze under 12 networks. All 6 astrocyte networks
+\paragraph{How these checks came about.} We had changed the maze under 12 networks while looking for the next study. All 6 astrocyte networks
 solved the new one, and 4 of 6 LayerNorm networks did not. We then wrote a rule before any further evaluation. Its primary question compares only
 networks whose maze had not been changed before: the \numSwapNAstro{} other fresh networks with the original astrocyte and the other
 \numSwapNLn{} with LayerNorm, by the two criteria used above. The rules of this check and of the one in Section~\ref{sec:goingon} said that no
@@ -409,8 +385,7 @@ reported, including the four that went against our expectation.
   \caption{A used start. (a) Long mazes, averaged read-out, mean $\pm$ s.e.\ over the networks not looked at before the rule. At tick 0, after $4T$
            ticks, every maze is replaced and the state kept. (b) Each network in both tests; on the grey line nothing is lost. Hollow markers are
            the 12 networks of the exploratory look. (c) The goal of a $5\times5$ maze moves by 0 to 16 cells, or the whole maze changes: share of
-           problems for which the network shows the new route at some tick within $4T$ ticks, networks as in (a). Panels (b) and (c) are
-           descriptive.}
+           problems for which the new route shows at some tick within $4T$ ticks, networks as in (a). (b) and (c) are descriptive.}
   \label{fig:blank}
 \end{figure}
 
@@ -418,9 +393,8 @@ reported, including the four that went against our expectation.
 LayerNorm networks \numSwapLn{}, a difference of \numSwapRatio{} pooled s.e.; \numSwapCountAstro{} against \numSwapCountLn{} reach 0.9
 ($p = \numSwapP{}$). Both criteria favour the astrocyte, and the predeclared verdict is \emph{astrocyte recovers}. The LayerNorm networks are not
 the weaker ones: without a change the same networks read \numSwapOwnLn{}, the astrocyte networks \numSwapOwnAstro{}. Figure~\ref{fig:blank}a shows the
-course. The astrocyte networks reach half of their final level \numHalfAfterAstro{} ticks after the change, against \numHalfBlankAstro{} from a
-blank state, and end about where they were before. LayerNorm stays near 0.3 until we stop at $8T$. It does not hold on to the old maze: LayerNorm networks show the
-old path in \numSwapOldLn{} of the cases. Where they miss the new maze, they give neither answer.
+course. The astrocyte networks end about where they were before. LayerNorm stays near 0.3 until we stop at $8T$. It does not hold on to the old answer: LayerNorm networks show the
+old path in \numSwapOldLn{} of the cases. Where they miss the new maze, they give neither.
 
 \paragraph{A second platform.} All these networks were trained on T4s. A further rule covered the \numWswNAll{} trained networks of the project
 whose maze had never been changed. Its primary question was the same comparison for the \numWswN{} networks per arm trained on the MI300X:
@@ -436,8 +410,7 @@ networks.
 The next numbers were computed after the verdicts. Of the \numSwapGoodOf{} LayerNorm networks trained on T4s, \numSwapGoodN{} score 0.9 or more in the
 usual test. After a new maze \numSwapGoodStay{} of these still do and \numSwapGoodBelow{} fall below 0.5 (Figure~\ref{fig:blank}b). The two scores are
 almost unrelated over the 60 networks ($r = \numSwapRLn{}$), whereas in the 20 fresh astrocyte networks one all but determines the other
-($r = \numSwapRAstro{}$). On the MI300X \numWswGoodStay{} of \numWswGoodN{} stay. Whoever picks the best LayerNorm network by its usual score learns
-almost nothing about what it does when the problem changes.
+($r = \numSwapRAstro{}$). On the MI300X \numWswGoodStay{} of \numWswGoodN{} stay.
 
 \paragraph{A small change is enough.} In the check of Section~\ref{sec:goingon} the goal of a maze moved by a few cells while the network ran
 (Figure~\ref{fig:blank}c). LayerNorm networks find \numSizeNoneLn{} of the routes when nothing changes, \numSizeTwoLn{} after a change of 2 cells,
@@ -449,41 +422,29 @@ almost nothing about what it does when the problem changes.
 \paragraph{The rhythm.} We had expected that the oscillation frees the astrocyte from its old state. The second question of the check compared settled
 and oscillating astrocyte networks by their loss, the usual score minus the score after the change, among the T4 networks that solve at least half of
 the mazes in the usual test. The \numSwapSettledN{} settled ones lose \numSwapSettledLoss{}, the \numSwapOscN{} oscillating ones \numSwapOscLoss{}
-(\numSwapRhythmRatio{} pooled s.e.); the verdict is \emph{not shown}. Of the settled networks \numSwapSettledSmall{} lose 0.10 or
-less and one loses \numSwapSettledWorst{}. The damped astrocyte, which hardly oscillates, keeps its score by the rule of the second check
+(\numSwapRhythmRatio{} pooled s.e.); the verdict is \emph{not shown}. The damped astrocyte, which hardly oscillates, keeps its score by the rule of the second check
 (\numWswDampedLoss{}, \numWswDampedAble{} networks). LayerNorm networks all settle and lose \numSwapLossLn{}. Settling alone does not explain the
 failure.
 
 \paragraph{Not only LayerNorm fails.} On $7\times7$ mazes lattices without any regulator lose \numSwapSevenNone{} and
-those with LayerNorm \numSwapSevenLn{}, against \numSwapSevenAstro{} with the astrocyte (5 networks each, descriptive). Of the 10 gated lattices only
-\numWswGatedAble{} solve at least half of the mazes in the usual test, too few for a verdict, and all \numWswGatedAble{} fall to \numWswGatedAfter{} after
-the change; the two of them trained on $7\times7$ mazes go on showing the old path in \numWswGatedOld{} of the cases. It may be that the astrocyte adds
+those with LayerNorm \numSwapSevenLn{}, against \numSwapSevenAstro{} with the astrocyte (5 networks each, descriptive). It may be that the astrocyte adds
 something that the others lack, and not that LayerNorm takes something away.
 
 \paragraph{Questions without an answer.} The rule for the \numWswNAll{} networks asked whether a group \emph{keeps} its score (mean loss plus 2 s.e.\
-below 0.1). Some groups were too small to tell. The progressive loss of \citet{bansal2022endtoend} is the known remedy. Of the
-\numWswProgressiveN{} LayerNorm networks that we trained with it, \numWswProgressiveKeep{} keep their score and two do not (\numWswProgressiveFailing{};
-\emph{unclear}). Their own architecture, trained on our task (Appendix~\ref{sec:reference}), loses \numWswNetLoss{}: \numWswNetKeep{} of
-\numWswNetN{} networks keep their score, one goes from \numWswNetWorst{}, and the bar is missed at \numWswNetUpper{} (\emph{unclear}). Among the astrocyte networks that solve
-at least half of the mazes in the usual test, \numWswNodiffKeep{} of \numWswNodiffAble{} without diffusion and \numWswFastKeep{} of
-\numWswFastAble{} with $\tau = 1$ keep their score, and one fails in each group (\emph{unclear} both times).
+below 0.1). Four groups were too small to tell, and their verdict is \emph{unclear}: LayerNorm with the progressive loss of \citet{bansal2022endtoend}, their own architecture trained on
+our task, and the astrocyte without diffusion or with $\tau=1$. In each of them one or two networks fail and the others keep their score. Appendix~\ref{sec:further} gives the numbers, and those of the gated lattices.
 
 \subsection{Going on is not shown to be cheaper}
 \label{sec:goingon}
 
-A network that recovers could also save work. If one thing in a problem changes, it might go on from where it is and need less time than from a blank
-state. We measured the ticks until the network shows the valid route, from a blank state and after the goal of the same maze had moved by 4 cells, with
+A network that recovers could also save work, if it can go on from where it is. We measured the ticks until the network shows the valid route, from a blank
+state and after the goal of the same maze had moved by 4 cells, with
 the final problem held fixed. The rule called going on cheap if the ratio of the two on $9\times9$ mazes, plus 2 s.e., was below one half. For the \numSwapNAstro{}
-astrocyte networks the ratio is \numChgRatio{}, so the verdict is \emph{not cheaper}; the tuned astrocyte (\numChgTuned{}) and the 15 earlier networks
-of the original one (\numChgEarlier{}) do not pass either. Nor is a moved wall shown to cost less than a fresh start (\numChgDoor{}). An exploratory look
-had suggested large savings. It had used six of the strongest networks.
-
-What the check does show agrees with Section~\ref{sec:swap}. Relative to a blank start on the same $5\times5$ problems, the astrocyte networks keep
+astrocyte networks the ratio is \numChgRatio{}, so the verdict is \emph{not cheaper}. An exploratory look at six of the strongest networks had suggested large savings.
+But relative to a blank start on the same $5\times5$ problems, the astrocyte networks keep
 \numChgSafeAstro{} after such a change and the LayerNorm networks \numChgSafeLn{} (\numChgSafeRatio{} pooled s.e.; \numChgSafeCountAstro{} against
 \numChgSafeCountLn{} at 0.9 or more, $p = \numChgSafeP{}$; \emph{astrocyte safer}). These are the same networks as before, so this is not independent
-evidence. If every network may take the cheaper of the two ways, the astrocyte needs fewer ticks on $9\times9$ and $13\times13$ mazes
-(\numChgSoonerNineAstro{} against \numChgSoonerNineLn{} and \numChgSoonerThirteenAstro{} against \numChgSoonerThirteenLn{}) and is not shown to differ on
-$5\times5$ ones, but on larger mazes it is already ahead from a blank state.
+evidence. Appendix~\ref{sec:further} has the other questions of this check.
 
 \section{Which part of the regulator}
 \label{sec:cause}
@@ -491,18 +452,14 @@ $5\times5$ ones, but on larger mazes it is already ahead from a blank state.
 The two regulators differ in at least six ways (Section~\ref{sec:model}), so the comparison of Section~\ref{sec:blank} does not say which of them
 matters. We therefore went back to LayerNorm and changed one thing at a time.
 
-\paragraph{Two changes.} \emph{Progressive} trains LayerNorm lattices with the progressive loss of \citet{bansal2022endtoend} at their weight of 0.01,
-the known remedy, for which our earlier five networks were too few. \emph{Territory} takes one mean and one variance over all channels of a territory
+\paragraph{Two changes and their rule.} \emph{Progressive} trains LayerNorm lattices with the progressive loss of \citet{bansal2022endtoend} at their weight of 0.01,
+the known remedy. \emph{Territory} takes one mean and one variance over all channels of a territory
 of $2\times4\times4$ cells instead of over one cell. This was our main suspect. LayerNorm brings every cell to full size, even one that receives
 almost no signal, so no cell can go quiet and the old maze may stay in the state; an astrocyte measures 32 cells together. The arm has as many
-weights as plain LayerNorm and starts from the same ones when the seed is the same. One observation spoke against the suspect in advance: without
-any regulator, where a cell is free to go quiet, two of five lattices on $7\times7$ mazes also lose a large part of their score.
-
-\paragraph{Rule.} Each arm has 20 fresh seeds, trained on T4s with the recipe of the reference, which is the \numSwapGoodOf{} LayerNorm networks of
-Section~\ref{sec:swap}, evaluated again in the same session. The score is that of the check in Section~\ref{sec:swap}. An arm \emph{helps} if both of our criteria
-favour it, and it \emph{repairs} if in addition the mean loss of its networks plus 2 s.e.\ is below 0.1. The price of the change is judged by the means criterion on
-the usual score. Before the first run we also fixed what each verdict would change in this paper. Nothing about a change of the maze was
-computed before all 40 networks had been trained.
+weights as plain LayerNorm and starts from the same ones when the seed is the same. Each arm has 20 fresh seeds, trained on T4s with the recipe of the reference, the \numSwapGoodOf{} LayerNorm networks of
+Section~\ref{sec:swap}, and is scored as there. An arm \emph{helps} if both of our criteria
+favour it, and it \emph{repairs} if in addition the mean loss of its networks plus 2 s.e.\ is below 0.1. The means criterion on
+the usual score judges the price. Nothing about a change of the maze was computed before all 40 networks had been trained.
 
 \begin{table}[t]
 \centering
@@ -535,110 +492,86 @@ Verdict (price) & & \emph{not shown} (\numCauseProgressivePrice{}) & \emph{helps
 \paragraph{Normalizing over a territory helps.} The networks with one mean and one variance per territory solve \numCauseTerritoryAfter{} of the new
 mazes, against \numCauseRef{} for LayerNorm (\numCauseTerritoryRatio{} pooled s.e.); \numCauseTerritoryCount{} against \numCauseCountRef{} stay at 0.9 or
 more ($p \numCauseTerritoryP{}$). The arm \emph{helps}, and in the usual test no price is shown (Table~\ref{tab:cause}, Figure~\ref{fig:cause}). It does not
-\emph{repair}: the mean loss plus 2 s.e.\ is \numCauseTerritoryUpper{}, above the bar of 0.1. Of its \numCauseTerritoryAble{} networks that solve at least
-half of the mazes in the usual test, \numCauseTerritoryLosers{} lose more than 0.10, and the worst goes from \numCauseTerritoryWorst{}. How many cells
+\emph{repair}: the mean loss plus 2 s.e.\ is \numCauseTerritoryUpper{}, and the worst network goes from \numCauseTerritoryWorst{}. How many cells
 share one normalization is thus part of the cause on this task, and not all of it.
 
 \paragraph{The progressive loss is not shown to help.} With it LayerNorm solves \numCauseProgressiveAfter{} of the new mazes
-(\numCauseProgressiveRatio{} pooled s.e.; \numCauseProgressiveCount{} at 0.9 or more, $p \numCauseProgressiveP{}$), and \numCauseProgressiveBelow{} of the
-\numCauseN{} networks fall below 0.5. We had expected it to help. This holds for our recipe and the weight of 0.01; \citet{bansal2022endtoend} trained on other
+(\numCauseProgressiveRatio{} pooled s.e.; \numCauseProgressiveCount{} at 0.9 or more, $p \numCauseProgressiveP{}$). We had expected it to help. This holds for our recipe and the weight of 0.01; \citet{bansal2022endtoend} trained on other
 mazes and for longer.
 
-\paragraph{Recovery without a rhythm.} The next numbers were computed after the verdicts. None of the \numCauseN{} territory networks oscillates. Read at a
+\paragraph{Recovery without a rhythm.} None of the \numCauseN{} territory networks oscillates (computed after the verdicts). Read at a
 single tick they score \numCauseTerritoryOwnSingle{} in the usual test and \numCauseTerritoryAfterSingle{} after a new maze; the fresh astrocyte networks
-score \numCauseAstroOwnSingle{} and \numCauseAstroAfterSingle{}. A regulator can therefore recover without oscillating, which agrees with
-Section~\ref{sec:notwhy}. The astrocyte still loses less: none of its \numCauseAstroAble{} networks that solve half of the mazes loses more than 0.10. The two groups were not
-compared by a rule, and the territory arm is not shown to be as good.
+score \numCauseAstroOwnSingle{} and \numCauseAstroAfterSingle{}. The astrocyte still loses less: none of its \numCauseAstroAble{} networks that solve half of the mazes loses more than 0.10,
+against \numCauseTerritoryLosers{} of \numCauseTerritoryAble{} territory networks. No rule compared these two groups.
 
-\paragraph{The other direction, first attempt: no answer.} If a shared territory helps LayerNorm, an astrocyte without one should lose what the original has. We trained \numOneArmN{} fresh
-astrocyte networks with one unit per cell and no diffusion between units, so that a cell's regulator sees that cell alone. They have as many weights as the
-original and start from the same ones when the seed is the same. The reference is the \numOneRefN{} original astrocyte networks trained on T4s, evaluated again in the
-same session, with the score of Section~\ref{sec:swap}. The arm \emph{loses} the ability to recover if both criteria favour the reference and its mean loss is larger by more than 2 pooled s.e.;
-it \emph{keeps} it if neither criterion does and its mean loss plus 2 s.e.\ is below 0.1. The rule, and what each verdict would change in this paper, was committed before
-the verdicts above were known. Nothing about a change of the maze was computed before all networks had been trained.
+\paragraph{The other direction, in two attempts.} If a shared territory helps LayerNorm, an astrocyte without one should lose what the original has. We trained \numOneArmN{} fresh
+astrocyte networks with one unit per cell and no diffusion between units, so that a cell's regulator sees that cell alone, and compared them with the \numOneRefN{} original ones trained on
+T4s. The arm \emph{loses} the ability to recover if both criteria favour the original and its mean loss is larger by more than 2 pooled s.e.
 
-The networks solve \numOneArmAfter{} of the new mazes, against \numOneRefAfter{} for the original (\numOneRatio{} pooled s.e.). But they solve only
-\numOneArmOwn{} without any change, against \numOneRefOwn{} (\numOneOwnRatio{} pooled s.e.), and \numOneArmAble{} of \numOneArmN{} reach 0.5 there, where the rule asked for 10. The verdict is therefore
-\emph{cannot solve}, and nothing follows from this arm about recovery. We had expected \emph{loses}. What the arm does show is its price: without the
-territory and the diffusion the astrocyte loses most of its usual score (\emph{\numOnePrice{}}).
+The first attempt used the test of Section~\ref{sec:swap} and gave no answer. Only \numOneArmAble{} of the \numOneArmN{} networks reach 0.5 even without a change, where the rule asked for 10
+(\emph{cannot solve}). They learn the task and answer at $T$, but most have lost the answer by $4T$, when the maze is replaced (Appendix~\ref{sec:further}).
 
-Computed after the verdict: the networks learn the task and then lose the answer. At $T$ every one of them solves at least 0.9 of the \emph{in} mazes, \numOneArmInT{} on average; read at a
-single tick this falls to \numOneArmInTwo{} at $2T$ and \numOneArmInFour{} at $4T$, and averaging does not bring it back (\numOneArmInFourAvg{}, against
-\numOneRefInFourAvg{} for the original). Of the \numOneArmN{} networks \numOneArmSettled{} settle, and none of the originals does. After the new maze \numOneArmSilent{} networks show its answer at no
-tick. Two of the four that hold an answer without a change (\numOneRigidOwn{}) go on showing the old maze's for a large part of the mazes (\numOneRigidOld{}); the other two lose only \numOneOtherLoss{}. The state seems to freeze, on a
-right answer or on a wrong one. That is the direction we had expected, but in networks whose answer was mostly gone before the maze changed it is not evidence about recovery.
-
-\paragraph{Second attempt, with an earlier change.} At $T$ all of these networks still answer, so we asked the question again there, without training. Each maze
-is replaced after $T$ ticks instead of $4T$, on 512 mazes that nothing else has used. A new maze counts as solved if the output is its answer at \emph{any} of the next $4T$ ticks, so
-no network has to hold an answer. The blank score is the same from a blank state, and the loss is the difference between the two. The verdicts are defined as before on these scores, and the
-\numCauseNRef{} LayerNorm networks serve as a control: put in place of the arm, they must come out as \emph{loses}, or the measure misses a failure we know of. A second question repeats the comparison of the
-\numCauseN{} territory networks with LayerNorm. This rule was written after the numbers above had been read, and they point towards \emph{loses}. It also says that there will be no third attempt with
-these networks.
+The second attempt therefore replaces the maze at $T$, with the same networks and without training, on 512 mazes that nothing else has used. A new maze counts as solved if the output is its answer at \emph{any} of the next $4T$ ticks, so
+no network has to hold an answer; the loss is taken against the same measure from a blank state. The \numCauseNRef{} LayerNorm networks serve as a control: put in place of the arm, they must come out as \emph{loses}, or the measure misses a
+failure we know of. This rule was written after the numbers of the first attempt had been read, and they pointed towards \emph{loses}. It also ruled out a third attempt with these networks.
 
 The verdict is \emph{loses}. The networks that see one cell solve \numEarlyArmNew{} of the new mazes, against \numEarlyRefNew{} for the original (\numEarlyArmRatio{} pooled s.e.); \numEarlyArmCount{} against
-\numEarlyRefCount{} are at 0.9 or more ($p \numEarlyArmP{}$). From a blank state the same networks solve \numEarlyArmBlank{} and \numEarlyRefBlank{}, so the mean loss is \numEarlyArmLoss{} against
-\numEarlyRefLoss{}. The control comes out as it must: LayerNorm solves \numEarlyLnNew{} (\numEarlyLnRatio{} pooled s.e.). The second question is answered as after a change at $4T$: with one mean
-and variance per territory LayerNorm solves \numEarlyTerrNew{} (\numEarlyTerrRatio{} pooled s.e.\ above plain LayerNorm, $p \numEarlyTerrP{}$), and the territory \emph{helps}. All three outcomes were
-expected. Both directions thus agree: a LayerNorm that shares its statistics over a territory mostly recovers, and an astrocyte that no longer shares its unit mostly does not. We still call this part
-of the cause. A quarter of the territory networks stay below 0.9, and the astrocyte arm changed two settings at once, the territory and the diffusion.
+\numEarlyRefCount{} are at 0.9 or more ($p \numEarlyArmP{}$). From a blank state they solve \numEarlyArmBlank{} and \numEarlyRefBlank{}, so the mean loss is \numEarlyArmLoss{} against
+\numEarlyRefLoss{}. The control passes: LayerNorm solves \numEarlyLnNew{} (\numEarlyLnRatio{} pooled s.e.). As after a change at $4T$, one mean
+and variance per territory \emph{helps} LayerNorm: \numEarlyTerrNew{} (\numEarlyTerrRatio{} pooled s.e.\ above plain LayerNorm, $p \numEarlyTerrP{}$). All three outcomes were
+expected. Both directions thus agree. We still call this part
+of the cause: a quarter of the territory networks stay below 0.9, and the astrocyte arm changed two settings at once, the territory and the diffusion.
 
-Computed after the verdict: \numEarlyArmSilent{} of the \numEarlyArmN{} networks solve less than 1\% of the new mazes, and the other two almost all of them. The time of the change hardly matters
-(\numEarlyArmAtEight{} after 8 ticks, \numEarlyArmAtFour{} after $4T$). These networks seem to keep to the first maze they see. After 8 ticks the output is almost never an answer
+Computed after the verdict: \numEarlyArmSilent{} of the \numEarlyArmN{} networks solve less than 1\% of the new mazes, and the other two almost all of them.
+These networks seem to keep to the first maze they see. After 8 ticks the output is almost never an answer
 (\numEarlyArmFirstKnew{}). If the maze is replaced at that moment, the output \numEarlyArmFirstTick{} ticks later is the answer of the \emph{first} maze in \numEarlyArmFirstPeak{} of the cases, although the
 input has shown the second one since. This share reaches 0.5 at some tick in \numEarlyArmFirstCount{} networks, against \numEarlyRefFirstCount{} original astrocytes and \numEarlyLnFirstCount{} LayerNorm networks. The state is
-therefore not dead after the change. It goes on computing, on the old problem. Why a unit that sees one cell has this effect we do not know.
+not dead after the change. It goes on computing, on the old problem. We do not know why.
 
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What a fixed step measures.} For a network that settles, the score at a late step says whether the answer was found and kept. For a
-network that cycles, it also says how much of the cycle shows the answer. Two arms with different dynamics are then compared on different things.
-Thirty seeds per arm gave a gap of \numConfRatio{} pooled s.e.\ at single ticks, and a change in the read-out alone closed \numReadClosed{} of it on
-fresh mazes. More seeds would not have revealed this. They made the gap more certain, and it was real, but it did not mean what we took it to mean.
-
-\paragraph{What a blank start measures.} Every run of the usual test begins in the same state. The test therefore cannot tell a network that finds its
-answer from the input alone from one that also needs the right state to begin in. Most of our LayerNorm networks are of the second kind, and nothing in their
-usual score says so. If the moment of a change is known, the state can be reset, and the usual score is then the right one. It is the
-wrong one for a network that goes on running while its input changes and nobody tells it when.
+\paragraph{What the usual test measures.} For a network that settles, the score at a late step says whether the answer was found and kept. For a
+network that cycles, it also says how much of the cycle shows the answer. More seeds would not have revealed this: they made a real gap
+more certain, but it did not mean what we took it to mean. And because every run begins in the same state, the test cannot tell a network that finds its
+answer from the input alone from one that also needs the right state to begin in. Most of our LayerNorm networks are of the second kind. If the moment of a change is known, the state can be reset, and the usual score is the right one. It is the
+wrong one if the input changes and nobody tells the network when.
 
 \paragraph{What we suggest.} Two additions to the usual protocol, both without training.
 \begin{itemize}
   \item \emph{Read over a cycle.} Record accuracy at every step and look at the curve before choosing a summary. If a network does not settle,
-        average its output over a cycle and score that, next to the accuracy at single steps. This takes a short buffer. Averaging the accuracies instead is not enough: it
+        average its output over a cycle and score that, next to the accuracy at single steps. Averaging the accuracies instead is not enough: it
         left our gap unchanged.
   \item \emph{Start from a used state.} Replace the problem under the running network, keep the state, and score the answer after the usual number of
         steps. This costs one more pass over the test set.
 \end{itemize}
-Treat every arm the same way, choose hyperparameters with the scores that will be reported, and show the networks one by one. Outcomes spread over the
+Show the networks one by one. Outcomes spread over the
 whole range from failure to near-perfect in both tests, and a mean describes them poorly.
 
 \paragraph{Which regulator to choose.} On our task a LayerNorm over a small territory has the better half of both regulators: its answer is steady, so a single
-step reads it well, and it mostly survives a new maze. It costs no weights and no price was shown in the usual test. We tested one size of the territory, on one task, and
-do not know why the remaining networks fail.
+step reads it well, and it mostly survives a new maze. It costs no weights and no price was shown in the usual test. We tested one size of the territory, on one task.
 
 \section{Limitations}
 \label{sec:limits}
 
 \begin{itemize}
-  \item \textbf{Scope.} One task family, mostly one maze size, and one small lattice. We did not compare with a 2D lattice, so the conclusions concern
-        regulators inside this 3D lattice, not the value of the third dimension. None of our networks was trained on a changing input, and we have not tested a
-        task whose input changes by itself.
+  \item \textbf{Scope.} One task family, mostly one maze size, and one small lattice. We did not compare with a 2D lattice, so nothing here speaks to the value of the third dimension.
+        None of our networks was trained on a changing input, and we have not tested a task whose input changes by itself.
   \item \textbf{The read-out check.} It was prompted by an exploratory look at 20 of its 60 networks, whose single-tick results were known. The window was
         fixed by a period we had already reported, and the verdict on means depends on it: a 7-tick window passes the bar, and so does reading at the most
-        confident tick. In the 15 networks per arm of stage B averaging closed only \numReadStagebClosed{} of the gap. The LayerNorm networks of the check on fresh seeds had
+        confident tick. The LayerNorm networks of the check on fresh seeds had
         been trained for earlier studies.
-  \item \textbf{The used start.} The checks of Section~\ref{sec:blank} replace the maze once, after $4T$ ticks, and score the answer $4T$ ticks later. The first
+  \item \textbf{The used start.} The checks of Section~\ref{sec:blank} replace the maze once, after $4T$ ticks. The first
         one followed a look at 12 of its networks, which its primary question leaves out. The change check used the same networks, and the MI300X
-        networks share their seeds with some of them. The networks that keep or lose their score were trained by one recipe, with a loss on the last tick only.
-  \item \textbf{The study of the regulator.} Its reference networks were trained in earlier weeks and their scores were known when the rule was written. The
-        change to one mean and variance per territory is a single change in the code, but it does two things: differences in size between cells survive, and
+        networks share their seeds with some of them. The networks of the main comparisons were trained with a loss on the last tick only.
+  \item \textbf{The study of the regulator.} The scores of its reference networks were known when the rule was written. One
+        mean and variance per territory is a single change in the code, but it does two things: differences in size between cells survive, and
         a cell can fall silent. The study cannot tell them apart, and neither can the astrocyte arm tell the territory from the diffusion. The question of the other direction was asked twice.
-        The first attempt could not answer it: its pilot read the accuracy at $T$, while the rule needed networks that keep their answer until $4T$. The rule of the second one was written with the
+        The rule of the second attempt was written with the
         numbers of the first in view, and its measure gives credit for an answer shown at any tick, which is easier than the one of Section~\ref{sec:swap}.
   \item \textbf{Astrocyte design and tuning.} Two settings were tuned, with 2 seeds per setting and single-tick scores for the selection; LayerNorm was not
         tuned. Other glial functions, such as gating plasticity, were not tested.
-  \item \textbf{Platforms and training.} The first four campaigns trained on an MI300X, everything later on T4s, and training was not bitwise repeatable.
-        On another platform \numPlatAstroCrossNine{} astrocyte and \numPlatLnCrossNine{} LayerNorm seeds changed sides of 0.9. Training was short, and the
+  \item \textbf{Platforms and training.} The first four campaigns trained on an MI300X, everything later on T4s, and training was not bitwise repeatable (Section~\ref{sec:usual}). Training was short, and the
         weight of the progressive loss was taken from \citet{bansal2022endtoend}, whose maze sizes and training length differ from ours, so absolute numbers
         are not comparable across papers.
   \item \textbf{Predeclaration.} The rules were committed to our own repository; commit times are recorded by the repository, not by an
@@ -922,7 +855,7 @@ passed the check against their own records and the hash their job had printed; n
 one GPU, and the models of the wider read-out check on the other.
 
 \paragraph{Studies of the regulator.} The 60 fits of the study and of the reverse change ran on T4s on Kaggle; none was lost or replaced. The rule of the reverse change was committed before
-the verdict of the study was known. It turned out unable to answer its question, for the reason given in Section~\ref{sec:limits}, and we did not change it. The early change is a new rule for the same
+the verdict of the study was known. It turned out unable to answer its question, for the reason given in Appendix~\ref{sec:further}, and we did not change it. The early change is a new rule for the same
 question and the same networks, and Table~\ref{tab:summary} shows both.
 
 \paragraph{A numerical error in one test.} For tiny $p$ our function for Fisher's exact test also counted some tables that are more likely than the observed one, because it compared probabilities with
@@ -954,9 +887,10 @@ swap check, whose rule was written for this paper.
 cite for recall and the progressive loss, had already changed the maze under a running network and moved its goal by two steps (their Section 5.2). Both
 rules should have named it; the rule of the wider swap check does. No set or threshold was changed because of it.
 
-\paragraph{How the three checks ran.} Each was one Kaggle session with two T4s and one packet of networks on each. All 155, 155 and 99 networks were
+\paragraph{How the later checks ran.} The swap check, the change check and the wider swap check were one Kaggle session each, with two T4s and one packet of networks on each. All 155, 155 and 99 networks were
 evaluated, no session was lost, and the results were read only after both parts had ended. A second script that shares no code with the first recomputed
-every verdict from the raw records and agrees.
+every verdict from the raw records and agrees. The study of the regulator, the reverse change and the early change
+were evaluated in the same way, in three more sessions.
 
 \section{The damped variant and why the loop rings}
 \label{sec:rings}
@@ -972,8 +906,58 @@ moving the equilibrium. This sketch motivated the damping study; it is not a mod
 from the rate networks of \citet{harnack2015stability}, where homeostasis that is too fast causes the oscillation; in
 our lattice the slow regulator oscillated and the fast one ($\tau=1$) let activity grow (Figure~\ref{fig:energy}a).
 
+\section{Further results}
+\label{sec:further}
+
+These results belong to the checks of the main text and are left out there for length.
+
+\paragraph{Reading at the peak (fourth question of the swap check).} Reading each maze at the one tick of
+highest energy among the last 14 also recovers much of the oscillating answer, by \numSwapPeakTuned{} for the tuned and \numSwapPeakOriginal{} for the
+original astrocyte.
+
+\paragraph{The original astrocyte at single ticks.} The 15 seeds of the lead in Section~\ref{sec:lead} read \numReadPubSingle{} at single ticks. The 20 fresh ones
+read \numRhySingleAstro{}, against \numRhySingleLn{} for LayerNorm (descriptive). The fresh seed that fails outright shows the answer for only \numRhyWeakShare{} of the time.
+
+\paragraph{The course after a new maze.} The astrocyte networks reach half of their final level \numHalfAfterAstro{} ticks after the change, against \numHalfBlankAstro{} from a
+blank state. Of the settled astrocyte networks of Section~\ref{sec:notwhy}, \numSwapSettledSmall{} lose 0.10 or less and one loses \numSwapSettledWorst{}.
+
+\paragraph{Groups without an answer in the wider swap check.} Of the \numWswProgressiveN{} LayerNorm networks that we had trained with the progressive loss, \numWswProgressiveKeep{} keep their score and two
+do not (\numWswProgressiveFailing{}). The architecture of \citet{bansal2022endtoend}, trained on our task (Appendix~\ref{sec:reference}), loses \numWswNetLoss{}: \numWswNetKeep{} of
+\numWswNetN{} networks keep their score, one goes from \numWswNetWorst{}, and the bar is missed at \numWswNetUpper{}. Among the astrocyte networks that solve
+at least half of the mazes in the usual test, \numWswNodiffKeep{} of \numWswNodiffAble{} without diffusion and \numWswFastKeep{} of
+\numWswFastAble{} with $\tau = 1$ keep their score, and one fails in each group. The verdict is \emph{unclear} for all four groups.
+Of the 10 gated lattices only
+\numWswGatedAble{} solve at least half of the mazes in the usual test, too few for a verdict. All \numWswGatedAble{} fall to \numWswGatedAfter{} after
+the change; the two of them trained on $7\times7$ mazes go on showing the old path in \numWswGatedOld{} of the cases.
+
+\paragraph{Going on after a small change.} The ratio of Section~\ref{sec:goingon} does not pass for the tuned astrocyte (\numChgTuned{}) or for the 15 earlier networks
+of the original one (\numChgEarlier{}) either. Nor is a moved wall shown to cost less than a fresh start (\numChgDoor{}). If every network may take the cheaper of the two ways, the astrocyte needs fewer ticks on $9\times9$ and $13\times13$ mazes
+(\numChgSoonerNineAstro{} against \numChgSoonerNineLn{} and \numChgSoonerThirteenAstro{} against \numChgSoonerThirteenLn{}) and is not shown to differ on
+$5\times5$ ones, but on larger mazes it is already ahead from a blank state.
+
+\paragraph{The study of the regulator.} One observation spoke against our suspect in advance: without
+any regulator, where a cell is free to go quiet, two of five lattices on $7\times7$ mazes also lose a large part of their score. With the progressive loss \numCauseProgressiveBelow{} of the
+\numCauseN{} networks fall below 0.5 after a new maze.
+
+\paragraph{The first attempt at the other direction (the reverse change).} The astrocyte networks that see one cell have as many weights as the
+original and start from the same ones when the seed is the same. The rule, and what each verdict would change in this paper, was committed before
+the verdicts of the study of the regulator were known. The networks solve \numOneArmAfter{} of the new mazes, against \numOneRefAfter{} for the original (\numOneRatio{} pooled s.e.), but only
+\numOneArmOwn{} without any change, against \numOneRefOwn{} (\numOneOwnRatio{} pooled s.e.). The verdict is
+\emph{cannot solve}, where we had expected \emph{loses}. What the arm does show is its price: without the
+territory and the diffusion the astrocyte loses most of its usual score (\emph{\numOnePrice{}}).
+The pilot had read the accuracy at $T$, while the rule needed networks that keep their answer until $4T$; reading the usual test in the pilot would have shown the problem after two networks.
+
+Computed after the verdict: at $T$ every one of them solves at least 0.9 of the \emph{in} mazes, \numOneArmInT{} on average; read at a
+single tick this falls to \numOneArmInTwo{} at $2T$ and \numOneArmInFour{} at $4T$, and averaging does not bring it back (\numOneArmInFourAvg{}, against
+\numOneRefInFourAvg{} for the original). Of the \numOneArmN{} networks \numOneArmSettled{} settle, and none of the originals does. After the new maze \numOneArmSilent{} networks show its answer at no
+tick. Two of the four that hold an answer without a change (\numOneRigidOwn{}) go on showing the old maze's for a large part of the mazes (\numOneRigidOld{}); the other two lose only \numOneOtherLoss{}.
+
+\paragraph{The time of the early change.} It hardly matters for the astrocyte that sees one cell: it solves \numEarlyArmAtEight{} of the new mazes if they come after 8 ticks, and \numEarlyArmAtFour{} after $4T$.
+
 \section{Further tables and figures}
 \label{sec:more}
+
+The text refers to these tables and figures where they belong.
 
 \begin{figure}[ht]
   \centering

@@ -6535,6 +6535,28 @@ little lower from a blank state (-2.4 s.e.); the loss takes that into account.
 - **Journal update prepared 2026-12-27 03:39 local** (`date` immediately
   before commit).
 
+
+## Merged paper: main text cut to 12 pages (2026-12-27)
+
+The user asked for a shorter version. No run, no new number, no changed verdict.
+
+- **Length.** The main text of `paper/tmlr/merged.tex` ends on page 12 instead of page 14,
+  about 7,750 words instead of 9,090. The PDF has 30 pages.
+- **What left the main text.** Repetitions, and details that a reader needs only to check a
+  result. The details now stand in a new Appendix D, "Further results": the first attempt at
+  the other direction, the four groups with the verdict `unclear`, the gated lattices, the
+  other questions of the change check, and reading at the peak of the energy.
+- **What stayed.** Every verdict, every failed expectation, the order in which rules and
+  looks came, and the statement that the astrocyte question took two attempts.
+- **Check.** A script compared both versions. Of all numbers taken from the records one is
+  gone, 0.429 without its error, which still stands with it in Section 7. No typed number,
+  citation or label is lost. 53 of these numbers are now in the appendix only.
+- The longer text is kept in commit `ff6f400`.
+- Two notes in Appendix B corrected: where the reason for the failed first attempt is given,
+  and how the last three evaluations ran.
+- **Journal update prepared 2026-12-27 08:38 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
