@@ -7306,6 +7306,43 @@ each; the state is never cleared; every answer is averaged over 14 ticks.
 - **Journal update prepared 2026-12-28 04:12 local** (`date` immediately
   before commit).
 
+
+## Verdict on the answer cell by cell: `lets-go` and `mostly-missing`; our failing lattices show neither route, and the maze HRM keeps the old goal (2026-12-28)
+
+**Run.** Colab, one Tesla T4, 25 minutes for the 185 lattices and 5 for the HRM, code of `068ffee`. Bundle `cell-by-cell.zip`, SHA-256
+`c9ccddca…7647`, equal to the session's log. The verdict was computed twice, by `nglattice.answers` and by a script written before the run that
+shares no code with it. Both agree. The scores of all 185 networks equal those of the reading check exactly.
+
+**Primary**, the 41 LayerNorm networks that lose, answers to the new maze:
+
+| | From a blank state | State kept | State kept, new maze four times as large for 16 ticks |
+|---|---|---|---|
+| Solved in full | 0.912 ± 0.023 | 0.240 ± 0.044 | 0.672 ± 0.053 |
+| New cells marked as route | 0.944 ± 0.018 | **0.383 ± 0.046** | 0.744 ± 0.050 |
+| Old cells marked as route | 0.003 ± 0.002 | **0.129 ± 0.022** | 0.032 ± 0.009 |
+| Other open cells marked | 0.004 ± 0.002 | 0.052 ± 0.014 | 0.016 ± 0.005 |
+| Wrong cells of 144 | 1.8 | 16.6 | 7.0 |
+
+1. *The old route*: `lets-go`, as expected. 2. *The new route*: `mostly-missing`. We had no expectation, but would not have been surprised by the opposite.
+
+**What this changes, as fixed before.** The sentence that these networks show neither route stays, now with numbers. It is not a near miss.
+
+**Descriptive, computed after the verdict.**
+
+- *One axis.* Within the 54 LayerNorm networks, the quieter the input in the usual run, the more of the old route is left in the answer after a change
+  (Spearman -0.56) and the less of the new one is shown (0.70). Quietest third: 0.18 old and 0.21 new. Loudest third: 0.03 and 0.76.
+- *At its quiet end the old route stays.* The astrocytes that see one cell have the quietest input of all. The 9 that lose show 0.68 of the old route and
+  0.01 of the new one, and a maze four times as large does not free them (0.03).
+- *The maze HRM keeps the old goal.* In 183 of 185 mazes its answer still marks the goal of the old maze, next to the new one. The median new maze
+  has 2 wrong cells of 900. If the cells of the old start and the old goal are not counted, it solves 0.39 of the new mazes instead of 0.005, against 0.73 from its
+  usual start. With the new maze four times as large in the first step the old goal is gone in all of them.
+
+**In plain words.** After a change these networks do not simply repeat the old answer or give the new one. What they show is a mixture, and the quieter
+the input, the more the old problem outweighs the new one. In the HRM what is left of the old problem is, in most mazes, one cell: the old goal.
+
+- **Journal update prepared 2026-12-28 04:42 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

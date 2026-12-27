@@ -22,30 +22,24 @@ SWAPS = [
     ("% \\usepackage[preprint]{tmlr}  % arXiv preprint with author names\n", ""),
     ("% \\usepackage[accepted]{tmlr}  % camera-ready\n", ""),
     (r"\newcommand{\figdir}{../figures}", r"\newcommand{\figdir}{figures}"),
-    ("The supplementary material contains a condensed log and the commit list,\n        and the full log is available to the "
-     "editor on request,",
-     "The ancillary files contain a condensed log and the commit list,\n        and the full log is available on request,"),
-    (r"\paragraph{Reproducibility.} The supplementary material contains the code,",
-     r"\paragraph{Reproducibility.} The ancillary files contain the code,"),
+    ("The supplementary material contains a condensed log and the commit list, but a reader", "The ancillary files contain a condensed log and the commit list, but a reader"),
+    (r"\paragraph{Reproducibility.} The supplementary material contains the code,", r"\paragraph{Reproducibility.} The ancillary files contain the code,"),
     ("answer of every model of the read-out check at every tick, read there or averaged.",
-     "answer of every model of the read-out check at every tick, read there or averaged. The trained checkpoints are left "
-     "out for size\nand are available on request."),
-    ("condensed version of the log and the commit list are in the supplementary material.",
-     "condensed version of the log and the commit list are in the ancillary files."),
-    ("the condensed log in the\nsupplementary material records each with its date.",
-     "the condensed log in the\nancillary files records each with its date."),
+     "answer of every model of the read-out check at every tick, read there or averaged. The trained checkpoints are left out for size\nand are available on request."),
+    ("condensed version of the log and the commit list are in the supplementary material.", "condensed version of the log and the commit list are in the ancillary files."),
+    ("the condensed log in the\nsupplementary material records each with its date.", "the condensed log in the\nancillary files records each with its date."),
 ]
 
 
 def text() -> str:
-    source = (HERE / "tmlr" / "main.tex").read_text(encoding="utf-8")
+    source = (HERE / "tmlr" / "listen.tex").read_text(encoding="utf-8")
     for old, new in SWAPS:
         if source.count(old) != 1:
-            raise SystemExit(f"main.tex changed: found {source.count(old)} times: {old[:70]!r}")
+            raise SystemExit(f"listen.tex changed: found {source.count(old)} times: {old[:70]!r}")
         source = source.replace(old, new)
     body = "\n".join(re.sub(r"(?<!\\)%.*", "", line) for line in source.splitlines())
-    for word in ("supplementary material", "anonymous", "to the editor"):
-        if word in body.lower():
+    for word in ("supplementary material", "anonymous", "to the editor", "\\pending{"):
+        if word in body.lower().replace("\\newcommand{\\pending}", ""):
             raise SystemExit(f"still in the text: {word!r}")
     return re.sub(r"(?m)^%.*\n", "", source)  # arXiv shows the source to everyone: no working notes
 

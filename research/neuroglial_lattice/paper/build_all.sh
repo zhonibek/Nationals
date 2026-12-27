@@ -1,5 +1,6 @@
 #!/bin/sh
-# Rebuild every table, number and figure of the paper from the run records, then the TMLR PDF. Run from anywhere.
+# Rebuild every table, number and figure of the paper (tmlr/listen.tex) from the run records, then its PDF. Run from anywhere.
+# main.tex (the first paper) and merged.tex (the long version of this one) use the same numbers and are no longer compiled here.
 set -e
 cd "$(dirname "$0")/.."
 PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build.py --packet runs/colab-heldout/heldout-packet.zip \
@@ -8,14 +9,10 @@ PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build.py --pac
   --tuning-repro runs/tuning-repro --platform runs/platform-t4 --confirm runs/confirm/fits \
   --readout runs/readout/out/readout-results-main runs/readout/out/readout-results-replication \
   --rhythm runs/rhythm/out/rhythm-results --wide runs/wide/out/wide-results --no-pdf > paper/build/numbers.json
-cd paper/tmlr
-latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex > ../build/latexmk.txt 2>&1 || { tail -30 ../build/latexmk.txt; exit 1; }
-grep -c "undefined" main.log || true
-grep "Output written" main.log
-# The merged paper (draft): its own numbers, table and figure, then its PDF.
-cd ../..
+# The later checks: build_merged.py for those from the swap check to the early change, build_listen.py for those after them.
 PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build_merged.py > paper/build/numbers-merged.json
+PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build_listen.py > paper/build/numbers-listen.json
 cd paper/tmlr
-latexmk -pdf -interaction=nonstopmode -halt-on-error merged.tex > ../build/latexmk-merged.txt 2>&1 || { tail -30 ../build/latexmk-merged.txt; exit 1; }
-grep -c "undefined" merged.log || true
-grep "Output written" merged.log
+latexmk -pdf -interaction=nonstopmode -halt-on-error listen.tex > ../build/latexmk-listen.txt 2>&1 || { tail -30 ../build/latexmk-listen.txt; exit 1; }
+grep -c "undefined" listen.log || true
+grep "Output written" listen.log
