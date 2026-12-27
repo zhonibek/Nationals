@@ -174,7 +174,7 @@ The change of the maze: 0.843 ± 0.055 against 0.386 ± 0.048, and the same on a
 No. After averaging the gap is 1.97 standard errors, just under our bar, and two of four other ways of reading pass it. "Not shown" does not mean "equal".
 
 **4. What did you expect at first, and what happened?**
-We expected the astrocyte to help the network think longer. It did not. We expected the gap to survive averaging. It did not. We expected the rhythm to be the reason, and going on to be cheaper. Neither was confirmed. All of this was written down before the runs and is in Table 4.
+We started with a question: does the astrocyte help the network think longer? It did not. Then we expected the gap to survive averaging. It did not. We expected the rhythm to be the reason, and going on to be cheaper. Neither was confirmed. These three expectations were in our log before the runs, and the verdicts are in Table 4.
 
 **5. Why does LayerNorm fail on the new maze?**
 Part of the reason is that it normalizes every cell alone. With one mean and variance for 32 cells the score goes from 0.383 to 0.830. We do not know the whole reason.

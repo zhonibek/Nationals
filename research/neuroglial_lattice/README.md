@@ -6654,6 +6654,14 @@ merged one. The paper itself was not touched.
 - **Journal update prepared 2026-12-27 19:02 local** (`date` immediately
   before commit).
 
+
+**2026-12-27: one answer in both guides corrected.** The answer on what we had expected said that
+all expectations were written down in advance and stand in Table 4. The pilot asked a question
+and stated no expectation, and Table 4 holds the rules and verdicts. The answer now says so.
+
+- **Journal update prepared 2026-12-27 19:02 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
