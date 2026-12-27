@@ -6908,6 +6908,69 @@ check, SHA-256 `bf99c73d…977b` and `1bc3316c…f910`.
 - **Journal update prepared 2026-12-27 21:58 local** (`date` immediately
   before commit).
 
+
+## The sudoku study: a second task with networks of our own (predeclared 2026-12-28)
+
+**The pilot** (Colab T4, 27 December; only the usual score was read, from a blank start). 4 networks with LayerNorm per cell and
+4 with one mean and variance over the board, two of each at a learning rate of 0.001 and two at 0.003. We had announced
+8 of each on Kaggle, but its queue did not move. Solved puzzles, the range of the four networks:
+
+| After | Mean and variance | Up to 8 rounds, at T | The same, at 4T | 9 to 16 rounds, at 4T |
+|---|---|---|---|---|
+| 3,000 steps | per cell | 0.94 to 0.98 | 1.00 | 0.80 to 0.86 |
+| | over the board | 0.92 to 0.96 | 0.99 to 1.00 | 0.73 to 0.86 |
+| 10,000 steps | per cell | 0.98 to 0.99 | 1.00 | 0.88 to 0.93 |
+| | over the board | 0.98 to 0.99 | 1.00 | 0.85 to 0.92 |
+| 20,000 steps | per cell | 0.98 to 1.00 | 1.00 | 0.83 to 0.95 |
+| | over the board | 0.99 to 1.00 | 1.00 | 0.93 to 0.96 |
+
+So these networks learn sudoku faster than the lattices learn mazes, and running longer solves puzzles twice as deep as
+those in training. The recipe is now that of the mazes: 10,000 steps, learning rate 0.001.
+
+**Rule** (`nglattice/sudoku_study.py`, fixed in this commit). Five arms of 20 networks; all arms share the 20 seeds, 9,710,000 to
+9,710,019, so networks of one seed start from the same weights and see the same puzzles.
+
+| Arm | Normalization | Else |
+|---|---|---|
+| `cell` | LayerNorm per cell, the reference | |
+| `box` | one mean and variance for the 9 cells of a box | |
+| `grid` | one for all 81 cells | |
+| `loud` | per cell | the board enters four times as large, in training and in use |
+| `used` | per cell | half of the training batches start from the state the batch before left |
+
+The test is that of the mazes: a puzzle for 4T ticks, then the next one with the state kept, 4T more, answers averaged
+over 14 ticks, 256 fresh puzzles of up to 8 rounds and 256 of 9 to 16.
+
+1. *The failure*: `fails` if the `cell` networks lose more than 0.1 beyond 2 s.e., `keeps` if less, `unclear`.
+2. *The pool*, and in the same way the other arms: `helps`, `repairs`, `not-shown`, `worse` or `cannot-solve`, by two criteria
+   as in the mazes. The second one counts networks that keep nine tenths of their own usual score.
+3. *Loudness and quiet cells* of every arm against `cell`.
+4. *The sign*: does loudness go with the score after a change within the 20 `cell` networks (p < 0.05)?
+5. *A loud board at the change*, and a loud third one: `heard`, `shaking`, `not-heard`.
+
+Overall `as-in-mazes` if the reference fails and `grid` helps or repairs, `failure-only` if it fails and `grid` does not help, `no-failure` if it keeps, `open`.
+
+**What we expect, written before any fit.** The reference fails, with little confidence: every cell gets its own input here, and
+only one published sudoku network was looked at. If it fails, `used` repairs with good confidence, `grid` and `loud` help with
+fair confidence, `box` lies between `cell` and `grid`.
+
+**What follows.** `as-in-mazes`: the paper claims failure and pool on two tasks. `failure-only`: it claims the failure on two tasks
+and the pool on mazes only. `no-failure`: it says so in the abstract, and the title names mazes. `open`: reported as open.
+`used` that helps or repairs on both tasks becomes the advice of the paper.
+
+**Limits known now.** One size of network. The puzzles are easy for people: singles solve them. The seeds are shared, so the
+arms are not independent; the criteria ignore this, which makes them stricter if the scores of a seed go together.
+
+**Platform.** One private Kaggle session with two NVIDIA T4s, internet off, free quota: 100 networks in ten jobs of ten, about
+two and a half hours, then the test in the same session. The operations of a tick are fused (`torch.compile`), which took
+0.57 of the time in a speed test. No network is tested before all are trained. The log prints no score.
+
+- The two pilot archives: `sudoku-pilot-cell.zip`, SHA-256 `bce144c2…a330`, and `sudoku-pilot-grid.zip`, `a6c07055…da26`; both
+  equal the lines of the session's log. They stay on the computer; the Drive copy follows with the study.
+- 6 new unit tests, and a second, independent count (`runs/sudoku/tools/recheck.py`) that agrees with the first on 12 made-up studies.
+- **Journal update prepared 2026-12-28 00:00 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

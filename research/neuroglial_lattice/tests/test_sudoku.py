@@ -179,7 +179,8 @@ class NetworkTests(unittest.TestCase):
                     got = by_hand(net, None, [first] * 16 + [sound[1]] * 4, h)[1]
                     self.assertEqual(bool((got == y[(i + 1) % 7]).all()), bool(r["solved"][name][1, i]))
             self.assertTrue(all(len(v) == 2 and all(0 <= a <= 1 for a in v) for v in (*r["shown"].values(), r["oldDigits"])))
-            self.assertEqual((sorted(r["shown"]), len(r["loudness"]), len(r["activity"][0])), (sorted(s.TREATMENTS), 2, 3))
+            self.assertEqual((sorted(r["shown"]), len(r["loudness"])), (sorted(s.TREATMENTS), 2))
+            self.assertTrue(all(0 <= b <= a < 1 for a, b in zip(r["quiet"], r["belowQuarter"])))
             loud = small((1, 2), "box", gain=4.0, channels=16)
             self.assertTrue(np.allclose(s.change(loud, x, y, before=14, after=14)["oneDigitAdds"], 4 * np.array(r["oneDigitAdds"])))
 

@@ -295,8 +295,10 @@ def usual_score(nets: Networks, sets: dict, chunk: int = 256) -> dict:
 
 
 def fit(nets: Networks, used: float, steps: int, rates, pool: tuple, sets: dict, log, batch: int = 64, eval_every: int = 1000,
-        max_seconds: float = math.inf, draw_every: int = 50, save=None) -> dict:
-    """Train all networks at once. `pool` and `sets` hold boards and solutions on the device. Returns what happened."""
+        max_seconds: float = math.inf, draw_every: int = 50, save=None, tick=None) -> dict:
+    """Train all networks at once. `pool` and `sets` hold boards and solutions on the device; `tick` may be a compiled `nets.tick`. Returns
+    what happened."""
+    tick = tick or nets.tick
     device, count = nets.own.device, len(nets.seeds)
     boards, solutions = pool
     generators = [torch.Generator(device).manual_seed(s) for s in nets.seeds]
@@ -316,7 +318,7 @@ def fit(nets: Networks, used: float, steps: int, rates, pool: tuple, sets: dict,
             if left is not None:
                 h = torch.where(again[:, None, None, None], left, h)
         for _ in range(TICKS):
-            h = nets.tick(h, sound)
+            h = tick(h, sound)
         losses = F.cross_entropy(nets.read(h).flatten(0, 2), ys[k].flatten() - 1, reduction="none").view(count, -1).mean(1)
         losses.sum().backward()
         norms = optimizer.step()
@@ -344,7 +346,8 @@ def fit(nets: Networks, used: float, steps: int, rates, pool: tuple, sets: dict,
 @torch.no_grad()
 def change(nets: Networks, boards: torch.Tensor, solutions: torch.Tensor, chunk: int = 128, before: int = BEFORE, after: int = AFTER) -> dict:
     """Every network runs a puzzle for 4T ticks; then the board is replaced by the next puzzle of the set and it runs 4T more. Answers are
-    averaged over the last 14 ticks. All lists have one entry per network, `solved` one row per network and one column per puzzle."""
+    averaged over the last 14 ticks. All lists have one entry per network, `solved` one row per network and one column per puzzle. Quiet
+    cells and loudness are those of the silence check, measured in the last 14 ticks before the change."""
     count, n = len(nets.seeds), len(boards)
     x_new, y_new, x_third = boards.roll(-1, 0), solutions.roll(-1, 0), boards.roll(-2, 0)
     solved: dict = {t: [] for t in ("old", *TREATMENTS[1:])}
@@ -367,11 +370,15 @@ def change(nets: Networks, boards: torch.Tensor, solutions: torch.Tensor, chunk:
         s = slice(b, b + chunk)
         x, new, third, y, target = (v[s].expand(count, -1, -1) for v in (boards, x_new, x_third, solutions, y_new))
         older, newer, other = (nets.encode(v) for v in (x, new, third))
-        sizes = []
-        h, got = answer(nets.blank(x.shape[1]), lambda t: older, before,
-                        lambda h, sound: sizes.append(centred(nets.drive(h, sound)).pow(2).mean((1, 2, 3)).sqrt()))
+        sizes, busy = [], []
+
+        def watch(h, sound):
+            sizes.append(centred(nets.drive(h, sound)).pow(2).mean((1, 2, 3)).sqrt())
+            busy.append(h.pow(2).mean(-1).sqrt())
+
+        h, got = answer(nets.blank(x.shape[1]), lambda t: older, before, watch)
         ratios.append(torch.stack([step / size for size in sizes]).mean(0))
-        activity.append(h.pow(2).mean(-1).sqrt().flatten(1).quantile(torch.tensor([0.05, 0.5, 0.95], device=h.device), 1).T)
+        activity.append(torch.stack(busy).mean(0))
         runs = {"old": (got, y, x)}
         for name, sound in (("used", lambda t: newer), ("loud", lambda t: newer * LOUD if t <= LOUD_TICKS else newer),
                             ("shaken", lambda t: other * LOUD if t <= LOUD_TICKS else newer)):
@@ -382,11 +389,13 @@ def change(nets: Networks, boards: torch.Tensor, solutions: torch.Tensor, chunk:
         differ = y != target
         stuck.append(((runs["used"][0] == y) & differ).sum(-1) / differ.sum(-1))
     joined = {t: torch.cat(v, 1) for t, v in solved.items()}
+    busy = torch.cat(activity, 1).flatten(1).double()
+    top = torch.stack([row.quantile(0.95) for row in busy])[:, None]
     joined["blank"] = joined.pop("old").roll(-1, 1)  # from a blank state, puzzle i + 1 was already solved or missed as an older puzzle
     return {"solved": {t: joined[t].cpu().numpy() for t in TREATMENTS},
             "shown": {{"old": "blank"}.get(t, t): torch.cat(v, 1).mean(1).tolist() for t, v in shown.items()},
             "oldDigits": torch.cat(stuck, 1).mean(1).tolist(), "loudness": torch.stack(ratios).mean(0).tolist(), "oneDigitAdds": step.tolist(),
-            "activity": torch.stack(activity).mean(0).tolist()}
+            "quiet": (busy < 0.5 * top).double().mean(1).tolist(), "belowQuarter": (busy < 0.25 * top).double().mean(1).tolist()}
 
 
 def main(argv=None) -> int:
@@ -405,6 +414,7 @@ def main(argv=None) -> int:
     p.add_argument("--max-seconds", type=float, default=math.inf)
     p.add_argument("--pool-size", type=int, default=POOL_SIZE)
     p.add_argument("--eval-count", type=int, default=512)
+    p.add_argument("--compile", action="store_true", help="fuse the operations of a tick; on a T4 this takes 0.57 of the time")
     p.add_argument("--commit", default=None, help="the commit of this code, where there is no git")
     args = parser.parse_args(argv)
     if not args.approved_t4:
@@ -435,7 +445,8 @@ def main(argv=None) -> int:
             if record["kind"] == "eval":
                 print(f"step {record['step']} {record['seconds']} s", flush=True)
 
-        result = fit(nets, used, args.steps, args.lr, on["pool"], {k: on[k] for k in EVAL_SEEDS}, log, args.batch, max_seconds=args.max_seconds, save=save)
+        result = fit(nets, used, args.steps, args.lr, on["pool"], {k: on[k] for k in EVAL_SEEDS}, log, args.batch, max_seconds=args.max_seconds, save=save,
+                     tick=torch.compile(nets.tick, dynamic=False) if args.compile else None)
     save(result["steps"], "model-final.pt")
     record = {"arm": args.arm, "seeds": nets.seeds, "config": nets.config(), "ticks": TICKS, "depth": DEPTH, "usedStart": used,
               "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, **result, "puzzles": puzzles,
