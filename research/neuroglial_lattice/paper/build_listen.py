@@ -70,6 +70,7 @@ def reading_numbers(E, verdict) -> dict:
     equal(rank_correlation([score(e, "blank") for e in fresh], used), verdict["warning"]["usualScore"]["r"], "reading check, usual score")
     other = groups["layernorm-mi300x"]
     equal(rank_correlation([loudness(e) for e in other], [score(e, "used") for e in other]), verdict["secondPlatform"]["loudness"]["r"], "reading check, second platform")
+    walls = lambda group: [mean_of(e, "reading", "readIn") for e in group]
     order = sorted(fresh, key=loudness)
     thirds = [order[k:k + len(order) // 3] for k in range(0, len(order), len(order) // 3)]
     out = {"hear_n_all": str(len(E)), "hear_n": str(len(fresh)), "hear_lose": str(len(lose)), "hear_verdict": verdict["verdict"].replace("-", " ")}
@@ -83,6 +84,7 @@ def reading_numbers(E, verdict) -> dict:
     for name, third in zip(("quiet", "middle", "loudest"), thirds):
         out |= {f"hear_third_{name}": f"{st.fmean(score(e, 'used') for e in third):.2f}", f"hear_third_{name}_blank": f"{st.fmean(score(e, 'blank') for e in third):.2f}",
                 f"hear_third_{name}_from": f"{loudness(third[0]):.2f}", f"hear_third_{name}_to": f"{loudness(third[-1]):.2f}"}
+    out |= {"hear_walls_lose": fmt(walls(lose)), "hear_walls_lose_mean": f"{ms(walls(lose))[0]:.2f}", "hear_walls_keep": fmt(walls([e for e in fresh if e not in lose])), "hear_walls_keep_mean": f"{ms(walls([e for e in fresh if e not in lose]))[0]:.2f}"}
     names = {"layernorm": "ln", "territory": "terr", "astro": "astro", "onecell": "one"}
     for group, name in names.items():
         g = groups[group]
@@ -155,6 +157,52 @@ def reading_figure(E):
         ax.tick_params(labelsize=7.5)
     left.grid(False)
     save(fig, "fig9-reading")
+
+
+def example_figure(folder: Path):
+    """One maze and the next one: what a network of median score answers from a blank state, after the change, and after a louder change."""
+    record, mazes = json.loads((folder / "record.json").read_text(encoding="utf-8")), np.load(folder / "mazes.npz")
+    verdict = {(n["study"], n["run"]): n for n in json.loads((folder / "answers.json").read_text(encoding="utf-8"))["networks"]}
+
+    def median_network(group):
+        able = [n for n in record["networks"] if n["group"] == group and n["seed"] not in LOOKED and verdict[n["study"], n["run"]]["blank"]["score"] >= 0.9]
+        able.sort(key=lambda n: verdict[n["study"], n["run"]]["used"]["score"])
+        chosen = able[(len(able) - 1) // 2]
+        with np.load(folder / chosen["answers"]) as z:
+            return {t: np.unpackbits(z[f"read-in_{t}"], axis=1)[:, :size * size].reshape(-1, size, size).astype(bool) for t in ("blank", "used", "loud")}
+
+    x, y = mazes["read-in_x"], mazes["read-in_y"].reshape(len(mazes["read-in_y"]), *mazes["read-in_x"].shape[-2:]) > 0
+    size = x.shape[-1]
+    cell, pool = median_network("layernorm"), median_network("territory")
+    right = lambda answer, k: (answer[k - 1] == y[k]).all()  # answer k - 1 belongs to maze k
+    pick = next(k for k in range(1, len(y)) if right(cell["blank"], k - 1) and right(cell["blank"], k) and not right(cell["used"], k) and k > 1)
+    panels = (("the first maze,\nfrom a blank state", pick - 1, cell["blank"][pick - 2]), ("the next maze,\nfrom a blank state", pick, cell["blank"][pick - 1]),
+              ("the next maze,\nafter the first one", pick, cell["used"][pick - 1]), ("the same, 4 times\nlouder for 16 ticks", pick, cell["loud"][pick - 1]),
+              ("LayerNorm per 32 cells,\nafter the first one", pick, pool["used"][pick - 1]))
+    fig, axes = plt.subplots(1, 5, figsize=(9.2, 2.35), gridspec_kw={"wspace": 0.1})
+    shade = lambda c: np.array([int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    for ax, (title, k, answer) in zip(axes, panels):
+        image = np.ones((size, size, 3))
+        image[x[k, 0] == 0] = shade("#55544f")
+        image[answer & y[k]] = shade(COLOR["leaky-layernorm"])
+        image[answer & ~y[k]] = shade("#eda100")
+        ax.imshow(image[:11, :11], interpolation="nearest")
+        ends = (x[k, 1] > 0) | (x[k, 2] > 0)
+        for mark, where, colour in (("x", y[k] & ~answer & ~ends, "#a3195b"), ("o", answer & ~y[k], INK)):
+            rows, cols = np.nonzero(where[:11, :11])
+            ax.scatter(cols, rows, marker=mark, s=16 if mark == "x" else 5, color=colour, linewidths=1.3 if mark == "x" else 0, zorder=3)
+        for letter, channel in (("S", 1), ("G", 2)):
+            r, c = np.argwhere(x[k, channel] > 0)[0]
+            ax.text(c, r, letter, ha="center", va="center", fontsize=7.5, fontweight="bold", color="white" if answer[r, c] else "#a3195b", zorder=4)
+        ax.set_title(title, fontsize=8, color=INK)
+        ax.set(xticks=[], yticks=[])
+        for side in ax.spines.values():
+            side.set_color(GRID)
+    handles = [plt.Line2D([], [], linestyle="", marker="s", markersize=6, color=COLOR["leaky-layernorm"], label="route, answered right"),
+               plt.Line2D([], [], linestyle="", marker="x", markersize=5, markeredgewidth=1.4, color="#a3195b", label="route, missed"),
+               plt.Line2D([], [], linestyle="", marker="s", markersize=6, color="#eda100", label="answered, not on the route")]
+    fig.legend(handles=handles, fontsize=7.2, frameon=False, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.07), handletextpad=0.2, columnspacing=1.6)
+    save(fig, "fig13-example")
 
 
 def silence_figure(example):
@@ -289,6 +337,50 @@ def oldanswer_numbers(verdict) -> dict:
             "old_any": str(sum(n["scrambled"]["verdict"] == "any-state-holds" for n in every.values()))}
 
 
+def route_numbers(verdict) -> dict:
+    """What the published maze HRM shows 16 steps after its maze was exchanged."""
+    c = verdict["course"]
+    return {"route_verdict": verdict["verdict"].replace("-", " "), "route_trace": verdict["trace"].replace("-", " "), "route_n": str(verdict["mazes"]), "route_new": f"{c['kept']['new']['16']:.2f}",
+            "route_new_usual": f"{c['usual']['new']['16']:.2f}", "route_old": f"{c['kept']['old']['16']:.2f}", "route_walls": f"{c['kept']['walls']['16']:.3f}", "route_solved": f"{c['kept']['solved']['16']:.3f}"}
+
+
+def answers_numbers(verdict, R) -> dict:
+    """The wrong answers of our lattices, cell by cell: shares of the new route, of the old one and of other open cells marked as route."""
+    out = {"cells_n": str(verdict["primary"]), "cells_old_word": verdict["verdict"]["old"].replace("-", " "), "cells_new_word": verdict["verdict"]["new"].replace("-", " ")}
+    ends = lambda s, digits=2: f"{s['mean']:.{digits}f}"
+    for t in ("blank", "used", "loud"):
+        for k in ("old", "new", "other", "wrong"):
+            s = verdict["summary"][t][k]
+            out |= {f"cells_{t}_{k}": f"{s['mean']:.3f} ± {s['se']:.3f}" if k != "wrong" else f"{s['mean']:.1f}", f"cells_{t}_{k}_mean": ends(s, 2 if k != "wrong" else 1)}
+    for g, short in (("layernorm", "ln"), ("territory", "terr"), ("astro", "astro"), ("onecell", "one")):
+        for part in ("losing", "others"):
+            s = verdict["groups"][g][part]
+            if s:
+                out |= {f"cells_{short}_{part}_{k}": ends(s["used"][k], 2 if k != "wrong" else 1) for k in ("old", "new", "other", "wrong")}
+                out |= {f"cells_{short}_{part}_n": str(s["used"]["score"]["n"]), f"cells_{short}_{part}_loud_new": ends(s["loud"]["new"])}
+    by = {(n["study"], n["run"]): n for n in verdict["networks"]}
+    for e in R:  # the two checks ran the same networks on the same mazes
+        equal(score(e, "used"), by[e["study"], e["run"]]["used"]["score"], f"cell by cell, {e['study']}/{e['run']}")
+    fresh = sorted((e for e in R if e["group"] == "layernorm" and e["seed"] not in LOOKED), key=loudness)
+    shown = lambda group, k: [by[e["study"], e["run"]]["used"][k] for e in group]
+    for k in ("old", "new"):
+        out[f"cells_rho_{k}"] = f"{rank_correlation([loudness(e) for e in fresh], shown(fresh, k)):.2f}"
+        out |= {f"cells_{name}_{k}": f"{st.fmean(shown(third, k)):.2f}" for name, third in (("quiet", fresh[:len(fresh) // 3]), ("loudest", fresh[-(len(fresh) // 3):]))}
+    return out
+
+
+def hrm_answers_numbers(folder: Path) -> dict:
+    """What is left of the old maze in the answers of the published maze HRM."""
+    with np.load(folder / "answers.npz") as z:
+        solutions, usual, kept, loud = z["solutions"], z["usual"], z["kept"], z["loud"]
+    known, right = (usual == solutions).all(1), np.roll(solutions, -1, 0)
+    ends, goal = (solutions == 3) | (solutions == 4), solutions == 4
+    still = lambda answer: ((answer == 4) & goal).any(1)[known]
+    solved = lambda answer: ((answer == right) | ends).all(1)[known]
+    return {"goal_n": str(int(known.sum())), "goal_left": str(int(still(kept).sum())), "goal_left_loud": str(int(still(loud).sum())), "goal_ignored": f"{solved(kept).mean():.2f}",
+            "goal_ignored_usual": f"{solved(np.roll(usual, -1, 0)).mean():.2f}", "goal_wrong_median": f"{np.median((kept != right).sum(1)[known]):.0f}", "goal_cells": str(solutions.shape[1])}
+
+
 def published_table(verdict) -> str:
     """One row per network, the scores after 16 steps."""
     rows = ["| Network | Reported | From its usual start | After another puzzle | Board 4 times louder | A third puzzle louder | Answer state cleared | Other state cleared | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -358,6 +450,11 @@ def main(argv=None) -> int:
         (HERE / "tmlr" / "generated" / "published.tex").write_text(markdown_table_to_tex(published_table(P), "tab:published", caption), encoding="utf-8", newline="\n")
     if (runs / "oldanswer/out/oldanswer.json").exists():
         values |= oldanswer_numbers(read(runs / "oldanswer/out/oldanswer.json"))
+    if (runs / "newroute/out/hrm-maze/newroute.json").exists():
+        values |= route_numbers(read(runs / "newroute/out/hrm-maze/newroute.json"))
+    if (runs / "answers/out/lattices/answers.json").exists():
+        values |= answers_numbers(read(runs / "answers/out/lattices/answers.json"), R) | hrm_answers_numbers(runs / "answers/out/hrm")
+        example_figure(runs / "answers/out/lattices")
     macros = [rf"\newcommand{{\num{''.join(p.capitalize() for p in key.split('_'))}}}{{{tex_cell(v)}}}" for key, v in values.items()]
     (HERE / "tmlr" / "generated" / "listen-numbers.tex").write_text("% generated by paper/build_listen.py from the run records; do not edit\n" + "\n".join(macros) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(values, indent=1, ensure_ascii=False))

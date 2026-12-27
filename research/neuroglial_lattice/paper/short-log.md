@@ -40,6 +40,8 @@ registry.
 | Published networks | 2026-12-27 21:40, `dfa0b0a` | 2026-12-28 01:45 | T4 | some; not-heard |
 | Silence check | 2026-12-27 21:58, `c98d2ed` | 2026-12-27 23:47 | T4 | silence |
 | Old answer | 2026-12-28 03:03, `200663e` | 2026-12-28 03:05 | T4 | old-answer; any-state-holds |
+| The route after a change | 2026-12-28 03:45, `4bcf04a` | 2026-12-28 03:47 | T4 | lets-go; no-trace |
+| Cell by cell | 2026-12-28 03:59, `068ffee` | 2026-12-28 04:06 | T4 | lets-go; mostly-missing |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
@@ -48,7 +50,7 @@ while the networks of the study before it were training; the rule of the early c
 reverse change known. The reading check, the published networks and the silence check each followed an exploratory look, whose networks or
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
-`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py` and `oldanswer.py`.
+`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py` and `answers.py`.
 
 ## 2. Studies before the confirmation
 
@@ -483,5 +485,26 @@ the old digit 16 steps after the puzzle was exchanged. They show the digits prin
 0.11). The other two networks let go (0.22 and 0.07).
 
 - A control, without an expectation: if the cells of the answer state change places at random, at most 0.14 of the loss comes back, `any-state-holds` in all eight.
-- *How the checks were run:* Sections 13 to 16 were run on Tesla T4s, the logs printed progress only, and each verdict was recomputed by a second script that shares
-  no code with the first. The scripts for Sections 13 to 15 were written before the results, the one for Section 16 while its check was running.
+- *How the checks were run:* Sections 13 to 17 were run on Tesla T4s, the logs printed progress only, and each verdict was recomputed by a second script that shares
+  no code with the first. The scripts for Sections 13 to 15 and 17 were written before the results, the one for Section 16 while its check was running.
+
+## 17. What do wrong answers look like? The maze network of others, then our own
+
+**Why.** A draft of the paper said that in the maze network of the Hierarchical Reasoning Model, as in our lattices, the old answer goes and nothing comes. For that
+network this had not been measured.
+
+*The route after a change*, declared on 2026-12-28 at 03:45 (`4bcf04a`). **Result** (`068ffee`, 03:59): `lets-go`, as expected, and `no-trace`. The network marks 0.02 of the
+old route and 0.94 of the new one, against 0.97 from its usual start. *The sentence was wrong*: it does read the new maze, and misses by a few cells. The same question was then
+open for our own networks.
+
+*Cell by cell*, declared on 2026-12-28 at 03:59 (`068ffee`), with that result known. The networks and mazes of Section 13. **Result** (`4c70c69`, 04:42): `lets-go`, as expected, and
+`mostly-missing`, for which we had no expectation.
+
+| 41 LayerNorm networks that lose | From a blank state | After a change |
+|---|---|---|
+| Solved in full | 0.912 ± 0.023 | 0.240 ± 0.044 |
+| Marked of the new route only | 0.944 ± 0.018 | 0.383 ± 0.046 |
+| Marked of the old route only | 0.003 ± 0.002 | 0.129 ± 0.022 |
+
+- *After the verdict, not declared:* within the 54 networks, the quieter the input, the more of the old route is left (Spearman -0.56). In 183 of 185 mazes the maze network of the
+  Hierarchical Reasoning Model still marks the goal of the old maze; without the two cells of the old start and goal it solves 0.39 of the new mazes instead of 0.005.

@@ -67,7 +67,16 @@ is exchanged under them \citep{bansal2022endtoend}. Most of ours do not. We trai
 from a blank state, and \numCauseRefMean{} of the same mazes when each one follows another. Nothing in the usual test warns of this: of \numBothGoodN{} networks that score 0.9 or more in it,
 \numBothGoodStay{} still do on the next problem.
 
-This paper is about the reason. In short, the next problem is not read. Figure~\ref{fig:reading} has the main evidence and Table~\ref{tab:chain} the whole argument.
+This paper is about the reason. In short, the next problem is not read. Figure~\ref{fig:example} shows one case, Figure~\ref{fig:reading} the main evidence and Table~\ref{tab:chain} the whole argument.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{\figdir/fig13-example.pdf}
+  \caption{One network and two mazes. A network with LayerNorm per cell solves both mazes from a blank state (first two panels). If the second maze follows the first and the state is kept, it finds the start and the goal and almost nothing between them. If the
+           second maze is four times as loud for 16 steps, it finds the route. A network that normalizes 32 cells together needs no help. Not picked by eye: the network of median score on the next problem among those of its kind that solve 0.9 or more in the usual test, and the first maze that
+           it misses after a change but not from a blank state.}
+  \label{fig:example}
+\end{figure}
 
 \begin{table}[t]
 \centering
@@ -160,8 +169,11 @@ Numbers computed after a verdict are called descriptive.
 
 \paragraph{LayerNorm per cell.} We had changed the maze under 12 networks and then wrote a rule for the others, \numSwapNLn{} with LayerNorm per cell and \numSwapNAstro{} with astrocytes. In the usual test they solve about the same, \numSwapOwnLn{}
 and \numSwapOwnAstro{}. On the next problem LayerNorm falls to \numSwapLn{} and the astrocyte stays at \numSwapAstro{} (\numSwapRatio{} pooled s.e.). On networks trained on another platform it is \numWswLn{} against \numWswAstro{}
-(\numWswRatio{} pooled s.e.). More time does not help: LayerNorm stays near 0.3 until we stop, $8T$ ticks after the change (Figure~\ref{fig:blank}a). It does not repeat the old answer either, which it shows in \numSwapOldLn{} of the cases. It gives
-neither.
+(\numWswRatio{} pooled s.e.). More time does not help: LayerNorm stays near 0.3 until we stop, $8T$ ticks after the change (Figure~\ref{fig:blank}a). It does not repeat the old answer either, which it shows in full in \numSwapOldLn{} of the cases.
+
+\paragraph{What a wrong answer looks like.} We count a maze as solved only if every cell is right, so a near miss would count as a failure. These are not near misses. With a rule of its own we saved the answers of \numHearNAll{} trained networks on 512 fresh mazes and looked at the cells that lie on
+one of the two routes only. In the \numCellsN{} LayerNorm networks that fail, the answer marks \numCellsUsedNew{} of the new route, against \numCellsBlankNew{} from a blank state, and \numCellsUsedOld{} of the old one, against \numCellsBlankOld{}. Other open cells are marked in \numCellsUsedOther{} of
+the cases. So these networks give neither answer. What they show is a faded mixture of the two (Figure~\ref{fig:example}).
 
 \paragraph{The usual score gives no warning.} Of \numBothGoodN{} LayerNorm networks at 0.9 or more in the usual test, \numBothGoodStay{} stay there on the next problem (Figure~\ref{fig:blank}b). Over the \numSwapGoodOf{} networks trained on T4s the
 two scores are almost unrelated ($r = \numSwapRLn{}$).
@@ -194,6 +206,9 @@ bottom cells (root mean squares over channels, each without its mean). It is mea
 \numHearRho{} ($p \numHearRhoP{}$), against \numHearRhoUsual{} ($p \numHearRhoUsualP{}$) for the usual score. For the 15 LayerNorm networks trained on the other platform it is \numHearRhoMi{} ($p \numHearRhoMiP{}$). The quietest third of the \numHearN{}
 networks solve \numHearThirdQuietBlank{} of the mazes from a blank state and \numHearThirdQuiet{} of the next ones, the loudest third \numHearThirdLoudestBlank{} and \numHearThirdLoudest{} (descriptive). Figure~\ref{fig:reading}b shows four kinds of
 network on one axis.
+
+What the answers show follows the same order (descriptive). The quieter the input, the more of the old route is left after the change (rank correlation $\numCellsRhoOld$) and the less of the new one is there ($\numCellsRhoNew$). We also looked at the place where the maze comes in: 64 ticks after the
+change the two bottom layers show \numHearWallsLoseMean{} of the changed walls with their new status in the networks that fail, and \numHearWallsKeepMean{} in the others. About a quarter of the change has not arrived.
 
 \paragraph{What this leaves open.} The means hide two groups. Of the \numHearLose{} networks, \numHearHalfBottom{} get back more than half when their bottom layers are cleared and \numHearHalfLoud{} when the maze is louder. Many of the others get back almost
 nothing. For them we have no explanation.
@@ -229,7 +244,8 @@ mazes and \numEarlyArmBlank{} from a blank state; the original astrocyte solves 
 \paragraph{How many cells are normalized together.} We trained two of the four regulators to ask this question, 20 fresh seeds each. LayerNorm per 32 cells differs from plain LayerNorm in nothing else, and has the same weights at the start of training. It
 solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test. In the other direction, an astrocyte that sees one cell loses the
 ability that the original has: \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} pooled s.e., Table~\ref{tab:four}). Loudness follows the pool in both pairs. It is \numLoudTerrMean{} against \numLoudLnMean{} for
-LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}).
+LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}). The astrocytes that see one cell have the quietest input of all, and there the old route stays: the \numCellsOneLosingN{} networks that
+have an answer and lose it mark \numCellsOneLosingOld{} of the old route and \numCellsOneLosingNew{} of the new one (descriptive).
 
 \begin{figure}[t]
   \centering
@@ -273,14 +289,19 @@ Every sudoku network that we could reproduce fails (Figure~\ref{fig:published}b)
 networks HRM falls from \numPubHrmMazeBlank{} to \numPubHrmMazeUsed{}, while the three TRMs keep most of their score (\numPubTrmMazeBlank{} from the usual start, \numPubTrmMazeUsed{} after another maze). By our rule \numPubLosing{} of \numPubCounted{} networks lose, one short of the
 three quarters that we had asked for to call the failure \emph{general}; the verdict is \emph{\numPubVerdict{}}.
 
-\paragraph{Two reasons to fail.} HRM on mazes behaves as our lattices do. A louder maze in the first step brings back \numPubHrmMazeBackLoud{} of the loss and a louder third maze \numPubHrmMazeBackShaken{}. Clearing the state that receives the input brings back \numPubHrmMazeBackLow{}, clearing the other one nothing.
+\paragraph{A quiet input again.} HRM on mazes finds its way out as our lattices do. A louder maze in the first step brings back \numPubHrmMazeBackLoud{} of the loss and a louder third maze \numPubHrmMazeBackShaken{}. Clearing the state that receives the input brings back
+\numPubHrmMazeBackLow{}, clearing the other one nothing. What is left of the old maze can be seen in the answers. In \numGoalLeft{} of \numGoalN{} mazes the answer still marks the goal of the \emph{old} maze next to the new one. Otherwise it is nearly right: it shows \numRouteWalls{} of the new walls and
+\numRouteNew{} of the new route, and half of the mazes have at most \numGoalWrongMedian{} wrong cells of \numGoalCells{}. If we do not count the two cells of the old start and the old goal, the network solves \numGoalIgnored{} of the next mazes, against \numGoalIgnoredUsual{} from its usual start. With the louder maze the
+old goal is gone in all of them (descriptive).
 
-The sudoku networks fail in another way. A louder board does not free \numPubSudokuNotHeard{} of the \numPubSudokuCounted{}. What holds them is the state from which the answer is read, which never sees the board directly: started anew, it alone brings back all of the loss in
+\paragraph{An answer that holds itself.} The sudoku networks fail in another way. A louder board does not free \numPubSudokuNotHeard{} of the \numPubSudokuCounted{}. What holds them is the state from which the answer is read, which never sees the board directly: started anew, it alone brings back all of the loss in
 \numPubSudokuHighAll{} networks and \numPubSudokuHighPart{} of it in the others. We therefore asked what these networks show, with a rule of its own (Appendix~\ref{sec:rules}). In \numOldHold{} of the \numOldN{} the solution of the \emph{last} puzzle stays on the board. After 16 steps, in the cells where the
 two solutions differ, they show the old digit in \numOldShare{} of the cases, and they show the digits that are printed in the new puzzle no more often than chance (\numOldPrinted{}; chance is 0.11). It is not the sense of the old answer that holds them. If its cells change places at random, the networks
-show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing.
+show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing. Holding on is not a matter of sudoku alone: two gated lattices of our own go on showing the old path of a maze in \numWswGatedOld{} of
+the cases (Appendix~\ref{sec:further}, descriptive).
 
-What the two ways have in common is the title of this paper: the next problem is not read. In our lattices and in HRM on mazes the old answer goes and nothing comes, because the input is too quiet where it arrives. In the sudoku solvers the old answer stays, held by the state from which the answer is read.
+So there are two ways to miss the next problem. A quiet input leaves a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, and HRM on mazes. An answer that holds itself stays, whatever the input says: the sudoku solvers. The test of the next problem
+finds both. Loudness warns of the first.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -311,7 +332,7 @@ listening from one that has stopped.
 \end{itemize}
 
 \section{Conclusion}
-Most of our recurrent maze solvers cannot take the next problem while they are running. They do not hold on to the old answer. They do not read the new question, because their own activity is louder than the input, and it is louder because every cell is
+Most of our recurrent maze solvers cannot take the next problem while they are running. They neither repeat the old answer nor find the new one. The new problem does not get through, because their own activity is louder than the input, and it is louder because every cell is
 normalized on its own. Both can be seen in the usual test if one looks at the activity and not only at the score. \pending{One sentence on remedies and scope.}
 
 \bibliography{refs}
@@ -415,7 +436,13 @@ Published networks (\numPubN{} checkpoints of others, no training; T4) & Share s
   & \textbf{Some}; a loud board helps HRM on mazes, not the sudoku networks \\[2pt]
 Old answer (the \numOldN{} published sudoku networks, T4) & After 16 steps on a new puzzle more than half of the cells in which the solutions differ show the old digit ($>2$ s.e.), in at least six networks
   & \numOldHold{} of \numOldN{} networks; share of old digits in them \numOldShare{}
-  & \textbf{Old answer}; any filled answer state holds them \\
+  & \textbf{Old answer}; any filled answer state holds them \\[2pt]
+The route after a change (HRM on mazes, \numRouteN{} mazes, T4) & The network \emph{holds on} if it marks more than half of the cells that lie on the old route only, \emph{lets go} if less ($>2$ s.e.); a \emph{trace} if it marks them more often than other cells
+  & Old route \numRouteOld{}, new route \numRouteNew{}
+  & Lets go; no trace \\[2pt]
+Cell by cell (\numHearNAll{} networks, the mazes of the reading check, T4) & The \numCellsN{} LayerNorm networks that lose: the old route \emph{lets go} if less than half of its own cells are marked; the new route is \emph{mostly missing} if less than half of its own cells are ($>2$ s.e.)
+  & Old route \numCellsUsedOld{}, new route \numCellsUsedNew{}
+  & Lets go; \textbf{mostly missing} \\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -607,7 +634,7 @@ Verdict (price) & & \emph{not shown} (\numCauseProgressivePrice{}) & \emph{helps
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{../figures/fig8-cause.pdf}
+  \includegraphics[width=\linewidth]{\figdir/fig8-cause.pdf}
   \caption{One change to LayerNorm at a time. (a) Every network after a new maze, with the mean and s.e.\ of its group. (b) The mean course on long mazes
   after the change. The two middle groups are the predeclared arms; the astrocyte is shown for comparison.}
   \label{fig:cause}
@@ -796,6 +823,11 @@ at single ticks, and so do the change check and the early change; the read-out c
   \item \textbf{Old answer.} Declared after the verdict on the published networks and a look at two of them on 22 puzzles, and before any of its evaluations. The eight sudoku networks, 512 puzzles of the same sample, the same 16 and 16 steps; counted are puzzles whose predecessor had been solved. A network \emph{holds on} if after 16 steps
         more than half of the cells in which the two solutions differ still show the old digit, beyond 2 s.e.; it \emph{lets go} if less than half do. Over all: \emph{old answer} if at least six hold on, \emph{not old answer} if at most two do, \emph{mixed} otherwise. A control moves the cells of the answer state to random places, so that its
         numbers stay and the old answer makes no sense: the \emph{sense matters} if this brings back more than half of the loss, \emph{any state holds} if less.
+  \item \textbf{The route after a change.} Declared after the verdict on the published networks and before its run, because a sentence of our draft had no measurement behind it: that the old answer goes in HRM on mazes, too. The 256 mazes of that check, 16 and 16 steps; counted are mazes whose predecessor had been solved. Open cells of the new maze are
+        \emph{old} if they lie on the old route only, \emph{new} if on the new route only, \emph{other} if on neither. The network \emph{holds on} if more than half of the old cells are marked as route, beyond 2 s.e., and \emph{lets go} if less; there is a \emph{trace} if old cells are marked more often than other cells, beyond 2 s.e., paired by maze.
+  \item \textbf{Cell by cell.} Declared after the verdict on the route in HRM, which had marked nearly all of the new route, and before any of its evaluations: do our own failing networks, too, only just miss? The networks and mazes of the reading check, the same three kinds of cells; counted are mazes whose predecessor had been solved, and networks with at least 50 of them. Primary: the
+        LayerNorm networks trained on T4s that were not in the look of the reading check and lose at least 0.1. The old route \emph{lets go} if the mean share of old cells marked as route is below one half beyond 2 s.e.\ over networks, and \emph{holds on} if above. The new route is \emph{mostly missing} if the mean share of new cells is below one half, and \emph{mostly shown}
+        if above. All answers were saved, also those of HRM on mazes; everything computed from them besides these two shares is descriptive.
 \end{itemize}
 
 \section{Deviations, losses and blindness}
