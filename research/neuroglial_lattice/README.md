@@ -6812,6 +6812,55 @@ hours, the other 54 fits 14 to 21, over two weeks of quota.
 - **Journal update prepared 2026-12-27 21:11 local** (`date` immediately
   before commit).
 
+
+## A second, larger task: sudoku, and networks published by others (predeclared 2026-12-27)
+
+**Why.** So far everything rests on one task and on networks of 27,000 weights. The next question is whether
+the failure after a change of the problem, and its cause, exist elsewhere: in networks of 5 to 27 million
+weights that others trained and published, and in networks of our own on a second task, sudoku.
+
+**1. Published networks** (`nglattice/published.py`; the rule is fixed in this commit). The Hierarchical Reasoning
+Model (Wang et al., 2025) and the Tiny Recursive Model (Jolicoeur-Martineau, 2025) keep a state per cell, read the
+board again at every update and normalize every cell on its own, like our lattices. Their code starts every puzzle
+from a fixed state. 12 checkpoints from five sources: four for hard 30x30 mazes, eight for extreme sudokus.
+Nothing is trained. We wrote our own inference code (`nglattice/recursive.py`): one pass agrees with the official
+code to about 1e-6 on random weights.
+
+- *The look before the rule*, on a CPU: one sudoku network solved 9 of 12 puzzles from its usual start and 3 of 12
+  from the state that another puzzle had left; 9 when the board entered four times as large in the first of 16
+  steps, 7 when a third puzzle did. One maze network: 4 of 4, then 3 of 4 in all three cases.
+- *Rule.* 256 mazes or 1,024 sudokus from the public test files, without the looked ones. 16 steps on a puzzle, then
+  the next one with the state kept, 16 more steps. Per network: `loses` if the share solved drops by more than
+  0.05 beyond 2 s.e. (paired by puzzle), `keeps` if by less than 0.05 beyond 2 s.e., otherwise `unclear`. Over all:
+  `general` (three quarters lose), `some`, `none`. Then: does a loud board in the first step restore more than half of the
+  loss, and a loud third puzzle not (`heard`), or both (`shaking`)? Does twice the time help? A network whose usual
+  score is not within 0.1 of the published one is `not-reproduced` and does not count.
+- *What we expect.* The sudoku networks lose, with good confidence. The mazes: we do not know, so `some` or `general`. Loud
+  board: `shaking` or `unclear`, because a third puzzle helped too in the look. Twice the time: still behind.
+- *What follows.* `general` or `some`: the paper reports that the failure is not limited to our small networks, with the
+  numbers of every network. `none`: it says that published networks recover and that we saw the failure only in ours.
+  `heard`: the cause is the same as in our mazes. `shaking`: the state holds on and any strong change frees it, which
+  is a different cause, and the paper says so.
+- *Limits.* 11 of the 12 are one design trained with nearly one recipe. Their authors never ask them to go on
+  from an old state, so this is not a fault in how they are used.
+
+**2. Networks of our own on sudoku** (`nglattice/sudoku.py`). The same cells, leak, normalizations and optimizer; at every tick
+a cell reads itself and the sums of its row, column and box. 128 channels, 68,000 weights. Puzzles that singles solve, in
+up to 8 rounds for training, 9 to 16 for the harder set. Five arms are prepared: LayerNorm per cell, per box and over
+the whole board, and per cell with a loud board or with used starts. Several networks train side by side on one GPU
+and share nothing; a test shows that each ends as it does alone.
+
+- *Now only a pilot for the recipe*: 8 networks per cell and 8 over the board, learning rates 0.001 and 0.003, 20,000 steps.
+  Only the usual score is read, from a blank start. These 16 networks count for nothing else.
+- The rule about a change of the puzzle will be fixed after the pilot and before any network of the study is trained.
+
+**Platform.** Private Kaggle sessions with two NVIDIA T4s, free quota only. The published networks need the internet to fetch
+weights and puzzles, at fixed versions and with recorded hashes.
+
+- 18 new unit tests.
+- **Journal update prepared 2026-12-27 21:40 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
