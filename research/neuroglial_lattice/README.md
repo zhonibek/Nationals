@@ -6557,6 +6557,39 @@ The user asked for a shorter version. No run, no new number, no changed verdict.
 - **Journal update prepared 2026-12-27 08:38 local** (`date` immediately
   before commit).
 
+
+## The supplement for the merged paper is built and checked (2026-12-27)
+
+`sh paper/build_supplement.sh` makes `paper/build/supplement.zip`: 68 MB, limit 100. No run and no
+new result. The archive of the first paper is kept next to it under another name.
+
+- **New in it.** The records of the swap check, the change check, the wider swap check, the
+  study of the regulator, the reverse change and the early change; the 60 fits of the two
+  studies that trained networks; `build_merged.py`; and one second script per check in
+  `code/recheck/`. The condensed log has six new sections and rows, with every wrong
+  expectation and every known weakness.
+- **The second script of the swap check was not kept** when that check ended. A new one was
+  written today, after the result was known, and says so. It gives the same four verdicts.
+- **Smaller.** The trainer saves the final weights twice. All 231 second copies hold the same
+  weights as the first, so they are left out; the build checks this each time.
+- **Commit list.** Subjects that say on whose login a fit was run are shortened and marked
+  `[shortened]`; the README of the archive says so. The full log stays available to the editor.
+
+**Checked from the archive alone,** unpacked into an empty folder:
+
+- All 17 generated tables and number files and all 8 figures equal those of the paper.
+- The six second scripts give the recorded verdicts. The interactive page rebuilds to the
+  identical file. All 189 unit tests end without a failure, 4 of them skipped.
+- All 336 checkpoints have the hash that their record names.
+- A scan of every byte found no name, address, link, host or user path of ours.
+- Every number in the six new sections of the condensed log stands in the paper or in this journal.
+
+The paper's note on reproducibility names the new contents. The archive has to be built once
+more right before submission, so that the commit list is complete.
+
+- **Journal update prepared 2026-12-27 08:58 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -223,8 +223,9 @@ LayerNorm ничего не ломает, а астроцит добавляет
   встречается «stage B», проверить ещё раз.
 - **Меняются:** `tmlr/main.tex`, `tmlr/refs.bib`, `build.py` (таблицы и рисунки), `short_log.py`, `make_supplement.py`,
   `make_preprint.py`, `build_explorer.py`, оба разбора и их Word-версии, `tmlr-submission.md`.
-- **Дополнение:** сейчас 81 МБ при лимите 100. У каждого прогона одни и те же веса лежат дважды (проверено на 12 из 171);
-  вторая копия занимает 29 МБ, её можно убрать.
+- **Дополнение: собрано 27 декабря,** 68 МБ при лимите 100. Собирает `sh paper/build_supplement.sh`. Внутри все проверки, веса 336 сетей и
+  второй пересчёт каждого вердикта. Вторая копия весов убрана: у всех 231 сетей она совпала с первой. Перед подачей собрать ещё раз, чтобы
+  в список коммитов попали последние.
 - **Добавить в литературу:** Labovich, *Stability and Generalization in Looped Transformers* (arXiv 2604.15259); Takashiro et
   al., *Exploration of Fast-Slow Latent Recurrence* (2604.01577); *HRM-Agent* (2510.22832); StreamDEQ (2204.13492); Koenig и
   Likhachev, *D\* Lite* (AAAI 2002).

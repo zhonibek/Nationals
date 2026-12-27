@@ -1,6 +1,6 @@
 # Condensed research log
 
-This is a shortened version of the project log. The full log is about 5,200 lines. It is kept with the code and is
+This is a shortened version of the project log. The full log is about 6,600 lines. It is kept with the code and is
 available to the editor on request.
 
 **What is kept.** Every predeclared rule with the commit that fixed it, every amendment, every verdict, every lost
@@ -30,11 +30,20 @@ registry.
 | Read-out check | 2026-12-23 21:28, `4708cae` | 2026-12-23 21:31 | T4 | gap-not-shown; recovers |
 | Rhythm study | 2026-12-23 22:54, `238ea8b` | 2026-12-23 23:41 | T4 | not-confirmed; astrocyte-better-on-larger |
 | Wider read-out check | 2026-12-24 02:44, `8f8c938` | 2026-12-24 10:46 | T4 | holds; no-gain; recovers |
+| Swap check | 2026-12-24 19:18, `f0f68c1` | 2026-12-24 19:27 | T4 | astrocyte-recovers; rhythm not-shown |
+| Change check | 2026-12-24 21:06, `51137d0` | 2026-12-24 21:21 | T4 | not-cheaper; astrocyte-safer |
+| Wider swap check | 2026-12-25 00:07, `9449bc0` | 2026-12-25 00:12 | T4 | astrocyte-recovers; four groups unclear |
+| Study of the regulator | 2026-12-25 01:13, `d29b93d` | 2026-12-25 01:17 | T4 | territory helps; progressive loss not-shown |
+| Reverse change | 2026-12-26 03:58, `bad5229` | 2026-12-26 11:03 | T4 | cannot-solve; costs |
+| Early change | 2026-12-27 00:33, `1e3d97d` | 2026-12-27 03:00 | T4 | loses; control passes; territory helps |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
-evaluations. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
-`heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py` and `rhythm.py`.
+evaluations. The swap check and the change check followed an exploratory look at 12 networks; the reverse change was declared
+while the networks of the study before it were training; the rule of the early change was written with the numbers of the
+reverse change known. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
+`heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
+`swap_wide.py`, `cause.py`, `onecell.py` and `early.py`.
 
 ## 2. Studies before the confirmation
 
@@ -116,7 +125,7 @@ None changed the arms, seeds, training code, evaluation sets or decision rule.
 | 1 | 2026-12-13 02:00, `7892f20` | Kaggle starts no GPU work, so fits run on Colab T4s, one at a time. A pair may span two sessions; its second fit then runs first in the next one. A fit starts only if the session has at least 55 minutes left | yes, up to b-07; see "Weaker checks and deviations" |
 | 2 | 2026-12-13 02:08, `7c79905` | The paper's title changes to "Does Not Outperform", after an outside review and before any run | yes |
 | 3 | 2026-12-13 21:06, `ebec470` | Two fits at once on one T4, if a timing test shows that it pays | no: the test never ran |
-| 4 | 2026-12-14 03:16, `317f0d0` | A teammate may run fits b-20 to b-29 | no: no fit ran under it |
+| 4 | 2026-12-14 03:16, `317f0d0` | Another operator may run fits b-20 to b-29 | no: no fit ran under it |
 | 5 | 2026-12-14 15:39, `a921b4b` | Lightning AI T4s for fits a-24 to a-29 | yes |
 | 6 | 2026-12-14 23:21, `86267bd` | Lightning AI T4s also for a-03 and a-04 | yes |
 | 7 | 2026-12-15 20:08, `ad2a2b3` | Fit a-05 is closed: its launch cell failed to parse, and nothing ran. Its replacement is r2. The entry is dated 02:10 but was committed at 20:08, two minutes before r2 started | yes |
@@ -283,3 +292,127 @@ Declared on 2026-12-24 at 02:44 (`8f8c938`), while the fits of Section 5 were ru
 - *Two of the three expectations were wrong.* On 7x7 mazes four of the five astrocytes had settled.
 - *One prepared sentence was weakened.* The text for `recovers` in question 3 said that the read-out "also matters for a published
   architecture". The gain of 0.009 does not support that, so the paper calls it small instead.
+
+## 7. Swap check: a new maze while the network runs
+
+**The look it comes from.** On 2026-12-24, after every verdict above, the maze was changed under 12 trained networks. All 6
+original astrocytes solved the new maze; 4 of 6 LayerNorm networks did not. The rule was then committed (`f0f68c1`, 19:18)
+before any evaluation under it. Its primary question leaves these 12 networks out.
+
+**What was run.** 155 trained networks, no training, on a fresh family of mazes: 20 original astrocytes and 60 LayerNorm
+networks trained on T4s, 45 tuned and 15 earlier original astrocytes, and 15 networks on 7x7 mazes. After 4T ticks every maze is
+replaced, the state is kept, and the answer is read 4T ticks later, averaged over 14 ticks.
+
+**Result** (`1c7659d`, 21:15).
+
+| Question | Result | Verdict | Expected |
+|---|---|---|---|
+| 1. Who solves the new maze? 14 astrocytes against 54 LayerNorm | 0.843 ± 0.055 against 0.386 ± 0.048, 6.2 pooled s.e.; 6 of 14 against 7 of 54 at 0.9 or more, p = 0.020 | astrocyte-recovers | yes |
+| 2. Is it the rhythm? Loss of settled against oscillating astrocytes | 0.102 ± 0.075 against 0.009 ± 0.003 | not-shown | no: rhythm-frees |
+| 3. 11x11 and 13x13 mazes at 8T | 0.595 ± 0.065 against 0.387 ± 0.031 | astrocyte-transfers-better | yes |
+| 4. Reading each maze at its energy peak | gains 0.243 ± 0.041 and 0.320 ± 0.066 | recovers | yes |
+
+- *An earlier work the rule should have named:* Anil et al. (2022) start a network from the fixed point of another input.
+- *After the verdict, not declared:* of the 46 LayerNorm networks at 0.9 or more in the usual test, 8 stay there after a new maze.
+
+## 8. Change check: does going on cost less than starting again?
+
+Declared on 2026-12-24 at 21:06 (`51137d0`), before the numbers of Section 7 were read (about 21:14), after an exploratory look
+at the same 12 networks. The 155 networks of Section 7, 240 fresh problems, no training. The two checks use the same networks
+and are not independent evidence.
+
+**Result** (`6a26a8e`, 22:31). `not-cheaper`.
+
+| Question | Result | Verdict | Expected |
+|---|---|---|---|
+| 1. Ticks after a goal moved by 4 cells over ticks from zero, 9x9 | 0.855 ± 0.099, bar 0.5 | not-cheaper | no: cost-follows-the-change |
+| 2. Share of 5x5 problems kept, 14 astrocytes against 54 LayerNorm | 0.955 ± 0.020 against 0.559 ± 0.050 | astrocyte-safer | yes |
+| 3. Who answers sooner, 5x5, 9x9, 13x13 | see the paper, Appendix D | not-shown; astrocyte-sooner; astrocyte-sooner | yes, all three |
+| 4. A moved wall | 0.902 ± 0.076 | not-shown | no: holds |
+| 5. Replication on 45 tuned and 15 earlier astrocytes | 0.850 ± 0.037 and 0.645 ± 0.053 | not-replicated | no: replicates |
+
+- *Why the look misled us (after the verdict):* it had used six of the strongest networks. Theirs is a ratio of 0.356, that of
+  the 14 others 0.855.
+- The rule tied a training pilot to `cost-follows-the-change`. It was not started.
+
+**Both checks join the paper.** The two rules said that no outcome would change this paper, which was then about the last step
+only. The decision to include them was taken after both results had been read, and logged on 2026-12-24 at 22:55 (`bc0b1a0`). The
+paper says so. It reports all their verdicts, including the four that went against our expectation.
+
+## 9. Wider swap check: 99 networks that never had a new maze
+
+Declared on 2026-12-25 at 00:07 (`9449bc0`), with the result of Section 7 known. It names what the two rules before it should have
+named: Bansal et al. (2022) had already changed the maze under a running network and moved its goal.
+
+**Result** (`ae6fbea`, 00:55).
+
+| Question | Result | Verdict | Expected |
+|---|---|---|---|
+| 1. The same comparison on networks trained on the MI300X, 15 per arm | 0.975 ± 0.008 against 0.310 ± 0.092, 7.2 pooled s.e. | astrocyte-recovers | yes |
+| 2. LayerNorm with the progressive loss, 5 networks | loss 0.321 ± 0.193 | unclear | no: loses |
+| 3. Deep Thinking network, 4 networks | loss 0.042 ± 0.037 | unclear | no: keeps |
+| 4. Astrocyte without diffusion; damped; fast | loss 0.086 ± 0.082; 0.027 ± 0.022; 0.162 ± 0.147 | unclear; keeps; unclear | only the damped one |
+
+The networks of question 1 share their seeds with networks of Section 7: another platform, not fresh seeds.
+
+## 10. Study of the regulator: one change to LayerNorm at a time
+
+Declared on 2026-12-25 at 01:13 (`d29b93d`) before any fit. Two arms of 20 fresh seeds, trained on T4s: LayerNorm with the
+progressive loss, and LayerNorm with one mean and one variance per territory of 32 cells. Reference: the 60 LayerNorm networks
+of Section 7, evaluated again in the same session.
+
+- **Pilot.** Two seeds per arm. One number was read, the accuracy on the training task at T: 0.996, 1.000, 1.000, 1.000. All four
+  count among the 40.
+- **Fits.** All 40 ended normally between 2026-12-25 and 2026-12-26; none was lost or replaced.
+- **Blindness.** Nothing about a change of the maze was computed before all 40 were trained. The rule of Section 11 was
+  committed before this result.
+
+**Result** (`b7e2b2d`, 2026-12-26 09:55).
+
+| After a new maze | LayerNorm, 60 | progressive loss, 20 | territory, 20 |
+|---|---|---|---|
+| Exact-match | 0.383 ± 0.046 | 0.429 ± 0.090 | 0.830 ± 0.053 |
+| Against LayerNorm | | 0.5 pooled s.e. | 6.3 pooled s.e. |
+| At 0.9 or more | 8 of 60 | 4 of 20 | 12 of 20 |
+| Without a change | 0.903 ± 0.020 | 0.902 ± 0.037 | 0.931 ± 0.037 |
+| Verdict; price | | not-shown; no-cost-shown | helps; no-cost-shown |
+
+- *One of the two expectations was wrong:* we had expected `helps` for the progressive loss as well.
+- `helps` and not `repairs`: the mean loss plus 2 s.e. is 0.193, the bar was 0.1. The paper says "part of the cause".
+
+## 11. Reverse change: an astrocyte that sees one cell
+
+Declared on 2026-12-26 at 03:58 (`bad5229`), before the verdict of Section 10, and to be started only if the territory arm there
+`helps` or `repairs`. 20 fresh seeds of the original astrocyte with one unit per cell and no diffusion, against the 35 original
+astrocytes trained on T4s. All 20 fits ended normally; none was lost or replaced.
+
+**Result** (`e777335`, 23:55). `cannot-solve`, and the price is `costs`. Both expectations were wrong (`loses`, `no-cost-shown`).
+
+- In the usual test the arm reads 0.247 ± 0.065 against 0.924 ± 0.030. Only 4 of 20 networks reach 0.5; the rule asked for 10. So
+  nothing follows about recovery, and after a new maze (0.073 ± 0.050 against 0.923 ± 0.025) it is not counted as evidence.
+- *A weakness of the plan:* the pilot read the accuracy at T (1.000 and 1.000), while the rule scores the answer at 4T.
+- *After the verdict, not declared:* at T all 20 networks answer (0.987 on the training sizes); by 4T most have lost the answer.
+
+## 12. Early change: the maze is replaced at T
+
+Declared on 2026-12-27 at 00:33 (`1e3d97d`), a second attempt at the question of Section 11, **with the numbers of Section 11
+known**. No training: the 55 networks of Section 11 and the 80 of Section 10 with LayerNorm or with the territory. The maze is
+replaced at T, and a new maze is solved if its answer shows at any of the next 4T ticks. LayerNorm in place of the arm is a control
+that must come out as `loses`. The rule excludes a third attempt with these networks.
+
+**Result** (`04df0c7`, 03:35). `loses`; the control passes; the territory `helps`. All three were expected.
+
+| New mazes solved after a change at T | Networks | Score | At 0.9 or more |
+|---|---|---|---|
+| Astrocyte that sees one cell | 20 | 0.099 ± 0.068 | 2 of 20 |
+| Original astrocyte | 35 | 0.993 ± 0.002 | 35 of 35 |
+| LayerNorm | 60 | 0.423 ± 0.050 | 12 of 60 |
+| LayerNorm, one mean and variance per territory | 20 | 0.872 ± 0.048 | 15 of 20 |
+
+- *After the verdict, not declared:* if the maze is replaced after 8 ticks, the networks that see one cell show the answer of the
+  first maze 24 ticks later in 0.770 of the cases. For the original astrocytes the mean of this share is never above 0.014.
+- *A numerical error, found by the second script:* our function for Fisher's exact test used an absolute tolerance and counted a
+  few tables too many when p is tiny. It is fixed. No verdict changes.
+- *How the check was run:* every evaluation of Sections 7 to 12 was one session with two T4s, the log printed progress only, and
+  no number was read before both parts had ended. Each verdict was recomputed from the raw records by a second script that shares
+  no code with the first (`code/recheck/`).
