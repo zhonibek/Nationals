@@ -6861,6 +6861,53 @@ weights and puzzles, at fixed versions and with recorded hashes.
 - **Journal update prepared 2026-12-27 21:40 local** (`date` immediately
   before commit).
 
+
+## The silence check: why is the input quiet? (predeclared 2026-12-27, before the verdict of the reading check)
+
+**What we saw while the jobs waited in the queue** (exploratory, 33 trained networks, 24 development mazes, CPU).
+One opened wall adds nearly the same everywhere, 0.39 to 0.54. What differs is the drive it is added to. And cells
+differ in whether they may be silent. We call a cell quiet if its activity is below half of what 95% of the cells stay under:
+
+| Networks | Quiet cells | Below a quarter | Loudness |
+|---|---|---|---|
+| LayerNorm per cell, 26 (20 with the progressive loss) | 0 to 0.62 | 0 to 0.12 | 0.21 to 0.54 |
+| LayerNorm over 32 cells, 2 that recover | 0.76, 0.80 | 0.32, 0.39 | 0.79, 0.74 |
+| LayerNorm over 32 cells, the one that fails | 0.46 | 0.02 | 0.45 |
+| Astrocytes over 32 cells, 2 | 0.76, 0.70 | 0.55, 0.51 | 0.78, 0.80 |
+| Astrocytes that see one cell, 2 | 0.40, 0.01 | 0.06, 0 | 0.11, 0.06 |
+
+Over the 20 networks of the progressive arm the quiet share goes with loudness (Spearman 0.61) and with the score after a
+change (0.77). **The idea:** a normalization brings its pool to one size. If the pool is one cell, a cell with nothing to say is made as
+loud as the others, so every cell always hears a full chorus and a new wall is drowned. If the pool is a
+territory, few cells speak and the rest are silent.
+
+**Rule** (`nglattice/silence.py`, fixed in this commit). The networks and mazes of the reading check, without those looked at: 54
+LayerNorm per cell, 17 over a territory, 33 original astrocytes, 18 that see one cell. Usual run only, no change of the maze.
+
+1. `pool-allows-silence` if the quiet share is higher over a territory than per cell, and higher in the original
+   astrocytes than in those that see one cell, each beyond 2 pooled s.e.
+2. `same-input` if what one opened wall adds has a ratio between 0.8 and 1.25 in both pairs.
+3. `goes-with-loudness` if quiet share and loudness correlate over the 54 (Spearman, p < 0.01).
+
+`silence` if all three hold, `partly`, `no`. A fourth question asks the third one for the 15 LayerNorm networks trained on the MI300X.
+
+**What we expect.** 1 and 2 with good confidence, 3 with fair confidence, so `silence`.
+
+**What follows.** `silence`: the paper explains the quiet input this way. `partly`: it says which part holds. `no`: it says that
+we do not know what makes the input quiet.
+
+**Limits known now.** The pool was the only change between the two LayerNorm arms, so a difference in silence comes from the pool.
+That silence is what keeps the input loud is not shown by an intervention. The arm `split` of the remedies speaks to it from
+the other side: its cells cannot be silent either, but its input is loud by design.
+
+**Platform.** Minutes on one NVIDIA T4, in the session of the published networks. The packets are those of the reading
+check, SHA-256 `bf99c73d…977b` and `1bc3316c…f910`.
+
+- 3 new unit tests. While waiting we also wrote the second, independent counts for the remedies and for the published
+  networks (`runs/*/tools/recheck.py`), and read five papers on recursive solvers: all start every puzzle from a fixed state.
+- **Journal update prepared 2026-12-27 21:58 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
