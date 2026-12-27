@@ -7082,6 +7082,61 @@ entry, as do 9,700,000 to 9,700,003 and 9,700,010 to 9,700,013 of the sudoku pil
 - **Journal update prepared 2026-12-28 02:09 local** (`date` immediately
   before commit).
 
+
+## Verdict on the published networks: `some`; every sudoku solver fails, and the cause there is another one (2026-12-28)
+
+**Run.** One private Kaggle session with two NVIDIA T4s, 64 minutes, code of `c98d2ed`, 12 public checkpoints, 256 mazes or 1,024
+sudokus each. The bundle `published-silence.zip` has the hash of the session's log, SHA-256 `8f5a8dc9…2113`; all archives, weights
+and puzzle files have their recorded hashes. The verdict was computed twice, by `nglattice.published` and by a script written before the
+run that shares no code with it. Both agree. The silence check, repeated in the same session, gives the same verdict and numbers that differ
+by less than 0.001 in the shares.
+
+Share of puzzles solved after 16 steps:
+
+| Network | Reported | Usual start | After another puzzle | Board 4 times louder | Third puzzle louder | Only z_H anew | Only z_L anew | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| HRM, maze | 0.745 | 0.723 | **0.004** | 0.672 | 0.051 | 0.004 | 0.648 | `loses` |
+| TRM, maze 1 | 0.787 | 0.801 | 0.738 | 0.738 | 0.719 | 0.801 | 0.691 | `unclear` |
+| TRM, maze 2 | 0.853 | 0.883 | 0.871 | 0.848 | 0.875 | 0.883 | 0.887 | `keeps` |
+| TRM, maze 3 | 0.837 | 0.859 | 0.785 | 0.859 | 0.812 | 0.867 | 0.836 | `unclear` |
+| HRM, sudoku | 0.550 | 0.554 | **0.000** | 0.000 | 0.000 | 0.152 | 0.000 | `loses` |
+| TRM, sudoku att. 1 | 0.777 | 0.782 | **0.058** | 0.639 | 0.640 | 0.790 | 0.064 | `loses` |
+| TRM, sudoku att. 2 | 0.747 | 0.554 | 0.202 | 0.467 | 0.467 | 0.562 | 0.167 | `not-reproduced` |
+| TRM, sudoku att. 3 | 0.737 | 0.748 | **0.000** | 0.015 | 0.003 | 0.747 | 0.000 | `loses` |
+| TRM, sudoku mlp 1 | 0.848 | 0.834 | **0.000** | 0.001 | 0.000 | 0.839 | 0.000 | `loses` |
+| TRM, sudoku mlp 2 | 0.874 | 0.850 | **0.000** | 0.000 | 0.000 | 0.138 | 0.000 | `loses` |
+| TRM, sudoku mlp 3 | 0.794 | 0.745 | **0.000** | 0.108 | 0.011 | 0.742 | 0.000 | `loses` |
+| TRM, sudoku mlp 4 | 0.868 | 0.863 | **0.000** | 0.000 | 0.000 | 0.196 | 0.000 | `loses` |
+
+1. *Do they fail?* 11 networks count and 8 of them lose, one short of the three quarters that `general` needs: `some`. By task
+   (descriptive): all 7 sudoku networks lose, `general`; of the 4 maze networks 1 loses, 1 keeps, 2 are unclear.
+2. *A louder board?* `not-heard` for 6 of the 8, `heard` for the maze HRM, `shaking` for one sudoku network. Over all: `not-heard`.
+3. *Twice the time?* `still-behind` for all 8.
+
+**Against our expectations.** Right: the sudoku networks lose, time does not help. We had no expectation for the mazes. Wrong: we had
+expected `shaking` or `unclear` for the loud board; it mostly does nothing.
+
+**What it says.**
+
+- The failure is not a matter of our small networks. Solvers of 5 to 27 million weights, trained by others, solve 0.55 to 0.86 of
+  the sudokus from their usual start and 0.00 to 0.06 when another puzzle came before. Three TRMs for mazes keep most of their score.
+- The maze HRM, 27 million weights, behaves as our lattices do: a louder maze brings back 93% of the loss, a louder third maze 7%;
+  clearing the state where the input arrives brings back 90%, clearing the other one nothing.
+- The sudoku solvers fail for another reason. What holds them is the answer state, z_H, which never sees the board directly. In four of
+  the seven, starting it anew brings back everything; in the other three a sixth to a quarter. Their answer after 16 steps
+  shows only 0.13 to 0.25 of the digits printed in the new puzzle (0.71 in the one that recovers a little).
+
+**What this changes, as fixed before.** The paper reports that the failure is not limited to our networks, with the numbers of every
+network. It may claim a quiet input as the cause for our mazes and for the maze HRM only. For the sudoku solvers it says that a
+louder board does not free them and that the old answer does the harm.
+
+**Limits.** 11 of the 12 share one design and nearly one recipe. The authors never ask their networks to go on from an old state.
+The network that is not reproduced has no number on its page; we had held it to the paper's. Loud meant four times for one of 16 steps; a
+louder or longer board was not tried.
+
+- **Journal update prepared 2026-12-28 02:58 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
