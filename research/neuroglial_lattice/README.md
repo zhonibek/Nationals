@@ -6662,6 +6662,91 @@ and stated no expectation, and Table 4 holds the rules and verdicts. The answer 
 - **Journal update prepared 2026-12-27 19:02 local** (`date` immediately
   before commit).
 
+
+## Why the next maze is missed: a look, and the reading check (predeclared 2026-12-27)
+
+**What was decided.** The author wants the paper stronger before it is submitted: find the
+cause, add a second and larger task, simplify the text and narrow the title. The submission
+is put off until that is done.
+
+**The look (exploratory, no rule).** Development mazes, a laptop's CPU, 24 mazes per network, 13
+trained networks: the six LayerNorm networks that the look of 2026-12-24 had used, three with
+one mean and variance per territory (runs 2, 5, 6), two astrocytes that see one cell (runs 0, 4)
+and two original astrocytes (runs 4, 5). The maze is replaced after 128 ticks and the answer read
+96 ticks later. Of the six LayerNorm networks four fail.
+
+| After the change, four failing LayerNorm networks | New mazes solved |
+|---|---|
+| state kept | 0.17, 0.04, 0.12, 0.17 |
+| the two bottom layers set to zero | 1.00, 1.00, 0.92, 0.92 |
+| the three top layers set to zero | 0.17, 0.04, 0.12, 0.12 |
+| any one layer, or the cells of the old path, of its dead ends or of its walls set to zero | mostly unchanged |
+| input four times as large for the first 16 ticks | 1.00, 0.88, 1.00, 0.79 |
+| a third maze four times as large for 16 ticks, then the new one | 0.21, 0.00, 0.08, 0.12 |
+| 32 ticks without any input, then the new one | 0.21, 0.00, 0.17, 0.17 |
+
+- **The walls of the new maze do not get in.** The input arrives in the bottom layer. After 48
+  ticks the two bottom layers show 0.52 to 0.83 of the changed walls with their new status; in
+  the two LayerNorm networks that recover it is 0.97 and 0.98 (0.94 and 0.89 after 16 ticks).
+- **The input is quiet next to the activity that is already there.** *Loudness*: what one
+  opened wall adds to the drive of a bottom cell, over the size of its whole drive. On the
+  first tick from a blank state it is 1.2 to 1.6 in all networks. After 128 ticks it is 0.24 to 0.32 in
+  the four that fail, 0.31 to 0.42 in the two that recover, 0.74 to 0.87 in the two territory
+  networks that recover and about 0.8 in the original astrocytes. One territory network fails with
+  0.45 although it reads the walls; so there is at least one other way to fail. The astrocytes that
+  see one cell have 0.06 to 0.17 and never read the new walls. A loud input does not free them.
+- **What does not fit a simple story.** Turning the input down in two territory and two
+  astrocyte networks makes them worse from a blank state and from a used one alike. A quiet
+  input is not a trap by itself; the activity that drowns it has to keep itself going.
+- **Loudness as a warning sign.** In the 20 networks of the progressive arm, whose scores after the
+  change were known, loudness in the usual run goes along with that score (Spearman 0.69).
+
+**The question.** Do these four observations hold in networks that were not looked at? The rule is
+`DECISION_RULE` in `nglattice/reading.py`, fixed in this commit.
+
+**What is run.** Evaluation only. 185 trained 5x5 networks: 60 LayerNorm trained on T4s, 20 with the
+progressive loss, 15 LayerNorm from the MI300X, 20 with one mean and variance per territory, 35
+original astrocytes, 20 that see one cell, 15 original ones from the MI300X. 512 fresh mazes (seeds
+8,500,121 and 8,500,122). After 128 ticks every maze is replaced, and 128 ticks later the averaged
+answer is read, under eight treatments: blank state; state kept; the two bottom layers cleared; the
+four upper ones cleared; input times 4 for 16 ticks; a third maze times 4 for 16 ticks; input
+times 2 and times 8. The *restored share* is how much of the gap between "kept" and "blank" a
+treatment closes, over networks with a gap of at least 0.1.
+
+**Primary: the 54 LayerNorm networks trained on T4s that the looks had left out.**
+
+| Question | Answer that supports the cause |
+|---|---|
+| 1. Place | `bottom`: clearing the two bottom layers restores more than half (mean minus 2 s.e.), clearing the four upper ones less than half (mean plus 2 s.e.) |
+| 2. Loud input | `heard`: the new maze times 4 restores more than half, the third maze less than half |
+| 3. Warning sign | `warns`: loudness in the usual run and the score after the change go together, Spearman positive, p < 0.01 |
+
+`not-read-in` if all three hold, `partly` if one or two do, `no` if none does, `too-few` with fewer than
+10 losing networks, `incomplete` if a network is missing. Question 4, `pool-sets-it`: loudness is higher
+with one mean and variance per territory than per cell, and higher in the original astrocyte than in
+the one that sees one cell, both beyond 2 pooled s.e. Question 5: question 3 on the 15 LayerNorm
+networks from the MI300X, p < 0.05.
+
+**What is not blind.** The scores after the change of all 185 networks on other mazes. The look at
+13 networks and, for loudness, at the progressive arm. No loudness and no treatment was
+computed for any of the 54.
+
+**What we expect, written before the run.** `not-read-in`, with good confidence for questions 1 and 2
+and fair confidence for question 3. Question 4 `pool-sets-it`. Question 5 is open, 15 networks are few.
+
+**What each outcome changes, fixed now.** `not-read-in`: the paper names this as the cause of the
+failure in these networks, says that a second way to fail exists, and recommends loudness as a
+warning sign that needs no change of the maze. `partly`: only the parts that hold. `no`: the paper keeps
+"part of the cause" and reports the look and its failure. Whatever the outcome, the next step is to train
+networks whose input stays loud, under a rule of its own.
+
+**Limits known now.** One task. The treatments act on the state from outside; they show where the old
+maze sits, not how training could avoid it. Four times the input is one value, taken from the look.
+
+- 10 new unit tests pass. The module gives the numbers of the look for four networks of the look.
+- **Journal update prepared 2026-12-27 20:56 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
