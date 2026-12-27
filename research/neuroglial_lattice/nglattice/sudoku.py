@@ -37,6 +37,8 @@ ARMS = {  # arm: (pool, gain of the input, probability of a used start in traini
 POOL_SEED, POOL_SIZE = 8_200_001, 24_000  # the training puzzles, shared by all networks; every use is a new symmetric copy
 EVAL_SEEDS = {"in": 8_200_011, "long": 8_200_012}  # development sets
 WINDOW = 14  # ticks over which an answer is averaged, as in the mazes
+BEFORE, AFTER, LOUD, LOUD_TICKS = 4 * TICKS, 4 * TICKS, 4.0, 16  # the change of the puzzle, as in the reading check
+TREATMENTS = ("blank", "used", "loud", "shaken")
 # Row and column of the cells in our numbering, and the way back.
 ROW = np.array([3 * (i // 27) + i % 9 // 3 for i in range(81)])
 COLUMN = np.array([3 * (i // 9 % 3) + i % 3 for i in range(81)])
@@ -162,6 +164,10 @@ def copies(boards: torch.Tensor, solutions: torch.Tensor, u: torch.Tensor) -> tu
 
 
 # --------------------------------------------------------------------------------------------------------- networks
+
+def centred(v: torch.Tensor) -> torch.Tensor:
+    return v - v.mean(-1, keepdim=True)
+
 
 class Networks(nn.Module):
     """Separate networks side by side: the first axis of every tensor is the network. A state is (networks, boards, 81, channels)."""
@@ -331,6 +337,56 @@ def fit(nets: Networks, used: float, steps: int, rates, pool: tuple, sets: dict,
         log({"kind": "eval", "step": step, "usual": last, "seconds": round(time.monotonic() - clock, 1)})
     finite = [bool(all(torch.isfinite(p[i]).all() for p in nets.parameters())) for i in range(count)]
     return {"status": status, "steps": step, "seconds": round(time.monotonic() - clock, 1), "finite": finite, "usual": last}
+
+
+# ----------------------------------------------------------------------------------------------------- the next puzzle
+
+@torch.no_grad()
+def change(nets: Networks, boards: torch.Tensor, solutions: torch.Tensor, chunk: int = 128, before: int = BEFORE, after: int = AFTER) -> dict:
+    """Every network runs a puzzle for 4T ticks; then the board is replaced by the next puzzle of the set and it runs 4T more. Answers are
+    averaged over the last 14 ticks. All lists have one entry per network, `solved` one row per network and one column per puzzle."""
+    count, n = len(nets.seeds), len(boards)
+    x_new, y_new, x_third = boards.roll(-1, 0), solutions.roll(-1, 0), boards.roll(-2, 0)
+    solved: dict = {t: [] for t in ("old", *TREATMENTS[1:])}
+    shown: dict = {t: [] for t in solved}
+    stuck, ratios, activity = [], [], []
+    table = nets.digit * nets.gain
+    step = centred(table[:, 1:] - table[:, :1]).pow(2).mean((1, 2)).sqrt()  # what a digit adds to the drive of an empty cell
+
+    def answer(h, sound, ticks, watch=None):
+        total = 0.0
+        for t in range(1, ticks + 1):
+            if watch is not None and t > ticks - WINDOW:
+                watch(h, sound(t))
+            h = nets.tick(h, sound(t))
+            if t > ticks - WINDOW:
+                total = total + nets.read(h).softmax(-1)
+        return h, total.argmax(-1) + 1
+
+    for b in range(0, n, chunk):
+        s = slice(b, b + chunk)
+        x, new, third, y, target = (v[s].expand(count, -1, -1) for v in (boards, x_new, x_third, solutions, y_new))
+        older, newer, other = (nets.encode(v) for v in (x, new, third))
+        sizes = []
+        h, got = answer(nets.blank(x.shape[1]), lambda t: older, before,
+                        lambda h, sound: sizes.append(centred(nets.drive(h, sound)).pow(2).mean((1, 2, 3)).sqrt()))
+        ratios.append(torch.stack([step / size for size in sizes]).mean(0))
+        activity.append(h.pow(2).mean(-1).sqrt().flatten(1).quantile(torch.tensor([0.05, 0.5, 0.95], device=h.device), 1).T)
+        runs = {"old": (got, y, x)}
+        for name, sound in (("used", lambda t: newer), ("loud", lambda t: newer * LOUD if t <= LOUD_TICKS else newer),
+                            ("shaken", lambda t: other * LOUD if t <= LOUD_TICKS else newer)):
+            runs[name] = (answer(h, sound, after)[1], target, new)
+        for name, (got, right, board) in runs.items():
+            solved[name].append((got == right).all(-1))
+            shown[name].append(((got == board) & (board > 0)).sum(-1) / (board > 0).sum(-1))
+        differ = y != target
+        stuck.append(((runs["used"][0] == y) & differ).sum(-1) / differ.sum(-1))
+    joined = {t: torch.cat(v, 1) for t, v in solved.items()}
+    joined["blank"] = joined.pop("old").roll(-1, 1)  # from a blank state, puzzle i + 1 was already solved or missed as an older puzzle
+    return {"solved": {t: joined[t].cpu().numpy() for t in TREATMENTS},
+            "shown": {{"old": "blank"}.get(t, t): torch.cat(v, 1).mean(1).tolist() for t, v in shown.items()},
+            "oldDigits": torch.cat(stuck, 1).mean(1).tolist(), "loudness": torch.stack(ratios).mean(0).tolist(), "oneDigitAdds": step.tolist(),
+            "activity": torch.stack(activity).mean(0).tolist()}
 
 
 def main(argv=None) -> int:

@@ -152,6 +152,37 @@ class NetworkTests(unittest.TestCase):
         self.assertFalse(torch.allclose(runs[0.0, (2,)].own, runs[0.5, (2,)].own, atol=1e-9))
         self.assertTrue(math.isfinite(float(sum(p.sum() for p in together.parameters()))))
 
+    def test_change_of_the_puzzle(self):
+        nets = small((1, 2), "box", channels=16)
+        boards, solutions, _ = s.make_puzzles(8, 7)
+        x, y = (torch.from_numpy(v).long() for v in (boards, solutions))
+
+        def by_hand(net, first, sounds, h=None):
+            h, total = net.blank(1) if h is None else h, 0
+            for t, sound in enumerate(sounds):
+                h = net.tick(h, sound)
+                total = total + (net.read(h).softmax(-1) if t >= len(sounds) - s.WINDOW else 0)
+            return h, total.argmax(-1)[0, 0] + 1
+
+        with torch.no_grad():
+            nets.out.mul_(5)
+            right = torch.stack([torch.stack([by_hand(nets.one(n), None, [nets.one(n).encode(x[i][None, None])] * 20)[1] for i in range(7)]) for n in range(2)])
+            y = right[0].clone(); y[3] = 0  # what the first network says from a blank state is called right, but for puzzle 3
+            r = s.change(nets, x, y, chunk=3, before=20, after=20)
+            self.assertEqual(r["solved"]["blank"][0].tolist(), [True, True, False, True, True, True, True])
+            self.assertEqual({t: v.shape for t, v in r["solved"].items()}, {t: (2, 7) for t in s.TREATMENTS})
+            net = nets.one(1)
+            for i in range(7):
+                sound = [net.encode(x[j % 7][None, None]) for j in (i, i + 1, i + 2)]
+                h, _ = by_hand(net, None, [sound[0]] * 20)
+                for name, first in (("used", sound[1]), ("loud", sound[1] * 4), ("shaken", sound[2] * 4)):
+                    got = by_hand(net, None, [first] * 16 + [sound[1]] * 4, h)[1]
+                    self.assertEqual(bool((got == y[(i + 1) % 7]).all()), bool(r["solved"][name][1, i]))
+            self.assertTrue(all(len(v) == 2 and all(0 <= a <= 1 for a in v) for v in (*r["shown"].values(), r["oldDigits"])))
+            self.assertEqual((sorted(r["shown"]), len(r["loudness"]), len(r["activity"][0])), (sorted(s.TREATMENTS), 2, 3))
+            loud = small((1, 2), "box", gain=4.0, channels=16)
+            self.assertTrue(np.allclose(s.change(loud, x, y, before=14, after=14)["oneDigitAdds"], 4 * np.array(r["oneDigitAdds"])))
+
 
 if __name__ == "__main__":
     unittest.main()
