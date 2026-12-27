@@ -6971,6 +6971,37 @@ two and a half hours, then the test in the same session. The operations of a tic
 - **Journal update prepared 2026-12-28 00:00 local** (`date` immediately
   before commit).
 
+
+## Verdict of the silence check: `silence`, all three questions as expected (2026-12-28)
+
+**Run.** Colab, one Tesla T4, 185 networks and 512 mazes in 6.7 minutes, code of `c98d2ed`, both packets with the recorded
+hashes. Archive `silence-check.zip`, SHA-256 `4e3a231e…5212`, equal to the session's log. The same check is also part of the
+Kaggle session of the published networks, where it will be repeated. The verdict was computed twice, by `nglattice.silence`
+and by a script written before the run that shares no code with it. Both agree.
+
+| Networks not looked at before | n | Quiet cells | One wall adds | Whole drive | Loudness |
+|---|---|---|---|---|---|
+| LayerNorm per cell | 54 | 0.420 ± 0.030 | 0.456 | 1.47 | 0.324 ± 0.010 |
+| LayerNorm over 32 cells | 17 | 0.630 ± 0.033 | 0.478 | 0.83 | 0.588 ± 0.021 |
+| Astrocytes over 32 cells | 33 | 0.740 ± 0.009 | 0.397 | 0.70 | 0.590 ± 0.018 |
+| Astrocytes that see one cell | 18 | 0.145 ± 0.033 | 0.427 | 7.52 | 0.087 ± 0.018 |
+
+1. `pool-allows-silence`: 4.7 and 17.5 pooled s.e. for the two pairs.
+2. `same-input`: the ratios are 1.05 and 0.93, inside 0.8 to 1.25.
+3. `goes-with-loudness`: Spearman 0.60 over the 54 (p = 0.00001). For the 15 LayerNorm networks trained on the MI300X it is
+   0.64 (p = 0.013), the same word.
+
+**What this changes, as fixed before.** The paper may explain the quiet input this way: a wall says the same in every network,
+but a normalization over one cell leaves no cell silent, and the wall is drowned.
+
+**What it does not show.** That silence, and not something that comes with it, keeps the input loud. The numbers of quiet cells are
+relative to the loudest cells of the whole network, most of which sit in the answer layer (descriptive: there almost no
+cell is quiet in any group). The share below a quarter of that level separates the groups more sharply: 0.03 and 0.17, 0.51 and 0.01.
+
+- The second script stopped at its first run on a sum of three truth values and was repaired in that line only.
+- **Journal update prepared 2026-12-28 00:01 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
