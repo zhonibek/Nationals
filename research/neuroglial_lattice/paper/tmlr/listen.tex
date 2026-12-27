@@ -255,7 +255,32 @@ progressive loss of Bansal et al.\ (not shown to help) and one mean and variance
 \section{Beyond our mazes}
 \label{sec:beyond}
 
-\pending{Sudoku with networks of our own, five arms of 20. Twelve published networks: HRM and TRM on hard 30x30 mazes and extreme sudokus.}
+\paragraph{Our own networks on sudoku.} \pending{Five arms of 20 networks.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{\figdir/fig12-published.pdf}
+  \caption{Twelve published networks. Share of puzzles solved after 16 steps: from the usual start, from the state that another puzzle left, and in that state with the board four times as loud in the first step or with the answer state cleared. The same 256 mazes or
+           1{,}024 sudokus in every condition. Second TRM att.: not reproduced, not counted. Table~\ref{tab:published} has all numbers.}
+  \label{fig:published}
+\end{figure}
+
+\paragraph{Networks that others published.} Is all this a matter of small networks? The Hierarchical Reasoning Model (HRM, 27 million weights) and the Tiny Recursive Model (TRM, 5 to 7 million) solve hard $30\times30$ mazes and extreme sudokus. They read the puzzle again
+at every update and normalize every cell of it on its own, like our lattices, and their code starts every puzzle from a fixed state. We took the twelve checkpoints that we found in public, from five sources, trained nothing, and gave them the next puzzle: 16 steps on one
+puzzle, the number their authors use, then 16 on another with the state kept.
+
+Every sudoku network that we could reproduce fails (Figure~\ref{fig:published}b). The \numPubSudokuCounted{} networks solve \numPubSudokuBlankRange{} of the puzzles from their usual start and \numPubSudokuUsedRange{} after another puzzle, and twice the time does not help. Among the four maze
+networks HRM falls from \numPubHrmMazeBlank{} to \numPubHrmMazeUsed{}, while the three TRMs keep most of their score (\numPubTrmMazeBlank{} from the usual start, \numPubTrmMazeUsed{} after another maze). By our rule \numPubLosing{} of \numPubCounted{} networks lose, one short of the
+three quarters that we had asked for to call the failure \emph{general}; the verdict is \emph{\numPubVerdict{}}.
+
+\paragraph{Two reasons to fail.} HRM on mazes behaves as our lattices do. A louder maze in the first step brings back \numPubHrmMazeBackLoud{} of the loss and a louder third maze \numPubHrmMazeBackShaken{}. Clearing the state that receives the input brings back \numPubHrmMazeBackLow{}, clearing the other one nothing.
+
+The sudoku networks fail in another way. A louder board does not free \numPubSudokuNotHeard{} of the \numPubSudokuCounted{}. What holds them is the state from which the answer is read, which never sees the board directly: started anew, it alone brings back all of the loss in
+\numPubSudokuHighAll{} networks and \numPubSudokuHighPart{} of it in the others. We therefore asked what these networks show, with a rule of its own (Appendix~\ref{sec:rules}). In \numOldHold{} of the \numOldN{} the solution of the \emph{last} puzzle stays on the board. After 16 steps, in the cells where the
+two solutions differ, they show the old digit in \numOldShare{} of the cases, and they show the digits that are printed in the new puzzle no more often than chance (\numOldPrinted{}; chance is 0.11). It is not the sense of the old answer that holds them. If its cells change places at random, the networks
+show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing.
+
+What the two ways have in common is the title of this paper: the next problem is not read. In our lattices and in HRM on mazes the old answer goes and nothing comes, because the input is too quiet where it arrives. In the sudoku solvers the old answer stays, held by the state from which the answer is read.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -384,7 +409,13 @@ third one less (each beyond 2 s.e.); loudness and score after a change correlate
 Silence check (the same 185 networks, T4) & More quiet cells with 32 cells per normalization than with one, in both pairs ($>2$ s.e.); one wall adds the same (ratio 0.8 to 1.25); within the 54 networks quiet cells and
 loudness correlate ($p < 0.01$)
   & \numQuietTerr{} against \numQuietLn{} (\numQuietTerrRatio{} s.e.), \numQuietAstro{} against \numQuietOne{} (\numQuietAstroRatio{} s.e.); ratios \numWallTerrRatio{} and \numWallAstroRatio{}; rank correlation \numSilenceRho{}
-  & \textbf{Silence} \\
+  & \textbf{Silence} \\[2pt]
+Published networks (\numPubN{} checkpoints of others, no training; T4) & Share solved after another puzzle with the state kept: \emph{loses} if it drops by more than 0.05 beyond 2 s.e. Over all networks: \emph{general} if three quarters lose, \emph{none} if none does
+  & \numPubLosing{} of \numPubCounted{} lose: sudoku \numPubSudokuLosing{} of \numPubSudokuCounted{}, mazes \numPubMazeLosing{} of \numPubMazeCounted{}; one network not reproduced
+  & \textbf{Some}; a loud board helps HRM on mazes, not the sudoku networks \\[2pt]
+Old answer (the \numOldN{} published sudoku networks, T4) & After 16 steps on a new puzzle more than half of the cells in which the solutions differ show the old digit ($>2$ s.e.), in at least six networks
+  & \numOldHold{} of \numOldN{} networks; share of old digits in them \numOldShare{}
+  & \textbf{Old answer}; any filled answer state holds them \\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -757,6 +788,14 @@ at single ticks, and so do the change check and the early change; the read-out c
         channels is below half of the 95th percentile over all cells of its network. Only networks not looked at: 54 with LayerNorm per cell, 17 per territory, 33 original astrocytes, 18 that see one cell. \emph{Question 1}: the pool \emph{allows silence} if the share of quiet cells is higher
         per territory than per cell in both pairs, beyond 2 pooled s.e. \emph{Question 2}: \emph{same input} if what one opened wall adds has a ratio between 0.8 and 1.25 in both pairs. \emph{Question 3}: the quiet share \emph{goes with loudness} if the two correlate over the
         54 networks with $p < 0.01$. The verdict is \emph{silence} if all three hold, \emph{partly} if one or two do, \emph{no} otherwise.
+  \item \textbf{Published networks.} Declared after a look at two of them, one per task, on 4 mazes and 12 sudokus, and before any of its evaluations. Twelve checkpoints of HRM and TRM from five public sources, four for $30\times30$ mazes and eight for extreme sudokus; no training. 256 mazes or 1{,}024
+        sudokus of the public test files, without those of the look. A network works on a puzzle for 16 supervised steps, then on the next one with its state kept for 16 more. It \emph{loses} if the share solved falls by more than 0.05 beyond 2 s.e., paired by puzzle, \emph{keeps} if by less than 0.05 beyond 2 s.e., and is
+        \emph{unclear} otherwise. If its usual score is not within 0.1 of the published one it is \emph{not reproduced} and does not count. Over all networks that count: \emph{general} if at least three quarters lose, \emph{none} if none does, \emph{some} otherwise, \emph{too few} below eight. For the losing ones: a board four times as large in the first step is \emph{heard} if it brings back more
+        than half of the loss and a third puzzle played the same way less than half, \emph{shaking} if both bring back more, \emph{not heard} if the board brings back less, each with a 95\% interval from 10{,}000 resamplings of the puzzles. A network \emph{catches up} if its score after 32 steps is less than 0.05 below its usual
+        score after 16, and is \emph{still behind} otherwise. States started anew and everything else are descriptive.
+  \item \textbf{Old answer.} Declared after the verdict on the published networks and a look at two of them on 22 puzzles, and before any of its evaluations. The eight sudoku networks, 512 puzzles of the same sample, the same 16 and 16 steps; counted are puzzles whose predecessor had been solved. A network \emph{holds on} if after 16 steps
+        more than half of the cells in which the two solutions differ still show the old digit, beyond 2 s.e.; it \emph{lets go} if less than half do. Over all: \emph{old answer} if at least six hold on, \emph{not old answer} if at most two do, \emph{mixed} otherwise. A control moves the cells of the answer state to random places, so that its
+        numbers stay and the old answer makes no sense: the \emph{sense matters} if this brings back more than half of the loss, \emph{any state holds} if less.
 \end{itemize}
 
 \section{Deviations, losses and blindness}
@@ -913,6 +952,7 @@ The text refers to these tables and figures where they belong.
   \label{fig:energy}
 \end{figure}
 
+\input{generated/published.tex}
 \input{generated/swapall.tex}
 \input{generated/readout.tex}
 \input{generated/rhythm.tex}
