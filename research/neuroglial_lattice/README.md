@@ -7166,6 +7166,40 @@ is the content of the old answer. `any-state-holds`: any filled answer state doe
 - **Journal update prepared 2026-12-28 03:03 local** (`date` immediately
   before commit).
 
+
+## Verdict on the old answer: `old-answer`; six of eight sudoku solvers go on showing the last solution (2026-12-28)
+
+**Run.** Colab, one Tesla T4, 17 minutes, code of `200663e`. Archive `old-answer.zip`, SHA-256 `b60717e5…9faf`, equal to the session's
+log; weights and puzzles at the recorded versions. Computed twice, by `nglattice.oldanswer` and by a script written while
+the check was running that shares no code with it. Both agree.
+
+16 steps after the puzzle was exchanged, over the cells in which the old and the new solution differ:
+
+| Network | Shows the old digit | Shows the new digit | Printed digits of the new puzzle shown | Verdict | Answer state scrambled: share of the loss that comes back |
+|---|---|---|---|---|---|
+| HRM | 1.000 | 0.000 | 0.115 | `holds-on` | 0.00 |
+| TRM att. 1 | 0.216 | 0.403 | 0.669 | `lets-go` | 0.14 |
+| TRM att. 2 | 0.074 | 0.651 | 0.922 | `lets-go` | 0.11 |
+| TRM att. 3 | 1.000 | 0.000 | 0.113 | `holds-on` | 0.00 |
+| TRM mlp 1 | 0.958 | 0.014 | 0.140 | `holds-on` | 0.00 |
+| TRM mlp 2 | 1.000 | 0.000 | 0.115 | `holds-on` | 0.00 |
+| TRM mlp 3 | 0.981 | 0.007 | 0.128 | `holds-on` | 0.00 |
+| TRM mlp 4 | 0.999 | 0.000 | 0.116 | `holds-on` | 0.00 |
+
+1. `old-answer`, six of eight, as expected. Two old solutions agree with a new one in one cell of nine by chance, 0.111. So these six
+   networks show the printed digits of the new puzzle no more often than chance: the solution of the last puzzle stays on the board, digit for digit.
+2. `any-state-holds` for all eight. If the cells of the answer state change places, so that the old answer makes no sense, the networks
+   are not freed either. We had no expectation here.
+
+**What this changes, as fixed before.** The paper says that sudoku solvers go on showing the solution of the last puzzle, which is another
+failure than that of the mazes, and that any filled answer state holds them, not only a sensible one.
+
+**One thing both failures share**: the new problem is not read. In our lattices the old answer goes away and nothing new comes; in these
+solvers the old answer stays.
+
+- **Journal update prepared 2026-12-28 03:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
