@@ -7228,6 +7228,59 @@ In both cases it says that the walls of the new maze do reach the answer of this
 - **Journal update prepared 2026-12-28 03:45 local** (`date` immediately
   before commit).
 
+
+## Verdict on the route after a change: `lets-go`, `no-trace`; the maze HRM shows nearly all of the new route (2026-12-28)
+
+**Run.** Colab, one Tesla T4, 6.4 minutes, code of `4bcf04a`. Archive `new-route.zip`, SHA-256 `d9dec96f…6064`, equal to the session's log. Computed
+twice, by `nglattice.newroute` and by a script written before the run that shares no code with it. Both agree.
+
+After 16 steps, 185 mazes whose old maze had been solved:
+
+| Start | Solved in full | New cells marked as route | Old cells | Other open cells | New walls shown |
+|---|---|---|---|---|---|
+| usual | 0.730 | 0.966 | 0.012 | 0.008 | 1.000 |
+| state kept | 0.005 | **0.939** | 0.017 ± 0.003 | 0.013 | 0.999 |
+| state kept, new maze four times as large in the first step | 0.686 | 0.958 | 0.014 | 0.009 | 1.000 |
+
+1. `lets-go`, as expected. 2. `no-trace`: old cells are marked 0.004 ± 0.002 more often than other cells.
+
+**What nobody had asked, and what matters most.** The third column was declared as descriptive only. It says that this network does read the next
+maze and finds nearly all of its route. It then fails on a few cells in nearly every maze, and our score, which wants every cell right, calls that
+0.005. The draft said that it "behaves as our lattices do" and that the next problem "is not read". Its way out, a louder maze or a cleared input
+state, is that of our lattices. Its failure is a near miss.
+
+**What this changes.** The draft will say so. And the same question is open for our own lattices: we know that they do not solve the next maze and that
+they do not show the old route in full, but we never looked at what their wrong answers look like.
+
+- **Journal update prepared 2026-12-28 03:59 local** (`date` immediately
+  before commit).
+
+## The answer cell by cell: what do our lattices show instead of the new route? (predeclared 2026-12-28, after the verdict above)
+
+**Rule** (`nglattice/answers.py`, fixed in this commit). The 185 networks and 512 mazes of the reading check, evaluation only: a maze for 4T ticks, the
+next one with the state kept for 4T more, answers averaged over 14 ticks. *Old*, *new* and *other* cells as above. Counted are mazes whose old maze the
+network had solved; a network needs 50 of them. Primary: the LayerNorm networks that were not in the look of the reading check and lose at least 0.1.
+
+1. *The old route*: `lets-go` if the mean share of old cells marked as route is below one half beyond 2 s.e. over networks, `holds-on` if above.
+2. *The new route*: `mostly-missing` if the mean share of new cells marked as route is below one half beyond 2 s.e., `mostly-shown` if above.
+
+Every answer is saved. The maze HRM runs once more and saves its answers too, to see which cells it gets wrong (descriptive).
+
+**What we expect.** 1: `lets-go`, with good confidence. 2: we do not know. Three quarters of the changed walls do reach the bottom layers of these
+networks, so `mostly-shown` would not surprise us.
+
+**What follows.** `mostly-missing`: the sentence that these networks show neither route stays, now with numbers. `mostly-shown`: the paper says that the
+answer shows much of the new route and is wrong in the rest; "not read" becomes "not read in full" wherever it stands, and the title is looked at
+again. `holds-on`: the paper says that the old route stays. In every case the paper gets the shares for all kinds of network.
+
+**Not blind.** The scores of all networks, the share of changed walls that reaches their bottom layers, and the result of the maze HRM.
+
+**Platform.** The Colab session of the check above, one NVIDIA T4, about 25 minutes. The packets are those of the reading check.
+
+- 5 new unit tests, and a second, independent count written before the run; the two agree on a made-up study.
+- **Journal update prepared 2026-12-28 03:59 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

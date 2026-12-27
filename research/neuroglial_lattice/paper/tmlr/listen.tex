@@ -99,7 +99,7 @@ will fail; and (iv) \pending{the same test for a second task and for published n
 \paragraph{Solvers that think longer.} \citet{bansal2022endtoend} keep recurrent maze solvers from degrading over many steps by showing them the input at every step and by a progressive loss.
 Our lattice sees its input at every step, and we test the loss as a remedy. Whether an answer survives more steps depends on the model
 \citep{krishna2026finish,viakhirev2026shallow,buehlmaier2026spectral,li2026scaling} and on what its loss asks for \citep{zhou2026learning}. The Hierarchical Reasoning Model \citep{wang2025hierarchical} and the
-Tiny Recursive Model \citep{jolicoeur2025less} solve hard mazes and sudokus with 27 and 7 million weights. Both normalize every cell of the puzzle on its own and start every puzzle from a fixed state.
+Tiny Recursive Model \citep{jolicoeur2025less} solve hard mazes and sudokus with 27 and 7 million weights. Both normalize every cell of the puzzle on its own, one variant of the second also normalizes across cells, and both start every puzzle from a fixed state.
 
 \paragraph{Does the answer depend on the start?} A driven recurrent network need not forget where it started; \citet{ceni2020echo} count how many stable responses it has to one input. \citet{anil2022path} call a
 network path independent if it reaches the same behaviour from any state, and find that this goes with extrapolation to harder problems. In our lattices the two come apart. Recursive reasoners settle in wrong answers

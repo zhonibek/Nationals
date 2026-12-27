@@ -1,4 +1,4 @@
-"""Build the anonymous supplementary ZIP for the TMLR submission of the merged paper (tmlr/merged.tex).
+"""Build the anonymous supplementary ZIP for the TMLR submission (tmlr/listen.tex).
 
     sh paper/build_supplement.sh        # the full command, with every folder
 
@@ -39,17 +39,17 @@ TEXT = {".py", ".sh", ".md", ".json", ".jsonl", ".csv", ".txt", ".log", ".tex", 
 
 README = """# Supplementary material (anonymous)
 
-Code and records for "The Last Step and the Blank Start: Two Assumptions That Decide Which Recurrent Network Wins".
-Table 4 of the paper lists every check with its rule and outcome; the names below are those of its rows.
+Code and records for "{title}".
+Table {summary} of the paper lists every check with its rule and outcome; the names below are those of its rows.
 
 ## Where to look
 
 | Question | File |
 |---|---|
 | Was a rule fixed before its runs? | `log/CONDENSED_LOG.md`, `log/commits.txt` |
-| What exactly does a rule say? | `DECISION_RULE` in `code/nglattice/<check>.py`, and Appendix A |
+| What exactly does a rule say? | `DECISION_RULE` in `code/nglattice/<check>.py`, and the appendix with all rules |
 | Does a verdict follow from the records? | `code/recheck/`, one short script per check, sharing no code with `nglattice` |
-| Where does a number in the paper come from? | `code/paper/build.py`, `code/paper/build_merged.py` |
+| Where does a number in the paper come from? | `code/paper/build.py`, `build_merged.py`, `build_listen.py` |
 | How does one model behave over time? | `explorer.html` |
 
 ## Rebuild the numbers
@@ -63,27 +63,27 @@ python paper/build.py --packet ../records --heldout ../records/heldout-5x5 ../re
   --tuning-repro ../records/tuning-repro --platform ../records/platform-t4 --confirm ../records/confirm \\
   --readout ../records/readout-main ../records/readout-replication --rhythm ../records/rhythm --wide ../records/wide --no-pdf
 python paper/build_merged.py --runs ../records
-python recheck/early.py ../records/early/out/early-astrocytes-results ../records/early/out/early-layernorms-results
+python paper/build_listen.py --runs ../records
+python recheck/reading.py ../records/reading/out/reading-layernorm-results ../records/reading/out/reading-others-results
+python recheck/published.py ../records/published/out
 ```
 
-`build.py` makes the tables, numbers and figures of the usual test and the last step (Sections 4 and 5), `build_merged.py` those
-of the blank start and the regulator (Sections 6 and 7). Both write LaTeX macros to `code/paper/tmlr/generated/`. `build_merged.py`
-recounts every verdict and stops if one differs from the recorded one. The other `recheck` scripts take the two result
-folders of their check in the same way. Unit tests: `cd code && python -m unittest discover -s tests` (also needs PyTorch).
+`build_listen.py` makes the numbers, tables and figures of the main text, `build_merged.py` those of the checks from the swap check to the early
+change, `build.py` those of the usual test (appendix). All write LaTeX macros to `code/paper/tmlr/generated/`. Each recounts the verdicts it uses and
+stops if one differs from the recorded one. How to call a `recheck` script is written in its first lines. Unit tests:
+`cd code && python -m unittest discover -s tests` (also needs PyTorch).
 
 ## Contents
 
-- `explorer.html`: an interactive page for the read-out check (Section 5.1). Open it in a browser; it needs no network. Move the
-  tick and see which of the 150 models hold their answer, read at one tick or averaged over 7 to 28 ticks. Built from
-  `records/readout-main` and `records/readout-replication` by `code/paper/build_explorer.py`.
-- `code/nglattice/`: model, tasks, trainer, campaign planner, reports and the decision rules: `campaign.py` (pilot, 7x7),
-  `damping.py`, `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`,
-  `change.py`, `swap_wide.py`, `cause.py` (study of the regulator), `onecell.py` (reverse change), `early.py` (early change).
-  `consumed_seeds.json` is the seed ledger.
-- `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU.
+- `code/nglattice/`: model, tasks, trainer and the decision rules. Main text: `swap.py`, `swap_wide.py`, `change.py` (the next problem is missed), `reading.py`
+  (it is not read), `cause.py`, `onecell.py`, `early.py`, `silence.py` (why the input is quiet), `remedies.py`, `sudoku.py`, `sudoku_study.py`, `published.py`,
+  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`. Appendix: `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
+  `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`. `consumed_seeds.json` is the seed ledger.
+- `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU of the first campaigns.
 - `code/recheck/`: second counts of the verdicts, from the raw records only. All but `swap.py` were written before the result they
-  count; `swap.py` was written for this archive, because the script used at the time was not kept.
-- `code/paper/data/`: per-model output of `build.py`.
+  count was known; `swap.py` was written for this archive, because the script used at the time was not kept.
+- `code/paper/data/`: per-model output of `build.py`, and the activity of the four networks of the figure on silence, written by `silence_example.py`.
+- `explorer.html`: an interactive page for the read-out check. Open it in a browser; it needs no network.
 - `log/CONDENSED_LOG.md`: a shortened version of the project log: every decision rule with the commit that fixed it
   before its runs, every amendment, verdict, lost run and deviation. Day-to-day operation is left out; the full log is
   available to the editor on request. `log/commits.txt`: the commits that touched the project (UTC time and subject), so that the
@@ -92,38 +92,38 @@ folders of their check in the same way. Unit tests: `cd code && python -m unitte
 Trained models. Each folder holds `run.json` (configuration, runtime, final development evaluation, file hashes) and
 `model-final.pt`; fits trained on T4s come with `fit.json` (GPU identity, commands, exit codes, SHA-256 of every file) and logs.
 
+- `records/cause-fits/`, `records/onecell-fits/`: the 40 and 20 fits behind Section "Why the input is quiet". `records/remedies-fits/`: the 60 fits of the remedies.
+- `records/sudoku/study/fits/`: the 100 sudoku networks, ten to a file, with their logs.
 - `records/pilot`, `h1-7x7`, `damping`, `progressive`: the 105 models of the first campaigns, trained on the MI300X.
-- `records/reference/`: the fits of the Deep Thinking reference study (Appendix F); `lost/` holds the markers of the three
+- `records/reference/`: the fits of the Deep Thinking reference study; `lost/` holds the markers of the three
   fits whose runtime was lost before their archive was kept.
 - `records/tuning-stage-a/`, `records/tuning-stage-b/`: the 12 and 30 fits of the tuning study, with `selection.json` and
   `decision.json`. `tuning-stage-a/notes/` holds the loss marker of fit 0 and its resolution (it was later found preserved).
 - `records/tuning-repro/`: the reruns of the reproduction check, with `reproduction.json`. They are not part of the stage B verdict.
 - `records/platform-t4/`: the reruns of the platform check, with `campaign.json` and `platform.json`.
 - `records/confirm/`: the fits of the confirmation at 30 seeds per arm, with the campaign files and `confirmation.json`. Lost fits
-  are listed in the condensed log.
-- `records/rhythm-fits/`: the 20 original astrocytes of the rhythm check.
-- `records/cause-fits/`: the 40 fits of the study of the regulator. `records/onecell-fits/`: the 20 fits of the reverse change.
+  are listed in the condensed log. `records/rhythm-fits/`: the 20 original astrocytes of the rhythm check.
+- The published networks are not included. `code/nglattice/published.py` names their public addresses, versions and hashes.
 
-Records of evaluations, one JSON file per model, with `manifest.json` (GPU, software, hashes of the mazes) and the verdict file.
+Records of evaluations, one JSON file per model or network, with the GPU, the software, the hashes of the problems and the verdict file.
 
-- `records/heldout-5x5/`, `records/heldout-7x7/`: the held-out evaluation.
-- `records/readout-main/`, `records/readout-replication/`: the read-out check, exact-match at every tick, read at that tick and
-  averaged, and the energy trace. `records/rhythm/`: the rhythm check. `records/wide/`: the wider read-out check. The per-maze
-  arrays (`.npz`) are left out for size.
-- `records/swap/`, `records/change/`, `records/swap-wide/`, `records/cause/`, `records/onecell/`, `records/early/`: the swap check,
-  the change check, the wider swap check, the study of the regulator, the reverse change and the early change. Each
-  has two result folders under `out/`, one per GPU of the session.
+- `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`: result folders under `out/`, one per GPU of the session.
+- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `sudoku/study/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
+- `records/heldout-5x5/`, `heldout-7x7/`, `readout-main/`, `readout-replication/`, `rhythm/`, `wide/`: the checks of the usual test. Their per-maze
+  arrays are left out for size.
 
 ## What was changed or left out
 
 Absolute paths in the run records and a few infrastructure names in the scripts and log were replaced. In `log/commits.txt` author
 names are removed, and subjects that say on whose login a fit was run are shortened and marked `[shortened]`. The trainer saves the
 final weights twice, as `model-final.pt` and with the step number as `model-latest.pt`. The second copy is left out; before that we checked
-for every model that both hold the same weights. `fit.json` still lists its hash. Nothing else was edited. The hashes of
+for every model that both hold the same weights. `fit.json` still lists its hash.{dropped} Nothing else was edited. The hashes of
 `model-final.pt` in each `run.json` match the included files.
 """
 
-CHECKS = ("swap", "change", "swap-wide", "cause", "onecell", "early")  # Sections 6 and 7
+CHECKS = ("swap", "change", "swap-wide", "cause", "onecell", "early", "reading", "remedies")  # result folders of our own networks under out/
+FLAT = {"silence": "published/tools/recheck_silence.py", "published": "published/tools/recheck.py", "oldanswer": "oldanswer/tools/recheck.py",
+        "newroute": "newroute/tools/recheck.py"}  # everything under out/ as it left the session, and the second script
 LOGIN = re.compile(r"account|google|teammate|main-owned", re.I)
 
 
@@ -183,6 +183,8 @@ def main(argv=None) -> int:
     parser.add_argument("--wide", type=Path, default=None, help="results of the wider read-out check, with wide.json")
     parser.add_argument("--checks", type=Path, default=None,
                         help="run folder with the later checks (swap, change, swap-wide, cause, onecell, early)")
+    parser.add_argument("--no-weights", nargs="*", default=[], help="record folders whose weights are left out for size")
+    parser.add_argument("--draft", action="store_true", help="build without the checks that have not ended")
     parser.add_argument("--verdict", type=Path, default=None, help="Result text of the condensed log (see short_log.py)")
     parser.add_argument("--output", type=Path, default=HERE / "build" / "supplement.zip")
     args = parser.parse_args(argv)
@@ -190,7 +192,11 @@ def main(argv=None) -> int:
         parser.error("--confirm needs --verdict, so that the condensed log is not shipped as a draft")
     if bool(args.rhythm) != bool(args.rhythm_fits):
         parser.error("--rhythm and --rhythm-fits go together")
-    members: dict[str, bytes] = {"README.md": README.encode()}
+    paper = (HERE / "tmlr" / "listen.tex").read_text(encoding="utf-8")
+    title = re.search(r"\\title\{(.+?)\}\n", paper).group(1)
+    summary = re.search(r"\\newlabel\{tab:summary\}\{\{(\d+)\}", (HERE / "tmlr" / "listen.aux").read_text(encoding="utf-8")).group(1)
+    without = f" The weights of {', '.join(f'`records/{n}/`' for n in args.no_weights)} are left out for size; their hashes are in `fit.json`." if args.no_weights else ""
+    members: dict[str, bytes] = {"README.md": README.replace("{title}", title).replace("{summary}", summary).replace("{dropped}", without).encode()}
     for path in sorted((ROOT / "nglattice").iterdir()):  # code and the seed ledger (consumed_seeds.json)
         if path.is_file():
             members[f"code/nglattice/{path.name}"] = path.read_bytes()
@@ -198,7 +204,7 @@ def main(argv=None) -> int:
         members[f"code/tests/{path.name}"] = path.read_bytes()
     for name in ("run_pilot.sh", "run_study.sh"):
         members[f"code/{name}"] = (ROOT / name).read_bytes()
-    for name in ("build.py", "build_merged.py"):
+    for name in ("build.py", "build_merged.py", "build_listen.py", "silence_example.py", "data/silence-example.json"):
         members[f"code/paper/{name}"] = (HERE / name).read_bytes()
     if args.readout:
         members["explorer.html"] = (HERE / "explorer" / "explorer.html").read_bytes()
@@ -248,15 +254,39 @@ def main(argv=None) -> int:
     if args.wide:
         for path in sorted(p for p in args.wide.rglob("*.json") if p.name != "packet.json"):
             members[f"records/wide/{path.relative_to(args.wide).as_posix()}"] = path.read_bytes()
+
+    def ended(check: str, folder: Path) -> bool:
+        """A check without results is left out of a draft and stops the final archive."""
+        if not folder.is_dir():
+            if not args.draft:
+                parser.error(f"{folder} is missing")
+            print("left out, not ended:", check)
+        return folder.is_dir()
+
     for check in CHECKS if args.checks else ():
         out = args.checks / check / "out"
+        if not ended(check, out):
+            continue
         for path in sorted(p for p in out.glob("*-results/**/*") if p.is_file() and p.name != "packet.json"):
             if path.suffix in (".json", ".log"):
                 members[f"records/{check}/out/{path.relative_to(out).as_posix()}"] = path.read_bytes()
         members[f"code/recheck/{check.replace('-', '_')}.py"] = (
             (args.checks / check / "tools" / "recheck.py").read_bytes().replace(f"runs/{check}/tools/recheck.py".encode(),
                                                                                  f"recheck/{check.replace('-', '_')}.py".encode()))
-    for check in ("cause", "onecell") if args.checks else ():
+    for check, second in FLAT.items() if args.checks else ():
+        out = args.checks / check / "out"
+        if not ended(check, out):
+            continue
+        for path in sorted(p for p in out.rglob("*") if p.is_file() and p.suffix in (".json", ".npz", ".txt")):
+            members[f"records/{check}/out/{path.relative_to(out).as_posix()}"] = path.read_bytes()
+        members[f"code/recheck/{check}.py"] = (args.checks / second).read_bytes().replace(f"runs/{second}".encode(), f"recheck/{check}.py".encode())
+    study = args.checks / "sudoku" / "study" if args.checks else None
+    if study and ended("sudoku", study):
+        for path in sorted(p for p in study.rglob("*") if p.is_file() and p.suffix in (".json", ".jsonl", ".npz", ".txt", ".log", ".pt")):
+            rel = path.relative_to(study).as_posix()
+            members[f"records/sudoku/study/{rel if rel.startswith('results/') else 'fits/' + rel}"] = path.read_bytes()
+        members["code/recheck/sudoku.py"] = (args.checks / "sudoku/tools/recheck.py").read_bytes().replace(b"runs/sudoku/tools/recheck.py", b"recheck/sudoku.py")
+    for check in ("cause", "onecell", "remedies") if args.checks else ():
         folder = args.checks / check
         for path in sorted(p for p in (folder / "fits").rglob("*") if p.is_file()):
             members[f"records/{check}-fits/{path.relative_to(folder / 'fits').as_posix()}"] = path.read_bytes()
@@ -269,6 +299,9 @@ def main(argv=None) -> int:
             raise SystemExit(f"{name} does not hold the weights of {final}")
         del members[name]
     print(f"{len(dropped)} second copies of the final weights left out")
+    for folder in args.no_weights:
+        heavy = [name for name in members if name.startswith(f"records/{folder}/") and name.endswith(".pt")]
+        print(f"{len(heavy)} weights of {folder} left out, {sum(len(members.pop(name)) for name in heavy) / 1e6:.1f} MB")
     for path in args.confirm_notes:
         members[f"records/confirm/notes/{path.name}"] = path.read_bytes()
     for path in args.tuning_notes:

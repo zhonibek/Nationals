@@ -335,6 +335,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--runs", type=Path, default=HERE.parent / "runs")
     runs = parser.parse_args(argv).runs
+    (HERE / "tmlr" / "generated").mkdir(parents=True, exist_ok=True)
     read = lambda path: json.loads(Path(path).read_text(encoding="utf-8"))
     R = records(runs / "reading" / "out")
     values = reading_numbers(R, read(runs / "reading/out/reading-layernorm-results/reading.json"))
