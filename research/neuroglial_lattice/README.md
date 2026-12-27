@@ -6626,6 +6626,13 @@ match those in the main text.
 - **Journal update prepared 2026-12-27 18:40 local** (`date` immediately
   before commit).
 
+
+**2026-12-27: correction to the entry above.** It was eighteen web searches, not sixteen. And the
+text of the closest papers was read in the passages that matter here, not from end to end.
+
+- **Journal update prepared 2026-12-27 18:41 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
