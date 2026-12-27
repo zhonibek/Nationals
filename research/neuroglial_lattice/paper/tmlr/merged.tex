@@ -137,12 +137,13 @@ in the first the networks had lost their answer before the maze changed.
 
 \paragraph{Recurrent networks that think longer.} \citet{bansal2022endtoend} find that recurrent maze solvers degrade when iterated
 far beyond training. They remedy it by showing the network its input at every step, which they call recall, and by a
-progressive loss. Our lattice receives its input at every tick, and we test the progressive loss as an add-on. Other work decides per
+progressive loss. Our lattice receives its input at every tick, and we test the progressive loss as an add-on. Whether an answer survives further iterations depends on
+the model \citep{krishna2026finish,viakhirev2026shallow,buehlmaier2026spectral,li2026scaling} and on what its training loss asks for \citep{zhou2026learning}. Other work decides per
 input how long to iterate \citep{graves2016adaptive,tranbao2025stop} or regularizes looped language models towards stable fixed points
 \citep{yang2026stars}. Related lattices are horizontal gated recurrent units \citep{linsley2018learning}, Grid LSTMs
 \citep{kalchbrenner2016grid}, growing convolutional networks \citep{butkus2026growing} and neural cellular
-automata \citep{mordvintsev2020growing}. Our gated baseline is a 3D convolutional GRU \citep{ballas2016delving}; the exploding activity
-of an unregulated lattice is the forward counterpart of exploding gradients \citep{pascanu2013difficulty}.
+automata \citep{mordvintsev2020growing}. Our gated baseline is a 3D convolutional GRU \citep{ballas2016delving}; the activity of an unregulated lattice can explode as
+gradients can \citep{pascanu2013difficulty}.
 
 \paragraph{Does the answer depend on the start?} A driven recurrent network need not forget its initial state; \citet{ceni2020echo} count how many
 stable responses it has to one input. \citet{anil2022path} call a network path independent if it reaches the same steady
@@ -158,30 +159,32 @@ which part of the network makes the state hard to leave. Training may be a remed
 random initial states and report similar behaviour from different starts, and \citet{etcheverry2026reasoning} at times exchange the problem and its target under a running
 cellular automaton. We train from a blank state.
 
-\paragraph{Networks that keep their state.} The property matters most for models that have no blank start. \citet{takashiro2026exploration} keep a latent state across the
+\paragraph{Networks that keep their state.} The property matters most for models that have no blank start. On a stream the state is often reset between inputs, and \citet{yin2024never}
+train recurrent networks to do without. \citet{takashiro2026exploration} keep a latent state across the
 observations of a stream, \citet{dang2025hrmagent} carry the state of a recurrent reasoner through mazes that change, and see signs that it reuses its earlier computation, and
 \citet{ertenli2022recycling} go on from frame to frame in a video. In classical search, repairing an old plan after a small change is standard \citep{koenig2002dstar}.
 
 \paragraph{Cycles and averaging.} \citet{knutson2024logical} find published maze solvers
 that converge to cycles, and conclude that this does not seem to matter for accuracy as long as the cycle stays among states that decode
-to the solution. In our lattice the cycle leaves that set, so the tick matters. \citet{park2026looped} report that damping slow oscillatory
+to the solution. In pretrained looped language models the most likely next token settles even where the state cycles \citep{zhu2026loops}. In our lattice the cycle leaves that set, so the tick matters. \citet{park2026looped} report that damping slow oscillatory
 modes of looped reasoners indiscriminately can disrupt the computation they support, which agrees with our damping study, and in
-neuroscience the phase of a limit cycle can carry a memory \citep{pals2024trained}. Whether an answer survives further iterations depends
-on the model \citep{krishna2026finish,viakhirev2026shallow,buehlmaier2026spectral}. Averaging along the trajectory is not new either. \citet{inui2026invariant}
+neuroscience the phase of a limit cycle can carry a memory \citep{pals2024trained}. Averaging along the trajectory is not new either. \citet{inui2026invariant}
 show a maze solver whose answer alternates between right and wrong along a loop; they predict from the output averaged over all steps,
 after training for it. \citet{agrawal2026limitcycle} removes most of a sawtooth in the accuracy of a looped language model by averaging
 consecutive passes and sharing one key--value cache. In another such model a majority vote over all iterations never beat the best single
-one \citep{olszowiec2026monitoring}. We average outputs and train nothing for it. We did
+one \citep{olszowiec2026monitoring}, but contrasting the last pass with an earlier one helps others \citep{liu2026decoding}. We did
 not find earlier work that asks whether the step at which the answer is read changes a comparison between architectures.
 
 \paragraph{Glia and normalization.} Homeostatic plasticity keeps firing rates in a working range \citep{turrigiano2008selftuning}, and
 homeostatic control can drive a recurrent network into persistent oscillations \citep{harnack2015stability}. In machine learning,
 neuron--astrocyte networks have been related to Transformers \citep{kozachkov2023building} and associative memories
 \citep{kozachkov2023associative}, and astrocyte-inspired mechanisms compress memory \citep{mia2026rmaat}, gate plasticity
-\citep{dong2026agmp} and support anomaly detection \citep{iskar2025multiscale}. To our knowledge none places the astrocytes in the same
+\citep{dong2026agmp} and support anomaly detection \citep{iskar2025multiscale}. Closest to our question, slow astrocytes have been used to adapt a network to its context
+\citep{gong2024astrocytes}, and \citet{vedovati2026neural} train a network of astrocytes, tiled on a grid, that infers from rewards when the context has changed and then moves a faster recurrent network to another
+attractor. We know of no work that places the astrocytes in the same
 lattice as the neurons they regulate, or tests them against normalization on a task that rewards running longer. LayerNorm and divisive
 normalization \citep{carandini2012normalization} act at once; our regulator is slow and
-spatially coupled. Normalizing over a local neighbourhood is not new: \citet{ren2017normalizing} describe batch, layer and divisive normalization as one operation
+spatially coupled. Normalization also steadies the dynamics: it damps oscillatory components in looped self-attention \citep{tomihari2025recurrent} and can stabilize a recurrent circuit \citep{rawat2024unconditional}. Normalizing over a local neighbourhood is not new: \citet{ren2017normalizing} describe batch, layer and divisive normalization as one operation
 with different pools, and \citet{ortiz2020local} normalize image features over a window and a group of channels. We did not find work that asks what the size of the pool
 does to a state that has to be left.
 
@@ -261,7 +264,7 @@ blindness.
 \section{The usual test}
 \label{sec:usual}
 
-This section scores every network from a blank state at fixed ticks. Tables and figures not shown here are in Appendix~\ref{sec:more}.
+Every network here starts from a blank state and is read at fixed ticks. Appendix~\ref{sec:more} has the other tables and figures.
 
 \paragraph{Astrocytes stabilize the lattice but do not help it extrapolate.} In the pilot (Table~\ref{tab:pilot}) every astrocyte variant
 kept its lattices bounded, whereas 4 of 5 unregulated lattices diverged when run past their training horizon. But the astrocyte was below
@@ -537,7 +540,7 @@ more certain, but it did not mean what we took it to mean. And because every run
 answer from the input alone from one that also needs the right state to begin in. Most of our LayerNorm networks are of the second kind. If the moment of a change is known, the state can be reset, and the usual score is the right one. It is the
 wrong one if the input changes and nobody tells the network when.
 
-\paragraph{What we suggest.} Two additions to the usual protocol, both without training.
+\paragraph{What we suggest.} Two additions to the usual protocol, both without training, and every network shown instead of a mean alone.
 \begin{itemize}
   \item \emph{Read over a cycle.} Record accuracy at every step and look at the curve before choosing a summary. If a network does not settle,
         average its output over a cycle and score that, next to the accuracy at single steps. Averaging the accuracies instead is not enough: it
@@ -545,9 +548,6 @@ wrong one if the input changes and nobody tells the network when.
   \item \emph{Start from a used state.} Replace the problem under the running network, keep the state, and score the answer after the usual number of
         steps. This costs one more pass over the test set.
 \end{itemize}
-Show the networks one by one. Outcomes spread over the
-whole range from failure to near-perfect in both tests, and a mean describes them poorly.
-
 \paragraph{Which regulator to choose.} On our task a LayerNorm over a small territory has the better half of both regulators: its answer is steady, so a single
 step reads it well, and it mostly survives a new maze. It costs no weights and no price was shown in the usual test. We tested one size of the territory, on one task.
 
@@ -949,7 +949,8 @@ The pilot had read the accuracy at $T$, while the rule needed networks that keep
 Computed after the verdict: at $T$ every one of them solves at least 0.9 of the \emph{in} mazes, \numOneArmInT{} on average; read at a
 single tick this falls to \numOneArmInTwo{} at $2T$ and \numOneArmInFour{} at $4T$, and averaging does not bring it back (\numOneArmInFourAvg{}, against
 \numOneRefInFourAvg{} for the original). Of the \numOneArmN{} networks \numOneArmSettled{} settle, and none of the originals does. After the new maze \numOneArmSilent{} networks show its answer at no
-tick. Two of the four that hold an answer without a change (\numOneRigidOwn{}) go on showing the old maze's for a large part of the mazes (\numOneRigidOld{}); the other two lose only \numOneOtherLoss{}.
+tick. Two of the four that hold an answer without a change (\numOneRigidOwn{}) go on showing the old maze's for a large part of the mazes (\numOneRigidOld{}); the other two lose only \numOneOtherLoss{}. An answer that is computed and then lost is also known
+from looped transformers trained on their last step \citep{zhou2026learning}.
 
 \paragraph{The time of the early change.} It hardly matters for the astrocyte that sees one cell: it solves \numEarlyArmAtEight{} of the new mazes if they come after 8 ticks, and \numEarlyArmAtFour{} after $4T$.
 

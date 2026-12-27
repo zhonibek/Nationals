@@ -1,27 +1,19 @@
-# Подача статьи 1 в TMLR: что готово и что нужно от автора
+# Подача объединённой статьи в TMLR: что готово и что нужно от автора
 
 *Составлено 2026-12-14 по страницам TMLR: [Author guide](https://jmlr.org/tmlr/author-guide.html),
 [Editorial policies](https://jmlr.org/tmlr/editorial-policies.html),
 [Editorial board](https://jmlr.org/tmlr/editorial-board.html). Перед подачей ещё раз сверьтесь с ними:
 правила меняются.*
 
-> **24 декабря: статьи 1 и 2 объединяются в одну, план в [merge-plan.md](merge-plan.md).** Название, ключевые утверждения и
-> сроки ниже относятся к отдельной версии статьи 1 (коммит `ffda359`). Правила журнала и сведения об авторе остаются в силе.
+> Обновлено 27 декабря под объединённую статью (`tmlr/merged.tex`). Прежняя редакция этих заметок, для отдельной статьи 1, лежит в
+> коммите `8c8547b`, сама статья 1 в `ffda359`.
 
 ## Сроки
 
-- **Сделано 23 декабря:** проверка на 30 сидах закончена, вердикт `confirmed` (один такт: LayerNorm 0.891, астроцит 0.536).
-- **Сделано 23 декабря:** проверка чтения ответа, вердикт `gap-not-shown`; статья переписана под него: новые название,
-  аннотация, введение, заключение.
-- **Подача: с 4 января 2027.** Исправление от 24 декабря: прежний план «подать 30–31 декабря» невыполним. TMLR закрыл
-  приём 1 декабря на ежегодный перерыв и откроет его 4 января 2027
-  ([главная страница TMLR](https://jmlr.org/tmlr/)). Значит, действуют правила 2027 года, см. следующий раздел.
-- **Сделано 24 декабря:** опыт «ритм», вердикт `not-confirmed` (0.885 против 0.898), и новая проверка чтения на 84 старых
-  моделях (`holds`, `no-gain`, `recovers`). Оба вошли в раздел 6, название статьи не меняется.
-- **Сделано 24 декабря:** добавлены две близкие работы: Inui et al. (октябрь 2026, усреднение ответа по шагам) и Agrawal
-  (Беркли, 3 декабря 2026, скачки точности от прохода к проходу). Усреднение мы больше не называем своим: нашим остаётся
-  вопрос, меняет ли чтение исход сравнения архитектур. Ключевые утверждения ниже от этого не меняются.
-- **До 4 января:** автор читает статью целиком и готовится к вопросам о ней.
+- **Приём открывается 4 января 2027** ([главная страница TMLR](https://jmlr.org/tmlr/)). Действуют правила 2027 года, см. ниже.
+- **Готово 27 декабря:** все опыты, текст (12 страниц без литературы и приложений), дополнение, повторный поиск похожих работ, поля формы.
+- **Осталось автору:** прочитать статью целиком, подготовиться к вопросам, решить о названии и о взносе.
+- **Подача:** после 12 января.
 
 ## Правила TMLR с января 2027
 
@@ -33,6 +25,8 @@
 - **Имена раскрываются в любом случае**, и при отказе, и при отзыве статьи (для подач с 2027 года).
 - **Без рецензии отклоняют больше половины подач.** Планка выше: статья должна быть заметно серьёзнее учебного проекта.
   Журнал поощряет дополнения, например интерактивную визуализацию.
+- **Одна из рецензий пишется ИИ** и проверяет только обоснованность ([июль 2026](https://blog.tmlr.org/)). С августа журнал строже
+  смотрит на ясность текста.
 - **Возможно интервью с автором.** Часть авторов попросят ответить под видеозапись на вопросы о своей статье: что
   сделано, почему выбраны такие методы, что означают результаты. Готовиться по `en-guide.md` и `ru-guide.md`.
 - **Поле «ключевые утверждения».** Список главных утверждений, он публичен и должен совпадать со статьёй. Готов ниже.
@@ -41,8 +35,8 @@
 
 ## Что уже готово
 
-- PDF по официальному шаблону TMLR, анонимный (`tmlr/main.pdf`). TMLR требует именно его стилевой файл.
-  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 22 страницы: 12
+- PDF по официальному шаблону TMLR, анонимный (`tmlr/merged.pdf`). TMLR требует именно его стилевой файл.
+  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 31 страница: 12
   основного текста, остальное — литература и приложения.
 - Дополнительные материалы: ZIP, анонимизированный, с проверкой по списку запрещённых строк
   (`sh paper/build_supplement.sh`). Лимит TMLR — 100 МБ, только PDF или ZIP. Архив объединённой статьи собран 27 декабря: 68 МБ,
@@ -75,7 +69,8 @@
 - **Профиль OpenReview:** Institution, Department, Domain.
 - **Форма подачи TMLR:** аффилиация автора. Рецензенты её не видят, а редакторы видят.
 - **Препринт на arXiv**, если выкладываем: собирается командой `python paper/make_preprint.py` в
-  `paper/build/preprint/` (`preprint.pdf` и `arxiv-source.zip`), с вашим именем и полным названием университета.
+  `paper/build/preprint/` (`preprint.pdf` и `arxiv-source.zip`), с вашим именем и полным названием университета. Пока эта команда
+  собирает статью 1, под объединённую её надо переделать.
 - **Финальная версия после принятия:** то же, режим `[accepted]`.
 - **Посты и объявления о статье:** название университета.
 
@@ -86,7 +81,7 @@
 **Название** (как в OpenReview): Innotech — University of Innovation & Technology, Powered by ASU®.
 
 **Факультет и место:** Faculty of Cybersecurity, Almaty, Kazakhstan. Всё это уже вписано в блок `\author` в
-`tmlr/main.tex`; в анонимном PDF оно не видно (проверено 23 декабря).
+`tmlr/merged.tex`; в анонимном PDF оно не видно (проверено 27 декабря).
 
 **Почта Innotech** в OpenReview подтверждена (со слов автора, 23 декабря). Осталось убедиться, что профиль активен.
 
@@ -124,8 +119,8 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 
 - **Ответственность.** По правилам TMLR LLM можно использовать как вспомогательный инструмент, но автор полностью
   отвечает за всё содержание, а LLM автором быть не может. Перед подачей прочитайте статью целиком и убедитесь,
-  что каждое утверждение вам понятно и вы готовы его защищать. Для этого есть руководства `en-guide.md` и
-  `ru-guide.md`.
+  что каждое утверждение вам понятно и вы готовы его защищать. Руководства `en-guide.md` и `ru-guide.md` пока
+  написаны для статьи 1.
 - **Раскрытие помощи ИИ.** Упоминать ли её в благодарностях, решаете вы. Правила этого не требуют, но и не
   запрещают.
 
@@ -135,61 +130,59 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
   трудов и arXiv разрешены.
 - Препринт на arXiv можно выложить в любое время, анонимно или с именем. Но в версии для TMLR не должно быть
   ссылки на версию с именем.
-- Вердикт опыта «ритм» получен 24 декабря, ждать больше нечего. Первая подача в cs.LG требует
+- Первая подача в cs.LG требует
   поручительства (endorsement) от автора, который там уже публиковался: запросить его нужно заранее. Решаете вы.
 
 ### 6. Квота
 
 У TMLR есть ограничение на число подач на автора, с 2027 года скользящее, за 365 дней. Одна подача в него укладывается.
 
-## День вердикта: порядок действий (выполнено 23 декабря, кроме чтения статьи автором)
+## День подачи: порядок действий
 
-Порядок был такой (срок был «последний прогон или 31 декабря, 23:59»), из папки `research/neuroglial_lattice`:
-
-1. `python -m nglattice.confirm decide runs/confirm/fits --stage-b runs/tuning-stage-b` — вердикт. До этого
-   момента результаты никто не открывает.
-2. `python paper/build.py … --confirm runs/confirm/fits` — таблица, рисунок и числа.
-3. `python paper/apply_verdict.py runs/confirm/fits/confirmation.json` — вставляет в статью заранее написанный
-   текст этого вердикта. При `reversed` скрипт отказывается: статью переписываем вручную.
-4. Сверить по записям прогонов версии программ, число прогонов на Lightning и число потерь.
-5. Текст вердикта для короткого журнала в `paper/build/verdict.md`, затем `make_supplement.py … --verdict`.
-6. Собрать PDF, проверить анонимность, прочитать статью целиком.
+1. Ещё раз открыть страницы TMLR и блог: правила 2027 года новые и могут уточняться.
+2. `sh paper/build_all.sh`: числа, таблицы и PDF. Скрипт остановится, если число разойдётся с вердиктом.
+3. `sh paper/build_supplement.sh`: дополнение с полным списком коммитов.
+4. Сверить поля ниже с PDF.
+5. Заполнить форму на OpenReview. Взнос и отправку делает автор.
 
 ## Поля формы: готовы, можно копировать
 
-*Название, TL;DR и аннотация ниже написаны для отдельной статьи 1. Для объединённой их надо взять из `tmlr/merged.tex`.*
+*Обновлено 27 декабря для объединённой статьи. Числа взяты из тех же файлов, что и в PDF.*
 
-- **Название:** When the Answer Oscillates: A Single Read-out Tick Overstates the Gap between Astrocyte-like Gain Control
-  and LayerNorm in a Recurrent Lattice
-- **Ключевые слова:** recurrent neural networks; evaluation; limit cycles; normalization; LayerNorm; astrocytes; glia;
-  neuro-inspired machine learning; extrapolation; algorithmic reasoning; negative results; reproducibility
-- **TL;DR:** Scored at a fixed step, astrocyte-like gain control in a recurrent lattice is clearly worse than LayerNorm; its
-  answer oscillates, and once the output is averaged over a cycle the gap is no longer shown.
-- **Дополнительные материалы:** `build/supplement.zip`, 68 МБ, анонимность проверена.
-- **Аннотация** (числа совпадают с PDF):
+- **Название** (рабочее, последнее слово за вами): The Last Step and the Blank Start: Two Assumptions That Decide Which Recurrent Network Wins
+- **Ключевые слова:** recurrent neural networks; evaluation; normalization; LayerNorm; limit cycles; path independence; changing input;
+  astrocytes; neuro-inspired machine learning; algorithmic reasoning; negative results; reproducibility
+- **TL;DR** (249 знаков):
 
-> Recurrent networks that solve harder problems by iterating longer are usually scored at one fixed step. In a small 3D recurrent lattice trained on maze paths, we find that reading one step can decide a comparison between two ways of keeping activity bounded: per-cell LayerNorm, and slow, territorial gain control modelled on astrocytes. Read at fixed ticks, the astrocyte did not extrapolate better than LayerNorm in any predeclared comparison: not on two maze sizes, not on held-out mazes (LayerNorm ahead by +0.225, 2.75 pooled standard errors; 1.88 when the same seeds were retrained on another GPU platform), and not after tuning, in a confirmation with 30 fresh seeds per arm (+0.354, 5.83 pooled standard errors; 21 against 3 seeds extrapolate). But the astrocyte's activity oscillates, and so does its answer. A further check, predeclared after an exploratory look, read the confirmation's 60 models on fresh mazes with the output probability averaged over 14 ticks, about one cycle. The gap fell from +0.350 to +0.126, 1.97 pooled standard errors against a bar of 2, and 22 against 20 seeds extrapolate. No better choice of tick does this: the gap is there at every tick of the cycle. The tuned astrocyte is thus worse at any one tick and was not shown to be worse once its output is averaged over a cycle. Averaging helped the models that oscillate; it did not help those that settled, nor a variant whose oscillation had been damped. An earlier sign that the original, untuned astrocyte is better than LayerNorm once averaged did not hold on 20 fresh seeds (0.885 against 0.898, −0.24 pooled standard errors). When a recurrent model does not settle, we suggest averaging its output over a cycle before scoring it.
+> Reading only the last step and starting only from a blank state decided which regulator won in our recurrent maze solvers. LayerNorm leads there; when the maze changes mid-run, astrocyte-like gain control recovers and most LayerNorm networks do not.
 
-- **Ключевые утверждения** (новое поле, 2027):
+- **Дополнительные материалы:** `build/supplement.zip`, 68 МБ, анонимность проверена. Перед подачей собрать ещё раз.
+- **Аннотация** (1981 знаков, совпадает с PDF):
 
-> 1. Read at a single tick, astrocyte-like gain control did not extrapolate better than per-cell LayerNorm in any of our
->    predeclared comparisons on 5×5 and 7×7 mazes. With 30 fresh seeds per arm LayerNorm leads by 0.354 (5.83 pooled
->    standard errors; 21 against 3 seeds reach 0.9).
-> 2. The astrocyte's answer oscillates with its activity. When the same kind of comparison reads the output averaged over 14
->    ticks, the gap falls from 0.350 to 0.126 (1.97 pooled standard errors against a bar of 2; 22 against 20 seeds). The
->    predeclared verdict is "gap not shown", which is not evidence that the arms are equal.
-> 3. The single-tick gap of the tuned astrocyte is not an unlucky choice of tick: it is between 0.27 and 0.42 at each of 14
->    ticks, and averaging the accuracies instead of the outputs leaves it at 0.344.
-> 4. Averaging recovers the answer in tuned models that keep oscillating (0.586 to 0.913) and changes little in models that
->    settled (0.434 to 0.453) or in a variant whose oscillation was damped (0.523 to 0.541). A predeclared check on 75 other
->    lattices agrees: the 23 oscillating ones gain 0.203, the 52 settled ones 0.014.
-> 5. Removing the oscillation with a derivative term did not close the single-tick gap.
-> 6. Retraining the same 30 seeds on another GPU platform moved neither arm's mean detectably, but 7 of 15 astrocyte and 6
->    of 15 LayerNorm seeds changed sides of 0.9.
-> 7. An earlier sign that the original, untuned astrocyte beats LayerNorm once averaged did not hold on 20 fresh seeds: 0.885
->    against 0.898 (−0.24 pooled standard errors), 15 of 20 against 43 of 60 seeds. On 9×9 mazes, a secondary question declared
->    with it, the astrocyte was ahead (0.774 against 0.611, 2.62 pooled standard errors).
+> Recurrent networks that solve harder problems by iterating longer are usually scored in one way: start from a blank state, run a fixed number of steps, read the last one. This assumes that the answer is steady where it is read, and that it does not depend on the state the network started from. We show that each assumption can decide a comparison between architectures. In a small 3D recurrent lattice trained on maze paths we compare per-cell LayerNorm with slow, territorial gain control modelled on astrocytes. Read at fixed steps, LayerNorm wins, also in a confirmation with 30 fresh seeds per arm (5.83 pooled standard errors). But the astrocyte's answer oscillates, and once the output is averaged over a cycle neither arm was shown to be ahead. We then replace the maze while the network runs and keep its state. Networks that see their input at every step have been reported to recover from this (Bansal et al., 2022). Ours see it at every step too, and with LayerNorm most do not recover: on networks that we had not looked at, LayerNorm solves 0.386 of the new mazes and the astrocyte 0.843 (6.2 pooled standard errors); networks trained on a second platform give 0.310 and 0.975. The usual score gives no warning: of 58 LayerNorm networks at 0.9 or more, 10 stay there. Part of the cause is how many cells share one normalization. With its mean and variance taken over 32 cells instead of one, LayerNorm solves 0.830 of the new mazes. In the other direction, at the second attempt and with the maze replaced earlier, an astrocyte that sees only one cell solves 0.099 where the original solves 0.993. Rules were fixed before the runs, and we report what failed: the oscillation was not shown to cause the robustness, a known training loss was not shown to help, and going on from an old state did not halve the cost of starting again. We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left behind.
 
-- **Место в научных планах автора** (новое поле, 2027). Это должны быть ваши слова, редакция просит одно-два предложения.
+- **Ключевые утверждения** (новое поле, 2027). Журнал пишет, что расхождение списка со статьёй может стать причиной отказа, поэтому
+  при любой правке статьи сверять их заново:
+
+> 1. Read at the last step from a blank state, LayerNorm extrapolates better than the tuned astrocyte-like regulator: 0.891 ± 0.029 against
+>    0.536 ± 0.053 with 30 fresh seeds per arm, 5.83 pooled standard errors; 21 of 30 against 3 of 30 networks reach 0.9.
+> 2. Averaged over 14 ticks, about one cycle, the gap between the same 60 networks falls from 0.350 to 0.126, 1.97 pooled standard
+>    errors against a bar of 2. The predeclared verdict is "gap not shown", which is not evidence that the two are equal.
+> 3. When every maze is replaced under the running network and the state is kept, networks with the original astrocyte solve 0.843 ± 0.055 of
+>    the new mazes and networks with LayerNorm 0.386 ± 0.048 (6.2 pooled standard errors). On networks trained on another platform it is
+>    0.975 ± 0.008 against 0.310 ± 0.092 (7.2).
+> 4. The usual score gives no warning of this: of 58 LayerNorm networks at 0.9 or more, 10 stay there after the change (counted
+>    after the verdicts).
+> 5. Part of the cause is how many cells share one normalization. LayerNorm with one mean and variance for 32 cells instead of one solves
+>    0.830 ± 0.053 of the new mazes, against 0.383 ± 0.046 (6.3 pooled standard errors), and no price is shown in the usual test. It does not
+>    repair the failure completely.
+> 6. The other direction agrees. With the maze replaced after T ticks, an astrocyte that sees one cell and has no diffusion solves 0.099 ± 0.068 of
+>    the new mazes, the original 0.993 ± 0.002. This was the second attempt; the first gave no answer because the networks had lost their
+>    answer before the maze changed.
+> 7. Not shown: that the oscillation is what lets the astrocyte recover; that the progressive loss, a known remedy, helps LayerNorm here
+>    (0.429 ± 0.090 against 0.383 ± 0.046); that going on from an old state costs less than half of starting again.
+> 8. All of this holds for one family of mazes and one small lattice. We do not claim that LayerNorm fails in recurrent networks in general.
+
+- **Место в научных планах автора** (новое поле, 2027). Это должны быть ваши слова, одно-два предложения.
   Каркас: «Zhanibek Kassimov: This is my [first] research paper. I want to understand [what interests you], and this
   work is a step towards [what you want to do next].»

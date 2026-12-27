@@ -6590,6 +6590,42 @@ more right before submission, so that the commit list is complete.
 - **Journal update prepared 2026-12-27 08:58 local** (`date` immediately
   before commit).
 
+
+## Search for earlier work repeated; nine references added; form texts for the merged paper (2026-12-27)
+
+Done after every verdict was known. No rule, number or verdict changes.
+
+**Search.** Sixteen web searches: the pool of a normalization and leaving an old state,
+warm starts after a change of the input, reading a recurrent network at one step, cycles and
+averaging, astrocytes as gain control or switch, cellular automata and planners whose goal moves,
+states that are never reset. For the closest papers the text was read, for the others the
+abstract.
+
+- **Still not found:** work that asks whether the size of the pool decides if a state can be
+  left, or whether the step of the read-out changes a comparison between architectures. This is
+  a search by keywords and no proof.
+- **Closest new finds.**
+  - Zhou et al. (arXiv 2610.19768): looped transformers trained on one final answer reach it and
+    then lose it (22% kept at twice the depth). Our astrocyte that sees one cell does the same.
+  - Vedovati et al. (arXiv 2609.16217) and Gong et al. (2024): slow astrocytes, in the first
+    paper tiled on a grid, that switch a faster recurrent network to a new context. The paper had
+    said that nobody places astrocytes in the lattice of their neurons. Their neurons are not on
+    a lattice, so the sentence can stay as "we know of no work", with these two named before it.
+  - Yin and Corradi (arXiv 2412.15983): recurrent networks trained to run without resets.
+- **Also cited now:** Tomihari and Karakida 2025, Rawat et al. 2024, Li et al. (2610.11570),
+  Liu et al. (2610.02185), Zhu et al. (2612.25599).
+
+**Paper.** Section 2 has the nine references. A few repeated sentences went out for them; the
+main text still ends on page 12. 31 pages.
+
+**Form.** `paper/tmlr-submission.md` now belongs to the merged paper: title (working), keywords,
+TL;DR, abstract and eight key claims, filled from the same number files as the PDF. The
+journal's pages were read again today: submissions open on 2027-01-04, and the declared claims must
+match those in the main text.
+
+- **Journal update prepared 2026-12-27 18:40 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
