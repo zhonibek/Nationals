@@ -8,3 +8,5 @@
 *.synctex.gz
 main.pdf
 merged.pdf
+listen.pdf
+listen.build.txt
