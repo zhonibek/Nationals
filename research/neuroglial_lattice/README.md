@@ -7137,6 +7137,35 @@ louder or longer board was not tried.
 - **Journal update prepared 2026-12-28 02:58 local** (`date` immediately
   before commit).
 
+
+## The old answer: what do the sudoku solvers show after a change? (predeclared 2026-12-28, after the verdict above)
+
+**The look before the rule**, on a CPU, two of the networks, 22 puzzles. One step after the puzzle was exchanged, one of them still
+showed the old digit in 0.90 of the cells where the two solutions differ and the new one in 0.03; the other 0.75 and 0.07. Our lattices
+do not do this: they show the old path in 0.3% of the cases.
+
+**Rule** (`nglattice/oldanswer.py`, fixed in this commit). The eight published sudoku networks, 512 puzzles of the earlier sample, 16 steps on a
+puzzle, then 16 on the next one with the state kept. Counted are puzzles whose old puzzle had been solved.
+
+1. `holds-on` if after 16 steps more than half of the cells in which the solutions differ still show the old digit, beyond 2 s.e.;
+   `lets-go` if less than half. Over all: `old-answer` if at least six of the eight hold on, `not-old-answer` if at most two do, `mixed`.
+2. A control: the cells of the answer state change places at random, so that its numbers stay and the old answer makes no sense. Does this
+   bring back more than half of the loss (`sense-matters`) or less (`any-state-holds`)?
+
+**What we expect.** 1: `old-answer`, with good confidence for the six networks that showed few of the printed digits. 2: we do not know.
+
+**What follows.** `old-answer`: the paper says that sudoku solvers go on showing the solution of the last puzzle, which is another failure than that
+of the mazes. `not-old-answer` or `mixed`: it says only that clearing the answer state helps. `sense-matters` in most networks: what holds them
+is the content of the old answer. `any-state-holds`: any filled answer state does it.
+
+**Platform.** Colab, one NVIDIA T4, about 20 minutes, weights and puzzles fetched at the recorded versions.
+
+- *Correction to the entry above*: where the answer state started anew brings back only a part, it is 0.16 to 0.28 of the loss, not
+  "a sixth to a quarter".
+- 4 new unit tests.
+- **Journal update prepared 2026-12-28 03:03 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
