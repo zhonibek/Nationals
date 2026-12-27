@@ -7200,6 +7200,34 @@ solvers the old answer stays.
 - **Journal update prepared 2026-12-28 03:31 local** (`date` immediately
   before commit).
 
+
+## The route after a change: what does the maze HRM show? (predeclared 2026-12-28)
+
+**Why.** The draft of the paper said that in the maze HRM, as in our lattices, the old answer goes and nothing comes. For our lattices this was
+measured. For the HRM it was not: we only know that it solves 0.004 of the next mazes, that a louder maze and a cleared input state free it,
+and that its answer shows 0.999 of the new walls. The sentence has to be measured or go.
+
+**Rule** (`nglattice/newroute.py`, fixed in this commit). The published HRM for 30x30 mazes, the 256 mazes of the earlier check, 16 steps on a
+maze, then 16 on the next one with both states kept. Counted are mazes whose old maze had been solved. *Old cells* are open in the new maze and
+lie on the old route only, *new cells* on the new route only, *other cells* are open and lie on neither.
+
+1. `holds-on` if after 16 steps the answer marks more than half of the old cells as route, beyond 2 s.e.; `lets-go` if less than half; `unclear`.
+2. `trace` if old cells are marked as route more often than other cells, beyond 2 s.e., paired by maze; `no-trace` otherwise.
+
+**What we expect.** 1: `lets-go`, with fair confidence, because the answer shows the walls of the new maze. 2: we do not know.
+
+**What follows.** `holds-on`: the paper says that the maze HRM keeps its old route as the sudoku solvers keep their old solution, and only its way out,
+a louder input, is that of our lattices. `lets-go`: it says that the old route goes, with the numbers, and names the trace if there is one.
+In both cases it says that the walls of the new maze do reach the answer of this network, so that "not read" is too strong for it.
+
+**Platform.** Colab, one NVIDIA T4, about 8 minutes, weights and mazes fetched at the recorded versions.
+
+- *Correction to the verdict of the reading check*: its heading says "all five answers as expected". For the fifth question, the 15 networks from the
+  MI300X, the rule had said "open". Four were as expected.
+- 3 new unit tests, and a second, independent count written before the run.
+- **Journal update prepared 2026-12-28 03:45 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

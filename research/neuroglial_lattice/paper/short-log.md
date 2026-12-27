@@ -36,14 +36,19 @@ registry.
 | Study of the regulator | 2026-12-25 01:13, `d29b93d` | 2026-12-25 01:17 | T4 | territory helps; progressive loss not-shown |
 | Reverse change | 2026-12-26 03:58, `bad5229` | 2026-12-26 11:03 | T4 | cannot-solve; costs |
 | Early change | 2026-12-27 00:33, `1e3d97d` | 2026-12-27 03:00 | T4 | loses; control passes; territory helps |
+| Reading check | 2026-12-27 20:56, `611a84e` | 2026-12-27 23:29 | T4 | not-read-in; pool-sets-it; warns on both platforms |
+| Published networks | 2026-12-27 21:40, `dfa0b0a` | 2026-12-28 01:45 | T4 | some; not-heard |
+| Silence check | 2026-12-27 21:58, `c98d2ed` | 2026-12-27 23:47 | T4 | silence |
+| Old answer | 2026-12-28 03:03, `200663e` | 2026-12-28 03:05 | T4 | old-answer; any-state-holds |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
 evaluations. The swap check and the change check followed an exploratory look at 12 networks; the reverse change was declared
 while the networks of the study before it were training; the rule of the early change was written with the numbers of the
-reverse change known. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
+reverse change known. The reading check, the published networks and the silence check each followed an exploratory look, whose networks or
+puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
-`swap_wide.py`, `cause.py`, `onecell.py` and `early.py`.
+`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py` and `oldanswer.py`.
 
 ## 2. Studies before the confirmation
 
@@ -413,6 +418,70 @@ that must come out as `loses`. The rule excludes a third attempt with these netw
   first maze 24 ticks later in 0.770 of the cases. For the original astrocytes the mean of this share is never above 0.014.
 - *A numerical error, found by the second script:* our function for Fisher's exact test used an absolute tolerance and counted a
   few tables too many when p is tiny. It is fixed. No verdict changes.
-- *How the check was run:* every evaluation of Sections 7 to 12 was one session with two T4s, the log printed progress only, and
+- *How the checks were run:* every evaluation of Sections 7 to 12 was one session with two T4s, the log printed progress only, and
   no number was read before both parts had ended. Each verdict was recomputed from the raw records by a second script that shares
   no code with the first (`code/recheck/`).
+
+## 13. Reading check: why is the next maze missed?
+
+Declared on 2026-12-27 at 20:56 (`611a84e`) after an exploratory look at 13 trained networks on a CPU; for loudness only, the 20
+networks with the progressive loss had been looked at too. The look had shown that failing LayerNorm networks recover if the two layers that
+receive the maze are cleared, or if the new maze enters four times as large for 16 ticks. No training: 185 networks, 512 fresh mazes.
+Primary: the 54 LayerNorm networks trained on T4s that were not in the look. 41 of them lose at least 0.1.
+
+**Result** (`62878f7`, 2026-12-28 00:11). `not-read-in`. The first four answers were expected; for the fifth we had written
+that it was open.
+
+| Question | Result | Verdict |
+|---|---|---|
+| 1. Place: share of the loss that comes back if the two bottom layers, or the four upper ones, are cleared | 0.726 ± 0.058; 0.016 ± 0.008 | bottom |
+| 2. The new maze, or a third one, four times as large for 16 ticks | 0.691 ± 0.056; 0.045 ± 0.030 | heard |
+| 3. Loudness in the usual run against the score after a change, 54 networks | Spearman 0.76, p = 0.00001 (usual score: 0.07, p = 0.61) | warns |
+| 4. Loudness with one mean and variance per territory against per cell; original astrocytes against those that see one cell | 0.599 against 0.321 (11.4 pooled s.e.); 0.601 against 0.086 (20.6) | pool-sets-it |
+| 5. Question 3 for the 15 LayerNorm networks trained on the MI300X | Spearman 0.60, p = 0.019 | warns |
+
+- *What it does not explain:* 10 of the 41 get back less than half when the bottom layers are cleared, 13 when the maze is loud.
+
+## 14. Published networks: the next puzzle under twelve solvers trained by others
+
+Declared on 2026-12-27 at 21:40 (`dfa0b0a`) after a look at two of them, 12 sudokus and 4 mazes. 12 public checkpoints of the Hierarchical Reasoning
+Model and the Tiny Recursive Model, our own inference code, no training; 256 mazes or 1,024 sudokus without those of the look.
+
+**Result** (`21bb3d9`, 2026-12-28 02:58). `some`: 8 of the 11 networks that count lose, one short of the three quarters that `general` asks for. All 7
+sudoku networks lose (0.55 to 0.86 from the usual start, 0.00 to 0.06 after another puzzle); of the 4 maze networks 1 loses, 1 keeps its score, 2 are unclear.
+
+- A louder board: `not-heard` for 6 of the 8, `heard` for the maze network of the Hierarchical Reasoning Model, `shaking` for one sudoku network. *We had
+  expected* `shaking` *or* `unclear`.
+- Twice the time: `still-behind` for all 8, as expected.
+- *Not reproduced:* one sudoku network solves 0.554 where the paper reports 0.747. Its page gives no number of its own. It does not count.
+- *Descriptive:* starting only the answer state anew brings back everything in four sudoku networks and 0.16 to 0.28 of the loss in the other three.
+
+## 15. Silence check: why is the input quiet?
+
+Declared on 2026-12-27 at 21:58 (`c98d2ed`), while the reading check waited in the queue, after a look at 33 trained networks. The networks and mazes of
+Section 13, the usual run only, without the networks of the look: 54 with LayerNorm per cell, 17 per territory, 33 original astrocytes, 18 that see one cell.
+
+**Result** (`8454fb8`, 2026-12-28 00:01). `silence`, all three questions as expected.
+
+| Networks | Quiet cells | One wall adds | Loudness |
+|---|---|---|---|
+| LayerNorm per cell | 0.420 ± 0.030 | 0.456 | 0.324 ± 0.010 |
+| LayerNorm per territory | 0.630 ± 0.033 | 0.478 | 0.588 ± 0.021 |
+| Astrocyte per territory | 0.740 ± 0.009 | 0.397 | 0.590 ± 0.018 |
+| Astrocyte that sees one cell | 0.145 ± 0.033 | 0.427 | 0.087 ± 0.018 |
+
+- Within the 54 networks quiet cells and loudness go together, Spearman 0.60 (p = 0.00001).
+- The check was repeated in another session with two other GPUs: the same verdict, differences below 0.001 in the shares.
+- *A slip in the second script:* it added truth values and stopped. One line was repaired after the first script had printed its verdict.
+
+## 16. Old answer: what do the published sudoku solvers show?
+
+Declared on 2026-12-28 at 03:03 (`200663e`), after the verdict of Section 14 and a look at two networks on 22 puzzles. The 8 published sudoku networks, 512 puzzles.
+
+**Result** (`28f7cd3`, 03:31). `old-answer`, as expected: in 6 of 8 networks 0.96 to 1.00 of the cells in which the two solutions differ still show
+the old digit 16 steps after the puzzle was exchanged. They show the digits printed in the new puzzle no more often than chance (0.11 to 0.14; chance is
+0.11). The other two networks let go (0.22 and 0.07).
+
+- A control, without an expectation: if the cells of the answer state change places at random, at most 0.14 of the loss comes back, `any-state-holds` in all eight.
+- *How the checks were run:* Sections 13 to 16 were run on Tesla T4s, the logs printed progress only, and each verdict was recomputed by a second script that shares
+  no code with the first. The scripts for Sections 13 to 15 were written before the results, the one for Section 16 while its check was running.
