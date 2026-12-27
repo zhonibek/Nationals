@@ -165,6 +165,31 @@
       "first": 9560000,
       "last": 9560019,
       "note": "onecell runs 0-19 (reverse change, runs/onecell), 2026-12-26, leaky-astro-onecell, 10,000 steps, Kaggle T4s, all 20 completed, none lost"
+    },
+    {
+      "first": 9570000,
+      "last": 9570019,
+      "note": "remedy-loud, NVIDIA T4s on Kaggle, pilot of two fits 2026-12-27, the others planned"
+    },
+    {
+      "first": 9580000,
+      "last": 9580019,
+      "note": "remedy-split, as remedy-loud"
+    },
+    {
+      "first": 9600000,
+      "last": 9600019,
+      "note": "remedy-used, as remedy-loud"
+    },
+    {
+      "first": 9700000,
+      "last": 9700003,
+      "note": "sudoku pilot, LayerNorm per cell, Colab T4, 2026-12-27, all 4 completed"
+    },
+    {
+      "first": 9700010,
+      "last": 9700013,
+      "note": "sudoku pilot, one mean and variance over the board, Colab T4, 2026-12-27, all 4 completed"
     }
   ]
 }

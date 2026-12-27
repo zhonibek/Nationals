@@ -5,7 +5,8 @@
 Reads the raw records of the reading check, the silence check and, once they have ended, of the remedies, the sudoku study and the
 published networks. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
 verdict, and a difference stops the script. Writes paper/tmlr/generated/listen-numbers.tex and paper/figures/fig9-reading.* and
-fig10-silence.*. The numbers of the earlier checks come from build_merged.py.
+fig10-silence.*, and fig11-sudoku.*, fig12-published.* and generated/published.tex once those checks have ended. The numbers of the earlier
+checks come from build_merged.py.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from build import COLOR, GRID, HERE, INK, MUTED, fmt, ms, save, style, tex_cell
+from build import COLOR, GRID, HERE, INK, MUTED, fmt, markdown_table_to_tex, ms, save, style, tex_cell
 from build_merged import equal
 
 SETS = ("read-in", "read-long")
@@ -178,6 +179,124 @@ def silence_figure(example):
     save(fig, "fig10-silence")
 
 
+# ----------------------------------------------------------------------------------- sudoku and the published networks
+
+ARMS = {"cell": ("LayerNorm\nper cell", COLOR["leaky-layernorm"], "o"), "box": ("per box\n(9 cells)", "#a3195b", "D"), "grid": ("per board\n(81 cells)", "#1baf7a", "^"),
+        "loud": ("per cell,\nloud input", "#eda100", "s"), "used": ("per cell,\nused starts", "#6250d6", "X")}
+CHANGE_SETS = ("change-in", "change-long")
+PUBLISHED = {"hrm-maze": "HRM, 27M", "trm-maze-1": "TRM 1, 7M", "trm-maze-2": "TRM 2, 7M", "trm-maze-3": "TRM 3, 7M", "hrm-sudoku": "HRM, 27M",
+             "trm-sudoku-att-1": "TRM att. 1, 7M", "trm-sudoku-att-2": "TRM att. 2, 7M", "trm-sudoku-att-3": "TRM att. 3, 7M", "trm-sudoku-mlp-1": "TRM mlp 1, 5M",
+             "trm-sudoku-mlp-2": "TRM mlp 2, 5M", "trm-sudoku-mlp-3": "TRM mlp 3, 5M", "trm-sudoku-mlp-4": "TRM mlp 4, 5M"}
+
+
+def test_score(n, treatment) -> float:
+    return st.fmean(n["tests"][s]["scores"][treatment] for s in CHANGE_SETS)
+
+
+def test_value(n, key) -> float:
+    return st.fmean(n["tests"][s][key] for s in CHANGE_SETS)
+
+
+def sudoku_numbers(N, verdict) -> dict:
+    arms = {a: [n for n in N if n["arm"] == a] for a in ARMS}
+    out = {"sud_verdict": verdict["verdict"].replace("-", " "), "sud_n": str(len(N)), "sud_failure": verdict["failure"]["verdict"].replace("-", " "), "sud_loss": fmt(test_score(n, "blank") - test_score(n, "used") for n in arms["cell"] if test_score(n, "blank") >= 0.5),
+           "sud_rho": f"{verdict['sign']['r']:.2f}", "sud_rho_p": small_p(verdict["sign"]["p"]), "sud_sign": verdict["sign"]["verdict"].replace("-", " "), "sud_sound": verdict["sound"]["verdict"].replace("-", " "),
+           "sud_losing": str(verdict["sound"]["losing"]), "sud_rho_all": f"{rank_correlation([test_value(n, 'loudness') for n in N], [test_score(n, 'used') for n in N]):.2f}"}
+    for t in ("loud", "shaken"):
+        if verdict["sound"]["restored"][t]:
+            out[f"sud_back_{t}"] = f"{verdict['sound']['restored'][t]['mean']:.3f} ± {verdict['sound']['restored'][t]['se']:.3f}"
+    for a, g in arms.items():
+        used = [test_score(n, "used") for n in g]
+        equal(ms(used)[0], verdict["table"][a]["used"]["mean"], f"sudoku, {a}")
+        out |= {f"sud_{a}_blank": fmt(test_score(n, "blank") for n in g), f"sud_{a}_used": fmt(used), f"sud_{a}_used_mean": f"{ms(used)[0]:.2f}", f"sud_{a}_blank_mean": f"{ms([test_score(n, 'blank') for n in g])[0]:.2f}",
+                f"sud_{a}_loudness": fmt(test_value(n, "loudness") for n in g), f"sud_{a}_quiet": fmt(test_value(n, "quiet") for n in g), f"sud_{a}_keep": f"{verdict['table'][a]['keep']} of {len(g)}",
+                f"sud_{a}_old": f"{st.fmean(test_value(n, 'oldDigits') for n in g):.2f}", f"sud_{a}_givens": f"{verdict['table'][a]['new givens shown']['mean']:.2f}"}
+        if a in verdict["arms"]:
+            v = verdict["arms"][a]
+            out |= {f"sud_{a}_verdict": v["verdict"].replace("-", " "), f"sud_{a}_price": v["price"]["verdict"].replace("-", " "), f"sud_{a}_ratio": f"{pooled(used, [test_score(n, 'used') for n in arms['cell']]):.1f}",
+                    f"sud_{a}_p": small_p(v["keep"]["fisherP"]), f"sud_{a}_louder": v["loudness"]["verdict"].replace("-", " "), f"sud_{a}_silent": v["silence"]["verdict"].replace("-", " ")}
+    return out
+
+
+def sudoku_figure(N):
+    """(a) every network on the next puzzle, one column per arm; (b) loudness before the change and the score after it."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.2, 3.0), gridspec_kw={"width_ratios": [1.45, 1], "wspace": 0.2})
+    for x, (arm, (name, colour, marker)) in enumerate(ARMS.items()):
+        g = [n for n in N if n["arm"] == arm]
+        rows: dict = {}
+        for v in sorted(test_score(n, "used") for n in g):
+            rows.setdefault(round(v / 0.035), []).append(v)
+        for row in rows.values():
+            step = min(0.075, 0.6 / len(row))
+            left.scatter([x + step * (i - (len(row) - 1) / 2) for i in range(len(row))], row, s=17, marker=marker, color=colour, edgecolors="white", linewidths=0.4, zorder=3)
+        for values, kind in (([test_score(n, "used") for n in g], dict(color=INK)), ([test_score(n, "blank") for n in g], dict(color=MUTED, alpha=0.55))):
+            m, s = ms(values)
+            left.errorbar(x + 0.42, m, yerr=s, marker="_", markersize=9, markeredgewidth=1.8, linewidth=1.1, zorder=4, **kind)
+        right.scatter([test_value(n, "loudness") for n in g], [test_score(n, "used") for n in g], s=20, marker=marker, color=colour, edgecolors="white", linewidths=0.5, zorder=3, label=name.replace("\n", " "))
+    left.set_xticks(range(len(ARMS)), [name for name, *_ in ARMS.values()])
+    left.set(xlim=(-0.5, len(ARMS) - 0.35), ylabel="solved after another puzzle")
+    left.set_title("(a) The next puzzle, each network (grey bar: from a blank state)", fontsize=8.5, color=INK, loc="left")
+    right.set_xlabel("loudness of the board, before any change", fontsize=8)
+    right.set_title("(b) Loudness and the next puzzle", fontsize=8.5, color=INK, loc="left")
+    right.legend(fontsize=6.6, frameon=False, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3)
+    for ax in (left, right):
+        ax.set_ylim(-0.03, 1.04)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
+        ax.yaxis.label.set_size(8)
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+    left.grid(False, axis="x")
+    save(fig, "fig11-sudoku")
+
+
+def published_numbers(verdict) -> dict:
+    every = verdict["networks"]
+    out = {"pub_verdict": verdict["verdict"].replace("-", " "), "pub_n": str(len(every)), "pub_counted": str(verdict["all"]["counted"]), "pub_losing": str(verdict["all"]["losing"]), "pub_keeping": str(verdict["all"]["keeping"]),
+           "pub_sound": str(verdict["all"]["sound"]).replace("-", " "), "pub_behind": str(verdict["all"]["stillBehind"])}
+    for task, short in (("maze", "maze"), ("sudoku", "sudoku")):
+        g = [n for n in every.values() if n["task"] == task and n["verdict"] != "not-reproduced"]
+        out |= {f"pub_{short}_counted": str(len(g)), f"pub_{short}_losing": str(sum(n["verdict"] == "loses" for n in g)), f"pub_{short}_word": verdict["byTask"][task]["word"]}
+        for t in ("blank", "used", "loud", "shaken", "high", "low"):
+            v = [n["scores"][t] for n in g]
+            out |= {f"pub_{short}_{t}": f"{st.fmean(v):.2f}", f"pub_{short}_{t}_range": f"{min(v):.2f} to {max(v):.2f}"}
+    return out
+
+
+def published_table(verdict) -> str:
+    """One row per network, the scores after 16 steps."""
+    rows = ["| Network | Reported | From its usual start | After another puzzle | Board 4 times louder | A third puzzle louder | Answer state cleared | Other state cleared | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for task, title in (("maze", "Mazes 30×30"), ("sudoku", "Sudoku")):
+        for name, label in PUBLISHED.items():
+            n = verdict["networks"].get(name)
+            if n and n["task"] == task:
+                rows.append(f"| {title}, {label} | {n['reported']:.3f} | " + " | ".join(f"{n['scores'][t]:.3f}" for t in ("blank", "used", "loud", "shaken", "high", "low")) + f" | {n['verdict'].replace('-', ' ')} |")
+    return "\n".join(rows)
+
+
+def published_figure(verdict):
+    """One line per published network: what it solves from its usual start and from the state another puzzle left."""
+    names = [n for n in PUBLISHED if n in verdict["networks"]]
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 2.9), gridspec_kw={"wspace": 0.34})
+    marks = (("blank", "usual start", "o", "white", MUTED), ("used", "after another puzzle", "o", INK, INK), ("loud", "the same, board 4 times louder at first", "^", "#eda100", "white"), ("high", "the same, answer state cleared", "D", "#1baf7a", "white"))
+    for ax, task, title in zip(axes, ("maze", "sudoku"), ("(a) 30×30 mazes", "(b) Extreme sudokus")):
+        rows = [n for n in names if verdict["networks"][n]["task"] == task]
+        for y, name in enumerate(reversed(rows)):
+            s = verdict["networks"][name]["scores"]
+            ax.plot([s["used"], s["blank"]], [y, y], color=GRID, linewidth=2.2, zorder=1)
+            for k, (t, _, marker, face, edge) in enumerate(marks):
+                ax.scatter(s[t], y, s=30, marker=marker, facecolors=face, edgecolors=edge, linewidths=0.9 if t == "blank" else 0.5, zorder=3 + k)
+        ax.set_yticks(range(len(rows)), [PUBLISHED[n] for n in reversed(rows)])
+        ax.set(xlim=(-0.02, 1.02), ylim=(-0.6, len(rows) - 0.4))
+        ax.set_xlabel("share of puzzles solved after 16 steps", fontsize=8)
+        ax.set_title(title, fontsize=8.5, color=INK, loc="left")
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+        ax.grid(False, axis="y")
+    handles = [plt.Line2D([], [], linestyle="", marker=m, markerfacecolor=f, markeredgecolor=e, markersize=5.5, label=label) for _, label, m, f, e in marks]
+    fig.legend(handles=handles, fontsize=7.2, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.06), handletextpad=0.2, columnspacing=1.6)
+    save(fig, "fig12-published")
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -198,6 +317,17 @@ def main(argv=None) -> int:
     values["cause_own_ref_mean"] = f"{st.fmean(st.fmean(e['sets'][s]['averaged']['14'][4 * e['ticks'] - 1] for s in ('same-in', 'same-long')) for e in K if e['variant'] == 'leaky-layernorm' and e['cells'] == 5):.2f}"
     reading_figure(R)
     silence_figure(read(HERE / "data" / "silence-example.json"))
+    if (runs / "sudoku/study/results/sudoku.json").exists():
+        N = read(runs / "sudoku/study/results/results.json")["networks"]
+        values |= sudoku_numbers(N, read(runs / "sudoku/study/results/sudoku.json"))
+        sudoku_figure(N)
+    if (runs / "published/out/published.json").exists():
+        P = read(runs / "published/out/published.json")
+        values |= published_numbers(P)
+        published_figure(P)
+        caption = (r"The published networks after 16 supervised steps: share of puzzles solved in full. Every network saw the same puzzles in all columns, 256 mazes or 1{,}024 sudokus. The verdict is that of the rule "
+                   r"(Appendix~\ref{sec:rules}); the last two columns of scores are descriptive.")
+        (HERE / "tmlr" / "generated" / "published.tex").write_text(markdown_table_to_tex(published_table(P), "tab:published", caption), encoding="utf-8", newline="\n")
     macros = [rf"\newcommand{{\num{''.join(p.capitalize() for p in key.split('_'))}}}{{{tex_cell(v)}}}" for key, v in values.items()]
     (HERE / "tmlr" / "generated" / "listen-numbers.tex").write_text("% generated by paper/build_listen.py from the run records; do not edit\n" + "\n".join(macros) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(values, indent=1, ensure_ascii=False))

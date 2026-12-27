@@ -7052,6 +7052,36 @@ question of the remedies, whose pilot is running.
 - **Journal update prepared 2026-12-28 00:11 local** (`date` immediately
   before commit).
 
+
+## The remedies: the pilot passes, all three arms go on (2026-12-28)
+
+**Run.** Six fits, the first two seeds of each arm, in one private Kaggle session with two NVIDIA T4s, 2 hours and 18 minutes,
+code of `725a396`. The bundle `remedies-pilot.zip` has the hash the session printed, SHA-256 `c7a973f7…c062`; every
+file in it equals its record, all six fits completed 10,000 steps, none was lost.
+
+The two numbers of the rule, and nothing else, were read:
+
+| Arm | Seed | *in* at T | Mean of *in* and *long* at 4T | Passes |
+|---|---|---|---|---|
+| `loud` | 9,570,000 | 1.000 | 0.986 | yes |
+| `loud` | 9,570,001 | 0.996 | 0.966 | yes |
+| `split` | 9,580,000 | 1.000 | 0.967 | yes |
+| `split` | 9,580,001 | 1.000 | 0.981 | yes |
+| `used` | 9,600,000 | 1.000 | 0.913 | yes |
+| `used` | 9,600,001 | 1.000 | 0.980 | yes |
+
+All six networks count among the 20 of their arm.
+
+**Time.** Two fits at once on one GPU took 93 minutes, one alone 45. Sharing a GPU saves nothing, so the other 54 fits run
+one per GPU. Everything else stays as declared. That is about 20 hours of free quota: seven seeds per arm this week, the other
+eleven after the quota renews on 2 January.
+
+**Seeds.** 9,570,000 to 9,570,019, 9,580,000 to 9,580,019 and 9,600,000 to 9,600,019 are now in use and enter the ledger with this
+entry, as do 9,700,000 to 9,700,003 and 9,700,010 to 9,700,013 of the sudoku pilot. The sudoku study is in the queue.
+
+- **Journal update prepared 2026-12-28 02:09 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
