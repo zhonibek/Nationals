@@ -105,6 +105,19 @@ class ModelTests(unittest.TestCase):
             self.assertAlmostEqual(size(floored, 1.0), 0.5 ** 0.5, places=3)
             self.assertGreater(size(floored, 10.0), 0.99)
 
+    def test_gradients_reach_every_weight(self):
+        """Three steps of the optimizer on a tiny network: the loss is finite and every weight moves."""
+        x, y = (torch.from_numpy(v) for v in reading.build(4)["read-in"])
+        net = self.net("leaky-layernorm-floor")
+        before, optimizer = {k: v.clone() for k, v in net.state_dict().items()}, torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=0.0)
+        for _ in range(3):
+            optimizer.zero_grad()
+            loss = torch.nn.functional.binary_cross_entropy_with_logits(net(x, 8)[0][8][:, 0], y.float())
+            loss.backward()
+            optimizer.step()
+        self.assertTrue(torch.isfinite(loss))
+        self.assertTrue(all(not torch.equal(before[k], v) for k, v in net.state_dict().items()))
+
     def test_older_records_and_wrong_settings(self):
         record = LatticeConfig(regulator="layernorm").to_dict()
         record.pop("norm_floor")
