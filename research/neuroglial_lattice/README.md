@@ -7542,6 +7542,39 @@ Kaggle. As before, nothing about a change of the puzzle is computed before all n
 - **Journal update prepared 2026-12-28 10:14 local** (`date` immediately
   before commit).
 
+
+## Larger mazes: is the input louder where less is lost? (predeclared 2026-12-28)
+
+**Why.** The failure and its cause were shown on 5x5 mazes. The five LayerNorm networks that were trained on 7x7 mazes lose much less when the maze changes, 0.143 ± 0.067 of their score
+against 0.533 ± 0.050 (swap check, descriptive). The draft said this only in an appendix; it now stands in the limitations. If a quiet input is the cause, the input of these five must be
+louder. That has not been measured, and it can come out against us.
+
+**Rule** (`nglattice/larger.py`, fixed in this commit). No training. The 25 lattices trained on 7x7 mazes, five each without a regulator, with LayerNorm per cell and with three kinds of astrocyte;
+512 fresh 7x7 mazes; every measure as in the reading check, with 4T = 256 ticks.
+
+1. The five LayerNorm networks against the 15 that were trained on 5x5 mazes on the same platform. `nothing-to-explain` if they do not lose less beyond 2 pooled s.e.; otherwise `fits` if their input is louder
+   beyond 2 pooled s.e., and `does-not-fit` if it is not.
+2. Over all networks that solve at least half of the mazes from a blank state: does loudness go with the share of the score that is kept (Spearman, p < 0.01)?
+
+What clearing layers and a louder maze bring back in the networks that lose is descriptive; there will be few.
+
+**What we expect.** `fits`, with fair confidence. For the second question we do not know: two of the five networks without a regulator lose a large part of their score, and nothing says yet
+that their input is quiet.
+
+**What follows.** `fits`: the paper says that LayerNorm loses less on larger mazes and that its input is louder there, as the cause asks. `does-not-fit`: it says that loudness does not explain why larger mazes
+are missed less, and claims the sign for 5x5 mazes only. `nothing-to-explain`: reported, nothing follows.
+
+**Not blind.** The scores of all 25 networks before and after a change, from two earlier checks, and the loudness of the 15 networks on 5x5 mazes.
+
+**Platform.** One NVIDIA T4, Colab or Kaggle, about 40 minutes, together with the test of the quiet board.
+
+- 5 new unit tests on made-up networks, and a second, independent count (`runs/larger/tools/recheck.py`) that agrees with the first on four made-up studies. No 7x7 network was run.
+- The paragraphs of the paper for every outcome of the quiet board and of the remedies were written today, before any result: SHA-256 `de56960e…` and `6d475857…`. Numbers, table and
+  figure for the remedies are prepared in `paper/build_listen.py` and were tried on made-up records only.
+- The two fits of the quiet board have waited in Kaggle's queue since 10:17.
+- **Journal update prepared 2026-12-28 10:28 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

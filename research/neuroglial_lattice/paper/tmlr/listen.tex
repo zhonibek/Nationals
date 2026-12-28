@@ -330,7 +330,7 @@ listening from one that has stopped.
 \label{sec:limits}
 
 \begin{itemize}
-  \item \textbf{Scope.} The failure and its cause are shown for one kind of small network on mazes, in most checks of one size. On sudoku the same kind of network does not fail, and we do not know which difference between the two tasks decides. LayerNorm per 32 cells was tested with one shape of the territory.
+  \item \textbf{Scope.} The failure and its cause are shown for one kind of small network on mazes of $5\times5$ rooms. On $7\times7$ mazes we have only five networks of a kind, and there LayerNorm loses less, \numSwapSevenLn{} of its score instead of \numSwapLossLn{} (descriptive, Appendix~\ref{sec:nextmore}). On sudoku the same kind of network does not fail, and we do not know which difference between the two tasks decides. LayerNorm per 32 cells was tested with one shape of the territory.
   \item \textbf{What the interventions show.} Clearing layers and a louder input show where the failure sits in trained networks. That silence, and not something that comes with it, keeps the input loud is not shown by an intervention. The per-cell astrocyte differs
         from the original in two settings, the territory and the diffusion between units.
   \item \textbf{The rest of the failure.} A quarter to a third of the failing networks are not freed by any of our treatments, and a quarter of the networks with LayerNorm per 32 cells stay below 0.9.
