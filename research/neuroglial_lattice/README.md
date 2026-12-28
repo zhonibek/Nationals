@@ -7433,6 +7433,41 @@ how hard their puzzles are, and we have not separated these.
 - **Journal update prepared 2026-12-28 08:35 local** (`date` immediately
   before commit).
 
+
+## The quiet board: does the failure appear on sudoku once the input is quiet? (predeclared 2026-12-28)
+
+**Why.** On sudoku our networks take the next puzzle, although every cell is normalized on its own. Their board is louder than the maze is in the lattices
+that fail, 0.46 against 0.32, and it enters every cell. If a quiet input is the cause, the same networks must fail once their board is quiet. If they do not, the cause that we
+found holds for our mazes only. This tests the cause on a second task by a change of the input itself.
+
+**Two arms of 20 networks**, trained as the reference of the sudoku study: LayerNorm per cell, 10,000 steps, the same 20 seeds, so that networks of one seed start from the same
+weights and see the same puzzles. The only change: the board enters one quarter (`quarter`) or one sixteenth (`sixteenth`) as large at every tick, in training and in use. Training
+may turn it up again, so the loudness is measured.
+
+**Rule** (`nglattice/sudoku_quiet.py`, fixed in this commit). The test of the sudoku study; the 20 reference networks are tested again in the same session.
+
+1. Per arm, over the networks that solve at least half of the puzzles from a blank state: `fails` if the mean loss is above 0.1 beyond 2 s.e., `keeps` if below, `unclear`; `cannot-solve`
+   with fewer than 10 such networks. An arm counts only if its loudness is below that of the reference beyond 2 pooled s.e.
+2. Verdict: `quiet-fails` if at least one arm is quieter and fails; `quiet-keeps` if both are quieter and keep; `open` otherwise.
+3. Does loudness go with the kept share over the 40 networks (Spearman, p < 0.01)? Does a loud board at the change bring the loss back, and a loud third puzzle not?
+
+*Stopping early.* Each arm is trained in two parts of 10. After the first part only the usual score is read. If fewer than 5 of the 10 networks solve half of the puzzles, the arm ends as
+`cannot-solve`. Nothing about a change of the puzzle is computed before all networks are trained.
+
+**What we expect.** Both arms are quieter. `sixteenth` fails, with fair confidence; `quarter`, we do not know. So `quiet-fails`.
+
+**What follows.** `quiet-fails`: the paper says that a quiet input makes the same networks fail on sudoku, too, and claims the cause on two tasks; the title keeps the mazes, because
+only there the usual recipe fails. `quiet-keeps`: it says that a quiet input alone does not make a network fail, and claims the cause for the mazes only. `open` or `cannot-solve`: reported; nothing follows.
+
+**Not blind.** The scores and the loudness of the reference and of the arm with a board four times as large.
+
+**Platform.** Colab, one NVIDIA T4, four fits of about 40 minutes, one at a time in the foreground, each saved before the next one starts.
+
+- *Seeds* 9,710,000 to 9,710,019 are used again on purpose.
+- 4 new unit tests, and a second, independent count (`runs/quiet/tools/recheck.py`) that agrees with the first on four made-up studies.
+- **Journal update prepared 2026-12-28 08:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

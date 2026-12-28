@@ -33,6 +33,7 @@ POOLS = {"cell": 1, "box": 9, "grid": 81}  # cells that share one mean and one v
 ARMS = {  # arm: (pool, gain of the input, probability of a used start in training)
     "cell": ("cell", 1.0, 0.0), "box": ("box", 1.0, 0.0), "grid": ("grid", 1.0, 0.0),
     "loud": ("cell", 4.0, 0.0), "used": ("cell", 1.0, 0.5),
+    "quarter": ("cell", 1 / 4, 0.0), "sixteenth": ("cell", 1 / 16, 0.0),  # a quiet board (nglattice.sudoku_quiet)
 }
 POOL_SEED, POOL_SIZE = 8_200_001, 24_000  # the training puzzles, shared by all networks; every use is a new symmetric copy
 EVAL_SEEDS = {"in": 8_200_011, "long": 8_200_012}  # development sets
