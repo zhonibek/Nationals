@@ -7468,6 +7468,38 @@ only there the usual recipe fails. `quiet-keeps`: it says that a quiet input alo
 - **Journal update prepared 2026-12-28 08:47 local** (`date` immediately
   before commit).
 
+
+## Verdict on louder boards: `mixed`; two of six published sudoku solvers let go if the new board is loud enough, four do not (2026-12-28)
+
+**Run.** Colab, one Tesla T4, 22 minutes, code of `872ea42`, the second run (the archive of the first was lost, see above). Archive `louder-board.zip`, SHA-256
+`25558a7f…f4f7`, equal to the session's log. Computed twice, by `nglattice.louder` and by a script written before the run that shares no code with
+it. Both agree.
+
+Share of the loss that comes back after the change; in brackets what the network solves from its usual start under the same treatment:
+
+| Network | Usual, kept | 4 times, 4 steps | 16 times, 1 step | 16 times, 4 steps | Verdict |
+|---|---|---|---|---|---|
+| HRM | 0.57, 0.00 | 0.18 (0.49) | not usable (0.18) | not usable (0.11) | `holds` |
+| TRM att. 3 | 0.74, 0.00 | 0.25 (0.74) | not usable (0.22) | not usable (0.10) | `holds` |
+| TRM mlp 1 | 0.82, 0.00 | 0.07 (0.79) | not usable (0.30) | not usable (0.01) | `holds` |
+| TRM mlp 2 | 0.86, 0.00 | 0.00 (0.86) | 0.00 (0.74) | 0.30 (0.48) | `holds` |
+| TRM mlp 3 | 0.75, 0.00 | **0.82** (0.69) | not usable (0.29) | not usable (0.07) | `freed` |
+| TRM mlp 4 | 0.88, 0.00 | 0.00 (0.84) | 0.00 (0.70) | **0.73** (0.59) | `freed` |
+| TRM att. 1, descriptive | 0.78, 0.03 | 0.90 (0.75) | 0.84 (0.48) | 0.81 (0.59) | `freed` |
+| TRM att. 2, descriptive | 0.50, 0.23 | not usable (0.12) | 0.88 (0.29) | not usable (0.21) | `freed` |
+
+`mixed`, as expected: of the six networks that the first loud board had not freed, four hold and two are freed.
+
+**What this changes, as fixed before.** The paper does not say "whatever the input says". It says that four of the six hold on to the old answer under every louder board
+that they can still work with, and that two let go, so that the two ways to fail differ in part only in degree.
+
+**In plain words.** The new digits do get in: after a loud board that they can work with, the four holding networks show 0.24 to 0.95 of them, instead of 0.13 to 0.20.
+They still do not solve the new puzzle. A board 16 times as
+large, on the other hand, is too much for most of these networks even from their usual start.
+
+- **Journal update prepared 2026-12-28 08:58 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

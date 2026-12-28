@@ -44,6 +44,7 @@ registry.
 | Cell by cell | 2026-12-28 03:59, `068ffee` | 2026-12-28 04:06 | T4 | lets-go; mostly-missing |
 | Stream | 2026-12-28 04:12, `d8b085b` | 2026-12-28 04:37 | T4 | stays; helps |
 | Sudoku study | 2026-12-28 00:00, `ee848d3` | 2026-12-28 02:58 | T4 | no-failure; four arms not-shown |
+| Louder boards | 2026-12-28 05:18, `872ea42` | 2026-12-28 05:26 | T4 | mixed |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
@@ -52,8 +53,8 @@ while the networks of the study before it were training; the rule of the early c
 reverse change known. The reading check, the published networks and the silence check each followed an exploratory look, whose networks or
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
-`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`
-and `sudoku_study.py`.
+`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
+`sudoku_study.py` and `louder.py`.
 
 ## 2. Studies before the confirmation
 
@@ -542,3 +543,11 @@ the puzzle was computed before all were trained.
 
 - The expectations for the other arms (`used` repairs, `grid` and `loud` help) could not come true either: 18 of 20 reference networks keep their score.
 - *After the verdict, not declared:* a board four times as large for 16 ticks at the change brings the small loss back (0.954), a third puzzle does not (0.900).
+
+## 20. Louder boards for the published sudoku solvers
+
+Declared on 2026-12-28 at 05:18 (`872ea42`), because a draft of the paper said that these networks keep the old answer whatever the input says, and only one loud board had
+been tried. A first run ended at 05:47 and its session closed before the archive was saved; its log printed no result. The same file ran again at 08:34.
+
+**Result**: `mixed`, as expected. Of the six networks that a board four times as large in one step had not freed, two are freed by a louder or longer one (0.82 and 0.73 of the loss
+comes back) and four hold (at most 0.30). The sentence was changed.

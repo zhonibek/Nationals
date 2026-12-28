@@ -300,14 +300,14 @@ three quarters that we had asked for to call the failure \emph{general}; the ver
 \numRouteNew{} of the new route, and half of the mazes have at most \numGoalWrongMedian{} wrong cells of \numGoalCells{}. If we do not count the two cells of the old start and the old goal, the network solves \numGoalIgnored{} of the next mazes, against \numGoalIgnoredUsual{} from its usual start. With the louder maze the
 old goal is gone in all of them (descriptive).
 
-\paragraph{An answer that holds itself.} The sudoku networks fail in another way. A louder board does not free \numPubSudokuNotHeard{} of the \numPubSudokuCounted{}. What holds them is the state from which the answer is read, which never sees the board directly: started anew, it alone brings back all of the loss in
+\paragraph{An answer that holds itself.} The sudoku networks fail in another way. A board four times as loud in the first step does not free \numPubSudokuNotHeard{} of the \numPubSudokuCounted{}. What holds them is the state from which the answer is read, which never sees the board directly: started anew, it alone brings back all of the loss in
 \numPubSudokuHighAll{} networks and \numPubSudokuHighPart{} of it in the others. We therefore asked what these networks show, with a rule of its own (Appendix~\ref{sec:rules}). In \numOldHold{} of the \numOldN{} the solution of the \emph{last} puzzle stays on the board. After 16 steps, in the cells where the
 two solutions differ, they show the old digit in \numOldShare{} of the cases, and they show the digits that are printed in the new puzzle no more often than chance (\numOldPrinted{}; chance is 0.11). It is not the sense of the old answer that holds them. If its cells change places at random, the networks
 show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing. Holding on is not a matter of sudoku alone: two gated lattices of our own go on showing the old path of a maze in \numWswGatedOld{} of
 the cases (Appendix~\ref{sec:further}, descriptive).
 
-So there are two ways to miss the next problem. A quiet input leaves a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, and HRM on mazes. An answer that holds itself stays, \pending{whatever the input says}: the sudoku solvers. The test of the next problem
-finds both. Loudness warns of the first.
+So there are two ways to miss the next problem. A quiet input leaves a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, and HRM on mazes. In the sudoku solvers the last answer holds itself. The line between the two is not sharp. We made the new board up to 16 times as large for up
+to four steps. Of the \numLouderN{} networks that the first loud board had not freed, \numLouderFreed{} then let go and \numLouderHold{} did not: they take over many of the new printed digits and still do not solve the puzzle (at most \numLouderHoldBest{} of their loss comes back). The test of the next problem finds both ways. Loudness warns of the first.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -454,7 +454,10 @@ Stream (115 networks, eight mazes in a row, T4) & Mazes 3 to 8 against maze 2 fo
   & Stays; \textbf{helps} \\[2pt]
 Sudoku study (five arms of 20 networks, T4) & LayerNorm per cell after another puzzle: \emph{fails} if the mean loss is above 0.1 beyond 2 s.e., \emph{keeps} if below; each other arm against it by two criteria
   & Loss \numSudCellLoss{}; \numSudCellKeep{} networks keep their score
-  & \textbf{No failure}; no arm shown to help \\
+  & \textbf{No failure}; no arm shown to help \\[2pt]
+Louder boards (the \numOldN{} published sudoku networks, T4) & A network is \emph{freed} if a new board 4 times as large for 4 steps, or 16 times for 1 or 4 steps, brings back more than half of its loss, and \emph{holds} if none of those that it can work with does; over the \numLouderN{} networks not freed before
+  & \numLouderHold{} hold, \numLouderFreed{} are freed
+  & \textbf{Mixed} \\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -847,6 +850,9 @@ at single ticks, and so do the change check and the early change; the read-out c
         \emph{helps} if its score after a change is higher by more than 2 pooled s.e.\ and more of its networks keep their score (Fisher, $p < 0.05$), \emph{repairs} if in addition its mean loss plus 2 s.e.\ is below 0.1, \emph{worse} if either criterion favours the reference, \emph{not shown} otherwise. The verdict is \emph{as in mazes} if the reference fails and the arm per board helps or
         repairs, \emph{failure only} if the reference fails and that arm does not help, \emph{no failure} if the reference keeps. Further questions, by the rules of the reading and the silence check: loudness and quiet cells of every arm, loudness as a sign, and a louder board at the change. Nothing about a change of the puzzle was computed before all 100 networks were trained. That no failure
         would put mazes into the title of this paper was fixed with the rule.
+  \item \textbf{Louder boards.} Declared after the verdicts on the published networks and on the old answer, and before its run, because a sentence of our draft said that these networks hold on whatever the input says. The eight published sudoku networks, 256 puzzles of the same sample. After the change, with both states kept, the new board enters 4 times as large for 4 steps, 16 times for 1
+        step or 16 times for 4 steps, then 16 steps at its normal size. The same three from the usual start are a control: a treatment is usable if the network then solves at least half of what it solves without it. A network is \emph{freed} if for one usable treatment more than half of the loss comes back, with a 95\% interval from 10{,}000 resamplings of the puzzles; it \emph{holds} if for
+        every usable one less than half does; \emph{unclear} otherwise. Over the six networks that the first loud board had not freed: \emph{holds itself} if at least five hold, \emph{louder frees} if at least five are freed, \emph{mixed} otherwise.
 \end{itemize}
 
 \section{Deviations, losses and blindness}

@@ -401,6 +401,18 @@ def stream_numbers(verdict) -> dict:
     return out
 
 
+def louder_numbers(verdict) -> dict:
+    """The published sudoku solvers and boards up to 16 times as large; the verdict covers the six that the first loud board had not freed."""
+    first = {"trm-sudoku-att-1", "trm-sudoku-att-2"}
+    six = {n: v for n, v in verdict["networks"].items() if n not in first}
+    hold = [v for v in six.values() if v["verdict"] == "holds"]
+    best = [max(p["share"] for p in v["treatments"].values() if p["usable"]) for v in hold]
+    if len(six) != 6 or len(hold) != verdict["holds"] or sum(v["verdict"] == "freed" for v in six.values()) != verdict["freed"]:
+        raise SystemExit("louder boards: the count differs from the recorded verdict")
+    return {"louder_verdict": verdict["verdict"].replace("-", " "), "louder_n": str(len(six)), "louder_hold": str(verdict["holds"]), "louder_freed": str(verdict["freed"]), "louder_hold_best": f"{max(best):.2f}",
+            "louder_hold_range": f"{min(best):.2f} to {max(best):.2f}"}
+
+
 def published_table(verdict) -> str:
     """One row per network, the scores after 16 steps."""
     rows = ["| Network | Reported | From its usual start | After another puzzle | Board 4 times louder | A third puzzle louder | Answer state cleared | Other state cleared | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -473,6 +485,8 @@ def main(argv=None) -> int:
         (HERE / "tmlr" / "generated" / "published.tex").write_text(markdown_table_to_tex(published_table(P), "tab:published", caption), encoding="utf-8", newline="\n")
     if (runs / "oldanswer/out/oldanswer.json").exists():
         values |= oldanswer_numbers(read(runs / "oldanswer/out/oldanswer.json"))
+    if (runs / "louder/out/louder.json").exists():
+        values |= louder_numbers(read(runs / "louder/out/louder.json"))
     if (runs / "newroute/out/hrm-maze/newroute.json").exists():
         values |= route_numbers(read(runs / "newroute/out/hrm-maze/newroute.json"))
     if (runs / "stream/out/stream/stream.json").exists():
