@@ -7750,6 +7750,45 @@ and pass with a quiet one. The abstract, the paragraph on the sign and the limit
 - **Journal update prepared 2026-12-28 13:45 local** (`date` immediately
   before commit).
 
+
+## Does the last answer let go? A board of the usual size for the networks with the quietest one (predeclared 2026-12-28)
+
+**Why.** After another puzzle the networks of `sixteenth` solve nothing and go on showing the last solution, and a board four times as large at the change does not free them. The draft would say from this that the last answer holds itself. But four times their
+board is still a quiet one: only what `quarter` has all the time. So we cannot tell yet whether the answer holds whatever comes in, or only because the board stays quiet.
+
+**Rule** (`nglattice/release.py`, fixed in this commit). Nothing is trained. The 20 networks of `sixteenth`; 512 fresh puzzles, seeds 8,600,031 and 8,600,032, 256 easier and 256 harder. A puzzle for 4T ticks, then the next one with the state kept for 4T more. In
+the first 16 ticks after the change the new board enters
+
+- 4 times as large (`four`, as before),
+- **16 times as large (`sixteen`, primary)**, the size that the board has in the networks that do not fail,
+- 64 times as large (`sixtyfour`),
+- or a third puzzle enters 16 times as large, and then the new one (`other`).
+
+As a control the three sizes are also run from a blank state. The restored share is the score won back over the score lost, as in the other checks.
+
+| Verdict | When |
+|---|---|
+| `not-usable` | from a blank state, too, the networks cannot work with a board 16 times as large (less than half of their usual score) |
+| `lets-go` | the mean restored share of `sixteen` is above one half beyond 2 s.e. |
+| `holds` | it is below one half beyond 2 s.e. |
+| `unclear` | in between |
+
+If it lets go, `other` says why: `by-the-board` if its share is below one half beyond 2 s.e., `by-a-jolt` if above, `unclear` in between.
+
+**What we expect.** We do not know. `lets-go`, with little confidence: of the published solvers a board 16 times as large freed two of six.
+
+**What follows.** `lets-go`, `by-the-board`: the paper says that the last answer holds only as long as the board is quiet, and that the two ways to fail are two ends of one scale. `lets-go`, `by-a-jolt`: that any loud board shakes these networks out of the old answer. `holds`: that once a network has
+learned to work with so quiet a board, its last answer holds even against a board of the usual size, as in most of the published solvers, and that loudness at the change is not all. `not-usable` or `unclear`: reported, and the draft's sentence stays as it is.
+
+**Not blind.** Everything about these networks in the verdict of 13:44: with `four` the answers show 0.24 of the new printed digits on average, up to 0.85 in single networks, and up to 0.18 of the puzzles are solved.
+
+**Platform.** One Tesla T4 on Kaggle, about two minutes, in what is left of this week's quota (about 7 minutes); the job is stopped after 5 minutes and repeated next week if it is not done.
+
+- 4 new unit tests. With the state kept, and with a board four times as large, the new code gives the same shares of old and printed digits as the code of the sudoku study.
+- A second, independent count (`runs/release/tools/recheck.py`) agrees with the first on six made-up studies.
+- **Journal update prepared 2026-12-28 13:56 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
