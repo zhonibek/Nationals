@@ -560,13 +560,26 @@ enters one quarter (`quarter`) or one sixteenth (`sixteenth`) as large. The 20 r
 **Fits.** Four of ten networks each, on T4s. The first part of `sixteenth` was lost at 10:07, three minutes before its end, when Colab closed the session; the same ten seeds ran again on Kaggle.
 After the first part of each arm all ten networks solved at least half of the puzzles, so both went on.
 
-**Result**: [WAITS FOR RESULTS]
+The last fit and the test ran in one session on Kaggle, with time limits written down before it started (`1be2e83`).
+
+**Result** (`65b790b`, 13:44). `quiet-fails`, as expected.
+
+| Board | Loudness | From a blank state | After another puzzle | Loss | Verdict |
+|---|---|---|---|---|---|
+| As in the sudoku study | 0.457 ± 0.004 | 0.956 ± 0.003 | 0.898 ± 0.006 | 0.059 ± 0.006 | reference, `keeps` |
+| One quarter | 0.185 ± 0.003 | 0.946 ± 0.004 | 0.757 ± 0.012 | 0.189 ± 0.010 | `fails` |
+| One sixteenth | 0.047 ± 0.001 | 0.930 ± 0.009 | 0.000 | 0.930 ± 0.009 | `fails` |
+
+- Loudness `warns` over the 40 networks (rank correlation 0.87). A louder board is `heard` by `quarter` (0.91 ± 0.02 of the loss comes back) and `not-heard` by `sixteenth` (0.01 ± 0.01). Both arms cost a little in the usual test.
+- *After the verdict, not declared:* the networks of `sixteenth` show the old digit in 0.98 of the cells in which the two solutions differ, and the digits printed in the new puzzle no more often than chance (0.11), as the published solvers of Section 16 do.
+- As the rule had fixed, the paper claims the cause on two tasks, and its title keeps the mazes.
 
 ## 22. Larger mazes: is the input louder where less is lost?
 
 Declared on 2026-12-28 at 10:28 (`02b0e82`), after the scores of these 25 networks were known and before the loudness of any was measured. Expected: `fits`, with fair confidence; no expectation for the second question.
 
-**Result**: [WAITS FOR RESULTS]
+**Result** (`a16b531`, 13:45). `does-not-fit` and `no-warning`. *Against our expectation.* The five LayerNorm networks lose 0.140 ± 0.062, against 0.584 ± 0.097 for the 15 trained on 5x5 mazes, but their input is not shown to be louder: 0.352 ± 0.021 against
+0.327 ± 0.019, 0.9 pooled s.e. Over 22 networks of five kinds loudness and the kept share have a rank correlation of 0.38 (p = 0.08). As the rule had fixed, the paper says that loudness does not explain why larger mazes are missed less, and does not claim it as a sign there.
 
 ## 23. The remedies: three changes to training
 

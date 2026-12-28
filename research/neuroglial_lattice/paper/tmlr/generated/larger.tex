@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Lattices trained on $7\times7$ mazes, 512 fresh mazes. Mean $\pm$ s.e.\ over networks. The rule compares the five with LayerNorm with the 15 of the last row, which were trained on the same platform; their numbers are those of the reading check, on $5\times5$ mazes. The rest is descriptive.}
+\label{tab:seven}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Lattices (5 each)} & \textbf{Usual test} & \textbf{Next problem} & \textbf{Loss} & \textbf{Lose 0.1 or more} & \textbf{Loudness of the input} \\
+\midrule
+No regulator & 0.973 $\pm$ 0.016 & 0.794 $\pm$ 0.107 & 0.179 $\pm$ 0.105 & 2 & 0.505 $\pm$ 0.028 \\
+LayerNorm per cell & 0.971 $\pm$ 0.022 & 0.831 $\pm$ 0.076 & 0.140 $\pm$ 0.062 & 3 & 0.352 $\pm$ 0.021 \\
+Astrocyte per 32 cells & 0.977 $\pm$ 0.010 & 0.975 $\pm$ 0.010 & 0.002 $\pm$ 0.001 & 0 & 0.554 $\pm$ 0.038 \\
+Astrocyte without diffusion & 0.817 $\pm$ 0.125 & 0.589 $\pm$ 0.235 & 0.228 $\pm$ 0.143 & 2 & 0.431 $\pm$ 0.125 \\
+Astrocyte with $\tau = 1$ & 0.602 $\pm$ 0.240 & 0.592 $\pm$ 0.237 & 0.010 $\pm$ 0.008 & 0 & 0.205 $\pm$ 0.067 \\
+LayerNorm per cell, trained on $5\times5$ mazes (15) & 0.885 $\pm$ 0.067 & 0.301 $\pm$ 0.091 & 0.584 $\pm$ 0.097 & 12 & 0.327 $\pm$ 0.019 \\
+\bottomrule
+\end{tabular}}
+\end{table}

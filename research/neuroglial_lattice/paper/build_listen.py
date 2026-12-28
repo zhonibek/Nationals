@@ -405,25 +405,44 @@ def quiet_numbers(N, verdict) -> dict:
         out |= {f"soft_{a}_blank": fmt(test_score(n, "blank") for n in g), f"soft_{a}_used": fmt(test_score(n, "used") for n in g), f"soft_{a}_loss": fmt(test_score(n, "blank") - test_score(n, "used") for n in g if test_score(n, "blank") >= 0.5),
                 f"soft_{a}_loud": fmt(test_score(n, "loud") for n in g), f"soft_{a}_shaken": fmt(test_score(n, "shaken") for n in g), f"soft_{a}_loudness": f"{ms([test_value(n, 'loudness') for n in g])[0]:.2f}",
                 f"soft_{a}_old": f"{st.fmean(test_value(n, 'oldDigits') for n in g):.2f}", f"soft_{a}_able": str(v["able"]), f"soft_{a}_losing": str(v["losing"]), f"soft_{a}_word": v["verdict"].replace("-", " "), f"soft_{a}_sound": v["sound"].replace("-", " "),
-                f"soft_{a}_quieter": v["loudness"]["verdict"].replace("-", " ")}
+                f"soft_{a}_quieter": v["loudness"]["verdict"].replace("-", " "), f"soft_{a}_adds": f"{ms([test_value(n, 'oneDigitAdds') for n in g])[0]:.2f}", f"soft_{a}_price": v["price"]["verdict"].replace("-", " "),
+                f"soft_{a}_printed": f"{st.fmean(st.fmean(n['tests'][s]['shown']['used'] for s in n['tests']) for n in g):.2f}", f"soft_{a}_loudness_se": fmt(test_value(n, "loudness") for n in g),
+                f"soft_{a}_blank_mean": f"{ms([test_score(n, 'blank') for n in g])[0]:.2f}", f"soft_{a}_used_mean": f"{ms([test_score(n, 'used') for n in g])[0]:.2f}"}
+        size = {"quarter": 1 / 4, "sixteenth": 1 / 16}.get(a)
+        if size:  # how far training turned the quiet board up again
+            out[f"soft_{a}_up"] = f"{ms([test_value(n, 'oneDigitAdds') for n in g])[0] / (size * ms([test_value(n, 'oneDigitAdds') for n in N if n['arm'] == 'cell'])[0]):.1f}"
         if v["restored"]:
             out |= {f"soft_{a}_back_{t}": f"{s['mean']:.2f} ± {s['se']:.2f}" for t, s in v["restored"].items()}
     return out
 
 
+def quiet_table(values: dict) -> str:
+    names = {"cell": "As in the sudoku study", "quarter": "One quarter", "sixteenth": "One sixteenth"}
+    rows = ["| Size of the board | Usual test | Next puzzle | With a louder board | Loudness | Old digits | New printed digits | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    rows += [f"| {name} | " + " | ".join(values[f"soft_{a}_{k}"] for k in ("blank", "used", "loud", "loudness_se", "old", "printed", "word")) + " |" for a, name in names.items()]
+    return "\n".join(rows)
+
+
 def quiet_figure(N, STUDY):
-    """Loudness of the board against the share of the usual score that is left on the next puzzle; the arms differ only in the size of the board."""
-    arms = (("sixteenth", "board 1/16 as large", "#a3195b", "D"), ("quarter", "1/4", "#6250d6", "X"), ("cell", "as in the study", COLOR["leaky-layernorm"], "o"), ("loud", "4 times", "#eda100", "s"))
-    fig, ax = plt.subplots(figsize=(4.6, 2.9))
-    for arm, label, colour, marker in arms:
-        g = [n for n in (STUDY if arm == "loud" else N) if n["arm"] == arm and test_score(n, "blank") >= 0.5]
-        ax.scatter([test_value(n, "loudness") for n in g], [test_score(n, "used") / test_score(n, "blank") for n in g], s=20, marker=marker, color=colour, edgecolors="white", linewidths=0.5, zorder=3, label=label)
-    ax.set(ylim=(-0.03, 1.06), xlabel="loudness of the board, before any change", ylabel="share of the usual score\nleft on the next puzzle")
-    ax.xaxis.label.set_size(8)
-    ax.yaxis.label.set_size(8)
-    ax.legend(fontsize=6.8, frameon=False, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3, loc="lower right")
-    style(ax)
-    ax.tick_params(labelsize=7.5)
+    """The arms differ only in the size of the board. Loudness against (a) the share of the usual score that is left on the next puzzle, (b) the old digits that stay."""
+    arms = (("sixteenth", "1/16", "#a3195b", "D"), ("quarter", "1/4", "#6250d6", "X"), ("cell", "usual size", COLOR["leaky-layernorm"], "o"), ("loud", "4 times", "#eda100", "s"))
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 2.5), gridspec_kw={"wspace": 0.22})
+    panels = ((lambda n: test_score(n, "used") / test_score(n, "blank"), "share of the usual score\nleft on the next puzzle", "(a) What is left"),
+              (lambda n: test_value(n, "oldDigits"), "cells that still show\nthe old digit", "(b) What stays of the last solution"))
+    for ax, (value, label, title) in zip(axes, panels):
+        for arm, name, colour, marker in arms:
+            g = [n for n in (STUDY if arm == "loud" else N) if n["arm"] == arm and test_score(n, "blank") >= 0.5]
+            x, y = [test_value(n, "loudness") for n in g], [value(n) for n in g]
+            ax.scatter(x, y, s=20, marker=marker, color=colour, edgecolors="white", linewidths=0.5, zorder=3)
+            low = st.fmean(y) < 0.5  # the name stands above low points and below high ones
+            ax.annotate(name, (st.fmean(x), max(y) if low else min(y)), xytext=(0, 6 if low else -7), textcoords="offset points", ha="center", va="bottom" if low else "top", fontsize=7.5, color=INK)
+        ax.set(ylim=(-0.05, 1.07), xlim=(0, 0.8), xlabel="loudness of the board, before any change", ylabel=label)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
+        ax.set_title(title, fontsize=8.5, color=INK, loc="left")
+        ax.xaxis.label.set_size(8)
+        ax.yaxis.label.set_size(8)
+        style(ax)
+        ax.tick_params(labelsize=7.5)
     save(fig, "fig14-quiet")
 
 
@@ -658,6 +677,9 @@ def main(argv=None) -> int:
         Q = read(runs / "quiet/results/results.json")["networks"]
         values |= quiet_numbers(Q, read(runs / "quiet/results/quiet.json"))
         quiet_figure(Q, N)
+        caption = (r"Sudoku networks with a quieter board, 20 per arm, mean $\pm$ s.e. Old digits: share of the cells in which the two solutions differ that still show the old digit after the change. New printed digits: share of the digits printed in the new puzzle that are shown; "
+                   r"chance is 0.11. A louder board: four times as large for 16 ticks at the change. The verdict is that of the rule (Appendix~\ref{sec:rules}); old and printed digits are descriptive.")
+        (HERE / "tmlr" / "generated" / "quiet.tex").write_text(markdown_table_to_tex(quiet_table(values), "tab:quiet", caption), encoding="utf-8", newline="\n")
     if (runs / "larger/results/larger.json").exists():
         values |= larger_numbers(read(runs / "larger/results/measures.json")["networks"], read(runs / "larger/results/larger.json"), R)
         caption = (r"Lattices trained on $7\times7$ mazes, 512 fresh mazes. Mean $\pm$ s.e.\ over networks. The rule compares the five with LayerNorm with the 15 of the last row, which were trained on the same platform; "
