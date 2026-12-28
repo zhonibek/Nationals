@@ -576,3 +576,13 @@ recurrent signal (`split`), half of the training batches started from the state 
 **Pilot** (2026-12-28). Two seeds per arm, both numbers read without any change of the maze. All three arms pass and go on.
 
 **Result**: [WAITS FOR RESULTS]
+
+## 24. A constant in LayerNorm: may a cell stay quiet although it is normalized on its own?
+
+Declared on 2026-12-28 at 12:21 (`cad4ba4`), before any fit, because the draft said that no intervention had shown the part of silence. One arm of 20 fresh seeds: LayerNorm per cell with
+`(d - mean) / sqrt(variance + c^2)`, c = 1. Three steps against the 60 LayerNorm networks: more quiet cells, a louder input, more of the next mazes solved.
+
+**Amendment** at 12:56 (`3ab207b`), before any fit: the first version called every arm without a louder input `breaks-at-loudness`, also one that takes the next maze. Such an arm is now `silence-without-loudness`. Expected: more of
+the next mazes solved, with fair confidence; no expectation for the loudness.
+
+**Pilot and result**: [WAITS FOR RESULTS]
