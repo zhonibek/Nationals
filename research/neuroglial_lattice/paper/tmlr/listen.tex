@@ -46,14 +46,14 @@
 \maketitle
 
 \begin{abstract}
-A recurrent solver works on a problem by repeating one step, and it is trained and tested from a blank state. We ask what happens when the next problem arrives while
-the network is still running. In a small 3D lattice trained on maze paths, networks with LayerNorm solve \numCauseOwnRefMean{} of the mazes from a blank state but only \numCauseRefShort{}
-of the same mazes when each follows another one, although they see their maze at every step. Their usual score gives no warning. After the change they show a faded mixture of the old route and the new one. The next maze is
-not read in, because the input is quiet next to the network's own activity. Clearing the two layers that receive the input brings back \numHearBottomMean{} of the loss, and clearing the other
-four \numHearUpperMean{}. Playing the new maze four times as loud for 16 steps brings back \numHearLoudMean{}, and a loud third maze \numHearShakenMean{}. How loud the input is can be measured in the usual test,
-and it predicts which networks will fail (rank correlation \numHearRho{}, against \numHearRhoUsual{} for the usual score). The input is quiet because each cell is normalized on its own, so no cell may fall
-silent. With one mean and variance for 32 cells, LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} The claim is about mazes. On sudoku the same kind of network does not fail (\numSudCellBlankMean{} from a blank state, \numSudCellUsedMean{} after another puzzle). Published sudoku solvers of 5 to 27 million weights do: all \numPubSudokuCounted{} that we could reproduce miss the next puzzle
-(\numPubSudokuBlankRange{} from their usual start, \numPubSudokuUsedRange{} after another one), for another reason: most of them go on showing the last solution. All decision rules were written down before the runs.
+A recurrent solver works on a problem by repeating one step, and it is trained and tested from a blank state. What happens if the next problem arrives while it is still running? We train small 3D lattices of
+recurrent cells to find paths in mazes. With LayerNorm in each cell they solve \numCauseOwnRefMean{} of the mazes from a blank state, but only \numCauseRefShort{} of the same mazes when each follows another one,
+although they see their maze at every step. Their usual score gives no warning. The next maze is not read, because the input is quiet next to the network's own activity. Clearing the two layers that receive the
+input brings back \numHearBottomMean{} of the loss, and clearing the other four \numHearUpperMean{}. A louder maze brings back \numHearLoudMean{}, an equally loud third maze \numHearShakenMean{}. The loudness of
+the input can be measured in the usual test, and it predicts which networks will fail. The input is quiet because every cell is normalized on its own, so none may fall silent. When 32 cells share one mean and
+variance, LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} We claim this for mazes only. On sudoku, networks of the same kind take the next puzzle.
+Published sudoku solvers of 5 to 27 million weights do not: all \numPubSudokuCounted{} that we could reproduce fall from \numPubSudokuBlankRange{} to \numPubSudokuUsedRange{}, for another reason: most of
+them go on showing the last solution. All decision rules were written down before the runs.
 \end{abstract}
 
 \section{Introduction}
