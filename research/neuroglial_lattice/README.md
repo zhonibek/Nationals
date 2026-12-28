@@ -7394,6 +7394,45 @@ and that the two ways to fail differ in degree. `mixed`: it gives the number of 
 - **Journal update prepared 2026-12-28 05:18 local** (`date` immediately
   before commit).
 
+
+## Verdict of the sudoku study: `no-failure`; our own networks take the next sudoku (2026-12-28)
+
+**Run.** One private Kaggle session with two NVIDIA T4s, 3 hours and 28 minutes, code of `ee848d3`. All 100 networks completed 10,000 steps, none was lost; the
+test ran in the same session after the last fit. Bundle `sudoku-study.zip`, SHA-256 `97d0c727…4e97`, equal to the session's log. The verdict was
+computed twice, by `nglattice.sudoku_study` and by a script written before any fit that shares no code with it. Both agree.
+
+Share of puzzles solved, 20 networks per arm:
+
+| Arm | From a blank state | After another puzzle | Loss | Keep nine tenths | Loudness | Verdict |
+|---|---|---|---|---|---|---|
+| `cell`, LayerNorm per cell | 0.956 ± 0.003 | 0.898 ± 0.006 | **0.059 ± 0.006** | 18 of 20 | 0.457 | reference |
+| `box`, 9 cells | 0.966 ± 0.002 | 0.921 ± 0.005 | 0.045 | 20 of 20 | 0.405 | `not-shown` |
+| `grid`, 81 cells | 0.964 ± 0.003 | 0.920 ± 0.007 | 0.044 | 20 of 20 | 0.420 | `not-shown` |
+| `loud`, board four times as large | 0.950 ± 0.003 | 0.924 ± 0.004 | 0.027 | 20 of 20 | 0.688 | `not-shown` |
+| `used`, trained from used states | 0.888 ± 0.018 | 0.887 ± 0.018 | 0.001 | 20 of 20 | 0.530 | `not-shown` |
+
+1. *The failure*: `keeps`. The mean loss plus 2 s.e. is 0.070, below the bar of 0.1. **Against our expectation** (`fails`, with little confidence).
+2. *The arms*: all four `not-shown`. The scores after a change of `box`, `grid` and `loud` are higher by 2.4 to 3.4 pooled s.e., but 18 of 20 reference networks
+   already keep their score, so the second criterion cannot pass. `used` costs 0.07 in the usual test.
+3. *Loudness and quiet cells*: here a larger pool does not make the board louder, and hardly any cell is quiet in any arm (0.01 to 0.06).
+4. *The sign*: `no-warning`, Spearman -0.04; there is little to warn of. 5. *A loud board*: `too-few`, one network loses 0.1 or more.
+
+**What this changes, as fixed before.** The abstract says that networks of our own on a second task do not fail, and the title names mazes. The pool is
+claimed for mazes only. `used` is not confirmed as advice on this task: it leaves no loss, but it costs.
+
+**Descriptive, after the verdict.** The little that is lost sits in the harder puzzles (0.914 to 0.807; the easier ones 0.999 to 0.989). A board four times as
+large for 16 ticks brings it back (0.954), a third puzzle does not (0.900). So a trace of the same effect is there. In a sudoku every cell gets the board directly and has
+something to say; in a maze the input arrives in one layer of six. Whether this is the reason, or the task, we have not tested.
+
+**The published sudoku solvers do fail** (verdict above). So a sudoku solver can fail and need not. Those networks and ours differ in design, size, training and in
+how hard their puzzles are, and we have not separated these.
+
+- *Seeds* 9,710,000 to 9,710,019, used by all five arms on purpose, enter the ledger with this entry.
+- *A lost archive.* The run of the check with louder boards ended at 05:47 and its session was gone before the archive had been saved. The log shows that
+  all eight evaluations ended normally and prints no result; nobody has seen one. The same file runs again.
+- **Journal update prepared 2026-12-28 08:35 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
