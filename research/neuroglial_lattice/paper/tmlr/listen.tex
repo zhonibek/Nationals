@@ -1000,6 +1000,29 @@ from looped transformers trained on their last step \citep{zhou2026learning}.
 
 \paragraph{The time of the early change.} It hardly matters for the astrocyte that sees one cell: it solves \numEarlyArmAtEight{} of the new mazes if they come after 8 ticks, and \numEarlyArmAtFour{} after $4T$.
 
+\section{The sudoku study}
+\label{sec:sudoku}
+
+\paragraph{Puzzles.} All puzzles can be solved by singles alone, that is by filling in, again and again, every cell that has one possible digit and every digit that has one possible place in a row, column or box. The number of rounds this takes plays the part of the path length in the mazes. Training puzzles
+need at most 8 rounds; the test has 256 fresh puzzles of at most 8 rounds and 256 of 9 to 16. The networks train on 24{,}000 puzzles in random symmetric copies: digits renamed, rows, columns, bands and stacks exchanged, the board mirrored.
+
+\paragraph{Networks.} The state is one layer of 81 cells with 128 channels. At every tick the drive of a cell is a linear map of its own state, of the sums over its row, column and box, and a code of its own digit or of an empty cell; leak, nonlinearity and normalization are those of Equation~\ref{eq:cell}. Every cell answers with one of
+nine digits, by cross-entropy at $T=32$. Training takes 10{,}000 steps of 64 puzzles with the optimizer of the mazes. The recipe was chosen in a pilot of 8 other networks, of which only the usual score was read.
+
+\paragraph{Arms.} Five arms of 20 networks share their seeds, so networks of one seed start from the same weights and see the same puzzles. \emph{Per cell} is the reference; \emph{per box} and \emph{per board} use one mean and one variance for 9 and for all 81 cells; in the fourth the board enters four times as large, in training and in use; in the fifth half
+of the training batches start from the state that the batch before left. Table~\ref{tab:sudoku} and Figure~\ref{fig:sudoku} have the results. The verdict is \emph{\numSudVerdict{}}, against our expectation. The loss sits in the harder puzzles, where the reference falls from \numSudCellHardBlank{} to \numSudCellHardUsed{}. After a change every network shows the printed digits of the new
+puzzle, and hardly an old digit is left. Unlike in the mazes, a larger pool does not make the input louder, and hardly any cell is quiet in any arm: in a sudoku every cell has something to say. Training from used states leaves no loss, but it costs in the usual test (\numSudUsedBlank{}), so on this task it is no remedy that we could recommend.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{\figdir/fig11-sudoku.pdf}
+  \caption{The sudoku study. (a) Share of puzzles solved after another puzzle, one point per network, with mean $\pm$ s.e.; the grey bar is the mean from a blank state. (b) Loudness of the board before any change against the same score.}
+  \label{fig:sudoku}
+\end{figure}
+
+\input{generated/sudoku.tex}
+
+\clearpage
 \section{Further tables and figures}
 \label{sec:more}
 
@@ -1061,28 +1084,6 @@ The text refers to these tables and figures where they belong.
            dotted line the 0.9 threshold of the counts criterion.}
   \label{fig:confirm}
 \end{figure}
-
-\section{The sudoku study}
-\label{sec:sudoku}
-
-\paragraph{Puzzles.} All puzzles can be solved by singles alone, that is by filling in, again and again, every cell that has one possible digit and every digit that has one possible place in a row, column or box. The number of rounds this takes plays the part of the path length in the mazes. Training puzzles
-need at most 8 rounds; the test has 256 fresh puzzles of at most 8 rounds and 256 of 9 to 16. The networks train on 24{,}000 puzzles in random symmetric copies: digits renamed, rows, columns, bands and stacks exchanged, the board mirrored.
-
-\paragraph{Networks.} The state is one layer of 81 cells with 128 channels. At every tick the drive of a cell is a linear map of its own state, of the sums over its row, column and box, and a code of its own digit or of an empty cell; leak, nonlinearity and normalization are those of Equation~\ref{eq:cell}. Every cell answers with one of
-nine digits, by cross-entropy at $T=32$. Training takes 10{,}000 steps of 64 puzzles with the optimizer of the mazes. The recipe was chosen in a pilot of 8 other networks, of which only the usual score was read.
-
-\paragraph{Arms.} Five arms of 20 networks share their seeds, so networks of one seed start from the same weights and see the same puzzles. \emph{Per cell} is the reference; \emph{per box} and \emph{per board} use one mean and one variance for 9 and for all 81 cells; in the fourth the board enters four times as large, in training and in use; in the fifth half
-of the training batches start from the state that the batch before left. Table~\ref{tab:sudoku} and Figure~\ref{fig:sudoku} have the results. The verdict is \emph{\numSudVerdict{}}, against our expectation. The loss sits in the harder puzzles, where the reference falls from \numSudCellHardBlank{} to \numSudCellHardUsed{}. After a change every network shows the printed digits of the new
-puzzle, and hardly an old digit is left. Unlike in the mazes, a larger pool does not make the input louder, and hardly any cell is quiet in any arm: in a sudoku every cell has something to say. Training from used states leaves no loss, but it costs in the usual test (\numSudUsedBlank{}), so on this task it is no remedy that we could recommend.
-
-\begin{figure}[ht]
-  \centering
-  \includegraphics[width=\linewidth]{\figdir/fig11-sudoku.pdf}
-  \caption{The sudoku study. (a) Share of puzzles solved after another puzzle, one point per network, with mean $\pm$ s.e.; the grey bar is the mean from a blank state. (b) Loudness of the board before any change against the same score.}
-  \label{fig:sudoku}
-\end{figure}
-
-\input{generated/sudoku.tex}
 
 \section{Reference: the Deep Thinking recall network on our task}
 \label{sec:reference}

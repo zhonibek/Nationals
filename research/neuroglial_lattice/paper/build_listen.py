@@ -307,6 +307,37 @@ def sudoku_figure(N):
     save(fig, "fig11-sudoku")
 
 
+def quiet_numbers(N, verdict) -> dict:
+    """The sudoku networks with a board one quarter and one sixteenth as large."""
+    out = {"soft_verdict": verdict["verdict"].replace("-", " "), "soft_rho": f"{verdict['sign']['r']:.2f}", "soft_rho_p": small_p(verdict["sign"]["p"]), "soft_sign": verdict["sign"]["verdict"].replace("-", " ")}
+    for a, v in {**verdict["arms"], "cell": verdict["reference"]}.items():
+        g = [n for n in N if n["arm"] == a]
+        equal(ms([test_score(n, "used") for n in g])[0], v["scores"]["used"]["mean"], f"quiet board, {a}")
+        out |= {f"soft_{a}_blank": fmt(test_score(n, "blank") for n in g), f"soft_{a}_used": fmt(test_score(n, "used") for n in g), f"soft_{a}_loss": fmt(test_score(n, "blank") - test_score(n, "used") for n in g if test_score(n, "blank") >= 0.5),
+                f"soft_{a}_loud": fmt(test_score(n, "loud") for n in g), f"soft_{a}_shaken": fmt(test_score(n, "shaken") for n in g), f"soft_{a}_loudness": f"{ms([test_value(n, 'loudness') for n in g])[0]:.2f}",
+                f"soft_{a}_old": f"{st.fmean(test_value(n, 'oldDigits') for n in g):.2f}", f"soft_{a}_able": str(v["able"]), f"soft_{a}_losing": str(v["losing"]), f"soft_{a}_word": v["verdict"].replace("-", " "), f"soft_{a}_sound": v["sound"].replace("-", " "),
+                f"soft_{a}_quieter": v["loudness"]["verdict"].replace("-", " ")}
+        if v["restored"]:
+            out |= {f"soft_{a}_back_{t}": f"{s['mean']:.2f} ± {s['se']:.2f}" for t, s in v["restored"].items()}
+    return out
+
+
+def quiet_figure(N, STUDY):
+    """Loudness of the board against the share of the usual score that is left on the next puzzle; the arms differ only in the size of the board."""
+    arms = (("sixteenth", "board 1/16 as large", "#a3195b", "D"), ("quarter", "1/4", "#6250d6", "X"), ("cell", "as in the study", COLOR["leaky-layernorm"], "o"), ("loud", "4 times", "#eda100", "s"))
+    fig, ax = plt.subplots(figsize=(4.6, 2.9))
+    for arm, label, colour, marker in arms:
+        g = [n for n in (STUDY if arm == "loud" else N) if n["arm"] == arm and test_score(n, "blank") >= 0.5]
+        ax.scatter([test_value(n, "loudness") for n in g], [test_score(n, "used") / test_score(n, "blank") for n in g], s=20, marker=marker, color=colour, edgecolors="white", linewidths=0.5, zorder=3, label=label)
+    ax.set(ylim=(-0.03, 1.06), xlabel="loudness of the board, before any change", ylabel="share of the usual score\nleft on the next puzzle")
+    ax.xaxis.label.set_size(8)
+    ax.yaxis.label.set_size(8)
+    ax.legend(fontsize=6.8, frameon=False, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3, loc="lower right")
+    style(ax)
+    ax.tick_params(labelsize=7.5)
+    save(fig, "fig14-quiet")
+
+
 def published_numbers(verdict) -> dict:
     every = verdict["networks"]
     out = {"pub_verdict": verdict["verdict"].replace("-", " "), "pub_n": str(len(every)), "pub_counted": str(verdict["all"]["counted"]), "pub_losing": str(verdict["all"]["losing"]), "pub_keeping": str(verdict["all"]["keeping"]),
@@ -492,6 +523,10 @@ def main(argv=None) -> int:
         caption = (r"The sudoku study. Share of puzzles solved, mean $\pm$ s.e.\ over 20 networks per arm. A network keeps its score if it solves at least nine tenths of its usual share after another puzzle. A louder board: four times as "
                    r"large for 16 ticks at the change. The verdict compares each arm with LayerNorm per cell by the rule of Appendix~\ref{sec:rules}.")
         (HERE / "tmlr" / "generated" / "sudoku.tex").write_text(markdown_table_to_tex(sudoku_table(values), "tab:sudoku", caption), encoding="utf-8", newline="\n")
+    if (runs / "quiet/results/quiet.json").exists():
+        Q = read(runs / "quiet/results/results.json")["networks"]
+        values |= quiet_numbers(Q, read(runs / "quiet/results/quiet.json"))
+        quiet_figure(Q, N)
     if (runs / "published/out/published.json").exists():
         P = read(runs / "published/out/published.json")
         values |= published_numbers(P)
