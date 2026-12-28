@@ -7789,6 +7789,35 @@ learned to work with so quiet a board, its last answer holds even against a boar
 - **Journal update prepared 2026-12-28 13:56 local** (`date` immediately
   before commit).
 
+
+## Verdict on letting go: `lets-go`, `by-the-board`; a board of the usual size frees the networks with the quietest one (2026-12-28)
+
+**Run.** Kaggle, one Tesla T4, 96 seconds, code of `2f83278`; the session had waited in the queue from 14:02 to 15:16. The archive `release.zip` equals its log line (SHA-256 `2a678682…`), and the 20 checkpoints are those of the quiet board. Computed twice, by
+`nglattice.release` and by the script written before the run that shares no code with it. Both agree.
+
+| In the first 16 ticks after the change | Solved | Share of the loss that comes back | Old digits | New printed digits |
+|---|---|---|---|---|
+| the new board at its trained size | 0.000 | | 0.98 | 0.11 |
+| 4 times as large | 0.013 ± 0.011 | 0.01 ± 0.01 | 0.81 | 0.25 |
+| **16 times as large** (primary) | 0.874 ± 0.012 | **0.94 ± 0.01** | 0.01 | 1.00 |
+| 64 times as large | 0.936 ± 0.007 | 1.00 ± 0.00 | 0.00 | 1.00 |
+| a third puzzle 16 times as large, then the new one | 0.000 | 0.00 | 0.11 | 0.17 |
+| from a blank state, for comparison | 0.933 ± 0.008 | | 0.00 | 1.00 |
+
+From a blank state the three louder boards change nothing (0.934 to 0.941), so the networks can work with all of them. All 20 networks lose more than 0.1.
+
+**The verdict is `lets-go`, `by-the-board`.** We had expected `lets-go` with little confidence.
+
+**In plain words.** These networks solve no puzzle that follows another one, and show the last solution. If the new board enters for 16 ticks at the size that it has in the networks that do not fail, they drop the old solution and solve almost as many puzzles as from a blank state.
+A third puzzle that is played as loud also makes them drop the first solution (its digits are left at chance, 0.11), but the new one, quiet again, does not get in. So they follow what was loud. What they show after the third puzzle was not saved.
+
+**What follows, as fixed before.** The paper says that the last answer holds only as long as the board is quiet, and that in these networks the two ways to fail are two ends of one scale.
+
+**Limit.** This is about our own networks. Of the six published solvers that a board four times as large had not freed, one 16 times as large freed two.
+
+- **Journal update prepared 2026-12-28 15:19 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
