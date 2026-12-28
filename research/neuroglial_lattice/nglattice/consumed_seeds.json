@@ -182,6 +182,11 @@
       "note": "remedy-used, as remedy-loud"
     },
     {
+      "first": 9610000,
+      "last": 9610019,
+      "note": "floor, LayerNorm per cell with a constant next to the variance, NVIDIA T4s, planned 2026-12-28"
+    },
+    {
       "first": 9700000,
       "last": 9700003,
       "note": "sudoku pilot, LayerNorm per cell, Colab T4, 2026-12-27, all 4 completed"

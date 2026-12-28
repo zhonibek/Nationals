@@ -150,7 +150,7 @@ class TerritoryNormTests(unittest.TestCase):
         new = LatticeConfig(regulator="layernorm").to_dict()
         old = {"in_channels", "channels", "depth", "cell", "regulator", "leak", "territory", "astro_channels",
                "astro_tau_min", "astro_diffusion", "astro_fixed_tau", "astro_damping"}
-        self.assertEqual(set(new) - old, {"input_gain"})  # added 2026-12-27; a record without it means a gain of 1
+        self.assertEqual(set(new) - old, {"input_gain", "norm_floor"})  # added 2026-12-27 and 28; a record without them means a gain of 1 and no floor
         self.assertEqual(LatticeConfig(**{k: v for k, v in new.items() if k in old}).to_dict(), new)
 
 

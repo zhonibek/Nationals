@@ -59,5 +59,13 @@ REMEDY_VARIANTS: dict[str, dict] = {
     "leaky-layernorm-split": {"cell": "leaky", "regulator": "layernorm-split"},
 }
 
+# The floor (predeclared 2026-12-28, nglattice/floor.py): LayerNorm per cell with a constant next to the variance, so that a cell
+# with a weak drive may stay quiet although it is normalized on its own. 1 is the planned value; 2 and 4 only if a pilot asks.
+FLOOR_VARIANTS: dict[str, dict] = {
+    "leaky-layernorm-floor": {"cell": "leaky", "regulator": "layernorm", "norm_floor": 1.0},
+    "leaky-layernorm-floor2": {"cell": "leaky", "regulator": "layernorm", "norm_floor": 2.0},
+    "leaky-layernorm-floor4": {"cell": "leaky", "regulator": "layernorm", "norm_floor": 4.0},
+}
+
 ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS, **CAUSE_VARIANTS,
-                                 **ONECELL_VARIANTS, **REMEDY_VARIANTS}
+                                 **ONECELL_VARIANTS, **REMEDY_VARIANTS, **FLOOR_VARIANTS}

@@ -551,3 +551,28 @@ been tried. A first run ended at 05:47 and its session closed before the archive
 
 **Result**: `mixed`, as expected. Of the six networks that a board four times as large in one step had not freed, two are freed by a louder or longer one (0.82 and 0.73 of the loss
 comes back) and four hold (at most 0.30). The sentence was changed.
+
+## 21. Quiet board: does the failure appear on sudoku once the input is quiet?
+
+Declared on 2026-12-28 at 08:47 (`6ec31db`), after the verdict of Section 19 and before any fit. Two arms of 20 networks, trained as the reference of the sudoku study and with its seeds; the board
+enters one quarter (`quarter`) or one sixteenth (`sixteenth`) as large. The 20 reference networks are tested again. Expected: `quiet-fails`, with `sixteenth` failing (fair confidence) and `quarter` open.
+
+**Fits.** Four of ten networks each, on T4s. The first part of `sixteenth` was lost at 10:07, three minutes before its end, when Colab closed the session; the same ten seeds ran again on Kaggle.
+After the first part of each arm all ten networks solved at least half of the puzzles, so both went on.
+
+**Result**: [WAITS FOR RESULTS]
+
+## 22. Larger mazes: is the input louder where less is lost?
+
+Declared on 2026-12-28 at 10:28 (`02b0e82`), after the scores of these 25 networks were known and before the loudness of any was measured. Expected: `fits`, with fair confidence; no expectation for the second question.
+
+**Result**: [WAITS FOR RESULTS]
+
+## 23. The remedies: three changes to training
+
+Declared on 2026-12-27 at 21:11 (`725a396`), before the verdict of Section 13 was known and before any fit. Three arms of 20 fresh seeds, LayerNorm per cell with one change: an input four times as large (`loud`), the input normalized apart from the
+recurrent signal (`split`), half of the training batches started from the state that the batch before left (`used`). Expected: `loud` and `split` louder and helping, `split` with less confidence; `used` helping, with fair confidence.
+
+**Pilot** (2026-12-28). Two seeds per arm, both numbers read without any change of the maze. All three arms pass and go on.
+
+**Result**: [WAITS FOR RESULTS]

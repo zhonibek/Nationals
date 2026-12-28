@@ -10,6 +10,7 @@ Regulators keep the activity in a working range:
   layernorm  per cell, over channels, every tick (the deep-learning baseline)
   layernorm-territory  the same, with the mean and variance of a whole territory of cells
   layernorm-split  per cell, but the recurrent signal and the input are normalized separately and then added
+  (layernorm with a floor: per cell, with a constant next to the variance, so that a weak drive is not turned up)
   astro      slow astrocyte-like units, one per territory of cells, coupled to their neighbours by diffusion
 """
 from __future__ import annotations
@@ -41,6 +42,7 @@ class LatticeConfig:
     astro_fixed_tau: float | None = None  # 1.0 for the "fast" ablation: the astrocyte follows activity instantly
     astro_damping: bool = False  # damping study: add a fast term on (current log energy - slow state)
     input_gain: float = 1.0  # the encoded input is multiplied by this at every tick, in training and in use
+    norm_floor: float = 0.0  # layernorm: its square is added to the variance, so that a cell with a small drive may stay quiet
 
     def validate(self) -> None:
         if self.cell not in CELLS:
@@ -53,6 +55,8 @@ class LatticeConfig:
             raise ValueError("leak must be in (0, 1]")
         if not self.input_gain > 0.0:
             raise ValueError("input_gain must be positive")
+        if self.norm_floor < 0.0 or (self.norm_floor and self.regulator != "layernorm"):
+            raise ValueError("norm_floor must not be negative and needs the layernorm regulator")
         if self.regulator == "layernorm-split" and self.cell != "leaky":
             raise ValueError("layernorm-split needs the leaky cell, whose drive is a plain sum")
         if len(self.territory) != 3 or any(int(t) < 1 for t in self.territory):
@@ -241,7 +245,7 @@ class NeuroglialLattice(nn.Module):
         else:
             self.gates = nn.Conv3d(2 * c, 2 * c, 3, padding=1)
             self.candidate = nn.Conv3d(2 * c, c, 3, padding=1)
-        self.norm = (ChannelLayerNorm(c) if config.regulator in ("layernorm", "layernorm-split") else
+        self.norm = (ChannelLayerNorm(c, 1e-5 + config.norm_floor ** 2) if config.regulator in ("layernorm", "layernorm-split") else
                      TerritoryLayerNorm(c, config.territory) if config.regulator == "layernorm-territory" else None)
         self.astro = (Astrocytes(c, config.territory, config.astro_channels, config.astro_tau_min,
                                  config.astro_diffusion, config.astro_fixed_tau, damping=config.astro_damping)

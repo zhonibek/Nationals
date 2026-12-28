@@ -7603,6 +7603,57 @@ With the 6 networks of the pilot, 27 of 60 are trained, nine per remedy. No loss
 - **Journal update prepared 2026-12-28 12:02 local** (`date` immediately
   before commit).
 
+
+## The floor: may a cell stay quiet although it is normalized on its own? (predeclared 2026-12-28)
+
+**Why.** The paper says that the input is quiet because every cell is normalized on its own, so that none may be silent. Behind this stand two comparisons of pools, 32 cells against one, and a
+correlation. A larger pool changes more than silence, though: what a cell gets then depends on its neighbours. The draft names this as a limit: "That silence, and not something that comes with it,
+keeps the input loud is not shown by an intervention." This study is that intervention. The pool stays one cell, and one constant changes.
+
+**The change.** LayerNorm divides the drive of a cell by its own standard deviation, so a weak drive is turned up until the cell is as loud as the others. Here a constant stands next to the variance:
+`(d - mean) / sqrt(variance + c^2)`, with c = 1 in place of the usual tiny number. A strong drive is normalized as before, a weak one stays weak. As many weights as plain LayerNorm and, for the same seed, the same ones at the start.
+
+*Why 1.* From the records of the silence check: at the end of the usual run the drive of a bottom cell has a size of 1.47 on average in the 60 LayerNorm networks (0.82 with 32 cells together), and one opened wall
+adds 0.46. So 1 lies between a cell that has something to say and one that has not. It is one value and is not tuned.
+
+*Not our idea.* Models of the visual cortex have had such a constant in their normalization since Heeger (1992); there it sets how weak input is treated. Ren et al. (2017) add it to layer normalization, among other changes, and their
+recurrent language models get better. In a short search we found no work that asks whether it decides if a recurrent solver takes the next problem.
+
+**Rule** (`nglattice/floor.py`, fixed in this commit). One arm of 20 fresh seeds, 9,610,000 to 9,610,019, the recipe of the reference, against the 60 LayerNorm networks trained on T4s, all tested in one session with the measures of the
+swap, the reading and the silence check. Three steps, each against the reference:
+
+1. *Quieter cells*: the mean share of quiet cells is higher by more than 2 pooled s.e.
+2. *Louder input*: the mean loudness is higher by more than 2 pooled s.e.
+3. *Next maze*: `helps` or `repairs` by the two criteria of the study of the cause.
+
+| Verdict | When |
+|---|---|
+| `chain-holds` | all three |
+| `holds-in-part` | the first two, and of the third only the criterion on the means |
+| `breaks-at-reading` | the first two, and not the criterion on the means |
+| `breaks-at-loudness` | the first, and not the second |
+| `no-test` | not the first: training kept every cell busy, and the arm says nothing about silence |
+| `cannot-solve`, `incomplete` | fewer than 10 networks at one half in the usual test; a network is missing |
+
+**Pilot.** The first two seeds run first. Read are the two numbers of the remedies' pilot and the share of quiet cells in the usual run, nothing about a change of the maze. The arm goes on if one of the two networks learns the task and
+keeps it to 4T, and if the mean share of quiet cells is above 0.5 (LayerNorm per cell has 0.41, per 32 cells 0.64). If only the cells are too busy, the pilot is repeated with c = 2 and then with c = 4, on
+seeds of their own, and the first constant that passes is used for the whole arm. The job that trains the networks applies this rule by itself.
+
+**What we expect, written before any fit.** c = 1 passes the pilot. `chain-holds`, with fair confidence. No price in the usual test, with little confidence.
+
+**What follows.** `chain-holds`: the paper says that a constant that lets a cell stay quiet keeps the input loud and lets a network take the next maze, although every cell is still normalized on its own; the limit quoted above goes, and the
+constant is recommended as the smallest of all changes. `holds-in-part`: the same with its numbers, and a weaker limit stays. `breaks-at-loudness` or `breaks-at-reading`: the paper says that quiet cells alone are not enough, and no
+longer calls them the reason. The others are reported in the appendix, and nothing follows.
+
+**Not blind.** The reference and the networks with 32 cells together, in every measure. No network with a floor has been trained; two untrained ones ran in a unit test.
+
+**Platform.** NVIDIA T4s, free quota only: Kaggle after the quota renews on 2 January, or Colab before that if it gives a GPU, one fit at a time in the foreground. 20 fits of about 45 minutes, then one session for the test.
+
+- 9 new unit tests, and a second, independent count (`runs/floor/tools/recheck.py`) that agrees with the first on six made-up studies.
+- The configuration of a lattice has one more entry, the constant. Older records do not have it and load with 0, which gives the same LayerNorm as before to the last bit; the older tests pass.
+- **Journal update prepared 2026-12-28 12:21 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
