@@ -7923,6 +7923,16 @@ limitation in the paper stays as it is.
 - **Journal update prepared 2026-12-29 02:48 local** (`date` immediately
   before commit).
 
+
+## Correction to the entry on the pilot of the floor (2026-12-29)
+
+The entry above says that starting the Kaggle notebook at c = 2 saves about 1.6 hours of the weekly quota. It saves about 0.8 hours: a session with two T4s counts once, and the two pilot networks train side by side. Nothing else in the entry changes.
+
+The new notebook is on Kaggle as a draft, with two T4s, without internet, not run. The older draft that starts at c = 1 is not to be used.
+
+- **Journal update prepared 2026-12-29 02:50 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
