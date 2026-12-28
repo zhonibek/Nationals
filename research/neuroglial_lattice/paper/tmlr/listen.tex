@@ -209,7 +209,7 @@ networks solve \numHearThirdQuietBlank{} of the mazes from a blank state and \nu
 network on one axis.
 
 What the answers show follows the same order (descriptive). The quieter the input, the more of the old route is left after the change (rank correlation $\numCellsRhoOld$) and the less of the new one is there ($\numCellsRhoNew$). We also looked at the place where the maze comes in: 64 ticks after the
-change the two bottom layers show \numHearWallsLoseMean{} of the changed walls with their new status in the networks that fail, and \numHearWallsKeepMean{} in the others. About a quarter of the change has not arrived.
+change the two bottom layers show \numHearWallsLoseMean{} of the changed walls with their new status in the networks that fail, and \numHearWallsKeepMean{} in the others. Where the networks fail, about a quarter of the change has not arrived.
 
 \paragraph{What this leaves open.} The means hide two groups. Of the \numHearLose{} networks, \numHearHalfBottom{} get back more than half when their bottom layers are cleared and \numHearHalfLoud{} when the maze is louder. Many of the others get back almost
 nothing. For them we have no explanation.
@@ -246,7 +246,7 @@ mazes and \numEarlyArmBlank{} from a blank state; the original astrocyte solves 
 solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test, and still \numStreamTerrEighth{} of the eighth maze of a stream. In the other direction, an astrocyte that sees one cell loses the
 ability that the original has: \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} pooled s.e., Table~\ref{tab:four}). Loudness follows the pool in both pairs. It is \numLoudTerrMean{} against \numLoudLnMean{} for
 LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}). The astrocytes that see one cell have the quietest input of all, and there the old route stays: the \numCellsOneLosingN{} networks that
-have an answer and lose it mark \numCellsOneLosingOld{} of the old route and \numCellsOneLosingNew{} of the new one (descriptive).
+have an answer and lose it mark \numCellsOneLosingOld{} of the old route and \numCellsOneLosingNew{} of the new one. A maze four times as loud does not free them (\numCellsOneLosingLoudNew{}); four times their loudness is only what LayerNorm per cell has (descriptive).
 
 \begin{figure}[t]
   \centering
@@ -327,7 +327,7 @@ listening from one that has stopped.
   \item \textbf{What the interventions show.} Clearing layers and a louder input show where the failure sits in trained networks. That silence, and not something that comes with it, keeps the input loud is not shown by an intervention. The per-cell astrocyte differs
         from the original in two settings, the territory and the diffusion between units.
   \item \textbf{The rest of the failure.} A quarter to a third of the failing networks are not freed by any of our treatments, and a quarter of the networks with LayerNorm per 32 cells stay below 0.9.
-  \item \textbf{How the questions arose.} Each check followed an exploratory look, whose networks its primary question leaves out. The question whether an astrocyte needs its territory was asked twice, because in the first attempt the networks had lost
+  \item \textbf{How the questions arose.} Most checks followed an exploratory look. Their primary question leaves out the networks of that look or, for the published networks, its problems. The question whether an astrocyte needs its territory was asked twice, because in the first attempt the networks had lost
         their answer before the change (Appendix~\ref{sec:further}).
   \item \textbf{Predeclaration.} The rules were committed to our own repository; commit times are recorded by the repository, not by an independent registry. The supplementary material contains a condensed log and the commit list, but a reader has to trust that history.
 \end{itemize}

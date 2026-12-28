@@ -7369,6 +7369,31 @@ larger pool lasts.
 - **Journal update prepared 2026-12-28 05:10 local** (`date` immediately
   before commit).
 
+
+## A louder board: do the published sudoku solvers hold on whatever the input says? (predeclared 2026-12-28)
+
+**Why.** The draft says of these networks that their answer "stays, whatever the input says". What we tried was one loud board: four times as large, in the first of 16
+steps. After it the answers of the networks that were not freed did show 0.17 to 0.87 of the new printed digits. A louder or longer one might free them. Then their failure
+would differ from that of our lattices only in degree.
+
+**Rule** (`nglattice/louder.py`, fixed in this commit). The eight published sudoku networks, the first 256 puzzles of the earlier sample. After the change of the puzzle, with both states
+kept, the new board enters 4 times as large for 4 steps (`long`), 16 times for 1 step (`strong`) or 16 times for 4 steps (`both`), then 16 steps at its normal size.
+As a control the same three run from the usual start; a treatment is usable for a network if it then solves at least half of what the network solves without it.
+
+- Per network: `freed` if for one usable treatment more than half of the loss comes back (95% interval), `holds` if for every usable one less than half does, `unclear`.
+- Verdict over the six networks that the first loud board did not free: `holds-itself` if at least five hold, `louder-frees` if at least five are freed, `mixed` otherwise.
+
+**What we expect.** `mixed`, with little confidence: three of the six had shown most of the new digits after the first loud board, three had not.
+
+**What follows.** `holds-itself`: the sentence stays, with the loudest board that was tried. `louder-frees`: the paper says that the old answer gives way if the input is loud enough,
+and that the two ways to fail differ in degree. `mixed`: it gives the number of networks that are freed and says the same of those.
+
+**Platform.** Colab, one NVIDIA T4, about 25 minutes, weights and puzzles fetched at the recorded versions.
+
+- 4 new unit tests, and a second, independent count written before the run.
+- **Journal update prepared 2026-12-28 05:18 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
