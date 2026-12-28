@@ -7818,6 +7818,24 @@ A third puzzle that is played as loud also makes them drop the first solution (i
 - **Journal update prepared 2026-12-28 15:19 local** (`date` immediately
   before commit).
 
+
+## The ten networks that clearing the entrance does not free: six need a louder maze, four have read it and still do not answer (2026-12-28)
+
+**A look at saved records, nothing was run, everything here is descriptive.** Of the 41 LayerNorm networks that fail in the reading check, 31 get back more than half of their loss when the two bottom layers are cleared, and 28 when the new maze is four times as loud. Ten get it back
+in neither way; the paper says that it has no explanation for them.
+
+*Six of the ten need a louder maze.* The reading check had also tried a maze eight times as loud, and only its mean was looked at. In six of the ten it brings back 0.62 to 0.92 of the loss. Over all 41 networks eight times as loud frees 36, and one of the three treatments
+frees 37.
+
+*Four remain* (seeds 9,520,015, 9,520,041, 9,520,045 and 9,520,057). Eight times as loud brings back 0.09 to 0.46. In these the new walls are there: 64 ticks after the change the two bottom layers show 0.85 to 0.98 of the changed walls with their new status. The answers mark 0.14 to 0.42 of the new
+route and little of the old one (0.04 to 0.18). Clearing the four upper layers does not help either (0.01 at most), so neither part of the state alone is to blame. These networks have read the next maze and do not solve it. That is another failure than the one that the paper explains.
+
+- Loudness does not tell the ten from the others (0.31 in both groups on average), nor do quiet cells (0.33 against 0.39).
+- **What changes.** The paper names the four instead of "many of the others", and says what is known about them.
+
+- **Journal update prepared 2026-12-28 16:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
