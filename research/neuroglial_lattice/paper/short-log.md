@@ -43,6 +43,7 @@ registry.
 | The route after a change | 2026-12-28 03:45, `4bcf04a` | 2026-12-28 03:47 | T4 | lets-go; no-trace |
 | Cell by cell | 2026-12-28 03:59, `068ffee` | 2026-12-28 04:06 | T4 | lets-go; mostly-missing |
 | Stream | 2026-12-28 04:12, `d8b085b` | 2026-12-28 04:37 | T4 | stays; helps |
+| Sudoku study | 2026-12-28 00:00, `ee848d3` | 2026-12-28 02:58 | T4 | no-failure; four arms not-shown |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
@@ -51,7 +52,8 @@ while the networks of the study before it were training; the rule of the early c
 reverse change known. The reading check, the published networks and the silence check each followed an exploratory look, whose networks or
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
-`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py` and `stream.py`.
+`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`
+and `sudoku_study.py`.
 
 ## 2. Studies before the confirmation
 
@@ -520,3 +522,23 @@ astrocytes, eight mazes of 4T ticks each, the state never cleared. **Result**: `
 | LayerNorm per cell, 54 not looked at | 0.892 | 0.376 | 0.372 | 0.369 |
 | LayerNorm per territory, 20 | 0.930 | 0.826 | 0.818 | 0.810 |
 | Original astrocytes, 35 | 0.922 | 0.920 | 0.921 | 0.922 |
+
+## 19. Sudoku study: a second task with networks of our own
+
+**Pilot** (2026-12-27, Colab T4). 8 networks at two learning rates; only the usual score was read. The recipe became that of the mazes: 10,000 steps, learning rate 0.001.
+
+Declared on 2026-12-28 at 00:00 (`ee848d3`), before any fit. Five arms of 20 networks with shared seeds. All 100 completed; none was lost. Nothing about a change of
+the puzzle was computed before all were trained.
+
+**Result** (`00cc684`, 08:35). `no-failure`. *Against our expectation* (`fails`, with little confidence). As the rule had fixed, the abstract says so and the title names mazes.
+
+| Arm | From a blank state | After another puzzle | Loss | Verdict |
+|---|---|---|---|---|
+| LayerNorm per cell | 0.956 ± 0.003 | 0.898 ± 0.006 | 0.059 ± 0.006 | reference, `keeps` |
+| One mean and variance per box | 0.966 ± 0.002 | 0.921 ± 0.005 | 0.045 ± 0.004 | not-shown |
+| One for the whole board | 0.964 ± 0.003 | 0.920 ± 0.007 | 0.044 ± 0.005 | not-shown |
+| Per cell, board four times as large | 0.950 ± 0.003 | 0.924 ± 0.004 | 0.027 ± 0.003 | not-shown |
+| Per cell, trained from used states | 0.888 ± 0.018 | 0.887 ± 0.018 | 0.001 ± 0.003 | not-shown; costs |
+
+- The expectations for the other arms (`used` repairs, `grid` and `loud` help) could not come true either: 18 of 20 reference networks keep their score.
+- *After the verdict, not declared:* a board four times as large for 16 ticks at the change brings the small loss back (0.954), a third puzzle does not (0.900).

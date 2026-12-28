@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The sudoku study. Share of puzzles solved, mean $\pm$ s.e.\ over 20 networks per arm. A network keeps its score if it solves at least nine tenths of its usual share after another puzzle. A louder board: four times as large for 16 ticks at the change. The verdict compares each arm with LayerNorm per cell by the rule of Appendix~\ref{sec:rules}.}
+\label{tab:sudoku}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Networks} & \textbf{From a blank state} & \textbf{After another puzzle} & \textbf{Loss} & \textbf{New board 4 times louder} & \textbf{A third puzzle louder} & \textbf{Loudness} & \textbf{Quiet cells} & \textbf{Keep} & \textbf{Verdict} \\
+\midrule
+LayerNorm per cell & 0.956 $\pm$ 0.003 & 0.898 $\pm$ 0.006 & 0.059 $\pm$ 0.006 & 0.954 $\pm$ 0.003 & 0.900 $\pm$ 0.004 & 0.457 $\pm$ 0.004 & 0.012 $\pm$ 0.001 & 18 of 20 & reference \\
+per box, 9 cells & 0.966 $\pm$ 0.002 & 0.921 $\pm$ 0.005 & 0.045 $\pm$ 0.004 & 0.966 $\pm$ 0.002 & 0.920 $\pm$ 0.004 & 0.405 $\pm$ 0.003 & 0.012 $\pm$ 0.001 & 20 of 20 & not shown \\
+per board, 81 cells & 0.964 $\pm$ 0.003 & 0.920 $\pm$ 0.007 & 0.044 $\pm$ 0.005 & 0.962 $\pm$ 0.003 & 0.918 $\pm$ 0.005 & 0.420 $\pm$ 0.005 & 0.013 $\pm$ 0.002 & 20 of 20 & not shown \\
+per cell, board 4 times louder & 0.950 $\pm$ 0.003 & 0.924 $\pm$ 0.004 & 0.027 $\pm$ 0.003 & 0.949 $\pm$ 0.004 & 0.922 $\pm$ 0.004 & 0.688 $\pm$ 0.006 & 0.013 $\pm$ 0.002 & 20 of 20 & not shown \\
+per cell, trained from used states & 0.888 $\pm$ 0.018 & 0.887 $\pm$ 0.018 & 0.001 $\pm$ 0.003 & 0.889 $\pm$ 0.017 & 0.881 $\pm$ 0.016 & 0.530 $\pm$ 0.007 & 0.058 $\pm$ 0.012 & 20 of 20 & not shown \\
+\bottomrule
+\end{tabular}}
+\end{table}

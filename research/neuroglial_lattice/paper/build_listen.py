@@ -258,12 +258,22 @@ def sudoku_numbers(N, verdict) -> dict:
         equal(ms(used)[0], verdict["table"][a]["used"]["mean"], f"sudoku, {a}")
         out |= {f"sud_{a}_blank": fmt(test_score(n, "blank") for n in g), f"sud_{a}_used": fmt(used), f"sud_{a}_used_mean": f"{ms(used)[0]:.2f}", f"sud_{a}_blank_mean": f"{ms([test_score(n, 'blank') for n in g])[0]:.2f}",
                 f"sud_{a}_loudness": fmt(test_value(n, "loudness") for n in g), f"sud_{a}_quiet": fmt(test_value(n, "quiet") for n in g), f"sud_{a}_keep": f"{verdict['table'][a]['keep']} of {len(g)}",
-                f"sud_{a}_old": f"{st.fmean(test_value(n, 'oldDigits') for n in g):.2f}", f"sud_{a}_givens": f"{verdict['table'][a]['new givens shown']['mean']:.2f}"}
+                f"sud_{a}_loud": fmt(test_score(n, "loud") for n in g), f"sud_{a}_shaken": fmt(test_score(n, "shaken") for n in g), f"sud_{a}_loss": fmt(test_score(n, "blank") - test_score(n, "used") for n in g),
+                f"sud_{a}_hard_blank": f"{st.fmean(n['tests']['change-long']['scores']['blank'] for n in g):.2f}", f"sud_{a}_hard_used": f"{st.fmean(n['tests']['change-long']['scores']['used'] for n in g):.2f}",
+                f"sud_{a}_loudness_mean": f"{ms([test_value(n, 'loudness') for n in g])[0]:.2f}", f"sud_{a}_old": f"{st.fmean(test_value(n, 'oldDigits') for n in g):.2f}", f"sud_{a}_givens": f"{verdict['table'][a]['new givens shown']['mean']:.2f}"}
         if a in verdict["arms"]:
             v = verdict["arms"][a]
             out |= {f"sud_{a}_verdict": v["verdict"].replace("-", " "), f"sud_{a}_price": v["price"]["verdict"].replace("-", " "), f"sud_{a}_ratio": f"{pooled(used, [test_score(n, 'used') for n in arms['cell']]):.1f}",
                     f"sud_{a}_p": small_p(v["keep"]["fisherP"]), f"sud_{a}_louder": v["loudness"]["verdict"].replace("-", " "), f"sud_{a}_silent": v["silence"]["verdict"].replace("-", " ")}
     return out
+
+
+def sudoku_table(values: dict) -> str:
+    rows = ["| Networks | From a blank state | After another puzzle | Loss | New board 4 times louder | A third puzzle louder | Loudness | Quiet cells | Keep | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for a, (name, *_) in ARMS.items():
+        name = {"cell": "LayerNorm per cell", "box": "per box, 9 cells", "grid": "per board, 81 cells", "loud": "per cell, board 4 times louder", "used": "per cell, trained from used states"}[a]
+        rows.append(f"| {name} | " + " | ".join(values[f"sud_{a}_{k}"] for k in ("blank", "used", "loss", "loud", "shaken", "loudness", "quiet", "keep")) + f" | {values[f'sud_{a}_verdict'] if a != 'cell' else 'reference'} |")
+    return "\n".join(rows)
 
 
 def sudoku_figure(N):
@@ -451,6 +461,9 @@ def main(argv=None) -> int:
         N = read(runs / "sudoku/study/results/results.json")["networks"]
         values |= sudoku_numbers(N, read(runs / "sudoku/study/results/sudoku.json"))
         sudoku_figure(N)
+        caption = (r"The sudoku study. Share of puzzles solved, mean $\pm$ s.e.\ over 20 networks per arm. A network keeps its score if it solves at least nine tenths of its usual share after another puzzle. A louder board: four times as "
+                   r"large for 16 ticks at the change. The verdict compares each arm with LayerNorm per cell by the rule of Appendix~\ref{sec:rules}.")
+        (HERE / "tmlr" / "generated" / "sudoku.tex").write_text(markdown_table_to_tex(sudoku_table(values), "tab:sudoku", caption), encoding="utf-8", newline="\n")
     if (runs / "published/out/published.json").exists():
         P = read(runs / "published/out/published.json")
         values |= published_numbers(P)

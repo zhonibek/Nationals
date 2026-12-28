@@ -1,4 +1,4 @@
-% The simpler paper: one question, why recurrent solvers miss the next problem. Numbers come from generated/numbers.tex (../build.py),
+% The simpler paper: one question, why recurrent maze solvers miss the next problem. Numbers come from generated/numbers.tex (../build.py),
 % generated/merged-numbers.tex (../build_merged.py) and generated/listen-numbers.tex (../build_listen.py); do not type numbers by hand.
 % The longer paper that this one replaces is merged.tex.
 \documentclass[10pt]{article}
@@ -28,7 +28,7 @@
 
 \newcommand{\pending}[1]{\textcolor{red}{[#1]}}  % text that waits for a result; none may be left
 
-\title{Too Quiet to Be Read: Why Recurrent Solvers Miss the Next Problem}
+\title{Too Quiet to Be Read: Why Recurrent Maze Solvers Miss the Next Problem}
 
 % Hidden by tmlr.sty in submission mode (no option): the PDF shows "Anonymous authors". Shown with [preprint] or
 % [accepted].
@@ -52,8 +52,8 @@ of the same mazes when each follows another one, although they see their maze at
 not read in, because the input is quiet next to the network's own activity. Clearing the two layers that receive the input brings back \numHearBottomMean{} of the loss, and clearing the other
 four \numHearUpperMean{}. Playing the new maze four times as loud for 16 steps brings back \numHearLoudMean{}, and a loud third maze \numHearShakenMean{}. How loud the input is can be measured in the usual test,
 and it predicts which networks will fail (rank correlation \numHearRho{}, against \numHearRhoUsual{} for the usual score). The input is quiet because each cell is normalized on its own, so no cell may fall
-silent. With one mean and variance for 32 cells, LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training. One on our networks on sudoku.} Published networks of 5 to 27 million weights fail, too. All \numPubSudokuCounted{} sudoku solvers that we could reproduce miss the next puzzle
-(they solve \numPubSudokuBlankRange{} of them from their usual start and \numPubSudokuUsedRange{} after another one), for another reason: most of them go on showing the last solution. All decision rules were written down before the runs.
+silent. With one mean and variance for 32 cells, LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} The claim is about mazes. On sudoku the same kind of network does not fail (\numSudCellBlankMean{} from a blank state, \numSudCellUsedMean{} after another puzzle). Published sudoku solvers of 5 to 27 million weights do: all \numPubSudokuCounted{} that we could reproduce miss the next puzzle
+(\numPubSudokuBlankRange{} from their usual start, \numPubSudokuUsedRange{} after another one), for another reason: most of them go on showing the last solution. All decision rules were written down before the runs.
 \end{abstract}
 
 \section{Introduction}
@@ -93,7 +93,7 @@ Networks miss the next problem & LayerNorm solves \numCauseOwnRefMean{} from a b
 \ldots because the input is too quiet & Loudness in the usual run predicts who will fail & \ref{sec:notread} \\[2pt]
 \ldots because no cell may be silent & Normalizing 32 cells together lets cells fall silent, keeps the input loud, and the next maze is solved & \ref{sec:why} \\[2pt]
 It can be prevented & \pending{louder input, input normalized apart, training from used states} & \ref{sec:remedies} \\[2pt]
-It is not only our mazes & \pending{Sudoku.} Of \numPubCounted{} published networks \numPubLosing{} fail, one as ours do, the sudoku solvers because the last answer stays & \ref{sec:beyond} \\
+How far it reaches & On sudoku our networks do not fail. Of \numPubCounted{} published networks \numPubLosing{} do, one maze solver much as ours, the sudoku solvers because the last answer stays & \ref{sec:beyond} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -101,7 +101,7 @@ It is not only our mazes & \pending{Sudoku.} Of \numPubCounted{} published netwo
 \paragraph{What was known, and what we add.} Exchanging the problem under a running solver is not our idea. \citet{bansal2022endtoend} gave their networks the state of another maze; those that
 see the input at every step recovered and the others did not. \citet{shi2026input} fill in one more entry of a sudoku under a network that has settled on a wrong answer, and see that it does not leave it. We add
 (i) the observation that seeing the input at every step is not enough; (ii) a cause, tested by interventions on trained networks and by changes to their training; (iii) a sign that shows in the usual test which networks
-will fail; and (iv) the same test for \pending{a second task and for} twelve networks that others have published, which shows a second way to fail.
+will fail; and (iv) the limits: the same test on sudoku, where our networks pass it, and on twelve networks that others have published, which shows a second way to fail.
 
 \section{Related work}
 
@@ -272,7 +272,12 @@ progressive loss of Bansal et al.\ (not shown to help) and one mean and variance
 \section{Beyond our mazes}
 \label{sec:beyond}
 
-\paragraph{Our own networks on sudoku.} \pending{Five arms of 20 networks.}
+\paragraph{Our own networks on sudoku.} We gave our cell a second task and expected the same failure. The 81 cells of a sudoku each get their own digit as input at every tick, and each reads itself and the sums of its row, column and box; the rest is as in the mazes, with 68{,}000 weights (Appendix~\ref{sec:sudoku}).
+These networks do not fail. With LayerNorm per cell, 20 of them solve \numSudCellBlank{} of fresh puzzles from a blank state and \numSudCellUsed{} after another puzzle. The mean loss, \numSudCellLoss{}, stays below the 0.1 that our rule asks for. There is little left to repair, and none of four changes that we had prepared passes both criteria:
+normalizing a box or the whole board together, a louder board, or training from used states. What little is lost behaves as in the mazes: a louder board brings it back (\numSudCellLoud{}), a louder third puzzle does not (\numSudCellShaken{}; descriptive).
+
+So normalizing every cell on its own is not enough to make a network fail. Two things differ from the mazes. The input enters every cell and not one layer of six, and it is louder, \numSudCellLoudnessMean{} against \numLoudLnMean{}. Among the maze networks, too, those with an input as loud as this lose least (Section~\ref{sec:notread}). We have not tested which of the
+two matters, or whether it is the task.
 
 \begin{figure}[t]
   \centering
@@ -282,7 +287,7 @@ progressive loss of Bansal et al.\ (not shown to help) and one mean and variance
   \label{fig:published}
 \end{figure}
 
-\paragraph{Networks that others published.} Is all this a matter of small networks? The Hierarchical Reasoning Model (HRM, 27 million weights) and the Tiny Recursive Model (TRM, 5 to 7 million) solve hard $30\times30$ mazes and extreme sudokus. They read the puzzle again
+\paragraph{Networks that others published.} The Hierarchical Reasoning Model (HRM, 27 million weights) and the Tiny Recursive Model (TRM, 5 to 7 million) solve hard $30\times30$ mazes and extreme sudokus. They read the puzzle again
 at every update and normalize every cell of it on its own, like our lattices, and their code starts every puzzle from a fixed state. We took the twelve checkpoints that we found in public, from five sources, trained nothing, and gave them the next puzzle: 16 steps on one
 puzzle, the number their authors use, then 16 on another with the state kept.
 
@@ -301,7 +306,7 @@ two solutions differ, they show the old digit in \numOldShare{} of the cases, an
 show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing. Holding on is not a matter of sudoku alone: two gated lattices of our own go on showing the old path of a maze in \numWswGatedOld{} of
 the cases (Appendix~\ref{sec:further}, descriptive).
 
-So there are two ways to miss the next problem. A quiet input leaves a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, and HRM on mazes. An answer that holds itself stays, whatever the input says: the sudoku solvers. The test of the next problem
+So there are two ways to miss the next problem. A quiet input leaves a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, and HRM on mazes. An answer that holds itself stays, \pending{whatever the input says}: the sudoku solvers. The test of the next problem
 finds both. Loudness warns of the first.
 
 \section{Discussion}
@@ -316,14 +321,14 @@ listening from one that has stopped.
 \begin{itemize}
   \item \emph{Test the next problem.} Replace the problem under the running network, keep the state, and score the answer. This costs one more pass over the test set and no training.
   \item \emph{Measure loudness.} It takes one run of the usual test. A network whose input is quiet next to its own activity deserves the test above.
-  \item \emph{Choose what is normalized together.} Normalize more than one cell at a time, \pending{or keep the input out of the normalization of the state}.
+  \item \emph{Choose what is normalized together.} On our mazes it helps to normalize more than one cell at a time\pending{, or to keep the input out of the normalization of the state}.
 \end{itemize}
 
 \section{Limitations}
 \label{sec:limits}
 
 \begin{itemize}
-  \item \textbf{Scope.} \pending{Two tasks.} One size of maze in most checks, small networks. Each LayerNorm per 32 cells was tested with one shape of the territory.
+  \item \textbf{Scope.} The failure and its cause are shown for one kind of small network on mazes, in most checks of one size. On sudoku the same kind of network does not fail, and we do not know which difference between the two tasks decides. LayerNorm per 32 cells was tested with one shape of the territory.
   \item \textbf{What the interventions show.} Clearing layers and a louder input show where the failure sits in trained networks. That silence, and not something that comes with it, keeps the input loud is not shown by an intervention. The per-cell astrocyte differs
         from the original in two settings, the territory and the diffusion between units.
   \item \textbf{The rest of the failure.} A quarter to a third of the failing networks are not freed by any of our treatments, and a quarter of the networks with LayerNorm per 32 cells stay below 0.9.
@@ -334,7 +339,7 @@ listening from one that has stopped.
 
 \section{Conclusion}
 Most of our recurrent maze solvers cannot take the next problem while they are running. They neither repeat the old answer nor find the new one. The new problem does not get through, because their own activity is louder than the input, and it is louder because every cell is
-normalized on its own. Both can be seen in the usual test if one looks at the activity and not only at the score. \pending{One sentence on remedies and scope.}
+normalized on its own. Both can be seen in the usual test if one looks at the activity and not only at the score. \pending{One sentence on remedies.} Whether a network fails depends on more than its normalization: on sudoku ours do not, and published sudoku solvers do, because the last answer stays.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
@@ -446,7 +451,10 @@ Cell by cell (\numHearNAll{} networks, the mazes of the reading check, T4) & The
   & Lets go; \textbf{mostly missing} \\[2pt]
 Stream (115 networks, eight mazes in a row, T4) & Mazes 3 to 8 against maze 2 for the 54 LayerNorm networks not looked at: \emph{stays} if the difference $\pm 2$ s.e.\ lies within 0.05 of zero; 32 cells per normalization against one on mazes 3 to 8 by the two criteria
   & Difference \numStreamDrift{}; \numStreamTerrLater{} against \numStreamCellLater{} (\numStreamRatio{} s.e.)
-  & Stays; \textbf{helps} \\
+  & Stays; \textbf{helps} \\[2pt]
+Sudoku study (five arms of 20 networks, T4) & LayerNorm per cell after another puzzle: \emph{fails} if the mean loss is above 0.1 beyond 2 s.e., \emph{keeps} if below; each other arm against it by two criteria
+  & Loss \numSudCellLoss{}; \numSudCellKeep{} networks keep their score
+  & \textbf{No failure}; no arm shown to help \\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -834,6 +842,11 @@ at single ticks, and so do the change check and the early change; the read-out c
         if above. All answers were saved, also those of HRM on mazes; everything computed from them besides these two shares is descriptive.
   \item \textbf{Stream.} Declared while the check cell by cell was running, and before its own run. The 60 LayerNorm networks per cell, the 20 per territory and the 35 original astrocytes trained on T4s, on the mazes of the reading check: eight mazes in a row, $4T$ ticks each, the state never cleared. Primary: the 54 LayerNorm networks not looked at. $D$ is a network's mean score on
         mazes 3 to 8 minus its score on maze 2. The score \emph{stays} if the mean of $D \pm 2$ s.e.\ lies within 0.05 of zero; otherwise it \emph{gets worse}, \emph{recovers} or is \emph{unclear}. Second question: the networks per territory against the same 54 on mazes 3 to 8, by the swap check's two criteria.
+  \item \textbf{Sudoku study.} Declared after a pilot of 8 other networks, of which only the usual score was read, and before any of its fits. Five arms of 20 networks with shared seeds (Appendix~\ref{sec:sudoku}). A network runs a puzzle for $4T$ ticks, then the next one with its state kept for $4T$ more; answers are averaged over 14 ticks; scores are means over the easier and the harder 256
+        puzzles. A network \emph{keeps} its score if it solves at least half of the puzzles from a blank state and after a change at least nine tenths of that. \emph{Question 1}, over the networks per cell: the arm \emph{fails} if the mean loss minus 2 s.e.\ is above 0.1, \emph{keeps} if the mean plus 2 s.e.\ is below, \emph{unclear} otherwise. \emph{Question 2}, every other arm against it:
+        \emph{helps} if its score after a change is higher by more than 2 pooled s.e.\ and more of its networks keep their score (Fisher, $p < 0.05$), \emph{repairs} if in addition its mean loss plus 2 s.e.\ is below 0.1, \emph{worse} if either criterion favours the reference, \emph{not shown} otherwise. The verdict is \emph{as in mazes} if the reference fails and the arm per board helps or
+        repairs, \emph{failure only} if the reference fails and that arm does not help, \emph{no failure} if the reference keeps. Further questions, by the rules of the reading and the silence check: loudness and quiet cells of every arm, loudness as a sign, and a louder board at the change. Nothing about a change of the puzzle was computed before all 100 networks were trained. That no failure
+        would put mazes into the title of this paper was fixed with the rule.
 \end{itemize}
 
 \section{Deviations, losses and blindness}
@@ -1038,6 +1051,28 @@ The text refers to these tables and figures where they belong.
            dotted line the 0.9 threshold of the counts criterion.}
   \label{fig:confirm}
 \end{figure}
+
+\section{The sudoku study}
+\label{sec:sudoku}
+
+\paragraph{Puzzles.} All puzzles can be solved by singles alone, that is by filling in, again and again, every cell that has one possible digit and every digit that has one possible place in a row, column or box. The number of rounds this takes plays the part of the path length in the mazes. Training puzzles
+need at most 8 rounds; the test has 256 fresh puzzles of at most 8 rounds and 256 of 9 to 16. The networks train on 24{,}000 puzzles in random symmetric copies: digits renamed, rows, columns, bands and stacks exchanged, the board mirrored.
+
+\paragraph{Networks.} The state is one layer of 81 cells with 128 channels. At every tick the drive of a cell is a linear map of its own state, of the sums over its row, column and box, and a code of its own digit or of an empty cell; leak, nonlinearity and normalization are those of Equation~\ref{eq:cell}. Every cell answers with one of
+nine digits, by cross-entropy at $T=32$. Training takes 10{,}000 steps of 64 puzzles with the optimizer of the mazes. The recipe was chosen in a pilot of 8 other networks, of which only the usual score was read.
+
+\paragraph{Arms.} Five arms of 20 networks share their seeds, so networks of one seed start from the same weights and see the same puzzles. \emph{Per cell} is the reference; \emph{per box} and \emph{per board} use one mean and one variance for 9 and for all 81 cells; in the fourth the board enters four times as large, in training and in use; in the fifth half
+of the training batches start from the state that the batch before left. Table~\ref{tab:sudoku} and Figure~\ref{fig:sudoku} have the results. The verdict is \emph{\numSudVerdict{}}, against our expectation. The loss sits in the harder puzzles, where the reference falls from \numSudCellHardBlank{} to \numSudCellHardUsed{}. After a change every network shows the printed digits of the new
+puzzle, and hardly an old digit is left. Unlike in the mazes, a larger pool does not make the input louder, and hardly any cell is quiet in any arm: in a sudoku every cell has something to say. Training from used states leaves no loss, but it costs in the usual test (\numSudUsedBlank{}), so on this task it is no remedy that we could recommend.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{\figdir/fig11-sudoku.pdf}
+  \caption{The sudoku study. (a) Share of puzzles solved after another puzzle, one point per network, with mean $\pm$ s.e.; the grey bar is the mean from a blank state. (b) Loudness of the board before any change against the same score.}
+  \label{fig:sudoku}
+\end{figure}
+
+\input{generated/sudoku.tex}
 
 \section{Reference: the Deep Thinking recall network on our task}
 \label{sec:reference}
