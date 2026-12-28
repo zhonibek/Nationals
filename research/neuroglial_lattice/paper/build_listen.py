@@ -27,8 +27,9 @@ LOOKED = {9_520_001, 9_520_003, 9_520_007, 9_520_009, 9_520_011, 9_520_013}
 LOOKED_SILENCE = LOOKED | {9_550_002, 9_550_005, 9_550_006, 9_530_004, 9_530_005, 9_560_000, 9_560_004}
 KINDS = {"layernorm": ("LayerNorm per cell", COLOR["leaky-layernorm"], "o"), "territory": ("LayerNorm per 32 cells", "#1baf7a", "^"),
          "astro": ("astrocyte per 32 cells", COLOR["leaky-astro"], "s"), "onecell": ("astrocyte per cell", "#6250d6", "X")}
-REMEDIES = {"loud": ("remedy-loud", "input 4 times\nas large", "#eda100", "s"), "split": ("remedy-split", "input normal-\nized apart", "#6250d6", "D"),
-            "used": ("remedy-used", "trained from\nused states", "#a3195b", "P")}
+REMEDIES = {"loud": ("remedy-loud", "input\n4 times\nas large", "#eda100", "s"), "split": ("remedy-split", "input\nnormalized\napart", "#6250d6", "D"),
+            "used": ("remedy-used", "trained\nfrom used\nstates", "#a3195b", "P")}
+FLOOR = ("leaky-layernorm-floor", "constant\nin Layer-\nNorm", "#5d7a00", "v")  # LayerNorm per cell that lets a cell stay quiet
 MIN_LOSS = 0.1
 
 
@@ -345,29 +346,47 @@ def remedy_table(values) -> str:
     return "\n".join(rows)
 
 
-def remedy_figure(E, TERRITORY):
+def floor_numbers(E, verdict) -> dict:
+    """LayerNorm per cell with a constant next to the variance, against the 60 networks without it; all were tested in one session."""
+    arm, ref = [e for e in E if e["variant"].startswith(FLOOR[0])], [e for e in E if e["variant"] == "leaky-layernorm"]
+    if (len(arm), len(ref)) != (20, 60):
+        raise SystemExit("the floor: networks are missing")
+    quiet, out, fit = (lambda e: mean_of(e, "silence", "quiet")), {}, [e for e in arm if own(e) >= 0.5]
+    recorded = {"usual": verdict["score"]["usualTest"]["arm"], "after": verdict["score"]["afterTheChange"]["arm"], "loudness": verdict["loudness"]["arm"], "quiet": verdict["quiet"]["arm"]}
+    for key, value in (("usual", own), ("after", after), ("loudness", loudness), ("quiet", quiet)):
+        a, b = [value(e) for e in arm], [value(e) for e in ref]
+        equal(ms(a)[0], recorded[key]["mean"], f"the floor, {key}")
+        out |= {f"floor_{key}": fmt(a), f"floor_{key}_mean": f"{ms(a)[0]:.2f}", f"floor_ref_{key}": fmt(b), f"floor_{key}_ratio": f"{pooled(a, b):.1f}".replace("-", "−")}
+    high = lambda g: f"{sum(after(e) >= 0.9 for e in g)} of {len(g)}"
+    return out | {"floor_verdict": verdict["verdict"].replace("-", " "), "floor_word": verdict["score"]["verdict"].replace("-", " "), "floor_price": verdict["price"].replace("-", " "), "floor_constant": str(verdict["constant"]),
+                  "floor_loss": fmt(own(e) - after(e) for e in fit), "floor_able": str(len(fit)), "floor_high": high(arm), "floor_ref_high": high(ref), "floor_p": small_p(verdict["score"]["afterTheChange"]["fisherP"])}
+
+
+def remedy_figure(E, TERRITORY, WITH_FLOOR=()):
     """(a) every network on the next problem, one column per way of training; (b) loudness of the input against that score."""
     groups = remedy_groups(E)
     label, colour, marker = KINDS["layernorm"]
-    columns = [("LayerNorm\nper cell", colour, marker, groups["ref"]), *((text, c, m, groups[name]) for name, (_, text, c, m) in REMEDIES.items()), ("LayerNorm\nper 32 cells", *KINDS["territory"][1:], TERRITORY)]
-    fig, (dots, plane) = plt.subplots(1, 2, figsize=(9.2, 2.9), gridspec_kw={"width_ratios": [1.45, 1], "wspace": 0.2})
+    columns = [("LayerNorm\nper cell\n", colour, marker, groups["ref"]), *((text, c, m, groups[name]) for name, (_, text, c, m) in REMEDIES.items()), *([(*FLOOR[1:], WITH_FLOOR)] if WITH_FLOOR else []), ("LayerNorm\nper 32\ncells", *KINDS["territory"][1:], TERRITORY)]
+    single = len(columns) - 1  # all columns but the last normalize every cell on its own
+    fig, (dots, plane) = plt.subplots(1, 2, figsize=(9.2, 2.9), gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.18})
+    big = {"P": 30}  # a filled plus looks smaller than the other marks
     for x, (_, c, m, g) in enumerate(columns):
         column = []  # each dot goes to the free place nearest to the middle of its column
         for v in sorted(after(e) for e in g):
             side = next(d for k in range(200) for d in (0.055 * ((k + 1) // 2) * (1 if k % 2 else -1),) if all(abs(d - q) > 0.05 or abs(v - w) > 0.03 for q, w in column))
             column.append((side, v))
-        dots.scatter([x + d for d, _ in column], [v for _, v in column], s=17, marker=m, color=c, edgecolors="white", linewidths=0.5, zorder=3)
+        dots.scatter([x + d for d, _ in column], [v for _, v in column], s=big.get(m, 17), marker=m, color=c, edgecolors="white", linewidths=0.5, zorder=3)
         mean, se = ms([after(e) for e in g])
         dots.errorbar(x + 0.45, mean, yerr=se, color=INK, marker="_", markersize=9, markeredgewidth=1.8, linewidth=1.1, zorder=4)
-    dots.axvline(3.72, color=GRID, linewidth=1)
+    dots.axvline(single - 0.28, color=GRID, linewidth=1)
     dots.set_xticks(range(len(columns)), [f"{name}\n({len(g)})" for name, _, _, g in columns])
-    dots.set_xlim(-0.5, 4.65)
+    dots.set_xlim(-0.5, single + 0.65)
     dots.set_ylabel("solved after a new maze", fontsize=8)
     dots.set_title("(a) Each network, with mean and s.e.", fontsize=8.5, color=INK, loc="left")
-    for _, c, m, g in columns[:4]:
-        plane.scatter([loudness(e) for e in g], [after(e) for e in g], s=17, marker=m, color=c, edgecolors="white", linewidths=0.5, zorder=3)
+    for _, c, m, g in columns[:single]:
+        plane.scatter([loudness(e) for e in g], [after(e) for e in g], s=big.get(m, 17), marker=m, color=c, edgecolors="white", linewidths=0.5, zorder=3)
     plane.set_xlabel("loudness of the input, before any change", fontsize=8)
-    plane.set_title("(b) The first four against loudness, marks as in (a)", fontsize=8.5, color=INK, loc="left")
+    plane.set_title(f"(b) The first {('four', 'five')[single - 4]} against loudness, marks as in (a)", fontsize=8.5, color=INK, loc="left")
     for ax in (dots, plane):
         ax.set_ylim(-0.03, 1.04)
         ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
@@ -620,7 +639,11 @@ def main(argv=None) -> int:
     if decided:
         E = records(runs / "remedies" / "out")
         values |= remedy_numbers(E, read(decided[0]))
-        remedy_figure(E, [json.loads(p.read_text(encoding="utf-8")) for p in sorted((runs / "cause/out/cause-arms-results/models/cause-territory").glob("run-*.json"))])
+        F, floor = [], sorted((runs / "floor/out").glob("*/floor.json"))
+        if floor:
+            F = records(runs / "floor" / "out")
+            values |= floor_numbers(F, read(floor[0]))
+        remedy_figure(E, [json.loads(p.read_text(encoding="utf-8")) for p in sorted((runs / "cause/out/cause-arms-results/models/cause-territory").glob("run-*.json"))], [e for e in F if e["variant"].startswith(FLOOR[0])])
         caption = (r"The remedies. Mean $\pm$ s.e.\ over the networks, averaged read-out. All networks were tested in one session. The verdict compares each way of training with LayerNorm per cell by the rule of Appendix~\ref{sec:rules}; "
                    r"the price compares the usual test.")
         (HERE / "tmlr" / "generated" / "remedies.tex").write_text(markdown_table_to_tex(remedy_table(values), "tab:remedies", caption), encoding="utf-8", newline="\n")

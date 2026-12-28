@@ -77,7 +77,7 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 ## Contents
 
 - `code/nglattice/`: model, tasks, trainer and the decision rules. Main text: `swap.py`, `swap_wide.py`, `change.py` (the next problem is missed), `reading.py`
-  (it is not read), `cause.py`, `onecell.py`, `early.py`, `silence.py` (why the input is quiet), `remedies.py`, `sudoku.py`, `sudoku_study.py`, `sudoku_quiet.py`, `published.py`,
+  (it is not read), `cause.py`, `onecell.py`, `early.py`, `silence.py` (why the input is quiet), `remedies.py`, `floor.py` (one constant in LayerNorm), `sudoku.py`, `sudoku_study.py`, `sudoku_quiet.py`, `published.py`,
   `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`. Appendix: `larger.py` (loudness on 7x7 mazes), `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
   `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`. `consumed_seeds.json` is the seed ledger.
 - `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU of the first campaigns.
@@ -96,6 +96,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 `model-final.pt`; fits trained on T4s come with `fit.json` (GPU identity, commands, exit codes, SHA-256 of every file) and logs.
 
 - `records/cause-fits/`, `records/onecell-fits/`: the 40 and 20 fits behind Section "Why the input is quiet". `records/remedies-fits/`: the 60 fits of the remedies.
+  `records/floor-fits/`: the 20 fits with a constant in LayerNorm.
 - `records/sudoku/study/fits/`: the 100 sudoku networks, ten to a file, with their logs. `records/quiet/networks/`: those with a quiet board; `records/quiet/lost/` holds the
   marker of the one fit that was lost when its session was closed, and was run again.
 - `records/pilot`, `h1-7x7`, `damping`, `progressive`: the 105 models of the first campaigns, trained on the MI300X.
@@ -111,7 +112,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 
 Records of evaluations, one JSON file per model or network, with the GPU, the software, the hashes of the problems and the verdict file.
 
-- `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`: result folders under `out/`, one per GPU of the session.
+- `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`, `floor/`: result folders under `out/`, one per GPU of the session.
 - `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `sudoku/study/results/`, `quiet/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
 - `records/heldout-5x5/`, `heldout-7x7/`, `readout-main/`, `readout-replication/`, `rhythm/`, `wide/`: the checks of the usual test. Their per-maze
   arrays are left out for size.
@@ -125,7 +126,7 @@ for every model that both hold the same weights. `fit.json` still lists its hash
 `model-final.pt` in each `run.json` match the included files.
 """
 
-CHECKS = ("swap", "change", "swap-wide", "cause", "onecell", "early", "reading", "remedies")  # result folders of our own networks under out/
+CHECKS = ("swap", "change", "swap-wide", "cause", "onecell", "early", "reading", "remedies", "floor")  # result folders of our own networks under out/
 FLAT = {"silence": "published/tools/recheck_silence.py", "published": "published/tools/recheck.py", "oldanswer": "oldanswer/tools/recheck.py",
         "newroute": "newroute/tools/recheck.py", "answers": "answers/tools/recheck.py", "stream": "stream/tools/recheck.py",
         "louder": "louder/tools/recheck.py"}  # everything under out/ as it left the session, and the second script
@@ -301,7 +302,7 @@ def main(argv=None) -> int:
         for path in sorted(p for name in parts for p in (folder / name).rglob("*") if p.is_file() and p.suffix in (".json", ".jsonl", ".npz", ".txt", ".log", ".pt")):
             members[f"records/{check}/{path.relative_to(folder).as_posix()}"] = path.read_bytes()
         members[f"code/recheck/{check}.py"] = (folder / "tools/recheck.py").read_bytes().replace(f"runs/{check}/tools/recheck.py".encode(), f"recheck/{check}.py".encode())
-    for check in ("cause", "onecell", "remedies") if args.checks else ():
+    for check in ("cause", "onecell", "remedies", "floor") if args.checks else ():
         folder = args.checks / check
         for path in sorted(p for p in (folder / "fits").rglob("*") if p.is_file()):
             members[f"records/{check}-fits/{path.relative_to(folder / 'fits').as_posix()}"] = path.read_bytes()
