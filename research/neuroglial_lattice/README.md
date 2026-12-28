@@ -7524,6 +7524,24 @@ to 0.78; among the sudoku networks, 0.23 to 0.55, loudness tells nothing apart.
 - **Journal update prepared 2026-12-28 10:09 local** (`date` immediately
   before commit).
 
+
+## The quiet board: two of the three remaining fits run on Kaggle today (2026-12-28)
+
+**Amendment, before any result.** At 10:10 Colab gave no GPU, its free limit was used up. The previous entry put the remaining fits on Kaggle after 2 January, but this week's quota
+has room for two of them: at 10:12 it stood at 27:01 of 30 hours, and the remedies, which are still running, need about 1:37 more. So these two run now, side by side, each on its own NVIDIA T4:
+
+- `sixteenth`, seeds 9,710,000 to 9,710,009, the fit that was lost;
+- `quarter`, seeds 9,710,010 to 9,710,019, its second part.
+
+The packet of code is the same (SHA-256 `87ab6e94…`, commit `6ec31db`). One setting differs: a fit may take 55 minutes instead of 90, so that this session cannot use up the quota that the
+remedies need. A fit takes 35 to 43 minutes there. The reference networks were trained on Kaggle, too.
+
+**Still to come:** `sixteenth`, seeds 9,710,010 to 9,710,019, if at least 5 networks of its first part solve half of the puzzles, and then the test. Both run on the next free T4, on Colab or on
+Kaggle. As before, nothing about a change of the puzzle is computed before all networks are trained.
+
+- **Journal update prepared 2026-12-28 10:14 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
