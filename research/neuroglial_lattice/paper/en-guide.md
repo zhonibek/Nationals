@@ -45,7 +45,7 @@ From their usual start our code gives their published results. For 11 of the 12 
 It is not a criticism. The paper says that the authors never ask their networks to go on from an old state. We show what to expect if somebody does.
 
 **15. What do you recommend?**
-Three things. Test your network on the next problem without clearing its state; that costs one more run. Measure how loud the input is. And if it is quiet, do not normalize every cell on its own. (The remedies in training will be added when their results are in.)
+Four things. Test your network on the next problem without clearing its state; that costs one more run. Compare the answer with the input: if they contradict each other, the network has missed the problem and its state should be cleared; in the published networks this shows almost always. Measure how loud the input is. And if it is quiet, do not normalize every cell on its own. (The remedies in training will be added when their results are in.)
 
 **16. What does "predeclared" mean?**
 The rule that decides an outcome was written down and committed before the runs that it judges. Next to it we wrote what we expected and what each outcome would change in the paper. That way we cannot look at the numbers first and choose the criterion afterwards.

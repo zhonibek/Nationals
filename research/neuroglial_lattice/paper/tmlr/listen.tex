@@ -320,6 +320,8 @@ listening from one that has stopped.
 \paragraph{What we suggest.}
 \begin{itemize}
   \item \emph{Test the next problem.} Replace the problem under the running network, keep the state, and score the answer. This costs one more pass over the test set and no training.
+  \item \emph{Compare the answer with the input.} A missed problem can give itself away. In \numSelfSudokuAll{} of the \numOldN{} published sudoku networks the answer contradicts a printed digit in every puzzle that they miss after a change (in the other two in most), and HRM contradicts its maze in \numSelfHrm{} of them. From the usual start this happens
+        in at most \numSelfUsualMax{} of the puzzles (descriptive). No solution is needed to see it, and where answer and input disagree the state can be cleared.
   \item \emph{Measure loudness.} It takes one run of the usual test. A network whose input is quiet next to its own activity deserves the test above.
   \item \emph{Choose what is normalized together.} On our mazes it helps to normalize more than one cell at a time\pending{, or to keep the input out of the normalization of the state}.
 \end{itemize}
