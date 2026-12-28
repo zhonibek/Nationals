@@ -354,6 +354,9 @@ def published_numbers(verdict) -> dict:
         back = lambda t: (n["scores"][t] - n["scores"]["used"]) / (n["scores"]["blank"] - n["scores"]["used"])
         out |= {f"pub_{short}_back_{t}": f"{back(t):.2f}" for t in ("loud", "shaken", "high", "low")}
     trm = [n for k, n in every.items() if k.startswith("trm-maze")]
+    heard = lambda group: sorted(n["loudness"]["running"] for n in group)
+    out |= {"pub_hrm_maze_loudness": f"{every['hrm-maze']['loudness']['running']:.2f}", "pub_trm_maze_loudness": f"{heard(trm)[0]:.2f} to {heard(trm)[-1]:.2f}",
+            "pub_sudoku_loudness": " to ".join(f"{v:.2f}" for v in (heard(n for n in every.values() if n["task"] == "sudoku")[0], heard(n for n in every.values() if n["task"] == "sudoku")[-1]))}
     out |= {"pub_trm_maze_blank": f"{min(n['scores']['blank'] for n in trm):.2f} to {max(n['scores']['blank'] for n in trm):.2f}", "pub_trm_maze_used": f"{min(n['scores']['used'] for n in trm):.2f} to {max(n['scores']['used'] for n in trm):.2f}"}
     failing = [n for n in every.values() if n["task"] == "sudoku" and n["verdict"] == "loses"]
     back = {t: [(n["scores"][t] - n["scores"]["used"]) / (n["scores"]["blank"] - n["scores"]["used"]) for n in failing] for t in ("high", "loud")}

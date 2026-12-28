@@ -64,7 +64,7 @@ problem arrives while the network is still running?
 
 One could expect little to happen. Our networks see their problem at every step, so nothing hides the next one from them, and networks of this kind have been reported to recover when a maze
 is exchanged under them \citep{bansal2022endtoend}. Most of ours do not. We train small 3D lattices on maze paths. With LayerNorm \citep{ba2016layer} they solve \numCauseOwnRefMean{} of the mazes
-from a blank state, and \numCauseRefShort{} of the same mazes when each one follows another. Nothing in the usual test warns of this: of \numBothGoodN{} networks that score 0.9 or more in it,
+from a blank state, and \numCauseRefShort{} of the same mazes when each one follows another. The usual score does not warn of this: of \numBothGoodN{} networks that reach 0.9 or more,
 \numBothGoodStay{} still do on the next problem.
 
 This paper is about the reason. In short, the next problem is not read. Figure~\ref{fig:example} shows one case, Figure~\ref{fig:reading} the main evidence and Table~\ref{tab:chain} the whole argument.
@@ -242,7 +242,7 @@ mazes and \numEarlyArmBlank{} from a blank state; the original astrocyte solves 
 \end{tabular}
 \end{table}
 
-\paragraph{How many cells are normalized together.} We trained two of the four regulators to ask this question, 20 fresh seeds each. LayerNorm per 32 cells differs from plain LayerNorm in nothing else, and has the same weights at the start of training. It
+\paragraph{How many cells are normalized together.} We trained two of the four regulators to ask this question, 20 fresh seeds each. LayerNorm per 32 cells differs from plain LayerNorm in nothing else; it has as many weights and, for the same seed, starts from the same ones. It
 solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test, and still \numStreamTerrEighth{} of the eighth maze of a stream. In the other direction, an astrocyte that sees one cell loses the
 ability that the original has: \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} pooled s.e., Table~\ref{tab:four}). Loudness follows the pool in both pairs. It is \numLoudTerrMean{} against \numLoudLnMean{} for
 LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}). The astrocytes that see one cell have the quietest input of all, and there the old route stays: the \numCellsOneLosingN{} networks that
@@ -257,10 +257,10 @@ have an answer and lose it mark \numCellsOneLosingOld{} of the old route and \nu
 
 \paragraph{No cell may be silent.} Why would the size of the pool make the input quiet? A normalization brings its pool to a fixed size. If the pool is one cell, a cell with nothing to say is turned up until it is as loud as the others. If the pool is 32
 cells, a few can be loud and the rest silent (Figure~\ref{fig:silence}). We call a cell quiet if its activity is below half of the level that 95\% of the cells of its network stay under. On networks not looked at before, \numQuietTerrMean{} of the cells
-are quiet with LayerNorm per 32 cells against \numQuietLnMean{} per cell (\numQuietTerrRatio{} pooled s.e.), and \numQuietAstroMean{} against \numQuietOneMean{} for astrocytes (\numQuietAstroRatio{}). What one opened wall adds has the same size in all four, between
+are quiet with LayerNorm per 32 cells against \numQuietLnMean{} per cell (\numQuietTerrRatio{} pooled s.e.), and \numQuietAstroMean{} against \numQuietOneMean{} for astrocytes (\numQuietAstroRatio{}). What one opened wall adds has about the same size in all four, between
 \numWallAstro{} and \numWallTerr{}. So the input does not get weaker. The rest gets louder. Among the \numSilenceNLn{} networks with LayerNorm per cell, too, those with more quiet cells have the louder input (rank correlation \numSilenceRho{}, $p \numSilenceRhoP{}$).
 
-\paragraph{Why training does not prevent it.} In training every maze starts from a blank state. At the first tick the input is all there is, and the normalization brings it to full size, however small it is. The network reads the maze in this silence. Nothing in the
+\paragraph{Why training does not prevent it.} In training every maze starts from a blank state. At the first tick there is almost nothing but the input, and the normalization brings it to full size, however small it is. The network reads the maze in this silence. Nothing in the
 loss asks it to go on listening. This is our reading of the results and not a test; Section~\ref{sec:remedies} tests what follows from it.
 
 \section{Remedies}
@@ -296,7 +296,7 @@ networks HRM falls from \numPubHrmMazeBlank{} to \numPubHrmMazeUsed{}, while the
 three quarters that we had asked for to call the failure \emph{general}; the verdict is \emph{\numPubVerdict{}}.
 
 \paragraph{A quiet input again.} HRM on mazes finds its way out as our lattices do. A louder maze in the first step brings back \numPubHrmMazeBackLoud{} of the loss and a louder third maze \numPubHrmMazeBackShaken{}. Clearing the state that receives the input brings back
-\numPubHrmMazeBackLow{}, clearing the other one nothing. What is left of the old maze can be seen in the answers. In \numGoalLeft{} of \numGoalN{} mazes the answer still marks the goal of the \emph{old} maze next to the new one. Otherwise it is nearly right: it shows \numRouteWalls{} of the new walls and
+\numPubHrmMazeBackLow{}, clearing the other one nothing. Its input is also the quietest of the four maze networks (\numPubHrmMazeLoudness{} against \numPubTrmMazeLoudness{}, measured in the same way). What is left of the old maze can be seen in the answers. In \numGoalLeft{} of \numGoalN{} mazes the answer still marks the goal of the \emph{old} maze next to the new one. Otherwise it is nearly right: it shows \numRouteWalls{} of the new walls and
 \numRouteNew{} of the new route, and half of the mazes have at most \numGoalWrongMedian{} wrong cells of \numGoalCells{}. If we do not count the two cells of the old start and the old goal, the network solves \numGoalIgnored{} of the next mazes, against \numGoalIgnoredUsual{} from its usual start. With the louder maze the
 old goal is gone in all of them (descriptive).
 
@@ -307,12 +307,12 @@ show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but sti
 the cases (Appendix~\ref{sec:further}, descriptive).
 
 So there are two ways to miss the next problem. A quiet input leaves a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, and HRM on mazes. In the sudoku solvers the last answer holds itself. The line between the two is not sharp. We made the new board up to 16 times as large for up
-to four steps. Of the \numLouderN{} networks that the first loud board had not freed, \numLouderFreed{} then let go and \numLouderHold{} did not: they take over many of the new printed digits and still do not solve the puzzle (at most \numLouderHoldBest{} of their loss comes back). The test of the next problem finds both ways. Loudness warns of the first.
+to four steps. Of the \numLouderN{} networks that the first loud board had not freed, \numLouderFreed{} then let go and \numLouderHold{} did not: they take over many of the new printed digits and still do not solve the puzzle (at most \numLouderHoldBest{} of their loss comes back). The test of the next problem finds both ways. Loudness warns of the first only: the sudoku networks all fail, with a loudness of \numPubSudokuLoudness{}.
 
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Reading in silence.} The networks of this paper are good at one moment: the first one. They read their problem when nothing else is going on, and work on what they have read. The usual test asks for nothing more, and so it cannot tell a network that keeps
+\paragraph{Reading in silence.} The networks that fail are good at one moment: the first one. They read their problem when nothing else is going on, and work on what they have read. The usual test asks for nothing more, and so it cannot tell a network that keeps
 listening from one that has stopped.
 
 \paragraph{When it matters.} If the moment of a change is known, one can clear the state, and the usual score is the right one. It is the wrong one if the input changes and nobody tells the network when, or if one hopes to save work by going on from the last answer.
