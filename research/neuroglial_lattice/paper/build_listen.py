@@ -446,6 +446,22 @@ def quiet_figure(N, STUDY):
     save(fig, "fig14-quiet")
 
 
+def release_numbers(N, verdict) -> dict:
+    """The sudoku networks with a board one sixteenth as large, when the next board enters 4, 16 or 64 times as large at first."""
+    val = lambda n, c, k="solved": st.fmean(s[c][k] for s in n["tests"].values())
+    losing = [n for n in N if val(n, "blank") - val(n, "used") >= MIN_LOSS]
+    back = lambda c: [(val(n, c) - val(n, "used")) / (val(n, "blank") - val(n, "used")) for n in losing]
+    out = {"release_verdict": verdict["verdict"].replace("-", " "), "release_why": (verdict.get("why") or "none").replace("-", " "), "release_losing": str(len(losing))}
+    for c in ("four", "sixteen", "sixtyfour", "other"):
+        equal(ms(back(c))[0], verdict["restored"][c]["mean"], f"letting go, {c}")
+        m, s = ms(back(c))
+        out[f"release_{c}"] = f"{m:.2f} ± {s:.2f}"
+    for c in N[0]["tests"]["release-in"]:
+        key = c.replace("_", "")  # sixteen_blank: the same loud board from a blank state
+        out |= {f"release_{key}_solved": fmt(val(n, c) for n in N), f"release_{key}_old": f"{st.fmean(val(n, c, 'old') for n in N):.2f}", f"release_{key}_printed": f"{st.fmean(val(n, c, 'printed') for n in N):.2f}"}
+    return out
+
+
 def larger_numbers(N, verdict, R) -> dict:
     """The 25 lattices trained on 7x7 mazes; LayerNorm among them against the 15 networks trained on 5x5 mazes on the same platform."""
     part = lambda n, key, t=None: st.fmean(s[key][t] if t else s[key] for s in n["reading"].values())
@@ -680,6 +696,8 @@ def main(argv=None) -> int:
         caption = (r"Sudoku networks with a quieter board, 20 per arm, mean $\pm$ s.e. Old digits: share of the cells in which the two solutions differ that still show the old digit after the change. New printed digits: share of the digits printed in the new puzzle that are shown; "
                    r"chance is 0.11. A louder board: four times as large for 16 ticks at the change. The verdict is that of the rule (Appendix~\ref{sec:rules}); old and printed digits are descriptive.")
         (HERE / "tmlr" / "generated" / "quiet.tex").write_text(markdown_table_to_tex(quiet_table(values), "tab:quiet", caption), encoding="utf-8", newline="\n")
+    if (runs / "release/results/release.json").exists():
+        values |= release_numbers(read(runs / "release/results/results.json")["networks"], read(runs / "release/results/release.json"))
     if (runs / "larger/results/larger.json").exists():
         values |= larger_numbers(read(runs / "larger/results/measures.json")["networks"], read(runs / "larger/results/larger.json"), R)
         caption = (r"Lattices trained on $7\times7$ mazes, 512 fresh mazes. Mean $\pm$ s.e.\ over networks. The rule compares the five with LayerNorm with the 15 of the last row, which were trained on the same platform; "

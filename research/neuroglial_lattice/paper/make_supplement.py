@@ -78,7 +78,7 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 
 - `code/nglattice/`: model, tasks, trainer and the decision rules. Main text: `swap.py`, `swap_wide.py`, `change.py` (the next problem is missed), `reading.py`
   (it is not read), `cause.py`, `onecell.py`, `early.py`, `silence.py` (why the input is quiet), `remedies.py`, `floor.py` (one constant in LayerNorm), `sudoku.py`, `sudoku_study.py`, `sudoku_quiet.py`, `published.py`,
-  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`. Appendix: `larger.py` (loudness on 7x7 mazes), `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
+  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`, `release.py`. Appendix: `larger.py` (loudness on 7x7 mazes), `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
   `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`. `consumed_seeds.json` is the seed ledger.
 - `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU of the first campaigns.
 - `code/recheck/`: second counts of the verdicts, from the raw records only. All but `swap.py` were written before the result they
@@ -113,7 +113,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 Records of evaluations, one JSON file per model or network, with the GPU, the software, the hashes of the problems and the verdict file.
 
 - `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`, `floor/`: result folders under `out/`, one per GPU of the session.
-- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `sudoku/study/results/`, `quiet/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
+- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
 - `records/heldout-5x5/`, `heldout-7x7/`, `readout-main/`, `readout-replication/`, `rhythm/`, `wide/`: the checks of the usual test. Their per-maze
   arrays are left out for size.
 
@@ -295,7 +295,7 @@ def main(argv=None) -> int:
             rel = path.relative_to(study).as_posix()
             members[f"records/sudoku/study/{rel if rel.startswith('results/') else 'fits/' + rel}"] = path.read_bytes()
         members["code/recheck/sudoku.py"] = (args.checks / "sudoku/tools/recheck.py").read_bytes().replace(b"runs/sudoku/tools/recheck.py", b"recheck/sudoku.py")
-    for check, parts in (("quiet", ("networks", "results", "lost")), ("larger", ("results",))) if args.checks else ():
+    for check, parts in (("quiet", ("networks", "results", "lost")), ("larger", ("results",)), ("release", ("results",))) if args.checks else ():
         folder = args.checks / check
         if not ended(check, folder / "results"):
             continue
