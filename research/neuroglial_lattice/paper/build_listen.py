@@ -465,6 +465,13 @@ def release_numbers(N, verdict) -> dict:
     return out
 
 
+def release_table(values: dict) -> str:
+    names = {"used": "The new board at its trained size", "four": "The new board, 4 times", "sixteen": "The new board, 16 times", "sixtyfour": "The new board, 64 times", "other": "A third puzzle, 16 times", "blank": "From a blank state"}
+    rows = ["| In the first 16 ticks | Solved | Comes back | Old digits | New printed digits |", "| --- | --- | --- | --- | --- |"]
+    rows += [f"| {name} | {values[f'release_{c}_solved']} | {values.get(f'release_{c}', '–')} | {values[f'release_{c}_old']} | {values[f'release_{c}_printed']} |" for c, name in names.items()]
+    return "\n".join(rows)
+
+
 def larger_numbers(N, verdict, R) -> dict:
     """The 25 lattices trained on 7x7 mazes; LayerNorm among them against the 15 networks trained on 5x5 mazes on the same platform."""
     part = lambda n, key, t=None: st.fmean(s[key][t] if t else s[key] for s in n["reading"].values())
@@ -701,6 +708,9 @@ def main(argv=None) -> int:
         (HERE / "tmlr" / "generated" / "quiet.tex").write_text(markdown_table_to_tex(quiet_table(values), "tab:quiet", caption), encoding="utf-8", newline="\n")
     if (runs / "release/results/release.json").exists():
         values |= release_numbers(read(runs / "release/results/results.json")["networks"], read(runs / "release/results/release.json"))
+        caption = (r"Does the last answer let go? The 20 sudoku networks with a board one sixteenth as large, 512 fresh puzzles, mean $\pm$ s.e. The first 16 ticks after the change differ, then the new board enters at its trained size. Old digits: share of the cells in which the two solutions "
+                   r"differ that show the digit of the first puzzle. The rule asks for the share of the loss that comes back with 16 times, against that with the third puzzle; the rest is descriptive.")
+        (HERE / "tmlr" / "generated" / "release.tex").write_text(markdown_table_to_tex(release_table(values), "tab:release", caption, stretch=False), encoding="utf-8", newline="\n")
     if (runs / "larger/results/larger.json").exists():
         values |= larger_numbers(read(runs / "larger/results/measures.json")["networks"], read(runs / "larger/results/larger.json"), R)
         caption = (r"Lattices trained on $7\times7$ mazes, 512 fresh mazes. Mean $\pm$ s.e.\ over networks. The rule compares the five with LayerNorm with the 15 of the last row, which were trained on the same platform; "

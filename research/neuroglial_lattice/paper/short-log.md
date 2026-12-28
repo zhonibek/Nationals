@@ -599,3 +599,11 @@ Declared on 2026-12-28 at 12:21 (`cad4ba4`), before any fit, because the draft s
 the next mazes solved, with fair confidence; no expectation for the loudness.
 
 **Pilot and result**: [WAITS FOR RESULTS]
+
+## 25. Letting go: does a board of the usual size free the networks with the quietest one?
+
+Declared on 2026-12-28 at 13:56 (`2f83278`), after the verdict of Section 21: a board four times as large had not freed the networks trained with one sixteenth, but it is still a quiet one. No training, 512 fresh puzzles. No expectation worth the name (`lets-go`, with
+little confidence).
+
+**Result** (`73fbc69`, 15:19). `lets-go`, `by-the-board`. The new board 16 times as large for 16 ticks brings back 0.94 ± 0.01 of the loss, an equally large third puzzle 0.00. From a blank state the loud board changes nothing. *Descriptive:* 64 times as large brings back all of it, 4 times
+0.01 ± 0.01; after the loud third puzzle the first solution is gone, too, but the new one does not come. As the rule had fixed, the paper says that the last answer holds only as long as the board is quiet.

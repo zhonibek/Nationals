@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Does the last answer let go? The 20 sudoku networks with a board one sixteenth as large, 512 fresh puzzles, mean $\pm$ s.e. The first 16 ticks after the change differ, then the new board enters at its trained size. Old digits: share of the cells in which the two solutions differ that show the digit of the first puzzle. The rule asks for the share of the loss that comes back with 16 times, against that with the third puzzle; the rest is descriptive.}
+\label{tab:release}
+{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{In the first 16 ticks} & \textbf{Solved} & \textbf{Comes back} & \textbf{Old digits} & \textbf{New printed digits} \\
+\midrule
+The new board at its trained size & 0.000 $\pm$ 0.000 & – & 0.98 & 0.11 \\
+The new board, 4 times & 0.013 $\pm$ 0.011 & 0.01 $\pm$ 0.01 & 0.81 & 0.25 \\
+The new board, 16 times & 0.874 $\pm$ 0.012 & 0.94 $\pm$ 0.01 & 0.01 & 1.00 \\
+The new board, 64 times & 0.936 $\pm$ 0.007 & 1.00 $\pm$ 0.00 & 0.00 & 1.00 \\
+A third puzzle, 16 times & 0.000 $\pm$ 0.000 & 0.00 $\pm$ 0.00 & 0.11 & 0.16 \\
+From a blank state & 0.933 $\pm$ 0.008 & – & 0.00 & 1.00 \\
+\bottomrule
+\end{tabular}}
+\end{table}

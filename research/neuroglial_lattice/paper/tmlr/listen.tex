@@ -52,7 +52,7 @@ although they see their maze at every step. Their usual score gives no warning. 
 input brings back \numHearBottomMean{} of the loss, and clearing the other four \numHearUpperMean{}. A louder maze brings back \numHearLoudMean{}, an equally loud third maze \numHearShakenMean{}. On these mazes
 the loudness of the input, measured in the usual test, predicts which networks will fail. The input is quiet because every cell is normalized on its own, so none may fall silent. When 32 cells share one mean and
 variance, LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} On sudoku, networks of the same kind take the next puzzle, until we make their input quiet.
-With a board one sixteenth as large they solve \numSoftSixteenthBlankMean{} of the puzzles from a blank state and none after another one, because they go on showing the last solution. So do most of the published sudoku solvers that we tested, with 5 to 27 million weights:
+With a board one sixteenth as large they solve \numSoftSixteenthBlankMean{} of the puzzles from a blank state and none after another one. They go on showing the last solution, until the next board is made loud. Most of the published sudoku solvers that we tested, with 5 to 27 million weights, show the last solution, too:
 the \numPubSudokuCounted{} that we could reproduce solve \numPubSudokuBlankRange{} of the puzzles from their usual start and \numPubSudokuUsedRange{} after another one. All decision rules were written down before the runs.
 \end{abstract}
 
@@ -294,6 +294,9 @@ loudness again tells how much of the usual score is left (rank correlation \numS
 answers show why. In the cells where the two solutions differ, \numSoftSixteenthOld{} still show the old digit, and the digits that are printed in the new puzzle are shown no more often than chance (\numSoftSixteenthPrinted{}; chance is 0.11). These networks go on showing the last solution (Figure~\ref{fig:quiet}b, descriptive). The mazes agree. There the
 astrocytes that see one cell have the quietest input, \numLoudOneMean{}, and in their answers, too, the old route stays (Section~\ref{sec:why}).
 
+\paragraph{A loud board ends it.} Four times so small a board is still a quiet one. With a rule of its own we therefore let the new board enter 16 times as large in the first 16 ticks, the size that it has in the reference networks. This brings back \numReleaseSixteen{} of the loss. An equally large third puzzle brings back nothing (\numReleaseOther{}):
+the networks drop the first solution, too, but the new puzzle, quiet again, does not get in (Table~\ref{tab:release}, descriptive). So in these networks the last answer stays only as long as the next puzzle is quiet.
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{\figdir/fig12-published.pdf}
@@ -322,7 +325,7 @@ show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but sti
 the cases (Appendix~\ref{sec:further}, descriptive).
 
 So there are two ways to miss the next problem. Either the answer is a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, our sudoku networks with a quarter of the board, and HRM on mazes. Or the last answer stays: our sudoku networks with a sixteenth of the board, and most of the published ones.
-In our networks the size of the input decides between the two. In the published ones the line is not sharp either. We made the new board up to 16 times as large for up
+In our sudoku networks the size of the input decides between the two, and a loud enough board ends both. The published solvers hold on more firmly. We made the new board up to 16 times as large for up
 to four steps. Of the \numLouderN{} networks that the first loud board had not freed, \numLouderFreed{} then let go and \numLouderHold{} did not: they take over many of the new printed digits and still do not solve the puzzle (at most \numLouderHoldBest{} of their loss comes back). The test of the next problem finds both ways. Loudness, measured as in our lattices, does not: the published sudoku networks all fail, although the state that receives the board hears it with a loudness of \numPubSudokuLoudness{}.
 
 \section{Discussion}
@@ -358,7 +361,7 @@ listening from one that has stopped.
 
 \section{Conclusion}
 Most of our recurrent maze solvers cannot take the next problem while they are running. They neither repeat the old answer nor find the new one. The new problem does not get through, because their own activity is louder than the input, and it is louder because every cell is
-normalized on its own. Both can be seen in the usual test if one looks at the activity and not only at the score. \pending{One sentence on remedies.} On sudoku the same networks fail as soon as their input is quiet enough. With the quietest input the last answer stays, as it does in published sudoku solvers.
+normalized on its own. Both can be seen in the usual test if one looks at the activity and not only at the score. \pending{One sentence on remedies.} On sudoku the same networks fail as soon as their input is quiet enough. With the quietest input the last answer stays, as it does in published sudoku solvers, and in our networks a loud input ends that.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
@@ -480,6 +483,9 @@ Louder boards (the \numOldN{} published sudoku networks, T4) & A network is \emp
 Quiet board (two arms of 20 networks on sudoku, T4) & The board enters one quarter or one sixteenth as large, in training and in use. An arm \emph{fails} if the mean loss is above 0.1 beyond 2 s.e., \emph{keeps} if below; it says something about the cause only if its input is quieter ($>2$ s.e.)
   & Loudness \numSoftQuarterLoudness{} and \numSoftSixteenthLoudness{} against \numSoftCellLoudness{}; loss \numSoftQuarterLoss{} and \numSoftSixteenthLoss{}
   & \textbf{Quiet fails}; loudness warns \\[2pt]
+Letting go (the 20 sudoku networks with a board one sixteenth as large, T4) & After another puzzle the new board enters 16 times as large for 16 ticks: \emph{lets go} if more than half of the loss comes back ($>2$ s.e.), \emph{holds} if less; a third puzzle played the same way is the control
+  & Share that comes back \numReleaseSixteen{}; third puzzle \numReleaseOther{}
+  & \textbf{Lets go}, by the board \\[2pt]
 Larger mazes (25 lattices trained on $7\times7$ mazes, T4) & Do the five LayerNorm networks lose less than the 15 trained on $5\times5$ mazes ($>2$ s.e.), and is their input louder ($>2$ s.e.)?
   & Loss \numBigLnLoss{} against \numBigSmallLoss{} (\numBigLossRatio{} s.e.); loudness \numBigLnLoudness{} against \numBigSmallLoudness{} (\numBigLoudnessRatio{} s.e.)
   & \textbf{Does not fit}; no warning \\[2pt]
@@ -990,7 +996,7 @@ every verdict from the raw records and agrees. The study of the regulator, the r
 were evaluated in the same way, in three more sessions.
 
 \paragraph{How the checks on the cause and beyond ran.} The reading check, the published networks and the sudoku study were one Kaggle session each, with two T4s. The silence check, the old answer, the route after a change, the check cell by cell, the stream and the louder boards ran on single T4s on Colab; the silence check was repeated in the session of
-the published networks, with the same verdict and shares that differ by less than 0.001. Of the four fits of the quiet board one ran on Colab and three on Kaggle; its test and the larger mazes shared one session. Every verdict was recomputed by a second script that shares no code with the first. Two runs were lost, and both ran again with the same seeds and files. The first run of the louder boards ended, but its session closed before its archive was saved; its log had printed no result. One fit of ten networks with a quiet board was lost three minutes before its end, when Colab closed the session.
+the published networks, with the same verdict and shares that differ by less than 0.001. Of the four fits of the quiet board one ran on Colab and three on Kaggle; its test and the larger mazes shared one session. The check of letting go ran in a short session of its own. Every verdict was recomputed by a second script that shares no code with the first. Two runs were lost, and both ran again with the same seeds and files. The first run of the louder boards ended, but its session closed before its archive was saved; its log had printed no result. One fit of ten networks with a quiet board was lost three minutes before its end, when Colab closed the session.
 
 \paragraph{Sentences that were measured late.} Two sentences of a draft were stronger than our data. One said that in HRM on mazes, as in our lattices, the old answer goes and nothing comes; the other that the published sudoku networks keep the old answer whatever the input says. Each got a rule and a run of its own. Both were wrong in part, and both were changed.
 
@@ -1078,11 +1084,13 @@ puzzle, and hardly an old digit is left. Unlike in the mazes, a larger pool does
 \end{figure}
 
 \paragraph{Quieter boards.} The two arms with a board one quarter and one sixteenth as large have the seeds of the reference, too (Table~\ref{tab:quiet}). Their usual score is a little lower (both \emph{cost}). What one digit adds to a cell is \numSoftQuarterAdds{} and \numSoftSixteenthAdds{}, against \numSoftCellAdds{} in the reference: training turned the boards up again by factors of
-\numSoftQuarterUp{} and \numSoftSixteenthUp{}, and not by 4 and 16. With a quarter of the board the networks show every printed digit of the new puzzle, and the louder board is \emph{heard}. With a sixteenth it is \emph{not heard}; four times their loudness is only what the others have all the time.
+\numSoftQuarterUp{} and \numSoftSixteenthUp{}, and not by 4 and 16. With a quarter of the board the networks show every printed digit of the new puzzle, and the louder board is \emph{heard}. With a sixteenth it is \emph{not heard}; four times their loudness is only what the others have all the time. A board 16 times as large is another matter (Table~\ref{tab:release}). It leaves the score from a blank state as it is (\numReleaseSixteenblankSolved{}), and after another puzzle the networks \emph{let go}, \emph{by the board}.
 
 \input{generated/sudoku.tex}
 
 \input{generated/quiet.tex}
+
+\input{generated/release.tex}
 
 \section{Further tables and figures}
 \label{sec:more}
