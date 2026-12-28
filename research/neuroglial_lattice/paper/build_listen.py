@@ -411,6 +411,9 @@ def quiet_numbers(N, verdict) -> dict:
         size = {"quarter": 1 / 4, "sixteenth": 1 / 16}.get(a)
         if size:  # how far training turned the quiet board up again
             out[f"soft_{a}_up"] = f"{ms([test_value(n, 'oneDigitAdds') for n in g])[0] / (size * ms([test_value(n, 'oneDigitAdds') for n in N if n['arm'] == 'cell'])[0]):.1f}"
+        left = [test_score(n, "used") / test_score(n, "blank") for n in g if test_score(n, "blank") >= 0.5]
+        if len(set(left)) > 1:  # within one arm; the rule asks over both arms together
+            out[f"soft_{a}_rho"] = f"{rank_correlation([test_value(n, 'loudness') for n in g if test_score(n, 'blank') >= 0.5], left):.2f}"
         if v["restored"]:
             out |= {f"soft_{a}_back_{t}": f"{s['mean']:.2f} ± {s['se']:.2f}" for t, s in v["restored"].items()}
     return out

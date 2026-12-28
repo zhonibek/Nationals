@@ -18,7 +18,7 @@ We looked at 13 networks first. If we set the two bottom layers to zero, where t
 We compared two shocks of the same size. The new maze four times as loud brings back 0.69 of the loss. A third, unrelated maze four times as loud, and then the new one, brings back 0.05. The shock is the same. Only the right input helps.
 
 **6. What is loudness, and why does it matter?**
-It is what one opened wall adds to the signal of a cell, divided by the whole signal. You measure it in the usual test and change nothing. On our 5×5 mazes it predicts which networks will fail, with a rank correlation of 0.76. The usual score does not: 0.07. It also works on sudoku with boards of different size (0.87). On 7×7 mazes we could not show it. So our practical advice is to measure loudness.
+It is what one opened wall adds to the signal of a cell, divided by the whole signal. You measure it in the usual test and change nothing. On our 5×5 mazes it predicts which networks will fail, with a rank correlation of 0.76. The usual score does not: 0.07. It also works on sudoku with quiet boards: 0.87 over two groups of networks, mostly because the groups differ, and 0.52 within the group with a quarter of the board. On 7×7 mazes we could not show it. So our practical advice is to measure loudness.
 
 **7. Why is the input quiet with LayerNorm per cell?**
 A normalization brings its group to one fixed size. If the group is a single cell, even a cell with nothing to say is made as loud as the others, and the input drowns in the chorus. If the group is 32 cells, a few can speak while the others are silent, and in that silence the input is heard.
