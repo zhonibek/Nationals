@@ -17,3 +17,7 @@ cd paper/tmlr
 latexmk -pdf -interaction=nonstopmode -halt-on-error listen.tex > ../build/latexmk-listen.txt 2>&1 || { tail -30 ../build/latexmk-listen.txt; exit 1; }
 grep -c "undefined" listen.log || true
 grep "Output written" listen.log
+# The details of the first eleven checks, for the supplement. It takes the numbers of the paper's sections from listen.aux.
+latexmk -g -pdf -interaction=nonstopmode -halt-on-error earlier.tex > ../build/latexmk-earlier.txt 2>&1 || { tail -30 ../build/latexmk-earlier.txt; exit 1; }
+grep -c "undefined" earlier.log || true
+grep "Output written" earlier.log

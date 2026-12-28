@@ -51,7 +51,7 @@ runs. The read-out check was declared after the confirmation's verdict and an ex
 evaluations. The swap check and the change check followed an exploratory look at 12 networks; the reverse change was declared
 while the networks of the study before it were training; the rule of the early change was written with the numbers of the
 reverse change known. The reading check, the published networks and the silence check each followed an exploratory look, whose networks or
-puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
+puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix E of the paper, for the first eleven checks in `earlier.pdf`, and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
 `swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
 `sudoku_study.py` and `louder.py`.
@@ -338,7 +338,7 @@ and are not independent evidence.
 |---|---|---|---|
 | 1. Ticks after a goal moved by 4 cells over ticks from zero, 9x9 | 0.855 ± 0.099, bar 0.5 | not-cheaper | no: cost-follows-the-change |
 | 2. Share of 5x5 problems kept, 14 astrocytes against 54 LayerNorm | 0.955 ± 0.020 against 0.559 ± 0.050 | astrocyte-safer | yes |
-| 3. Who answers sooner, 5x5, 9x9, 13x13 | see the paper, Appendix D | not-shown; astrocyte-sooner; astrocyte-sooner | yes, all three |
+| 3. Who answers sooner, 5x5, 9x9, 13x13 | see the paper, Appendix G | not-shown; astrocyte-sooner; astrocyte-sooner | yes, all three |
 | 4. A moved wall | 0.902 ± 0.076 | not-shown | no: holds |
 | 5. Replication on 45 tuned and 15 earlier astrocytes | 0.850 ± 0.037 and 0.645 ± 0.053 | not-replicated | no: replicates |
 

@@ -7878,6 +7878,25 @@ mixture, and that there the rules of the puzzle are needed. Harm is reported wha
 - **Journal update prepared 2026-12-28 16:31 local** (`date` immediately
   before commit).
 
+
+## The paper is ten pages shorter; the notebook of the self-check is ready (2026-12-28)
+
+**The paper.** `paper/tmlr/listen.tex` goes from 41 to 31 pages; the main text stays at about ten. The details of the first eleven checks, from the pilot to the wider read-out check, have moved, unchanged but for references and a few joining sentences, to `paper/tmlr/earlier.tex` (13 pages), which goes into the supplement as `earlier.pdf`: their
+text, rules, tables and figures, the damped variant, the Deep Thinking reference and the deviations of those studies. What stays in the paper is the table of every check with its rule, outcome and verdict, failed ones included, and a new Appendix C of half a page. It says what the paper takes from those studies: why every
+score is averaged over 14 ticks, that in the usual test neither regulator is shown to be better, and where the networks come from. The seven lost and replaced fits of the confirmation, the two coding agents and the one breach of blindness stay in the paper as well.
+
+- Every sentence of the old text was looked up in the two new files. The 20 that are not there word for word are the ones that held a reference or that were changed on purpose.
+- Both files compile without an undefined reference. `earlier.tex` takes the numbers of the paper's sections from `listen.aux`, so `build_all.sh` compiles it second.
+- The supplement builds (draft: 84.9 MB) and now also looks for names inside the compressed streams of a PDF. That search finds the name in the preprint's PDFs and nothing in the anonymous ones.
+- The preprint was rehearsed with the pending marks taken out: it builds, with a named `earlier.pdf` among its ancillary files.
+- No number and no verdict was changed.
+
+**The notebook of the self-check.** Built from the committed code (packet `4de5cdbe903c`, commit `fdfbe38`; the file with the rule is unchanged since `3c220aa`): 14 jobs on two T4s, 12 data files checked by hash. Rehearsed on this computer with a made-up answer of `nvidia-smi`: the data unpack, the networks are found, and without a real
+T4 the evaluation refuses to start. It lies on Kaggle as a draft and has not been run. It waits for the new weekly quota on 2 January, after the remedies and the constant in LayerNorm.
+
+- **Journal update prepared 2026-12-28 16:55 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

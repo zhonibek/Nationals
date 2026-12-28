@@ -27,6 +27,8 @@ SWAPS = [
     ("answer of every model of the read-out check at every tick, read there or averaged.",
      "answer of every model of the read-out check at every tick, read there or averaged. The trained checkpoints are left out for size\nand are available on request."),
     ("condensed version of the log and the commit list are in the supplementary material.", "condensed version of the log and the commit list are in the ancillary files."),
+    ("except for those of the earlier studies, which are in the supplementary material.", "except for those of the earlier studies, which are in the ancillary files."),
+    ("document \\texttt{earlier.pdf} in the supplementary material has", "document \\texttt{earlier.pdf} in the ancillary files has"),
     ("the condensed log in the\nsupplementary material records each with its date.", "the condensed log in the\nancillary files records each with its date."),
 ]
 
@@ -44,12 +46,27 @@ def text() -> str:
     return re.sub(r"(?m)^%.*\n", "", source)  # arXiv shows the source to everyone: no working notes
 
 
+def earlier(work: Path) -> None:
+    """The document on the earlier studies, with the author's name and the section numbers of this preprint (main.aux)."""
+    tex = (HERE / "tmlr" / "earlier.tex").read_text(encoding="utf-8")
+    for old, new in [*SWAPS[:4], ("\\externaldocument[P-]{listen}", "\\externaldocument[P-]{main}"), ("Part of the supplementary material}", "Ancillary file}")]:
+        if tex.count(old) != 1:
+            raise SystemExit(f"earlier.tex changed: found {tex.count(old)} times: {old[:70]!r}")
+        tex = tex.replace(old, new)
+    (work / "earlier.tex").write_text(tex, encoding="utf-8", newline="\n")
+    for name in re.findall(r"\\input\{(generated/[\w.-]+)\}", tex):
+        shutil.copy(HERE / "tmlr" / name, work / name)
+    for name in re.findall(r"\\figdir/([\w.-]+)", tex):
+        shutil.copy(HERE / "figures" / name, work / "figures" / name)
+    latex(work, "earlier")
+
+
 def ancillary(target: Path) -> None:
     """The supplement without the checkpoints; the page and the log also as plain files."""
     with zipfile.ZipFile(HERE / "build" / "supplement.zip") as full, \
             zipfile.ZipFile(target / "code-and-records.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as light:
         for name in full.namelist():
-            if name.endswith(".pt"):
+            if name.endswith(".pt") or name == "earlier.pdf":  # the named one stands next to this archive
                 continue
             data = full.read(name)
             if name == "README.md":
@@ -62,6 +79,15 @@ def ancillary(target: Path) -> None:
         for page in ("explorer.html", "next.html"):
             (target / page).write_bytes(full.read(page))
         (target / "CONDENSED_LOG.md").write_bytes(full.read("log/CONDENSED_LOG.md"))
+
+
+def latex(work: Path, name: str) -> None:
+    done = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", f"{name}.tex"], cwd=work, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace")
+    log = (work / f"{name}.log").read_text(encoding="utf-8", errors="replace")
+    problems = [line for line in log.splitlines() if "undefined" in line or line.startswith(("!", "Overfull"))]
+    if done.returncode or problems:
+        raise SystemExit(f"LaTeX, {name}: " + "\n".join(problems[:10] or [done.stdout[-800:]]))
 
 
 def main() -> int:
@@ -81,15 +107,12 @@ def main() -> int:
         shutil.copy(HERE / "figures" / name, source / "figures" / name)
     work = OUT / "work"
     shutil.copytree(source, work, ignore=shutil.ignore_patterns("anc"))
-    done = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "main.tex"], cwd=work, capture_output=True,
-                          text=True, encoding="utf-8", errors="replace")
-    log = (work / "main.log").read_text(encoding="utf-8", errors="replace")
-    problems = [line for line in log.splitlines() if "undefined" in line or line.startswith(("!", "Overfull"))]
-    if done.returncode or problems:
-        raise SystemExit("LaTeX: " + "\n".join(problems[:10] or [done.stdout[-800:]]))
+    latex(work, "main")
+    earlier(work)
     (source / "refs.bib").unlink()  # arXiv needs only the .bbl
     shutil.copy(work / "main.bbl", source / "main.bbl")
     shutil.copy(work / "main.pdf", OUT / "preprint.pdf")
+    shutil.copy(work / "earlier.pdf", source / "anc" / "earlier.pdf")
     shutil.rmtree(work)
     ancillary(source / "anc")
     archive = OUT / "arxiv-source.zip"

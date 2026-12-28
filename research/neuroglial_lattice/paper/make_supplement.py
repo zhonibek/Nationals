@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -47,7 +48,8 @@ Table {summary} of the paper lists every check with its rule and outcome; the na
 | Question | File |
 |---|---|
 | Was a rule fixed before its runs? | `log/CONDENSED_LOG.md`, `log/commits.txt` |
-| What exactly does a rule say? | `DECISION_RULE` in `code/nglattice/<check>.py`, and the appendix with all rules |
+| What did the project ask before this paper? | `earlier.pdf`: text, rules, tables and figures of the first eleven checks |
+| What exactly does a rule say? | `DECISION_RULE` in `code/nglattice/<check>.py`, the appendix with the rules, and `earlier.pdf` |
 | Does a verdict follow from the records? | `code/recheck/`, one short script per check, sharing no code with `nglattice` |
 | Where does a number in the paper come from? | `code/paper/build.py`, `build_merged.py`, `build_listen.py` |
 | What does one network answer on the next maze? | `next.html` |
@@ -70,7 +72,7 @@ python recheck/published.py ../records/published/out
 ```
 
 `build_listen.py` makes the numbers, tables and figures of the main text, `build_merged.py` those of the checks from the swap check to the early
-change, `build.py` those of the usual test (appendix). All write LaTeX macros to `code/paper/tmlr/generated/`. Each recounts the verdicts it uses and
+change, `build.py` those of the usual test (`earlier.pdf`). All write LaTeX macros to `code/paper/tmlr/generated/`. Each recounts the verdicts it uses and
 stops if one differs from the recorded one. How to call a `recheck` script is written in its first lines. Unit tests:
 `cd code && python -m unittest discover -s tests` (also needs PyTorch).
 
@@ -78,7 +80,7 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 
 - `code/nglattice/`: model, tasks, trainer and the decision rules. Main text: `swap.py`, `swap_wide.py`, `change.py` (the next problem is missed), `reading.py`
   (it is not read), `cause.py`, `onecell.py`, `early.py`, `silence.py` (why the input is quiet), `remedies.py`, `floor.py` (one constant in LayerNorm), `sudoku.py`, `sudoku_study.py`, `sudoku_quiet.py`, `published.py`,
-  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`, `release.py`, `selfcheck.py`. Appendix: `larger.py` (loudness on 7x7 mazes), `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
+  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`, `release.py`, `selfcheck.py`. Appendix: `larger.py` (loudness on 7x7 mazes). Earlier studies: `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
   `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`. `consumed_seeds.json` is the seed ledger.
 - `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU of the first campaigns.
 - `code/recheck/`: second counts of the verdicts, from the raw records only. All but `swap.py` were written before the result they
@@ -86,7 +88,7 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 - `code/paper/data/`: per-model output of `build.py`, and the activity of the four networks of the figure on silence, written by `silence_example.py`.
 - `next.html`: an interactive page for the main text. Pick any of 135 networks and any of 32 pairs of mazes, and see its answers from a blank state, after another maze, and
   after a louder one. Built from `records/answers` and `records/reading` by `code/paper/build_next_explorer.py`.
-- `explorer.html`: an interactive page for the read-out check (appendix). Both open in a browser and need no network.
+- `explorer.html`: an interactive page for the read-out check (`earlier.pdf`). Both open in a browser and need no network.
 - `log/CONDENSED_LOG.md`: a shortened version of the project log: every decision rule with the commit that fixed it
   before its runs, every amendment, verdict, lost run and deviation. Day-to-day operation is left out; the full log is
   available to the editor on request. `log/commits.txt`: the commits that touched the project (UTC time and subject), so that the
@@ -203,6 +205,9 @@ def main(argv=None) -> int:
     summary = re.search(r"\\newlabel\{tab:summary\}\{\{(\d+)\}", (HERE / "tmlr" / "listen.aux").read_text(encoding="utf-8")).group(1)
     without = f" The weights of {', '.join(f'`records/{n}/`' for n in args.no_weights)} are left out for size; their records are complete, with the hashes in the `fit.json` or `run.json` next to them." if args.no_weights else ""
     members: dict[str, bytes] = {"README.md": README.replace("{title}", title).replace("{summary}", summary).replace("{dropped}", without).encode()}
+    members["earlier.pdf"] = (HERE / "tmlr" / "earlier.pdf").read_bytes()
+    if (HERE / "tmlr" / "earlier.pdf").stat().st_mtime < (HERE / "tmlr" / "earlier.tex").stat().st_mtime:
+        parser.error("earlier.pdf is older than earlier.tex: run build_all.sh")
     for path in sorted((ROOT / "nglattice").iterdir()):  # code and the seed ledger (consumed_seeds.json)
         if path.is_file():
             members[f"code/nglattice/{path.name}"] = path.read_bytes()
@@ -329,6 +334,15 @@ def main(argv=None) -> int:
             members[name] = text.encode("utf-8")
             for match in DENY.finditer(text):
                 leaks.append((name, text[max(0, match.start() - 40): match.end() + 40].replace("\n", " ")))
+        if name.endswith(".pdf"):  # a PDF is compressed: look into its streams, too
+            streams = [members[name]]
+            for match in re.finditer(rb"stream\r?\n(.*?)endstream", members[name], re.S):
+                try:
+                    streams.append(zlib.decompressobj().decompress(match.group(1)))
+                except zlib.error:
+                    pass
+            if any(DENY.search(part.decode("latin-1")) for part in streams):
+                leaks.append((name, "inside the PDF"))
         if DENY.search(name):
             leaks.append((name, "in the file name"))
     if leaks:
