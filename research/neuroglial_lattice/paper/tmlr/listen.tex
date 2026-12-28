@@ -47,13 +47,13 @@
 
 \begin{abstract}
 A recurrent solver works on a problem by repeating one step, and it is trained and tested from a blank state. We ask what happens when the next problem arrives while
-the network is still running. In a small 3D lattice trained on maze paths, networks with LayerNorm solve \numCauseOwnRefMean{} of the mazes from a blank state but only \numCauseRefMean{}
-of the same mazes when each follows another one, although they see their maze at every step. Their usual score gives no warning. We trace the failure to one cause: the next maze is
-not read, because the input is quiet next to the network's own activity. Clearing the two layers that receive the input brings back \numHearBottomMean{} of the loss, and clearing the other
+the network is still running. In a small 3D lattice trained on maze paths, networks with LayerNorm solve \numCauseOwnRefMean{} of the mazes from a blank state but only \numCauseRefShort{}
+of the same mazes when each follows another one, although they see their maze at every step. Their usual score gives no warning. After the change they show a faded mixture of the old route and the new one. The next maze is
+not read in, because the input is quiet next to the network's own activity. Clearing the two layers that receive the input brings back \numHearBottomMean{} of the loss, and clearing the other
 four \numHearUpperMean{}. Playing the new maze four times as loud for 16 steps brings back \numHearLoudMean{}, and a loud third maze \numHearShakenMean{}. How loud the input is can be measured in the usual test,
 and it predicts which networks will fail (rank correlation \numHearRho{}, against \numHearRhoUsual{} for the usual score). The input is quiet because each cell is normalized on its own, so no cell may fall
-silent. With one mean and variance for 32 cells, LayerNorm solves \numCauseTerritoryAfterMean{} of the next mazes. \pending{One sentence on the remedies in training. One sentence on sudoku and on published networks
-of 5 to 27 million weights.} All decision rules were written down before the runs.
+silent. With one mean and variance for 32 cells, LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training. One on our networks on sudoku.} Published networks of 5 to 27 million weights fail, too. All \numPubSudokuCounted{} sudoku solvers that we could reproduce miss the next puzzle
+(they solve \numPubSudokuBlankRange{} of them from their usual start and \numPubSudokuUsedRange{} after another one), for another reason: most of them go on showing the last solution. All decision rules were written down before the runs.
 \end{abstract}
 
 \section{Introduction}
@@ -64,7 +64,7 @@ problem arrives while the network is still running?
 
 One could expect little to happen. Our networks see their problem at every step, so nothing hides the next one from them, and networks of this kind have been reported to recover when a maze
 is exchanged under them \citep{bansal2022endtoend}. Most of ours do not. We train small 3D lattices on maze paths. With LayerNorm \citep{ba2016layer} they solve \numCauseOwnRefMean{} of the mazes
-from a blank state, and \numCauseRefMean{} of the same mazes when each one follows another. Nothing in the usual test warns of this: of \numBothGoodN{} networks that score 0.9 or more in it,
+from a blank state, and \numCauseRefShort{} of the same mazes when each one follows another. Nothing in the usual test warns of this: of \numBothGoodN{} networks that score 0.9 or more in it,
 \numBothGoodStay{} still do on the next problem.
 
 This paper is about the reason. In short, the next problem is not read. Figure~\ref{fig:example} shows one case, Figure~\ref{fig:reading} the main evidence and Table~\ref{tab:chain} the whole argument.
@@ -81,19 +81,19 @@ This paper is about the reason. In short, the next problem is not read. Figure~\
 \begin{table}[t]
 \centering
 \small
-\caption{The argument of this paper, link by link. Every link was tested by a rule written before the runs, on networks that had not been looked at.}
+\caption{The argument of this paper, link by link. Every link was tested by a rule written before the runs, on networks or problems that had not been looked at.}
 \label{tab:chain}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}l@{}}
 \toprule
 \textbf{Claim} & \textbf{What we see} & \textbf{Section} \\
 \midrule
-Networks miss the next problem & LayerNorm solves \numCauseOwnRefMean{} from a blank state, \numCauseRefMean{} after another maze & \ref{sec:missed} \\[2pt]
+Networks miss the next problem & LayerNorm solves \numCauseOwnRefMean{} from a blank state, \numCauseRefShort{} after another maze & \ref{sec:missed} \\[2pt]
 \ldots because they do not read it & Clearing the layers where the input arrives, or a louder input, brings most of it back & \ref{sec:notread} \\[2pt]
 \ldots because the input is too quiet & Loudness in the usual run predicts who will fail & \ref{sec:notread} \\[2pt]
 \ldots because no cell may be silent & Normalizing 32 cells together lets cells fall silent, keeps the input loud, and the next maze is solved & \ref{sec:why} \\[2pt]
 It can be prevented & \pending{louder input, input normalized apart, training from used states} & \ref{sec:remedies} \\[2pt]
-It is not only mazes & \pending{sudoku; twelve published networks} & \ref{sec:beyond} \\
+It is not only our mazes & \pending{Sudoku.} Of \numPubCounted{} published networks \numPubLosing{} fail, one as ours do, the sudoku solvers because the last answer stays & \ref{sec:beyond} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -101,7 +101,7 @@ It is not only mazes & \pending{sudoku; twelve published networks} & \ref{sec:be
 \paragraph{What was known, and what we add.} Exchanging the problem under a running solver is not our idea. \citet{bansal2022endtoend} gave their networks the state of another maze; those that
 see the input at every step recovered and the others did not. \citet{shi2026input} fill in one more entry of a sudoku under a network that has settled on a wrong answer, and see that it does not leave it. We add
 (i) the observation that seeing the input at every step is not enough; (ii) a cause, tested by interventions on trained networks and by changes to their training; (iii) a sign that shows in the usual test which networks
-will fail; and (iv) \pending{the same test for a second task and for published networks}.
+will fail; and (iv) the same test for \pending{a second task and for} twelve networks that others have published, which shows a second way to fail.
 
 \section{Related work}
 
@@ -169,7 +169,8 @@ Numbers computed after a verdict are called descriptive.
 
 \paragraph{LayerNorm per cell.} We had changed the maze under 12 networks and then wrote a rule for the others, \numSwapNLn{} with LayerNorm per cell and \numSwapNAstro{} with astrocytes. In the usual test they solve about the same, \numSwapOwnLn{}
 and \numSwapOwnAstro{}. On the next problem LayerNorm falls to \numSwapLn{} and the astrocyte stays at \numSwapAstro{} (\numSwapRatio{} pooled s.e.). On networks trained on another platform it is \numWswLn{} against \numWswAstro{}
-(\numWswRatio{} pooled s.e.). More time does not help: LayerNorm stays near 0.3 until we stop, $8T$ ticks after the change (Figure~\ref{fig:blank}a). It does not repeat the old answer either, which it shows in full in \numSwapOldLn{} of the cases.
+(\numWswRatio{} pooled s.e.). More time does not help: LayerNorm stays near 0.3 until we stop, $8T$ ticks after the change (Figure~\ref{fig:blank}a). Nor do more mazes. In a stream of eight, with the state never cleared, it solves \numStreamCellFirst{} of the first, \numStreamCellSecond{} of the
+second and \numStreamCellEighth{} of the eighth. It does not repeat the old answer either, which it shows in full in \numSwapOldLn{} of the cases.
 
 \paragraph{What a wrong answer looks like.} We count a maze as solved only if every cell is right, so a near miss would count as a failure. These are not near misses. With a rule of its own we saved the answers of \numHearNAll{} trained networks on 512 fresh mazes and looked at the cells that lie on
 one of the two routes only. In the \numCellsN{} LayerNorm networks that fail, the answer marks \numCellsUsedNew{} of the new route, against \numCellsBlankNew{} from a blank state, and \numCellsUsedOld{} of the old one, against \numCellsBlankOld{}. Other open cells are marked in \numCellsUsedOther{} of
@@ -242,7 +243,7 @@ mazes and \numEarlyArmBlank{} from a blank state; the original astrocyte solves 
 \end{table}
 
 \paragraph{How many cells are normalized together.} We trained two of the four regulators to ask this question, 20 fresh seeds each. LayerNorm per 32 cells differs from plain LayerNorm in nothing else, and has the same weights at the start of training. It
-solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test. In the other direction, an astrocyte that sees one cell loses the
+solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test, and still \numStreamTerrEighth{} of the eighth maze of a stream. In the other direction, an astrocyte that sees one cell loses the
 ability that the original has: \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} pooled s.e., Table~\ref{tab:four}). Loudness follows the pool in both pairs. It is \numLoudTerrMean{} against \numLoudLnMean{} for
 LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}). The astrocytes that see one cell have the quietest input of all, and there the old route stays: the \numCellsOneLosingN{} networks that
 have an answer and lose it mark \numCellsOneLosingOld{} of the old route and \numCellsOneLosingNew{} of the new one (descriptive).
@@ -442,7 +443,10 @@ The route after a change (HRM on mazes, \numRouteN{} mazes, T4) & The network \e
   & Lets go; no trace \\[2pt]
 Cell by cell (\numHearNAll{} networks, the mazes of the reading check, T4) & The \numCellsN{} LayerNorm networks that lose: the old route \emph{lets go} if less than half of its own cells are marked; the new route is \emph{mostly missing} if less than half of its own cells are ($>2$ s.e.)
   & Old route \numCellsUsedOld{}, new route \numCellsUsedNew{}
-  & Lets go; \textbf{mostly missing} \\
+  & Lets go; \textbf{mostly missing} \\[2pt]
+Stream (115 networks, eight mazes in a row, T4) & Mazes 3 to 8 against maze 2 for the 54 LayerNorm networks not looked at: \emph{stays} if the difference $\pm 2$ s.e.\ lies within 0.05 of zero; 32 cells per normalization against one on mazes 3 to 8 by the two criteria
+  & Difference \numStreamDrift{}; \numStreamTerrLater{} against \numStreamCellLater{} (\numStreamRatio{} s.e.)
+  & Stays; \textbf{helps} \\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -828,6 +832,8 @@ at single ticks, and so do the change check and the early change; the read-out c
   \item \textbf{Cell by cell.} Declared after the verdict on the route in HRM, which had marked nearly all of the new route, and before any of its evaluations: do our own failing networks, too, only just miss? The networks and mazes of the reading check, the same three kinds of cells; counted are mazes whose predecessor had been solved, and networks with at least 50 of them. Primary: the
         LayerNorm networks trained on T4s that were not in the look of the reading check and lose at least 0.1. The old route \emph{lets go} if the mean share of old cells marked as route is below one half beyond 2 s.e.\ over networks, and \emph{holds on} if above. The new route is \emph{mostly missing} if the mean share of new cells is below one half, and \emph{mostly shown}
         if above. All answers were saved, also those of HRM on mazes; everything computed from them besides these two shares is descriptive.
+  \item \textbf{Stream.} Declared while the check cell by cell was running, and before its own run. The 60 LayerNorm networks per cell, the 20 per territory and the 35 original astrocytes trained on T4s, on the mazes of the reading check: eight mazes in a row, $4T$ ticks each, the state never cleared. Primary: the 54 LayerNorm networks not looked at. $D$ is a network's mean score on
+        mazes 3 to 8 minus its score on maze 2. The score \emph{stays} if the mean of $D \pm 2$ s.e.\ lies within 0.05 of zero; otherwise it \emph{gets worse}, \emph{recovers} or is \emph{unclear}. Second question: the networks per territory against the same 54 on mazes 3 to 8, by the swap check's two criteria.
 \end{itemize}
 
 \section{Deviations, losses and blindness}

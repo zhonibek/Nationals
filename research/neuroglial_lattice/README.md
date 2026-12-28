@@ -7343,6 +7343,32 @@ the input, the more the old problem outweighs the new one. In the HRM what is le
 - **Journal update prepared 2026-12-28 04:42 local** (`date` immediately
   before commit).
 
+
+## Verdict on the stream: `stays`; what is lost at the first change stays lost, and the larger pool keeps its advantage (2026-12-28)
+
+**Run.** Colab, one Tesla T4, 30 minutes, code of `d8b085b`, 115 networks. Archive `eight-mazes.zip`, SHA-256 `af4795f7…cd49`, equal to the session's log.
+Computed twice, by `nglattice.stream` and by a script written before the run that shares no code with it. Both agree.
+
+Share of mazes solved, eight in a row, 4T ticks each, the state never cleared:
+
+| Networks | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
+|---|---|---|---|---|---|---|---|---|
+| LayerNorm per cell, 54 not looked at | 0.892 | 0.376 | 0.372 | 0.370 | 0.368 | 0.368 | 0.369 | 0.369 |
+| LayerNorm per territory, 20 | 0.930 | 0.826 | 0.818 | 0.813 | 0.811 | 0.812 | 0.811 | 0.810 |
+| Original astrocytes, 35 | 0.922 | 0.920 | 0.921 | 0.922 | 0.922 | 0.916 | 0.923 | 0.922 |
+
+1. `stays`: mazes 3 to 8 minus maze 2 is -0.007 ± 0.003. The other two groups come out as `stays` too (descriptive).
+2. `helps`: 0.812 ± 0.059 against 0.369 ± 0.049 on mazes 3 to 8, 5.8 pooled s.e.; 12 of 20 against 6 of 54 networks at 0.9 or more (p = 0.00005).
+
+Both were expected.
+
+**What this changes, as fixed before.** The paper says that after further changes the score stays where the first one put it, and that the advantage of the
+larger pool lasts.
+
+- The archives of this check, of the route after a change and of the answer cell by cell are on the computer; the latter two also in the private Drive folder.
+- **Journal update prepared 2026-12-28 05:10 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -381,6 +381,16 @@ def hrm_answers_numbers(folder: Path) -> dict:
             "goal_ignored_usual": f"{solved(np.roll(usual, -1, 0)).mean():.2f}", "goal_wrong_median": f"{np.median((kept != right).sum(1)[known]):.0f}", "goal_cells": str(solutions.shape[1])}
 
 
+def stream_numbers(verdict) -> dict:
+    """Eight mazes in a row without clearing the state."""
+    p, pool = verdict["primary"], verdict["pool"]
+    out = {"stream_verdict": verdict["verdict"].replace("-", " "), "stream_drift": f"{p['mean']:.3f} ± {p['se']:.3f}", "stream_pool": pool["verdict"].replace("-", " "), "stream_ratio": f"{pool['ratio']:.1f}",
+           "stream_cell_later": f"{pool['cell']['mean']:.3f} ± {pool['cell']['se']:.3f}", "stream_terr_later": f"{pool['territory']['mean']:.3f} ± {pool['territory']['se']:.3f}"}
+    for g, short in (("fresh", "cell"), ("territory", "terr"), ("astro", "astro")):
+        out |= {f"stream_{short}_{word}": f"{verdict['places'][g][k]['mean']:.2f}" for k, word in ((0, "first"), (1, "second"), (7, "eighth"))}
+    return out
+
+
 def published_table(verdict) -> str:
     """One row per network, the scores after 16 steps."""
     rows = ["| Network | Reported | From its usual start | After another puzzle | Board 4 times louder | A third puzzle louder | Answer state cleared | Other state cleared | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -452,6 +462,8 @@ def main(argv=None) -> int:
         values |= oldanswer_numbers(read(runs / "oldanswer/out/oldanswer.json"))
     if (runs / "newroute/out/hrm-maze/newroute.json").exists():
         values |= route_numbers(read(runs / "newroute/out/hrm-maze/newroute.json"))
+    if (runs / "stream/out/stream/stream.json").exists():
+        values |= stream_numbers(read(runs / "stream/out/stream/stream.json"))
     if (runs / "answers/out/lattices/answers.json").exists():
         values |= answers_numbers(read(runs / "answers/out/lattices/answers.json"), R) | hrm_answers_numbers(runs / "answers/out/hrm")
         example_figure(runs / "answers/out/lattices")

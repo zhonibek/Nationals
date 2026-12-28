@@ -265,7 +265,7 @@ def cause_numbers(K, verdict, S) -> dict:
     able = lambda arm: [e for e in arm if own(e) >= ABLE]
     out = {"cause_n": str(len(arms["territory"])), "cause_n_ref": str(len(ref)), "cause_ref": fmt(after(e) for e in ref),
            "cause_own_ref": fmt(own(e) for e in ref), "cause_count_ref": f"{sum(after(e) >= GOOD for e in ref)} of {len(ref)}",
-           "cause_ref_mean": f"{ms([after(e) for e in ref])[0]:.3f}", "cause_loss_ref": fmt(loss(e) for e in able(ref)),
+           "cause_ref_mean": f"{ms([after(e) for e in ref])[0]:.3f}", "cause_ref_short": f"{ms([after(e) for e in ref])[0]:.2f}", "cause_loss_ref": fmt(loss(e) for e in able(ref)),
            "cause_astro_own": fmt(own(e) for e in astro), "cause_astro_after": fmt(after(e) for e in astro),
            "cause_astro_count": f"{sum(after(e) >= GOOD for e in astro)} of {len(astro)}", "cause_astro_loss": fmt(loss(e) for e in able(astro)),
            "cause_astro_able": str(len(able(astro))), "cause_astro_own_single": f"{ms([own(e, 'single') for e in astro])[0]:.3f}",
@@ -286,7 +286,7 @@ def cause_numbers(K, verdict, S) -> dict:
                 f"cause_{name}_p": fmt_p(p), f"cause_{name}_count": f"{sum(v >= GOOD for v in b)} of {len(b)}",
                 f"cause_{name}_own_ratio": f"{ratio([own(e) for e in ref], [own(e) for e in arm]):.1f}",
                 f"cause_{name}_able": str(len(solving)), f"cause_{name}_loss": fmt(loss(e) for e in solving), f"cause_{name}_upper": f"{m + 2 * s:.3f}",
-                f"cause_{name}_after_mean": f"{ms(b)[0]:.3f}", f"cause_{name}_losers": str(sum(loss(e) > 0.1 for e in solving)),
+                f"cause_{name}_after_mean": f"{ms(b)[0]:.3f}", f"cause_{name}_after_short": f"{ms(b)[0]:.2f}", f"cause_{name}_losers": str(sum(loss(e) > 0.1 for e in solving)),
                 f"cause_{name}_worst": f"{own(worst):.2f} to {after(worst):.2f}",
                 f"cause_{name}_own_single": f"{ms([own(e, 'single') for e in arm])[0]:.3f}",
                 f"cause_{name}_after_single": f"{ms([after(e, 'single') for e in arm])[0]:.3f}",

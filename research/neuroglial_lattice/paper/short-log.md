@@ -42,6 +42,7 @@ registry.
 | Old answer | 2026-12-28 03:03, `200663e` | 2026-12-28 03:05 | T4 | old-answer; any-state-holds |
 | The route after a change | 2026-12-28 03:45, `4bcf04a` | 2026-12-28 03:47 | T4 | lets-go; no-trace |
 | Cell by cell | 2026-12-28 03:59, `068ffee` | 2026-12-28 04:06 | T4 | lets-go; mostly-missing |
+| Stream | 2026-12-28 04:12, `d8b085b` | 2026-12-28 04:37 | T4 | stays; helps |
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
@@ -50,7 +51,7 @@ while the networks of the study before it were training; the rule of the early c
 reverse change known. The reading check, the published networks and the silence check each followed an exploratory look, whose networks or
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix A of the paper and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
-`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py` and `answers.py`.
+`swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py` and `stream.py`.
 
 ## 2. Studies before the confirmation
 
@@ -508,3 +509,14 @@ open for our own networks.
 
 - *After the verdict, not declared:* within the 54 networks, the quieter the input, the more of the old route is left (Spearman -0.56). In 183 of 185 mazes the maze network of the
   Hierarchical Reasoning Model still marks the goal of the old maze; without the two cells of the old start and goal it solves 0.39 of the new mazes instead of 0.005.
+
+## 18. Stream: eight mazes in a row
+
+Declared on 2026-12-28 at 04:12 (`d8b085b`) while the check of Section 17 was running. The 115 networks with LayerNorm per cell, per territory and with original
+astrocytes, eight mazes of 4T ticks each, the state never cleared. **Result**: `stays` and `helps`, both expected.
+
+| Networks | 1st maze | 2nd | 3rd | 8th |
+|---|---|---|---|---|
+| LayerNorm per cell, 54 not looked at | 0.892 | 0.376 | 0.372 | 0.369 |
+| LayerNorm per territory, 20 | 0.930 | 0.826 | 0.818 | 0.810 |
+| Original astrocytes, 35 | 0.922 | 0.920 | 0.921 | 0.922 |
