@@ -7897,6 +7897,32 @@ T4 the evaluation refuses to start. It lies on Kaggle as a draft and has not bee
 - **Journal update prepared 2026-12-28 16:55 local** (`date` immediately
   before commit).
 
+
+## The pilot of the floor with the constant 1: too-busy, so the constant is 2 next (2026-12-29)
+
+**What ran.** Two networks of the floor (LayerNorm per cell, `(d - mean) / sqrt(variance + c^2)` with c = 1), seeds 9,610,000 and 9,610,001, on Colab, one Tesla T4, one fit after the other. Both completed 10,000 steps in 33 minutes; none was lost. Each archive was compared with the hash that its cell had printed, checked file by file
+like the archives of the Kaggle jobs, copied to Drive and compared again before the next step. Then the pilot's evaluation ran in the same session.
+
+**What was read.** Only what the rule of the pilot allows. Nothing about a change of the maze was computed.
+
+| Network | *in* at T (at least 0.9) | *in* and *long* at 4T (at least 0.5) | Share of quiet cells |
+|---|---|---|---|
+| 0 | 0.996 | 0.987 | 0.00 |
+| 1 | 1.000 | 0.953 | 0.26 |
+
+**Verdict of the pilot: `too-busy`.** Both networks hold the task, but the mean share of quiet cells is 0.13, and the rule asks for more than 0.5. LayerNorm per cell without the constant has 0.41 on average (the two groups were not compared by a rule, and two networks are few). So a constant of this size does not make cells quiet
+after training. A network can grow its weights until the constant no longer matters; whether these two did so has not been measured.
+
+**What follows, as the rule says.** The pilot is repeated with c = 2 on seeds of its own (9,620,000 on), and then with c = 4 if cells are still too busy. The other 18 networks with c = 1 are not trained. If no constant passes, the study ends as `no-test`: then this way of letting cells be quiet cannot be tested with our recipe, and the
+limitation in the paper stays as it is.
+
+- The Kaggle notebook for 2 January now starts at c = 2 (`nglattice-floor-too-busy.ipynb`, SHA-256 `8d05c599…`; the packets and the code of a fit are the same bytes as before). It was rehearsed with stub fits. This saves about 1.6 hours of the weekly quota.
+- The seed ledger names both groups. Tests that read it pass.
+- The paper: words that the table and the rules use (*settled*, *in@4T*, *gated*) are now defined in its Appendix C; their definitions had moved out with the earlier studies. There is a Russian reading version of the main text (`paper/tmlr/listen-ru.tex`), for the author only; `paper/build_ru.py` stops if it lacks a number of the English
+  text.
+- **Journal update prepared 2026-12-29 02:48 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

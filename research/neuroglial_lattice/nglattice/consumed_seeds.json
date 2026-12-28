@@ -184,7 +184,12 @@
     {
       "first": 9610000,
       "last": 9610019,
-      "note": "floor, LayerNorm per cell with a constant next to the variance, NVIDIA T4s, planned 2026-12-28"
+      "note": "floor, LayerNorm per cell with the constant 1 next to the variance, planned 2026-12-28; pilot of two fits on Colab T4 2026-12-29, both completed, too-busy: the other 18 are not trained"
+    },
+    {
+      "first": 9620000,
+      "last": 9620019,
+      "note": "floor2, the same with the constant 2, NVIDIA T4s, planned 2026-12-29 by the rule of the pilot"
     },
     {
       "first": 9700000,

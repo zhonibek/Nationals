@@ -598,7 +598,10 @@ Declared on 2026-12-28 at 12:21 (`cad4ba4`), before any fit, because the draft s
 **Amendment** at 12:56 (`3ab207b`), before any fit: the first version called every arm without a louder input `breaks-at-loudness`, also one that takes the next maze. Such an arm is now `silence-without-loudness`. Expected: more of
 the next mazes solved, with fair confidence; no expectation for the loudness.
 
-**Pilot and result**: [WAITS FOR RESULTS]
+**Pilot with c = 1** on 2026-12-29 (Colab, one Tesla T4, two fits one after the other, none lost). Both networks hold the task: 0.996 and 1.000 on the training mazes at T, 0.987 and 0.953 over both kinds of mazes at 4T. Their share of quiet cells is 0.00 and 0.26, mean 0.13, where the rule asks for more than 0.5:
+`too-busy`. As the rule says, the pilot is repeated with c = 2 on seeds of its own, and the other 18 networks with c = 1 are not trained.
+
+**Pilot with c = 2 and result**: [WAITS FOR RESULTS]
 
 ## 25. Letting go: does a board of the usual size free the networks with the quietest one?
 
