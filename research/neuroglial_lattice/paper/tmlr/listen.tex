@@ -348,9 +348,9 @@ normalized on its own. Both can be seen in the usual test if one looks at the ac
 \appendix
 
 \paragraph{Reproducibility.} The supplementary material contains the code, the decision rules with the dates they were
-committed, the seed ledger, the run records and final weights of the 336 networks behind the checks, the per-tick records of every check from the read-out check on,
+committed, the seed ledger, the run records and final weights of the networks behind the checks, the records of every check from the read-out check on,
 and the scripts that build every table, number and figure in this paper
-from those records. For each check of Sections~\ref{sec:blank} and~\ref{sec:cause} it also has a second script that recounts the verdict and shares no code with the first. Its file \texttt{explorer.html} is an interactive version of Figure~\ref{fig:readout}: it shows the
+from those records. For each check of the main text it also has a second script that recounts the verdict and shares no code with the first. The published networks are named with their addresses and hashes. Its file \texttt{explorer.html} is an interactive version of Figure~\ref{fig:readout}: it shows the
 answer of every model of the read-out check at every tick, read there or averaged.
 
 \section{Every check and its outcome}
@@ -366,7 +366,7 @@ s.e.\ for platform shifts); rows 1--3 use the development sets, the others held-
 checks were declared after the verdicts that prompted them, the confirmation after a pre-submission review, the read-out
 check after an exploratory look at 20 of its 60 models, the next two after the read-out check, the swap check after an exploratory look
 at 12 networks, the wider swap check after the verdict of the swap check, the reverse change while the networks of the study of the regulator were training, and the early change
-with the numbers of the reverse change known.}\label{tab:summary}\\
+with the numbers of the reverse change known. How each of the checks after it arose is said in its rule.}\label{tab:summary}\\
 \toprule
 \textbf{Check (seeds, GPU)} & \textbf{Rule fixed in advance} & \textbf{Outcome} & \textbf{Verdict} \\
 \midrule
@@ -589,7 +589,7 @@ On larger mazes the averaged astrocyte is ahead in both checks that asked, each 
 \numRhyBigAstro{} against \numRhyBigLn{} on $9\times9$ mazes (\numRhyBigRatio{} pooled s.e.), and \numSwapBigAstro{} against \numSwapBigLn{} on
 $11\times11$ and $13\times13$ mazes at $8T$ (\numSwapBigRatio{}).
 
-So the first assumption had decided the comparison. With it, LayerNorm was ahead by \numConfRatio{} pooled standard errors; without it, on mazes
+So the habit of reading one tick had decided the comparison. With it, LayerNorm was ahead by \numConfRatio{} pooled standard errors; without it, on mazes
 of the training size, neither regulator was shown to be better.
 
 \section{More on the next problem}
@@ -686,7 +686,7 @@ Computed after the verdict: \numEarlyArmSilent{} of the \numEarlyArmN{} networks
 These networks seem to keep to the first maze they see. After 8 ticks the output is almost never an answer
 (\numEarlyArmFirstKnew{}). If the maze is replaced at that moment, the output \numEarlyArmFirstTick{} ticks later is the answer of the \emph{first} maze in \numEarlyArmFirstPeak{} of the cases, although the
 input has shown the second one since. This share reaches 0.5 at some tick in \numEarlyArmFirstCount{} networks, against \numEarlyRefFirstCount{} original astrocytes and \numEarlyLnFirstCount{} LayerNorm networks. The state is
-not dead after the change. It goes on computing, on the old problem. We do not know why.
+not dead after the change. It goes on computing, on the old problem. The input of these networks is the quietest of all four kinds (Table~\ref{tab:four}), which fits.
 
 \section{Predeclared decision rules in full}
 \label{sec:rules}
@@ -918,11 +918,8 @@ earlier, already reported experiments in the shared notebook; a scan that printe
 among them. In the read-out check and in every check after it the cells printed progress only, and no
 number was read before the evaluations had ended, apart from the training accuracy at $T$ of the pilots.
 
-\paragraph{The two checks that join this paper late.} The rules of the swap check and of the change check, committed before their runs, say that
-this paper makes no claim about them and that no outcome changes it. They were meant for a second study. The author decided to include them after their
-results had been read. The reason is given in Section~\ref{sec:swap}: they speak to the question that averaging leaves open, and the second study would
-have rested on one result, because its own main question, whether going on is cheaper, was not confirmed. The decision itself was logged before the wider
-swap check, whose rule was written for this paper.
+\paragraph{Two checks that joined late.} The rules of the swap check and of the change check, committed before their runs, say that no outcome changes the paper that we were writing then, which was about reading the last step (Appendix~\ref{sec:readout}). They were meant for a second study. The author decided to include them after their
+results had been read, and this paper has since been rebuilt around their question. That decision was logged before the wider swap check, whose rule was written for the joint paper.
 
 \paragraph{Earlier work on changing the problem.} When we wrote the first two of these rules we had not noticed that \citet{bansal2022endtoend}, whom we
 cite for recall and the progressive loss, had already changed the maze under a running network and moved its goal by two steps (their Section 5.2). Both
@@ -932,6 +929,11 @@ rules should have named it; the rule of the wider swap check does. No set or thr
 evaluated, no session was lost, and the results were read only after both parts had ended. A second script that shares no code with the first recomputed
 every verdict from the raw records and agrees. The study of the regulator, the reverse change and the early change
 were evaluated in the same way, in three more sessions.
+
+\paragraph{How the checks on the cause and beyond ran.} The reading check, the published networks and the sudoku study were one Kaggle session each, with two T4s. The silence check, the old answer, the route after a change, the check cell by cell, the stream and the louder boards ran on single T4s on Colab; the silence check was repeated in the session of
+the published networks, with the same verdict and shares that differ by less than 0.001. Every verdict was recomputed by a second script that shares no code with the first. One run was lost: the first run of the louder boards ended, but its session closed before its archive was saved. Its log printed no result, and the same file ran again.
+
+\paragraph{Sentences that were measured late.} Two sentences of a draft were stronger than our data. One said that in HRM on mazes, as in our lattices, the old answer goes and nothing comes; the other that the published sudoku networks keep the old answer whatever the input says. Each got a rule and a run of its own. Both were wrong in part, and both were changed.
 
 \section{The damped variant and why the loop rings}
 \label{sec:rings}
