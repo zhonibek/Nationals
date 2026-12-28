@@ -445,7 +445,7 @@ def figure(S, C):
     course.text(6, 1.03, "a new maze arrives,\nthe state is kept", fontsize=6.8, color=MUTED, va="top")
     course.set(xlim=(-128, 256), xticks=[-128, -64, 0, 64, 128, 192, 256])
     course.set_xlabel("ticks before and after the change", fontsize=8)
-    course.set_ylabel("exact-match, long mazes", fontsize=8)
+    course.set_ylabel("long mazes solved", fontsize=8)
     course.set_title("(a) The maze is replaced mid-run", fontsize=8.5, color=INK, loc="left")
 
     dots.plot([0, 1], [0, 1], color=GRID, linewidth=1.2, zorder=1)
@@ -455,8 +455,8 @@ def figure(S, C):
             dots.scatter([own(e) for e in some], [after(e) for e in some], s=17, marker=marker, facecolors=face, edgecolors=colour if looked else "white",
                          linewidths=0.9 if looked else 0.5, zorder=3, label=None if looked else name)
     dots.set(xlim=(-0.03, 1.04), xticks=[0, 0.25, 0.5, 0.75, 1.0], xticklabels=["0", "0.25", "0.5", "0.75", "1"])
-    dots.set_xlabel("usual test", fontsize=8)
-    dots.set_ylabel("after a new maze", fontsize=8)
+    dots.set_xlabel("solved in the usual test", fontsize=8)
+    dots.set_ylabel("solved after a new maze", fontsize=8)
     dots.set_title("(b) Each network", fontsize=8.5, color=INK, loc="left")
     dots.legend(fontsize=7, frameon=False, loc="upper left", handletextpad=0.2, borderaxespad=0.2)
 
@@ -506,7 +506,7 @@ def cause_figure(K, S):
         ends.append(curve[-1])
     dots.set_xticks(range(4), [f"{name}\n({len(arm)})" for name, _, _, arm in columns])
     dots.set_xlim(-0.5, 3.65)
-    dots.set_ylabel("exact-match after a new maze", fontsize=8)
+    dots.set_ylabel("solved after a new maze", fontsize=8)
     dots.set_title("(a) Each network, with mean and s.e.", fontsize=8.5, color=INK, loc="left")
     for y, end, (name, *_) in zip(spread(ends, 0.075), ends, columns):
         course.annotate(name.replace("\n", " "), (256, end), (263, y), fontsize=7.5, color=INK, va="center", annotation_clip=False)

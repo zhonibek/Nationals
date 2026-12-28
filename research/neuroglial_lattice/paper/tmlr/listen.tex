@@ -301,7 +301,7 @@ three quarters that we had asked for to call the failure \emph{general}; the ver
 old goal is gone in all of them (descriptive).
 
 \paragraph{An answer that holds itself.} The sudoku networks fail in another way. A board four times as loud in the first step does not free \numPubSudokuNotHeard{} of the \numPubSudokuCounted{}. What holds them is the state from which the answer is read, which never sees the board directly: started anew, it alone brings back all of the loss in
-\numPubSudokuHighAll{} networks and \numPubSudokuHighPart{} of it in the others. We therefore asked what these networks show, with a rule of its own (Appendix~\ref{sec:rules}). In \numOldHold{} of the \numOldN{} the solution of the \emph{last} puzzle stays on the board. After 16 steps, in the cells where the
+\numPubSudokuHighAll{} networks and \numPubSudokuHighPart{} of it in the others. We therefore asked what these networks show, with a rule of its own (Appendix~\ref{sec:rules}) and also for the one that we could not reproduce. In \numOldHold{} of the \numOldN{} the solution of the \emph{last} puzzle stays on the board. After 16 steps, in the cells where the
 two solutions differ, they show the old digit in \numOldShare{} of the cases, and they show the digits that are printed in the new puzzle no more often than chance (\numOldPrinted{}; chance is 0.11). It is not the sense of the old answer that holds them. If its cells change places at random, the networks
 show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing. Holding on is not a matter of sudoku alone: two gated lattices of our own go on showing the old path of a maze in \numWswGatedOld{} of
 the cases (Appendix~\ref{sec:further}, descriptive).
@@ -490,7 +490,7 @@ channels and diffusion. The degree is hardly a difference in practice: $\kappa =
 \section{Earlier studies: two regulators in the usual test}
 \label{sec:before}
 
-This project began with another question: can slow, astrocyte-like gain control replace LayerNorm in networks that solve harder problems by running longer? The answer was no when the output is read at one tick, and \emph{not shown} when it is averaged over a cycle. We keep these studies here because they explain why every score in the main text is averaged over 14 ticks, and because every check with a rule is reported. \emph{Extrapolation} is the mean exact-match over the mazes of training length at $4T$ and the longer ones at $2T$ and $4T$; a network \emph{extrapolates} if it is at least 0.9. LayerNorm means LayerNorm per cell, and the \emph{tuned} astrocyte has $\tau_{\min} = 2$.
+This project began with another question: can slow, astrocyte-like gain control replace LayerNorm in networks that solve harder problems by running longer? The answer was no when the output is read at one tick, and \emph{not shown} when it is averaged over a cycle. We keep these studies here because they explain why every score in the main text is averaged over 14 ticks, and because every check with a rule is reported. \emph{Exact-match} is the share of mazes that are solved. \emph{Extrapolation} is its mean over the mazes of training length at $4T$ and the longer ones at $2T$ and $4T$; a network \emph{extrapolates} if it is at least 0.9. LayerNorm means LayerNorm per cell, and the \emph{tuned} astrocyte has $\tau_{\min} = 2$.
 
 \subsection{The usual test}
 \label{sec:usual}
