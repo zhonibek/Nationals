@@ -21,3 +21,4 @@ grep "Output written" listen.log
 latexmk -g -pdf -interaction=nonstopmode -halt-on-error earlier.tex > ../build/latexmk-earlier.txt 2>&1 || { tail -30 ../build/latexmk-earlier.txt; exit 1; }
 grep -c "undefined" earlier.log || true
 grep "Output written" earlier.log
+cd ../.. && PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build_ru.py  # the Russian reading version of the main text; stops if a number is missing in it
