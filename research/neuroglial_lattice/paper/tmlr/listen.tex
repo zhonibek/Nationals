@@ -540,6 +540,9 @@ evidence that the two are equal, because the first criterion missed its bar by 0
 
 \paragraph{In the usual test neither regulator is shown to be better.} On 20 fresh seeds the original astrocyte, averaged in the same way, reaches \numRhyAstro{} and LayerNorm \numRhyLn{} (\numRhyRatio{} pooled s.e.; \emph{not confirmed}). So the difference between them after a change of maze is not one that the usual test shows.
 
+\paragraph{Words of the table and the rules.} \emph{In} mazes have paths as in training, \emph{long} mazes paths up to twice as long; in@$4T$ is the share of \emph{in} mazes solved at tick $4T$, also called exact-match. The \emph{energy} of a network is the mean square of its activity. A network is \emph{settled} if
+its energy varies by less than 0.1 decades over the last quarter of the ticks, and it \emph{oscillates} otherwise. \emph{Gated} lattices have the update of a convolutional GRU in place of Equation~\ref{eq:cell} and no regulator. The \emph{reference network} is the architecture of \citet{bansal2022endtoend}, trained on our task.
+
 \paragraph{Where the networks come from.} The 60 LayerNorm networks of the main text are those of the confirmation (30), of stage B of the tuning study (15) and of the platform check (15). The astrocytes are the 20 of the rhythm check and, from the earlier studies, 45 tuned and 15 original ones.
 
 \begin{figure}[t]
@@ -558,10 +561,10 @@ evidence that the two are equal, because the first criterion missed its bar by 0
 \subsection{What does not explain it}
 \label{sec:notwhy}
 
-\paragraph{The rhythm.} We had expected that the oscillation frees the astrocyte from its old state. The second question of the check compared settled
+\paragraph{The rhythm.} We had expected that the oscillation frees the astrocyte from its old state. The second question of the swap check (Table~\ref{tab:summary}) compared settled
 and oscillating astrocyte networks by their loss, the usual score minus the score after the change, among the T4 networks that solve at least half of
 the mazes in the usual test. The \numSwapSettledN{} settled ones lose \numSwapSettledLoss{}, the \numSwapOscN{} oscillating ones \numSwapOscLoss{}
-(\numSwapRhythmRatio{} pooled s.e.); the verdict is \emph{not shown}. The damped astrocyte, which hardly oscillates, keeps its score by the rule of the second check
+(\numSwapRhythmRatio{} pooled s.e.); the verdict is \emph{not shown}. The damped astrocyte, which hardly oscillates, keeps its score by the rule of the wider swap check
 (\numWswDampedLoss{}, \numWswDampedAble{} networks). LayerNorm networks all settle and lose \numSwapLossLn{}. Settling alone does not explain the
 failure.
 
