@@ -7575,6 +7575,34 @@ are missed less, and claims the sign for 5x5 mazes only. `nothing-to-explain`: r
 - **Journal update prepared 2026-12-28 10:28 local** (`date` immediately
   before commit).
 
+
+## The quiet board: the last fit and the test go into one session on Kaggle; 27 of the 60 networks of the remedies are trained (2026-12-28)
+
+**The quiet board, two more fits.** `quarter`, second part, and `sixteenth`, first part, ran side by side on Kaggle, each on its own Tesla T4, 34.1 and 36.5 minutes for 10,000 steps. Both archives
+equal their log lines (SHA-256 `004cf1f2…` and `9b2eeec8…`), copies are kept. Only the usual score was read, as the rule allows: from a blank state after 4T ticks
+
+| Part | Networks | Mean | Lowest and highest | At least one half |
+| --- | --- | --- | --- | --- |
+| `quarter`, seeds 9,710,000 to 009 | 10 | 0.949 | 0.93, 0.96 | 10 |
+| `quarter`, seeds 9,710,010 to 019 | 10 | 0.945 | 0.92, 0.96 | 10 |
+| `sixteenth`, seeds 9,710,000 to 009 | 10 | 0.915 | 0.77, 0.97 | 10 |
+
+So a board one sixteenth as large can still be learned, and `sixteenth` goes on.
+
+**The last session, written before it starts.** This week's quota has 46 minutes left (29:14 of 30 hours). The last fit, `sixteenth` with seeds 9,710,010 to 9,710,019, needs about 38, and the test about 3:
+the test of the sudoku study took 171 seconds for 100 networks. Both go into one session, with the same code as before (only `nglattice/larger.py` was added since the rule, commit `6ec31db`). Three settings
+keep the session inside the quota and the study blind:
+
+- the fit may take 40 minutes of training instead of 90; if it needs longer, it counts as stopped early and is repeated, and no test is run;
+- the test starts only when the record of the last fit says `completed` with 10,000 steps, because nothing about a change of the puzzle may be computed before all 40 networks are trained;
+- on the second card runs the check on larger mazes, evaluation only. It is stopped after 43 minutes if it is not done; then nothing of it is kept and it is repeated as a whole.
+
+**The remedies, part 1.** All 21 fits ended with exit code 0 and passed the blind check: hash and size of every archive as in its log, one Tesla T4 each, planned variant, seed and arguments, 10,000 steps.
+With the 6 networks of the pilot, 27 of 60 are trained, nine per remedy. No loss, no accuracy and nothing about a change of maze has been read. The other 33 follow after the quota renews on 2 January.
+
+- **Journal update prepared 2026-12-28 12:02 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
