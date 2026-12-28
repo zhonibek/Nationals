@@ -458,7 +458,7 @@ def larger_numbers(N, verdict, R) -> dict:
     out = {"big_verdict": verdict["verdict"].replace("-", " "), "big_sign": verdict["sign"]["verdict"].replace("-", " "), "big_rho": f"{verdict['sign']['r']:.2f}".replace("-", "−"), "big_rho_p": small_p(verdict["sign"]["p"]),
            "big_able": str(verdict["sign"]["able"])}
     for k, g in groups.items():
-        out |= {f"big_{k}_blank": fmt(map(blank, g)), f"big_{k}_used": fmt(map(used, g)), f"big_{k}_loss": fmt(map(lost, g)), f"big_{k}_loudness": fmt(map(loud, g)), f"big_{k}_losing": str(sum(lost(n) >= MIN_LOSS for n in g))}
+        out |= {f"big_{k}_blank": fmt(map(blank, g)), f"big_{k}_used": fmt(map(used, g)), f"big_{k}_loss": fmt(map(lost, g)), f"big_{k}_loudness": fmt(map(loud, g)), f"big_{k}_losing": str(sum(lost(n) >= MIN_LOSS for n in g)), f"big_{k}_loss_mean": f"{ms([lost(n) for n in g])[0]:.2f}"}
     for key, value in (("loss", lost), ("loudness", loud)):
         gap = pooled([value(n) for n in groups["ln"]], [value(n) for n in groups["small"]])
         equal(gap, verdict[key]["difference"] / verdict[key]["pooledSe"], f"larger mazes, {key}")

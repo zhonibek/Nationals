@@ -201,7 +201,7 @@ def main(argv=None) -> int:
     paper = (HERE / "tmlr" / "listen.tex").read_text(encoding="utf-8")
     title = re.search(r"\\title\{(.+?)\}\n", paper).group(1)
     summary = re.search(r"\\newlabel\{tab:summary\}\{\{(\d+)\}", (HERE / "tmlr" / "listen.aux").read_text(encoding="utf-8")).group(1)
-    without = f" The weights of {', '.join(f'`records/{n}/`' for n in args.no_weights)} are left out for size; their hashes are in `fit.json`." if args.no_weights else ""
+    without = f" The weights of {', '.join(f'`records/{n}/`' for n in args.no_weights)} are left out for size; their records are complete, with the hashes in the `fit.json` or `run.json` next to them." if args.no_weights else ""
     members: dict[str, bytes] = {"README.md": README.replace("{title}", title).replace("{summary}", summary).replace("{dropped}", without).encode()}
     for path in sorted((ROOT / "nglattice").iterdir()):  # code and the seed ledger (consumed_seeds.json)
         if path.is_file():

@@ -11,7 +11,7 @@
 ## Сроки
 
 - **Приём открывается 4 января 2027** ([главная страница TMLR](https://jmlr.org/tmlr/)). Действуют правила 2027 года, см. ниже.
-- **Готово 28 декабря:** причина провала, проверка на судоку и на чужих сетях, текст (9 страниц без литературы и приложений), разборы.
+- **Готово 28 декабря:** причина провала, проверка на судоку и на чужих сетях, текст (10 страниц без литературы и приложений), разборы.
 - **Ждём:** «лекарства» при обучении, около 3 января. После них заполнить пустые места статьи и собрать дополнение.
 - **Осталось автору:** прочитать статью целиком, подготовиться к вопросам, решить о названии и о взносе.
 - **Подача:** когда всё это готово. После 4 января подавать можно в любое время, спешить некуда.
@@ -38,7 +38,7 @@
 ## Что уже готово
 
 - PDF по официальному шаблону TMLR, анонимный (`tmlr/listen.pdf`). TMLR требует именно его стилевой файл.
-  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 36 страниц: 9
+  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 40 страниц: 10
   основного текста, остальное — литература и приложения.
 - Дополнительные материалы: ZIP, анонимизированный, с проверкой по списку запрещённых строк
   (`sh paper/build_supplement.sh`). Лимит TMLR — 100 МБ, только PDF или ZIP. Черновик архива новой статьи весит 85 МБ, без
@@ -155,26 +155,26 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 - **Название** (рабочее, последнее слово за вами): Too Quiet to Be Read: Why Recurrent Maze Solvers Miss the Next Problem
 - **Ключевые слова:** recurrent neural networks; normalization; LayerNorm; evaluation; path independence; changing input; algorithmic reasoning;
   recursive reasoning models; neuro-inspired machine learning; negative results; reproducibility
-- **TL;DR** (224 знаков):
+- **TL;DR** (232 знаков):
 
-> Most of our recurrent maze solvers miss the next maze if their state is not cleared, and the usual test does not notice. The input is too quiet next to the network's own activity, because every cell is normalized on its own.
+> Most of our recurrent maze solvers miss the next maze if their state is not cleared, and the usual test does not notice. LayerNorm in every cell leaves the input too quiet to be read. A quiet input causes the failure on sudoku, too.
 
 - **Дополнительные материалы:** `build/supplement.zip`. Собрать после последней проверки, предел 100 МБ (черновик без «лекарств» весит 85 МБ).
-- **Аннотация** (1421 знаков, совпадает с PDF):
+- **Аннотация** (1549 знаков, совпадает с PDF):
 
-> A recurrent solver works on a problem by repeating one step, and it is trained and tested from a blank state. What happens if the next problem arrives while it is still running? We train small 3D lattices of recurrent cells to find paths in mazes. With LayerNorm in each cell they solve 0.90 of the mazes from a blank state, but only 0.38 of the same mazes when each follows another one, although they see their maze at every step. Their usual score gives no warning. The next maze is not read, because the input is quiet next to the network's own activity. Clearing the two layers that receive the input brings back 0.73 of the loss, and clearing the other four 0.02. A louder maze brings back 0.69, an equally loud third maze 0.05. The loudness of the input can be measured in the usual test, and it predicts which networks will fail. The input is quiet because every cell is normalized on its own, so none may fall silent. When 32 cells share one mean and variance, LayerNorm solves 0.83 of the next mazes. [WAITS FOR RESULTS] We claim this for mazes only. On sudoku, networks of the same kind take the next puzzle. Published sudoku solvers of 5 to 27 million weights do not: the 7 that we could reproduce solve 0.55 to 0.86 of the puzzles from their usual start and 0.00 to 0.06 after another one, for another reason: most of them go on showing the last solution. All decision rules were written down before the runs.
+> A recurrent solver works on a problem by repeating one step, and it is trained and tested from a blank state. What happens if the next problem arrives while it is still running? We train small 3D lattices of recurrent cells to find paths in mazes. With LayerNorm in each cell they solve 0.90 of the mazes from a blank state, but only 0.38 of the same mazes when each follows another one, although they see their maze at every step. Their usual score gives no warning. The next maze is not read, because the input is quiet next to the network's own activity. Clearing the two layers that receive the input brings back 0.73 of the loss, and clearing the other four 0.02. A louder maze brings back 0.69, an equally loud third maze 0.05. On these mazes the loudness of the input, measured in the usual test, predicts which networks will fail. The input is quiet because every cell is normalized on its own, so none may fall silent. When 32 cells share one mean and variance, LayerNorm solves 0.83 of the next mazes. [WAITS FOR RESULTS] On sudoku, networks of the same kind take the next puzzle, until we make their input quiet. With a board one sixteenth as large they solve 0.93 of the puzzles from a blank state and none after another one, because they go on showing the last solution. So do most of the published sudoku solvers that we tested, with 5 to 27 million weights: the 7 that we could reproduce solve 0.55 to 0.86 of the puzzles from their usual start and 0.00 to 0.06 after another one. All decision rules were written down before the runs.
 
 - **Ключевые утверждения** (новое поле, 2027). Журнал пишет, что расхождение списка со статьёй может стать причиной отказа, поэтому
   при любой правке статьи сверять их заново:
 
 > 1. Recurrent maze solvers with LayerNorm per cell lose the next maze if their state is kept: from a blank state they solve 0.893, after another maze 0.386 ± 0.048 (54 networks not looked at before); on networks trained on a second platform 0.310 ± 0.092. The usual score gives no warning: of 58 networks at 0.9 or more, 10 stay there (counted after the verdicts).
 > 2. The next maze is not read in. Clearing the two layers that receive the input brings back 0.726 ± 0.058 of the loss, clearing the other four 0.016 ± 0.008. The new maze four times as loud for 16 steps brings back 0.691 ± 0.056, a third maze played the same way 0.045 ± 0.030.
-> 3. The loudness of the input, measured in the usual test, predicts which networks fail: rank correlation 0.76 over 54 networks, against 0.07 for the usual score; 0.60 over 15 networks of the second platform.
+> 3. On 5×5 mazes the loudness of the input, measured in the usual test, predicts which networks fail: rank correlation 0.76 over 54 networks, against 0.07 for the usual score; 0.60 over 15 networks of the second platform. On 7×7 mazes this could not be shown (0.38 over 22 networks of five kinds).
 > 4. How many cells are normalized together sets the loudness, and with it the failure. With one mean and variance for 32 cells instead of one, loudness is 0.60 instead of 0.32 and the networks solve 0.830 ± 0.053 of the next mazes instead of 0.383 ± 0.046 (6.3 pooled standard errors), at no price that we could show in the usual test. An astrocyte-like regulator that sees 32 cells also copes; one that sees a single cell does not (0.099 ± 0.068 against 0.993 ± 0.002, at the second attempt).
 > 5. [WAITS FOR RESULTS: the three remedies in training]
-> 6. On a second task, sudoku, networks of the same kind do not fail (0.956 ± 0.003 from a blank state, 0.898 ± 0.006 after another puzzle), so the claim is about mazes. [WAITS FOR RESULTS: the same networks with a quiet board]
-> 7. Of 11 published networks that we could reproduce, 8 fail on the next puzzle. All 7 sudoku solvers do (0.55 to 0.86 from their usual start, 0.00 to 0.06 after another puzzle), for another reason: 6 of 8 go on showing the last solution. The one maze solver that fails keeps the goal of the old maze in 183 of 185 mazes.
-> 8. Not explained: 31 of the 41 failing networks get back more than half of their loss when the entrance is cleared, and 28 when the maze is louder; the others do not, and we do not know why. On larger mazes, 7×7, LayerNorm loses less, 0.143 ± 0.067 of its score instead of 0.533 ± 0.050 (five networks, descriptive). Not shown by an intervention: that silent cells are what keeps the input loud.
+> 6. A quiet input causes the failure on a second task, sudoku. With the usual recipe networks of the same kind do not fail there (0.956 ± 0.003 from a blank state, 0.898 ± 0.006 after another puzzle). Trained and tested with a board one quarter as large, networks from the same seeds solve 0.946 ± 0.004 and 0.757 ± 0.012; with one sixteenth, 0.930 ± 0.009 and none. The last go on showing the previous solution (the old digit in 0.98 of the cells in which the two solutions differ, descriptive).
+> 7. Of 11 published networks that we could reproduce, 8 fail on the next puzzle. All 7 sudoku solvers do (0.55 to 0.86 from their usual start, 0.00 to 0.06 after another puzzle); 6 of 8 go on showing the last solution, as our own networks with the quietest board do. The one maze solver that fails keeps the goal of the old maze in 183 of 185 mazes.
+> 8. Not explained: 31 of the 41 failing networks get back more than half of their loss when the entrance is cleared, and 28 when the maze is louder; the others do not, and we do not know why. On larger mazes, 7×7, LayerNorm loses less, 0.140 ± 0.062 of its score instead of 0.584 ± 0.097 (five networks against 15), although its input is not shown to be louder (0.352 ± 0.021 against 0.327 ± 0.019); loudness does not explain this. Not shown by an intervention: that silent cells are what keeps the input loud.
 
 - **Место в научных планах автора** (новое поле, 2027). Это должны быть ваши слова, одно-два предложения.
   Каркас: «Zhanibek Kassimov: This is my [first] research paper. I want to understand [what interests you], and this
