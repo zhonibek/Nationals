@@ -7683,6 +7683,39 @@ bounded. The pilot will show whether that is enough.
 - **Journal update prepared 2026-12-28 12:56 local** (`date` immediately
   before commit).
 
+
+## Verdict on the quiet board: `quiet-fails`; once their board is quiet, our own sudoku networks miss the next puzzle, too (2026-12-28)
+
+**Run.** One Kaggle session with two Tesla T4s, 39 minutes, inside the quota. The last fit, `sixteenth` with seeds 9,710,010 to 9,710,019, completed its 10,000 steps in 35.9 minutes, and all ten networks solve more than half of the puzzles from a blank
+state. Then the test of all 60 networks, 99 seconds. The archives equal their log lines (SHA-256 `fcbe8437…` and `11cb755a…`). The verdict was computed twice, by `nglattice.sudoku_quiet` and by the script written before any fit that shares no code
+with it. Both agree.
+
+| Board | Loudness | From a blank state | After another puzzle | Loss | Verdict |
+|---|---|---|---|---|---|
+| as in the sudoku study | 0.457 ± 0.004 | 0.956 ± 0.003 | 0.898 ± 0.006 | 0.059 ± 0.006 | reference, `keeps` |
+| one quarter as large | 0.185 ± 0.003 | 0.946 ± 0.004 | 0.757 ± 0.012 | 0.189 ± 0.010 | quieter, `fails` |
+| one sixteenth as large | 0.047 ± 0.001 | 0.930 ± 0.009 | **0.000** | 0.930 ± 0.009 | quieter, `fails` |
+
+**The verdict is `quiet-fails`**, as expected. All 40 networks of the two arms lose more than 0.1. We had not known what `quarter` would do.
+
+- *Does loudness warn?* `warns`: over the 40 networks its rank correlation with the kept share is 0.87 (p < 0.001).
+- *Is a louder board heard?* In `quarter` it is (`heard`): a new board four times as large for 16 ticks brings back 0.91 ± 0.02 of the loss, a third puzzle played the same way 0.19 ± 0.02. In `sixteenth` it is not (`not-heard`): 0.01 ± 0.01 and 0.00.
+  Four times its loudness is only what `quarter` has all the time.
+- *Price.* Both arms are a little worse in the usual test, by 0.010 and 0.026 (`costs`).
+- Training turned the quiet board up again, but not all the way: what one digit adds is 0.17 and 0.05, where the smaller board alone would give 0.11 and 0.03, against 0.44 in the reference.
+
+**What the networks show** (descriptive, computed after the verdict). After the change the networks of `sixteenth` show the *old* digit in 0.98 of the cells in which the two solutions differ (0.94 to 1.00 over the 20 networks), and the digits that are printed in the new puzzle in
+0.11 of the cases, which is chance. This is what the published sudoku solvers do (0.96 to 1.00, and 0.11 to 0.14). The networks of `quarter` show every printed digit and hardly an old one (0.01), and miss mostly the harder puzzles (0.894 from a blank state, 0.582 after
+another puzzle; the easier ones 0.999 and 0.933). So one and the same network fails in one way or the other, and the size of its input decides which.
+
+**What follows, as fixed before.** The paper says that a quiet input makes the same networks fail on sudoku, too, and claims the cause on two tasks. The title keeps the mazes, because only there does the usual recipe fail. The draft calls the mixture of two answers and the
+answer that holds itself two ways to fail; in these networks they are two ends of one scale, and the draft will say so, as a description.
+
+**Limits.** The board was quiet in training, too. Both arms use one kind of network and one size.
+
+- **Journal update prepared 2026-12-28 13:44 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
