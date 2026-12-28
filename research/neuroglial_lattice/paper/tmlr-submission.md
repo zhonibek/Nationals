@@ -1,19 +1,20 @@
-# Подача объединённой статьи в TMLR: что готово и что нужно от автора
+# Подача статьи в TMLR: что готово и что нужно от автора
 
 *Составлено 2026-12-14 по страницам TMLR: [Author guide](https://jmlr.org/tmlr/author-guide.html),
 [Editorial policies](https://jmlr.org/tmlr/editorial-policies.html),
 [Editorial board](https://jmlr.org/tmlr/editorial-board.html). Перед подачей ещё раз сверьтесь с ними:
 правила меняются.*
 
-> Обновлено 27 декабря под объединённую статью (`tmlr/merged.tex`). Прежняя редакция этих заметок, для отдельной статьи 1, лежит в
-> коммите `8c8547b`, сама статья 1 в `ffda359`.
+> Обновлено 28 декабря под новую, упрощённую статью (`tmlr/listen.tex`). Прежняя, объединённая статья это `tmlr/merged.tex`, заметки к ней лежат в
+> коммите `b9828eb`.
 
 ## Сроки
 
 - **Приём открывается 4 января 2027** ([главная страница TMLR](https://jmlr.org/tmlr/)). Действуют правила 2027 года, см. ниже.
-- **Готово 27 декабря:** все опыты, текст (12 страниц без литературы и приложений), дополнение, повторный поиск похожих работ, поля формы.
+- **Готово 28 декабря:** причина провала, проверка на судоку и на чужих сетях, текст (9 страниц без литературы и приложений), разборы.
+- **Ждём:** «лекарства» при обучении, около 3 января. После них заполнить пустые места статьи и собрать дополнение.
 - **Осталось автору:** прочитать статью целиком, подготовиться к вопросам, решить о названии и о взносе.
-- **Подача:** после 12 января.
+- **Подача:** когда всё это готово. После 4 января подавать можно в любое время, спешить некуда.
 
 ## Правила TMLR с января 2027
 
@@ -28,20 +29,20 @@
 - **Одна из рецензий пишется ИИ** и проверяет только обоснованность ([июль 2026](https://blog.tmlr.org/)). С августа журнал строже
   смотрит на ясность текста.
 - **Возможно интервью с автором.** Часть авторов попросят ответить под видеозапись на вопросы о своей статье: что
-  сделано, почему выбраны такие методы, что означают результаты. Готовиться по разделу 9
-  руководств: `ru-guide.md` для смысла, `en-guide.md` для ответов вслух по-английски.
+  сделано, почему выбраны такие методы, что означают результаты. Готовиться по разделу 8
+  русского разбора: `ru-guide.md` для смысла, `en-guide.md` для ответов вслух по-английски.
 - **Поле «ключевые утверждения».** Список главных утверждений, он публичен и должен совпадать со статьёй. Готов ниже.
 - **Поле «место в научных планах автора».** Одно-два предложения от первого лица. Публикуется, когда раскрывают имена.
 - **Квота** теперь скользящая, 365 дней. Одна подача в неё укладывается.
 
 ## Что уже готово
 
-- PDF по официальному шаблону TMLR, анонимный (`tmlr/merged.pdf`). TMLR требует именно его стилевой файл.
-  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 31 страница: 12
+- PDF по официальному шаблону TMLR, анонимный (`tmlr/listen.pdf`). TMLR требует именно его стилевой файл.
+  Ограничения по страницам на сайте нет, но слишком длинная статья задерживает рецензирование. У нас 36 страниц: 9
   основного текста, остальное — литература и приложения.
 - Дополнительные материалы: ZIP, анонимизированный, с проверкой по списку запрещённых строк
-  (`sh paper/build_supplement.sh`). Лимит TMLR — 100 МБ, только PDF или ZIP. Архив объединённой статьи собран 27 декабря: 68 МБ,
-  все проверки и веса 336 сетей.
+  (`sh paper/build_supplement.sh`). Лимит TMLR — 100 МБ, только PDF или ZIP. Черновик архива новой статьи весит 85 МБ, без
+  «лекарств»; окончательный собрать после них.
 - Интерактивная страница `explorer/explorer.html`: двигаете такт и видите ответ каждой из 150 моделей проверки чтения.
   Работает без интернета, имён не содержит, входит в дополнение. Удобна и для подготовки к вопросам о статье.
 - Ссылок на GitHub-репозиторий в статье нет и быть не должно: в адресе есть ваше имя, а рецензирование двойное
@@ -70,8 +71,8 @@
 - **Профиль OpenReview:** Institution, Department, Domain.
 - **Форма подачи TMLR:** аффилиация автора. Рецензенты её не видят, а редакторы видят.
 - **Препринт на arXiv**, если выкладываем: собирается командой `python paper/make_preprint.py` в
-  `paper/build/preprint/` (`preprint.pdf` и `arxiv-source.zip`), с вашим именем и полным названием университета. Пока эта команда
-  собирает статью 1, под объединённую её надо переделать.
+  `paper/build/preprint/` (`preprint.pdf` и `arxiv-source.zip`), с вашим именем и полным названием университета. С 28 декабря
+  она собирает новую статью и останавливается, пока в тексте есть незаполненные места.
 - **Финальная версия после принятия:** то же, режим `[accepted]`.
 - **Посты и объявления о статье:** название университета.
 
@@ -82,7 +83,7 @@
 **Название** (как в OpenReview): Innotech — University of Innovation & Technology, Powered by ASU®.
 
 **Факультет и место:** Faculty of Cybersecurity, Almaty, Kazakhstan. Всё это уже вписано в блок `\author` в
-`tmlr/merged.tex`; в анонимном PDF оно не видно (проверено 27 декабря).
+`tmlr/listen.tex`; в анонимном PDF оно не видно (проверено 28 декабря).
 
 **Почта Innotech** в OpenReview подтверждена (со слов автора, 23 декабря). Осталось убедиться, что профиль активен.
 
@@ -121,7 +122,7 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 - **Ответственность.** По правилам TMLR LLM можно использовать как вспомогательный инструмент, но автор полностью
   отвечает за всё содержание, а LLM автором быть не может. Перед подачей прочитайте статью целиком и убедитесь,
   что каждое утверждение вам понятно и вы готовы его защищать. Для этого есть руководства `ru-guide.md` и
-  `en-guide.md`, с 27 декабря они описывают объединённую статью. Word-версии собирает `python paper/make_guides_docx.py`.
+  `en-guide.md`, с 28 декабря они описывают новую статью. Word-версии собирает `python paper/make_guides_docx.py`.
 - **Раскрытие помощи ИИ.** Упоминать ли её в благодарностях, решаете вы. Правила этого не требуют, но и не
   запрещают.
 
@@ -146,43 +147,34 @@ Pascanu, Morris и Sacramento. Выбор и проверка конфликто
 4. Сверить поля ниже с PDF.
 5. Заполнить форму на OpenReview. Взнос и отправку делает автор.
 
-## Поля формы: готовы, можно копировать
+## Поля формы: черновик новой статьи
 
-*Обновлено 27 декабря для объединённой статьи. Числа взяты из тех же файлов, что и в PDF.*
+*Обновлено 28 декабря для новой, упрощённой статьи (`tmlr/listen.tex`). Числа взяты из тех же файлов, что и в PDF. Места с пометкой
+[WAITS FOR RESULTS] заполнятся около 3 января; до этого форму не отправлять.*
 
-- **Название** (рабочее, последнее слово за вами): The Last Step and the Blank Start: Two Assumptions That Decide Which Recurrent Network Wins
-- **Ключевые слова:** recurrent neural networks; evaluation; normalization; LayerNorm; limit cycles; path independence; changing input;
-  astrocytes; neuro-inspired machine learning; algorithmic reasoning; negative results; reproducibility
-- **TL;DR** (249 знаков):
+- **Название** (рабочее, последнее слово за вами): Too Quiet to Be Read: Why Recurrent Maze Solvers Miss the Next Problem
+- **Ключевые слова:** recurrent neural networks; normalization; LayerNorm; evaluation; path independence; changing input; algorithmic reasoning;
+  recursive reasoning models; neuro-inspired machine learning; negative results; reproducibility
+- **TL;DR** (224 знаков):
 
-> Reading only the last step and starting only from a blank state decided which regulator won in our recurrent maze solvers. LayerNorm leads there; when the maze changes mid-run, astrocyte-like gain control recovers and most LayerNorm networks do not.
+> Most of our recurrent maze solvers miss the next maze if their state is not cleared, and the usual test does not notice. The input is too quiet next to the network's own activity, because every cell is normalized on its own.
 
-- **Дополнительные материалы:** `build/supplement.zip`, 68 МБ, анонимность проверена. Перед подачей собрать ещё раз.
-- **Аннотация** (1981 знаков, совпадает с PDF):
+- **Дополнительные материалы:** `build/supplement.zip`. Собрать после последней проверки, предел 100 МБ (черновик без «лекарств» весит 85 МБ).
+- **Аннотация** (1607 знаков, совпадает с PDF):
 
-> Recurrent networks that solve harder problems by iterating longer are usually scored in one way: start from a blank state, run a fixed number of steps, read the last one. This assumes that the answer is steady where it is read, and that it does not depend on the state the network started from. We show that each assumption can decide a comparison between architectures. In a small 3D recurrent lattice trained on maze paths we compare per-cell LayerNorm with slow, territorial gain control modelled on astrocytes. Read at fixed steps, LayerNorm wins, also in a confirmation with 30 fresh seeds per arm (5.83 pooled standard errors). But the astrocyte's answer oscillates, and once the output is averaged over a cycle neither arm was shown to be ahead. We then replace the maze while the network runs and keep its state. Networks that see their input at every step have been reported to recover from this (Bansal et al., 2022). Ours see it at every step too, and with LayerNorm most do not recover: on networks that we had not looked at, LayerNorm solves 0.386 of the new mazes and the astrocyte 0.843 (6.2 pooled standard errors); networks trained on a second platform give 0.310 and 0.975. The usual score gives no warning: of 58 LayerNorm networks at 0.9 or more, 10 stay there. Part of the cause is how many cells share one normalization. With its mean and variance taken over 32 cells instead of one, LayerNorm solves 0.830 of the new mazes. In the other direction, at the second attempt and with the maze replaced earlier, an astrocyte that sees only one cell solves 0.099 where the original solves 0.993. Rules were fixed before the runs, and we report what failed: the oscillation was not shown to cause the robustness, a known training loss was not shown to help, and going on from an old state did not halve the cost of starting again. We suggest two additions to the usual test: average the output over a cycle, and start from the state that another problem left behind.
+> A recurrent solver works on a problem by repeating one step, and it is trained and tested from a blank state. We ask what happens when the next problem arrives while the network is still running. In a small 3D lattice trained on maze paths, networks with LayerNorm solve 0.90 of the mazes from a blank state but only 0.38 of the same mazes when each follows another one, although they see their maze at every step. Their usual score gives no warning. After the change they show a faded mixture of the old route and the new one. The next maze is not read in, because the input is quiet next to the network's own activity. Clearing the two layers that receive the input brings back 0.73 of the loss, and clearing the other four 0.02. Playing the new maze four times as loud for 16 steps brings back 0.69, and a loud third maze 0.05. How loud the input is can be measured in the usual test, and it predicts which networks will fail (rank correlation 0.76, against 0.07 for the usual score). The input is quiet because each cell is normalized on its own, so no cell may fall silent. With one mean and variance for 32 cells, LayerNorm solves 0.83 of the next mazes. [WAITS FOR RESULTS] The claim is about mazes. On sudoku the same kind of network does not fail (0.96 from a blank state, 0.90 after another puzzle). Published sudoku solvers of 5 to 27 million weights do: all 7 that we could reproduce miss the next puzzle (0.55 to 0.86 from their usual start, 0.00 to 0.06 after another one), for another reason: most of them go on showing the last solution. All decision rules were written down before the runs.
 
 - **Ключевые утверждения** (новое поле, 2027). Журнал пишет, что расхождение списка со статьёй может стать причиной отказа, поэтому
   при любой правке статьи сверять их заново:
 
-> 1. Read at the last step from a blank state, LayerNorm extrapolates better than the tuned astrocyte-like regulator: 0.891 ± 0.029 against
->    0.536 ± 0.053 with 30 fresh seeds per arm, 5.83 pooled standard errors; 21 of 30 against 3 of 30 networks reach 0.9.
-> 2. Averaged over 14 ticks, about one cycle, the gap between the same 60 networks falls from 0.350 to 0.126, 1.97 pooled standard
->    errors against a bar of 2. The predeclared verdict is "gap not shown", which is not evidence that the two are equal.
-> 3. When every maze is replaced under the running network and the state is kept, networks with the original astrocyte solve 0.843 ± 0.055 of
->    the new mazes and networks with LayerNorm 0.386 ± 0.048 (6.2 pooled standard errors). On networks trained on another platform it is
->    0.975 ± 0.008 against 0.310 ± 0.092 (7.2).
-> 4. The usual score gives no warning of this: of 58 LayerNorm networks at 0.9 or more, 10 stay there after the change (counted
->    after the verdicts).
-> 5. Part of the cause is how many cells share one normalization. LayerNorm with one mean and variance for 32 cells instead of one solves
->    0.830 ± 0.053 of the new mazes, against 0.383 ± 0.046 (6.3 pooled standard errors), and no price is shown in the usual test. It does not
->    repair the failure completely.
-> 6. The other direction agrees. With the maze replaced after T ticks, an astrocyte that sees one cell and has no diffusion solves 0.099 ± 0.068 of
->    the new mazes, the original 0.993 ± 0.002. This was the second attempt; the first gave no answer because the networks had lost their
->    answer before the maze changed.
-> 7. Not shown: that the oscillation is what lets the astrocyte recover; that the progressive loss, a known remedy, helps LayerNorm here
->    (0.429 ± 0.090 against 0.383 ± 0.046); that going on from an old state costs less than half of starting again.
-> 8. All of this holds for one family of mazes and one small lattice. We do not claim that LayerNorm fails in recurrent networks in general.
+> 1. Recurrent maze solvers with LayerNorm per cell lose the next maze if their state is kept: from a blank state they solve 0.893, after another maze 0.386 ± 0.048 (54 networks not looked at before); on networks trained on a second platform 0.310 ± 0.092. The usual score gives no warning: of 58 networks at 0.9 or more, 10 stay there (counted after the verdicts).
+> 2. The next maze is not read in. Clearing the two layers that receive the input brings back 0.726 ± 0.058 of the loss, clearing the other four 0.016 ± 0.008. The new maze four times as loud for 16 steps brings back 0.691 ± 0.056, a third maze played the same way 0.045 ± 0.030.
+> 3. The loudness of the input, measured in the usual test, predicts which networks fail: rank correlation 0.76 over 54 networks, against 0.07 for the usual score; 0.60 over 15 networks of the second platform.
+> 4. How many cells are normalized together sets the loudness, and with it the failure. With one mean and variance for 32 cells instead of one, loudness is 0.60 instead of 0.32 and the networks solve 0.830 ± 0.053 of the next mazes instead of 0.383 ± 0.046 (6.3 pooled standard errors), at no price that we could show in the usual test. An astrocyte-like regulator that sees 32 cells also copes; one that sees a single cell does not (0.099 ± 0.068 against 0.993 ± 0.002, at the second attempt).
+> 5. [WAITS FOR RESULTS: the three remedies in training]
+> 6. On a second task, sudoku, networks of the same kind do not fail (0.956 ± 0.003 from a blank state, 0.898 ± 0.006 after another puzzle), so the claim is about mazes. [WAITS FOR RESULTS: the same networks with a quiet board]
+> 7. Of 11 published networks that we could reproduce, 8 fail on the next puzzle. All 7 sudoku solvers do (0.55 to 0.86 from their usual start, 0.00 to 0.06 after another puzzle), for another reason: 6 of 8 go on showing the last solution. The one maze solver that fails keeps the goal of the old maze in 183 of 185 mazes.
+> 8. Not explained: 31 of the 41 failing networks get back more than half of their loss when the entrance is cleared, and 28 when the maze is louder; the others do not, and we do not know why. Not shown by an intervention: that silent cells are what keeps the input loud.
 
 - **Место в научных планах автора** (новое поле, 2027). Это должны быть ваши слова, одно-два предложения.
   Каркас: «Zhanibek Kassimov: This is my [first] research paper. I want to understand [what interests you], and this
