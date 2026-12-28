@@ -7716,6 +7716,40 @@ answer that holds itself two ways to fail; in these networks they are two ends o
 - **Journal update prepared 2026-12-28 13:44 local** (`date` immediately
   before commit).
 
+
+## Verdict on larger mazes: `does-not-fit`; LayerNorm loses less on 7x7 mazes, and its input is not shown to be louder there (2026-12-28)
+
+**Run.** In the session of the quiet board, on the second Tesla T4, 33.7 minutes, code of `8e6eab5`, packet `ab597c02…`. The archive equals its log line (SHA-256 `1dc2ee36…`). Computed twice, by `nglattice.larger` and by the script written before the run that shares no
+code with it. Both agree.
+
+| Lattices | From a blank state | After another maze | Loss | Loudness |
+|---|---|---|---|---|
+| LayerNorm per cell, trained on 7x7 mazes (5) | 0.971 ± 0.022 | 0.831 ± 0.076 | 0.140 ± 0.062 | 0.352 ± 0.021 |
+| LayerNorm per cell, trained on 5x5 mazes, same platform (15) | 0.885 ± 0.067 | 0.301 ± 0.091 | 0.584 ± 0.097 | 0.327 ± 0.019 |
+
+The five lose less, by 3.9 pooled s.e. Their input is louder by 0.9 pooled s.e. only, where the rule asked for 2. **The verdict is `does-not-fit`, against our expectation.**
+
+*Second question:* `no-warning`. Over the 22 networks of all five kinds that solve at least half of the 7x7 mazes, loudness and the kept share have a rank correlation of 0.38 (p = 0.08).
+
+**In detail** (descriptive):
+
+| 7x7 lattices (5 each) | From a blank state | After another maze | Loudness | Lose 0.1 or more |
+|---|---|---|---|---|
+| No regulator | 0.973 ± 0.016 | 0.794 ± 0.107 | 0.505 ± 0.028 | 2 |
+| Original astrocyte | 0.977 ± 0.010 | 0.975 ± 0.010 | 0.554 ± 0.038 | 0 |
+| Astrocyte without diffusion | 0.817 ± 0.125 | 0.589 ± 0.235 | 0.431 ± 0.125 | 2 |
+| Astrocyte with tau = 1 | 0.602 ± 0.240 | 0.592 ± 0.237 | 0.205 ± 0.067 | 0 |
+
+- Of the five LayerNorm networks three lose 0.1 or more (0.11, 0.25 and 0.32). Clearing the two bottom layers or a louder maze brings back most of it in the first, and next to nothing in the other two.
+- The two lattices without a regulator that lose have a *loud* input, 0.56 and 0.48. Clearing the two bottom layers brings back all of the loss in both; a louder maze does so in one of them only.
+- The astrocytes with tau = 1 that solve the task have a quiet input, 0.14 to 0.30, and lose next to nothing.
+
+**What follows, as fixed before.** The paper says that loudness does not explain why larger mazes are missed less, and it claims loudness as a warning sign for 5x5 mazes and, by today's other verdict, for sudoku boards of different size, not for the 7x7 lattices. So on larger mazes a network can fail with a loud input
+and pass with a quiet one. The abstract, the paragraph on the sign and the limitations are changed accordingly.
+
+- **Journal update prepared 2026-12-28 13:45 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
