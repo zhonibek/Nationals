@@ -408,6 +408,33 @@ def quiet_figure(N, STUDY):
     save(fig, "fig14-quiet")
 
 
+def larger_numbers(N, verdict, R) -> dict:
+    """The 25 lattices trained on 7x7 mazes; LayerNorm among them against the 15 networks trained on 5x5 mazes on the same platform."""
+    part = lambda n, key, t=None: st.fmean(s[key][t] if t else s[key] for s in n["reading"].values())
+    names = {"none": "leaky-none", "ln": "leaky-layernorm", "astro": "leaky-astro", "nodiff": "leaky-astro-nodiff", "fast": "leaky-astro-fast"}
+    groups = {**{k: [n for n in N if n["variant"] == v] for k, v in names.items()}, "small": [e for e in R if e.get("group") == "layernorm-mi300x"]}
+    if [len(g) for g in groups.values()] != [5] * 5 + [15]:
+        raise SystemExit("larger mazes: networks are missing")
+    blank, used, loud = (lambda n: part(n, "scores", "blank")), (lambda n: part(n, "scores", "used")), (lambda n: part(n, "loudness"))
+    lost = lambda n: blank(n) - used(n)
+    out = {"big_verdict": verdict["verdict"].replace("-", " "), "big_sign": verdict["sign"]["verdict"].replace("-", " "), "big_rho": f"{verdict['sign']['r']:.2f}".replace("-", "−"), "big_rho_p": small_p(verdict["sign"]["p"]),
+           "big_able": str(verdict["sign"]["able"])}
+    for k, g in groups.items():
+        out |= {f"big_{k}_blank": fmt(map(blank, g)), f"big_{k}_used": fmt(map(used, g)), f"big_{k}_loss": fmt(map(lost, g)), f"big_{k}_loudness": fmt(map(loud, g)), f"big_{k}_losing": str(sum(lost(n) >= MIN_LOSS for n in g))}
+    for key, value in (("loss", lost), ("loudness", loud)):
+        gap = pooled([value(n) for n in groups["ln"]], [value(n) for n in groups["small"]])
+        equal(gap, verdict[key]["difference"] / verdict[key]["pooledSe"], f"larger mazes, {key}")
+        out[f"big_{key}_ratio"] = f"{gap:.1f}".replace("-", "−")
+    return out
+
+
+def larger_table(values: dict) -> str:
+    names = {"none": "No regulator", "ln": "LayerNorm per cell", "astro": "Astrocyte per 32 cells", "nodiff": "Astrocyte without diffusion", "fast": r"Astrocyte with $\tau = 1$", "small": r"LayerNorm per cell, trained on $5\times5$ mazes (15)"}
+    rows = ["| Lattices (5 each) | Usual test | Next problem | Loss | Lose 0.1 or more | Loudness of the input |", "| --- | --- | --- | --- | --- | --- |"]
+    rows += [f"| {name} | " + " | ".join(values[f"big_{k}_{c}"] for c in ("blank", "used", "loss", "losing", "loudness")) + " |" for k, name in names.items()]
+    return "\n".join(rows)
+
+
 def published_numbers(verdict) -> dict:
     every = verdict["networks"]
     out = {"pub_verdict": verdict["verdict"].replace("-", " "), "pub_n": str(len(every)), "pub_counted": str(verdict["all"]["counted"]), "pub_losing": str(verdict["all"]["losing"]), "pub_keeping": str(verdict["all"]["keeping"]),
@@ -608,6 +635,11 @@ def main(argv=None) -> int:
         Q = read(runs / "quiet/results/results.json")["networks"]
         values |= quiet_numbers(Q, read(runs / "quiet/results/quiet.json"))
         quiet_figure(Q, N)
+    if (runs / "larger/results/larger.json").exists():
+        values |= larger_numbers(read(runs / "larger/results/measures.json")["networks"], read(runs / "larger/results/larger.json"), R)
+        caption = (r"Lattices trained on $7\times7$ mazes, 512 fresh mazes. Mean $\pm$ s.e.\ over networks. The rule compares the five with LayerNorm with the 15 of the last row, which were trained on the same platform; "
+                   r"their numbers are those of the reading check, on $5\times5$ mazes. The rest is descriptive.")
+        (HERE / "tmlr" / "generated" / "larger.tex").write_text(markdown_table_to_tex(larger_table(values), "tab:seven", caption), encoding="utf-8", newline="\n")
     if (runs / "published/out/published.json").exists():
         P = read(runs / "published/out/published.json")
         values |= published_numbers(P)
