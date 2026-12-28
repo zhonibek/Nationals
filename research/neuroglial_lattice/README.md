@@ -7500,6 +7500,30 @@ large, on the other hand, is too much for most of these networks even from their
 - **Journal update prepared 2026-12-28 08:58 local** (`date` immediately
   before commit).
 
+
+## The quiet board: the first part is saved, the second was lost and runs again (2026-12-28)
+
+**First part.** `quarter`, seeds 9,710,000 to 9,710,009: 10,000 steps in 34 minutes on a Tesla T4, archive `quarter-0.zip`, SHA-256 `51152502…696f`, equal to the session's log, on the
+computer and in the private Drive folder. The one number that the rule allows was read: from a blank state all 10 networks solve at least half of the development
+puzzles (0.93 to 0.96). The arm goes on.
+
+**A lost fit.** `sixteenth`, the same seeds, was started at 09:34. Colab closed the session at 10:07, about three minutes before its end. No archive was written and no number was
+seen.
+
+**Amendment, before any result.** The rule did not say what happens to a lost fit. The seeds are shared by design, so the lost fit runs again with the same seeds, the same code and the
+same file, and the loss is reported in the paper. From now on every fit gets a session of its own. If Colab gives no T4, the remaining fits run on Kaggle after its
+quota renews on 2 January. Nothing else changes.
+
+**Two additions to the paper that are descriptive**, computed from saved answers after the verdicts. (1) A missed problem contradicts its own input. In six of the eight published sudoku
+networks the answer contradicts a printed digit in every puzzle that they miss after a change, in the other two in 0.98 and 0.71; the maze HRM contradicts its maze in
+0.995 of the mazes it misses. From the usual start this happens in at most 0.002 of the puzzles. (2) The maze HRM has the quietest input of the four published maze networks, 0.37 against 0.43
+to 0.78; among the sudoku networks, 0.23 to 0.55, loudness tells nothing apart.
+
+- An interactive page for the supplement, `paper/explorer/next.html`: any of 135 networks, any of 32 pairs of mazes, the answers before and after the change.
+- All 32 test files pass.
+- **Journal update prepared 2026-12-28 10:09 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
