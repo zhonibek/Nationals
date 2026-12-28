@@ -7836,6 +7836,48 @@ route and little of the old one (0.04 to 0.18). Clearing the four upper layers d
 - **Journal update prepared 2026-12-28 16:31 local** (`date` immediately
   before commit).
 
+
+## Can a network notice by itself that it has missed the problem? (predeclared 2026-12-28)
+
+**Why.** The paper suggests comparing the answer with the input, because the published networks nearly always contradict their own input when they miss a problem. That was read off saved answers, for one change at a known time. Whether it works in a running network that nobody tells about
+the change has not been tried, and for our own networks nothing was known.
+
+**The setting.** Trained networks only, fresh problems. A network solves eight problems in a row. Each stays for a random time, 3b to 4b steps, with b = 64 ticks for our networks (twice their training time) and 8 supervised steps for the published ones (half of what their authors give a puzzle). Nobody tells the network when the problem changes. Around it
+runs a small loop that never sees a solution. At every step it compares the answer with the present input, and it clears the state when the two have contradicted each other at b steps in a row, and after that at 2b in a row as long as no answer agrees with the input.
+
+| Mode | What the loop does |
+|---|---|
+| `never` | nothing; the state is never cleared |
+| `told` | clears the state at every change |
+| `input` | asks whether the answer contradicts the input: a printed digit is not shown, a wall is marked as route, the start or the goal is not marked |
+| `rules` | also asks whether the answer breaks the rules of the puzzle: a digit twice in a row, column or box; a marked cell of the route without exactly two marked neighbours, an end without exactly one |
+
+*Two things to be plain about.* `told` is the ceiling, and a loop that compares every input with the one before gets it for nothing. What the self-check offers is that it needs no memory of the last input and also finds a miss that has another reason. And in our puzzles an answer that breaks neither the input nor
+the rules *is* the solution. So `rules` cannot overlook a wrong answer; it tests only whether the loop is patient enough. The open question is `input`.
+
+**Rule** (`nglattice/selfcheck.py`, fixed in this commit). Scores are over problems 2 to 8, at the last step of each. Regained share = (score with the loop - `never`) / (`told` - `never`), for networks with a gap of at least 0.1.
+
+1. *Published networks* (primary; 12 checkpoints, those within 0.1 of their reported score count): a network notices if the 95% interval of its regained share with `input` is above one half. `they-notice` if at least three quarters of the losing ones do, `they-do-not` if at most one quarter does, `mixed` otherwise.
+2. *Our lattices* (primary; the 54 LayerNorm networks that the reading check had not looked at): `notice` if the mean regained share with `input` is above one half beyond 2 s.e., `do-not-notice` if below, `unclear` otherwise.
+3. *Our sudoku networks* with a board one quarter and one sixteenth as large, by the words of 2.
+4. *Harm*: every network that scores lower with the loop than without it, by more than 0.05 beyond 2 s.e. over streams, is named.
+
+**What was looked at** (saved answers of earlier checks, no runs). One change at a known time, the state cleared where the answer contradicts the input: the eight published sudoku solvers would get 0.54 to 0.86, as much as from their usual start within 0.02, and HRM on mazes 0.72 instead of 0.00. A right answer never contradicts the input, and from the usual start at most 0.002 of the
+answers do. In our failing lattices the input alone gives away only 0.52 of the misses on average, and from 0.00 to 1.00 in single networks; the score would be 0.62, against 0.24 without and 0.93 from a blank state. The sudoku networks with a sixteenth of the board show the new printed digits at chance, those with a quarter show all of them.
+
+**What we expect.** `they-notice`, with confidence. Our lattices: `unclear`, close to one half. Sudoku: `notice` with a sixteenth, `do-not-notice` with a quarter. `rules`: `notice` everywhere. No harm.
+
+**What follows.** `they-notice`: the paper recommends the loop with its numbers, for networks whose last answer stays. `mixed` or `they-do-not`: the suggestion is withdrawn or limited to the networks where it works. Our lattices and the quarter board, if they do not notice: the paper says that the input alone gives away the answer that stays and not the
+mixture, and that there the rules of the puzzle are needed. Harm is reported whatever the rest says.
+
+**Platform.** Two NVIDIA T4s on Kaggle, in the free quota after 2 January, once the remedies and the constant in LayerNorm have their runs; about 45 minutes, estimated from the times of the earlier checks. The published networks are fetched at their recorded versions.
+
+- 12 new unit tests. One of them shows that `told` gives, cell by cell, the answer that the network has from a blank state after the same time.
+- A second, independent count (`runs/selfcheck/tools/recheck.py`) agrees with the first on seven made-up studies.
+- *Seeds* 8,500,141, 8,500,142 and 8,600,041 to 8,600,043 are new; the public puzzles leave out all that earlier checks used.
+- **Journal update prepared 2026-12-28 16:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
