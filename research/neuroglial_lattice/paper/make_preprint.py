@@ -59,7 +59,8 @@ def ancillary(target: Path) -> None:
                 data = ("# Code and records\n\nThe checkpoints (`*.pt`) named below are left out for size; they are "
                         "available on request.\n" + note[len(head):]).encode()
             light.writestr(name, data)
-        (target / "explorer.html").write_bytes(full.read("explorer.html"))
+        for page in ("explorer.html", "next.html"):
+            (target / page).write_bytes(full.read(page))
         (target / "CONDENSED_LOG.md").write_bytes(full.read("log/CONDENSED_LOG.md"))
 
 

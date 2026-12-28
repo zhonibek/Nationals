@@ -50,6 +50,7 @@ Table {summary} of the paper lists every check with its rule and outcome; the na
 | What exactly does a rule say? | `DECISION_RULE` in `code/nglattice/<check>.py`, and the appendix with all rules |
 | Does a verdict follow from the records? | `code/recheck/`, one short script per check, sharing no code with `nglattice` |
 | Where does a number in the paper come from? | `code/paper/build.py`, `build_merged.py`, `build_listen.py` |
+| What does one network answer on the next maze? | `next.html` |
 | How does one model behave over time? | `explorer.html` |
 
 ## Rebuild the numbers
@@ -83,7 +84,9 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 - `code/recheck/`: second counts of the verdicts, from the raw records only. All but `swap.py` were written before the result they
   count was known; `swap.py` was written for this archive, because the script used at the time was not kept.
 - `code/paper/data/`: per-model output of `build.py`, and the activity of the four networks of the figure on silence, written by `silence_example.py`.
-- `explorer.html`: an interactive page for the read-out check. Open it in a browser; it needs no network.
+- `next.html`: an interactive page for the main text. Pick any of 135 networks and any of 32 pairs of mazes, and see its answers from a blank state, after another maze, and
+  after a louder one. Built from `records/answers` and `records/reading` by `code/paper/build_next_explorer.py`.
+- `explorer.html`: an interactive page for the read-out check (appendix). Both open in a browser and need no network.
 - `log/CONDENSED_LOG.md`: a shortened version of the project log: every decision rule with the commit that fixed it
   before its runs, every amendment, verdict, lost run and deviation. Day-to-day operation is left out; the full log is
   available to the editor on request. `log/commits.txt`: the commits that touched the project (UTC time and subject), so that the
@@ -209,6 +212,9 @@ def main(argv=None) -> int:
         members[f"code/paper/{name}"] = (HERE / name).read_bytes()
     if args.readout:
         members["explorer.html"] = (HERE / "explorer" / "explorer.html").read_bytes()
+        members["next.html"] = (HERE / "explorer" / "next.html").read_bytes()
+        members["code/paper/build_next_explorer.py"] = (HERE / "build_next_explorer.py").read_bytes()
+        members["code/paper/explorer/next-template.html"] = (HERE / "explorer" / "next-template.html").read_bytes()
         members["code/paper/build_explorer.py"] = (HERE / "build_explorer.py").read_bytes()
         members["code/paper/explorer/template.html"] = (HERE / "explorer" / "template.html").read_bytes()
     members["code/paper/data/per-model.csv"] = (HERE / "data" / "per-model.csv").read_bytes()

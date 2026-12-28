@@ -12,6 +12,7 @@ PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build.py --pac
 # The later checks: build_merged.py for those from the swap check to the early change, build_listen.py for those after them.
 PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build_merged.py > paper/build/numbers-merged.json
 PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build_listen.py > paper/build/numbers-listen.json
+PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/build_next_explorer.py
 cd paper/tmlr
 latexmk -pdf -interaction=nonstopmode -halt-on-error listen.tex > ../build/latexmk-listen.txt 2>&1 || { tail -30 ../build/latexmk-listen.txt; exit 1; }
 grep -c "undefined" listen.log || true

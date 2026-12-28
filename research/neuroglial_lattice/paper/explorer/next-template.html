@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One maze after another: what a network answers if its state is kept</title>
+<style>
+:root { color-scheme: light; --page:#f6f6f4; --surface:#fff; --ink:#191919; --muted:#5f5f5c; --line:#e3e3df; --axis:#a9a9a4; --wall:#55544f; --open:#fff;
+        --k0:#2a78d6; --k1:#14875d; --k2:#d4551f; --k3:#6250d6; --right:#2a78d6; --false:#eda100; --missed:#a3195b; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#111; --surface:#191919; --ink:#efefef; --muted:#a6a6a2; --line:#2e2e2c; --axis:#6c6c68; --wall:#4b4b47; --open:#d9d9d4;
+        --k0:#4b9cf0; --k1:#1fb98a; --k2:#f07a45; --k3:#9c8cff; --right:#2f7fdc; --false:#e29a00; --missed:#b01f64; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:32px 16px 48px; }
+h1 { font-size:26px; line-height:1.2; margin:0 0 8px; letter-spacing:-.01em; text-wrap:balance; }
+p { margin:0 0 12px; max-width:72ch; } .muted { color:var(--muted); } .small { font-size:13px; }
+.top { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; margin-top:20px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:16px; min-width:0; } .card + .card, .card.next { margin-top:0; }
+.card h2 { font-size:15px; margin:0 0 2px; font-weight:600; } .card > p { font-size:13px; margin:0 0 8px; }
+svg { display:block; width:100%; height:auto; } svg text { font:12px system-ui, "Segoe UI", sans-serif; fill:var(--muted); }
+.dot { cursor:pointer; stroke:var(--surface); stroke-width:1; } .dot.on { stroke:var(--ink); stroke-width:2.5; }
+.key { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; margin-top:8px; } .key i { display:inline-block; width:11px; height:11px; margin-right:6px; vertical-align:-1px; border-radius:50%; } .key i.box { border-radius:2px; }
+label { display:grid; gap:4px; font-size:13px; color:var(--muted); margin-bottom:12px; }
+select, button { font:inherit; font-size:15px; color:var(--ink); background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:7px 10px; min-height:38px; max-width:100%; }
+button { cursor:pointer; } button:disabled { opacity:.45; cursor:default; } :is(select, button, input, summary):focus-visible { outline:2px solid var(--k0); outline-offset:2px; }
+input[type=range] { width:100%; accent-color:var(--ink); height:28px; }
+dl { display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin:4px 0 0; font-size:14px; } dt { color:var(--muted); } dd { margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
+.pairs { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:0 0 12px; } .pairs output { font-weight:600; font-variant-numeric:tabular-nums; min-width:15ch; }
+.panels { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; } figure { margin:0; } figcaption { font-size:13px; line-height:1.35; margin-bottom:6px; min-height:2.7em; }
+.verdict { font-size:13px; margin-top:6px; color:var(--muted); font-variant-numeric:tabular-nums; } .verdict b { color:var(--ink); }
+section { margin-top:16px; } .scroll { overflow:auto; max-height:360px; margin-top:8px; } details { margin-top:16px; } summary { cursor:pointer; font-size:14px; }
+table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; } th, td { white-space:nowrap; text-align:right; padding:6px 10px; border-bottom:1px solid var(--line); }
+th:first-child, td:first-child { text-align:left; } th { font-weight:600; color:var(--muted); font-size:13px; position:sticky; top:0; background:var(--surface); }
+@media (max-width:760px) { .top { grid-template-columns:1fr; } .panels { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<main>
+<h1>One maze after another</h1>
+<p>Every dot is one trained network. It solves a maze. Then the maze is replaced by the next one, and the state of the network is kept. The louder the input is
+next to the network's own activity, the better the network takes the next maze. Pick a dot and see what it answers.</p>
+<div class="top">
+  <div class="card"><h2>Loudness and the next maze</h2><p class="muted">Loudness is measured before any change. The score counts mazes with every cell right, after another maze.</p>
+    <svg id="plot" viewBox="0 0 600 340" role="group" aria-label="Loudness of the input against the share of next mazes solved, one dot per network"></svg><div class="key" id="kinds"></div></div>
+  <div class="card"><h2>This network</h2><p class="muted" id="who"></p>
+    <label>Kind of network <select id="kind"></select></label>
+    <label>Network, from the worst to the best on the next maze <input id="rank" type="range" min="0" step="1"></label>
+    <dl id="facts"></dl></div>
+</div>
+<section class="card"><div class="pairs"><button id="back" type="button">Previous pair</button><button id="forth" type="button">Next pair</button><button id="miss" type="button">Go to a missed maze</button><output id="pair" aria-live="polite"></output></div>
+  <div class="panels" id="panels"></div>
+  <div class="key"><span><i class="box" style="background:var(--right)"></i>route, answered right</span><span><i class="box" style="background:var(--open);border:2px solid var(--missed)"></i>route, missed</span><span><i class="box" style="background:var(--false)"></i>answered, not on the route</span><span>S start, G goal</span></div></section>
+<details><summary>All networks as a table</summary><div class="scroll"><table id="all"></table></div></details>
+<p class="muted small" style="margin-top:24px" id="note"></p>
+</main>
+<script>
+const D = /*DATA*/null;
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const A = bytes(D.answers), M = bytes(D.mazes), SIZE = D.size, CELLS = SIZE * SIZE, PER = CELLS / 8, PAIRS = D.pairs, SHOWN = 4;
+const bit = (a, base, k) => a[base + (k >> 3)] >> (7 - (k & 7)) & 1;
+const maze = (m, part, k) => bit(M, (m * 4 + part) * PER, k);                                  // parts: open cells, start, goal, route
+const answer = (n, p, t, k) => bit(A, ((n * PAIRS + p) * SHOWN + t) * PER, k);                 // t: first maze, next from blank, next after it, the same louder
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const el = (name, attrs, parent, text) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
+const f2 = v => v.toFixed(2), state = { net: 0, pair: 0 };
+const X = { l: 42, r: 588, t: 12, b: 296 }, px = v => X.l + v / D.maxLoudness * (X.r - X.l), py = v => X.b - v * (X.b - X.t);
+const order = D.kinds.map((_, k) => D.networks.map((n, i) => i).filter(i => D.networks[i].kind === k).sort((a, b) => D.networks[a].next - D.networks[b].next || D.networks[a].usual - D.networks[b].usual || D.networks[a].seed - D.networks[b].seed));
+
+const plot = $('plot');
+for (const v of [0, .25, .5, .75, 1]) { el('line', { x1: X.l, x2: X.r, y1: py(v), y2: py(v), stroke: 'var(--line)' }, plot); el('text', { x: X.l - 8, y: py(v) + 4, 'text-anchor': 'end' }, plot, v); }
+for (let v = 0; v <= D.maxLoudness + 1e-9; v += .2) el('text', { x: px(v), y: X.b + 18, 'text-anchor': 'middle' }, plot, v.toFixed(1));
+el('text', { x: (X.l + X.r) / 2, y: 334, 'text-anchor': 'middle' }, plot, 'loudness of the input');
+const dots = D.networks.map((n, i) => { const c = el('circle', { cx: px(n.loudness), cy: py(n.next), r: 6, fill: `var(--k${n.kind})`, class: 'dot' }, plot);
+  el('title', {}, c, `${D.kinds[n.kind]}, seed ${n.seed}: loudness ${f2(n.loudness)}, next maze ${f2(n.next)}`); c.onclick = () => { state.net = i; draw(); }; return c; });
+$('kinds').replaceChildren(...D.kinds.map((name, k) => { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = `var(--k${k})`; s.append(i, `${name} (${order[k].length})`); return s; }));
+D.kinds.forEach((name, k) => $('kind').append(new Option(name, k)));
+
+const right = (n, p, t) => { const m = D.first[p] + (t ? 1 : 0); for (let k = 0; k < CELLS; k++) if (answer(n, p, t, k) !== maze(m, 3, k)) return false; return true; };
+function panel(title, m, t) {
+  const f = document.createElement('figure'), c = document.createElement('figcaption'), v = document.createElement('div'); c.textContent = title; v.className = 'verdict';
+  const n = D.grid, s = el('svg', { viewBox: `0 0 ${n * 10} ${n * 10}`, role: 'img' }); let wrong = 0;
+  for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) { const k = r * SIZE + q, open = maze(m, 0, k), route = maze(m, 3, k), says = answer(state.net, state.pair, t, k);
+    el('rect', { x: q * 10, y: r * 10, width: 10.2, height: 10.2, fill: says ? (route ? 'var(--right)' : 'var(--false)') : open ? 'var(--open)' : 'var(--wall)' }, s);
+    if (route && !says && !maze(m, 1, k) && !maze(m, 2, k)) el('path', { d: `M${q * 10 + 3} ${r * 10 + 3}l4 4m0 -4l-4 4`, stroke: 'var(--missed)', 'stroke-width': 1.8 }, s); wrong += route !== says;
+    for (const [part, letter] of [[1, 'S'], [2, 'G']]) if (maze(m, part, k)) el('text', { x: q * 10 + 5, y: r * 10 + 8, 'text-anchor': 'middle', style: `font:700 8px system-ui;fill:${says ? '#fff' : 'var(--missed)'}` }, s, letter); }
+  s.setAttribute('aria-label', wrong ? `${title}: ${wrong} cells wrong` : `${title}: every cell right`);
+  const b = document.createElement('b'); b.textContent = wrong ? `${wrong} cells wrong` : 'solved'; v.append(b); f.append(c, s, v); return f; }
+function draw() {
+  const n = D.networks[state.net], m = D.first[state.pair], rank = order[n.kind].indexOf(state.net);
+  dots.forEach((c, i) => c.classList.toggle('on', i === state.net)); plot.append(dots[state.net]);
+  $('kind').value = n.kind; $('rank').max = order[n.kind].length - 1; $('rank').value = rank; $('who').textContent = `${D.kinds[n.kind]}, seed ${n.seed}, number ${rank + 1} of ${order[n.kind].length}`;
+  $('facts').replaceChildren(...[['Loudness of the input', n.loudness], ['Mazes solved from a blank state', n.usual], ['Mazes solved after another maze', n.next], ['New route marked after a change', n.fresh], ['Old route still marked after a change', n.old]]
+    .flatMap(([a, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = a; dd.textContent = v == null ? '–' : f2(v); return [dt, dd]; }));
+  $('pair').textContent = `pair ${state.pair + 1} of ${PAIRS}, ${D.long[state.pair] ? 'long paths' : 'paths as in training'}`;
+  $('back').disabled = state.pair === 0; $('forth').disabled = state.pair === PAIRS - 1;
+  $('panels').replaceChildren(panel('The first maze, from a blank state', m, 0), panel('The next maze, from a blank state', m + 1, 1), panel('The next maze, after the first one', m + 1, 2), panel('The same, four times as loud for 16 ticks', m + 1, 3));
+  $('miss').disabled = !Array.from({ length: PAIRS }, (_, p) => p).some(p => p !== state.pair && right(state.net, p, 1) && !right(state.net, p, 2)); }
+$('kind').onchange = e => { const o = order[+e.target.value]; state.net = o[(o.length - 1) >> 1]; draw(); };
+$('rank').oninput = e => { state.net = order[D.networks[state.net].kind][+e.target.value]; draw(); };
+$('back').onclick = () => { state.pair--; draw(); }; $('forth').onclick = () => { state.pair++; draw(); };
+$('miss').onclick = () => { for (let k = 1; k <= PAIRS; k++) { const p = (state.pair + k) % PAIRS; if (right(state.net, p, 1) && !right(state.net, p, 2)) { state.pair = p; break; } } draw(); };
+const tr = (cells, tag) => { const r = document.createElement('tr'); cells.forEach(c => { const d = document.createElement(tag); d.textContent = c; r.append(d); }); return r; };
+$('all').replaceChildren(tr(['Network', 'seed', 'loudness', 'from a blank state', 'after another maze', 'new route marked', 'old route marked'], 'th'),
+  ...order.flat().map(i => { const n = D.networks[i]; return tr([D.kinds[n.kind], n.seed, f2(n.loudness), f2(n.usual), f2(n.next), n.fresh == null ? '–' : f2(n.fresh), n.old == null ? '–' : f2(n.old)], 'td'); }));
+$('note').textContent = D.note; state.net = order[0][(order[0].length - 1) >> 1]; state.pair = Math.max(0, Array.from({ length: PAIRS }, (_, p) => p).findIndex(p => right(state.net, p, 1) && !right(state.net, p, 2))); draw();
+</script>
+</body>
+</html>
