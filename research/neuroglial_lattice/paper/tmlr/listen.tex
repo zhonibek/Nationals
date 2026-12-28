@@ -113,7 +113,7 @@ Tiny Recursive Model \citep{jolicoeur2025less} solve hard mazes and sudokus with
 \paragraph{Does the answer depend on the start?} A driven recurrent network need not forget where it started; \citet{ceni2020echo} count how many stable responses it has to one input. \citet{anil2022path} call a
 network path independent if it reaches the same behaviour from any state, and find that this goes with extrapolation to harder problems. In our lattices the two come apart. Recursive reasoners settle in wrong answers
 that hold them \citep{ren2026reasoning,lai2026fractal}, and noise on the state \citep{sghaier2026probabilistic} or a changed input \citep{shi2026input} helps them out. These studies stay with one puzzle. We did not find one
-that gives a trained solver a different puzzle on top of its old state. Training can take used states into account: \citet{geiping2025scaling} start a looped language model from random states,
+that gives a trained solver a different puzzle on top of its old state. Training can take used states into account. Recurrent language models are commonly trained from the state that the last batch left \citep{zaremba2014recurrent}, but there the text goes on, and here a new problem begins. \citet{geiping2025scaling} start a looped language model from random states,
 \citet{etcheverry2026reasoning} at times exchange the problem under a running cellular automaton, and \citet{dang2025hrmagent} train a recurrent reasoner to carry its state through mazes that change.
 
 \paragraph{Input against activity.} How strongly the input drives a network relative to its own activity is a classical design choice in reservoir computing, where the scale of the
