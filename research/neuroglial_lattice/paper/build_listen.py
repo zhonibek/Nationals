@@ -2,10 +2,10 @@
 
     python paper/build_listen.py [--runs runs]
 
-Reads the raw records of the reading check, the silence check and, once they have ended, of the remedies, the sudoku study and the
+Reads the raw records of the reading check, the silence check and, once they have ended, of the remedies, the sudoku studies and the
 published networks. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
 verdict, and a difference stops the script. Writes paper/tmlr/generated/listen-numbers.tex and paper/figures/fig9-reading.* and
-fig10-silence.*, and fig11-sudoku.*, fig12-published.* and generated/published.tex once those checks have ended. The numbers of the earlier
+fig10-silence.*, and fig11 to fig15 with their tables once those checks have ended. The numbers of the earlier
 checks come from build_merged.py.
 """
 from __future__ import annotations
@@ -20,13 +20,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from build import COLOR, GRID, HERE, INK, MUTED, fmt, markdown_table_to_tex, ms, save, style, tex_cell
-from build_merged import equal
+from build_merged import after, equal, own
 
 SETS = ("read-in", "read-long")
 LOOKED = {9_520_001, 9_520_003, 9_520_007, 9_520_009, 9_520_011, 9_520_013}
 LOOKED_SILENCE = LOOKED | {9_550_002, 9_550_005, 9_550_006, 9_530_004, 9_530_005, 9_560_000, 9_560_004}
 KINDS = {"layernorm": ("LayerNorm per cell", COLOR["leaky-layernorm"], "o"), "territory": ("LayerNorm per 32 cells", "#1baf7a", "^"),
          "astro": ("astrocyte per 32 cells", COLOR["leaky-astro"], "s"), "onecell": ("astrocyte per cell", "#6250d6", "X")}
+REMEDIES = {"loud": ("remedy-loud", "input 4 times\nas large", "#eda100", "s"), "split": ("remedy-split", "input normal-\nized apart", "#6250d6", "D"),
+            "used": ("remedy-used", "trained from\nused states", "#a3195b", "P")}
 MIN_LOSS = 0.1
 
 
@@ -307,6 +309,74 @@ def sudoku_figure(N):
     save(fig, "fig11-sudoku")
 
 
+def remedy_groups(E) -> dict:
+    ref = [e for e in E if e["variant"] == "leaky-layernorm" and e["cells"] == 5 and not e["study"].startswith(("cause-", "remedy-"))]
+    return {"ref": ref, **{name: [e for e in E if e["study"].split("-r")[0] == study] for name, (study, *_) in REMEDIES.items()}}
+
+
+def remedy_numbers(E, verdict) -> dict:
+    """LayerNorm per cell with one change in training, against the 60 networks without a change; all were tested in one session."""
+    groups, out = remedy_groups(E), {}
+    if [len(g) for g in groups.values()] != [60, 20, 20, 20]:
+        raise SystemExit("remedies: networks are missing")
+    ref = groups["ref"]
+    for name, g in groups.items():
+        fit = [e for e in g if own(e) >= 0.5]
+        for key, value in (("usual", own), ("after", after), ("loudness", loudness)):
+            out |= {f"rem_{name}_{key}": fmt(value(e) for e in g), f"rem_{name}_{key}_mean": f"{ms([value(e) for e in g])[0]:.2f}"}
+        out |= {f"rem_{name}_loss": fmt(own(e) - after(e) for e in fit) if len(fit) > 1 else "none", f"rem_{name}_able": str(len(fit)), f"rem_{name}_high": f"{sum(after(e) >= 0.9 for e in g)} of {len(g)}"}
+        if name == "ref":
+            continue
+        v = verdict["arms"][name]
+        for value, recorded in ((after, v["afterTheChange"]["arm"]), (own, v["usualTest"]["arm"]), (loudness, v["loudness"]["arm"])):
+            equal(ms([value(e) for e in g])[0], recorded["mean"], f"remedies, {name}")
+        sign = lambda x: f"{x:.1f}".replace("-", "−")
+        out |= {f"rem_{name}_word": v["verdict"].replace("-", " "), f"rem_{name}_price": v["price"].replace("-", " "), f"rem_{name}_louder": v["loudness"]["verdict"].replace("-", " "),
+                f"rem_{name}_ratio": sign(pooled([after(e) for e in g], [after(e) for e in ref])), f"rem_{name}_loudness_ratio": sign(pooled([loudness(e) for e in g], [loudness(e) for e in ref])),
+                f"rem_{name}_p": small_p(v["afterTheChange"]["fisherP"])}
+    return out
+
+
+def remedy_table(values) -> str:
+    names = {"ref": "LayerNorm per cell (60)", "loud": "Input 4 times as large (20)", "split": "Input normalized apart (20)", "used": "Trained from used states (20)"}
+    rows = ["| Networks | Usual test | Next problem | At 0.9 or more on it | Loudness of the input | Price | Verdict |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for a, name in names.items():
+        rows.append(f"| {name} | " + " | ".join(values[f"rem_{a}_{k}"] for k in ("usual", "after", "high", "loudness")) + (" | – | – |" if a == "ref" else f" | {values[f'rem_{a}_price']} | {values[f'rem_{a}_word']} |"))
+    return "\n".join(rows)
+
+
+def remedy_figure(E, TERRITORY):
+    """(a) every network on the next problem, one column per way of training; (b) loudness of the input against that score."""
+    groups = remedy_groups(E)
+    label, colour, marker = KINDS["layernorm"]
+    columns = [("LayerNorm\nper cell", colour, marker, groups["ref"]), *((text, c, m, groups[name]) for name, (_, text, c, m) in REMEDIES.items()), ("LayerNorm\nper 32 cells", *KINDS["territory"][1:], TERRITORY)]
+    fig, (dots, plane) = plt.subplots(1, 2, figsize=(9.2, 2.9), gridspec_kw={"width_ratios": [1.45, 1], "wspace": 0.2})
+    for x, (_, c, m, g) in enumerate(columns):
+        column = []  # each dot goes to the free place nearest to the middle of its column
+        for v in sorted(after(e) for e in g):
+            side = next(d for k in range(200) for d in (0.055 * ((k + 1) // 2) * (1 if k % 2 else -1),) if all(abs(d - q) > 0.05 or abs(v - w) > 0.03 for q, w in column))
+            column.append((side, v))
+        dots.scatter([x + d for d, _ in column], [v for _, v in column], s=17, marker=m, color=c, edgecolors="white", linewidths=0.5, zorder=3)
+        mean, se = ms([after(e) for e in g])
+        dots.errorbar(x + 0.45, mean, yerr=se, color=INK, marker="_", markersize=9, markeredgewidth=1.8, linewidth=1.1, zorder=4)
+    dots.axvline(3.72, color=GRID, linewidth=1)
+    dots.set_xticks(range(len(columns)), [f"{name}\n({len(g)})" for name, _, _, g in columns])
+    dots.set_xlim(-0.5, 4.65)
+    dots.set_ylabel("solved after a new maze", fontsize=8)
+    dots.set_title("(a) Each network, with mean and s.e.", fontsize=8.5, color=INK, loc="left")
+    for _, c, m, g in columns[:4]:
+        plane.scatter([loudness(e) for e in g], [after(e) for e in g], s=17, marker=m, color=c, edgecolors="white", linewidths=0.5, zorder=3)
+    plane.set_xlabel("loudness of the input, before any change", fontsize=8)
+    plane.set_title("(b) The first four against loudness, marks as in (a)", fontsize=8.5, color=INK, loc="left")
+    for ax in (dots, plane):
+        ax.set_ylim(-0.03, 1.04)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+    dots.grid(False, axis="x")
+    save(fig, "fig15-remedies")
+
+
 def quiet_numbers(N, verdict) -> dict:
     """The sudoku networks with a board one quarter and one sixteenth as large."""
     out = {"soft_verdict": verdict["verdict"].replace("-", " "), "soft_rho": f"{verdict['sign']['r']:.2f}", "soft_rho_p": small_p(verdict["sign"]["p"]), "soft_sign": verdict["sign"]["verdict"].replace("-", " ")}
@@ -519,6 +589,14 @@ def main(argv=None) -> int:
     values["cause_own_ref_mean"] = f"{st.fmean(st.fmean(e['sets'][s]['averaged']['14'][4 * e['ticks'] - 1] for s in ('same-in', 'same-long')) for e in K if e['variant'] == 'leaky-layernorm' and e['cells'] == 5):.2f}"
     reading_figure(R)
     silence_figure(read(HERE / "data" / "silence-example.json"))
+    decided = sorted((runs / "remedies/out").glob("*/remedies.json"))
+    if decided:
+        E = records(runs / "remedies" / "out")
+        values |= remedy_numbers(E, read(decided[0]))
+        remedy_figure(E, [json.loads(p.read_text(encoding="utf-8")) for p in sorted((runs / "cause/out/cause-arms-results/models/cause-territory").glob("run-*.json"))])
+        caption = (r"The remedies. Mean $\pm$ s.e.\ over the networks, averaged read-out. All networks were tested in one session. The verdict compares each way of training with LayerNorm per cell by the rule of Appendix~\ref{sec:rules}; "
+                   r"the price compares the usual test.")
+        (HERE / "tmlr" / "generated" / "remedies.tex").write_text(markdown_table_to_tex(remedy_table(values), "tab:remedies", caption), encoding="utf-8", newline="\n")
     if (runs / "sudoku/study/results/sudoku.json").exists():
         N = read(runs / "sudoku/study/results/results.json")["networks"]
         values |= sudoku_numbers(N, read(runs / "sudoku/study/results/sudoku.json"))
