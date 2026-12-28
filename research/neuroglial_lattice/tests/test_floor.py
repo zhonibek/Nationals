@@ -44,7 +44,9 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(self.verdict(constant=2), "chain-holds")
         self.assertEqual(self.verdict(quiet=0.4), "no-test")  # training kept every cell busy, whatever the score is
         self.assertEqual(self.verdict(quiet=0.2), "no-test")
-        self.assertEqual(self.verdict(loud=0.3), "breaks-at-loudness")
+        self.assertEqual(self.verdict(loud=0.3), "silence-without-loudness")
+        self.assertEqual(self.verdict(loud=0.3, after=0.6), "holds-in-part")
+        self.assertEqual(self.verdict(loud=0.3, after=0.3), "breaks-at-loudness")
         self.assertEqual(self.verdict(after=0.6), "holds-in-part")  # better on the means, but no network at 0.9
         self.assertEqual(self.verdict(after=0.3), "breaks-at-reading")
         self.assertEqual(self.verdict(own=0.3, after=0.2), "cannot-solve")

@@ -37,11 +37,13 @@ DECISION_RULE = (
     "again in one session with the arm. Mazes, measures and criteria are those of the study of the cause (swap score, own score, loss, two "
     "criteria), of the reading check (loudness) and of the silence check (share of quiet cells, measured in the usual run). Three steps, "
     "each against the reference: quieter-cells if the arm's mean share of quiet cells is higher by more than 2 pooled s.e.; louder-input if "
-    "its mean loudness is higher by more than 2 pooled s.e.; helps or repairs by the study of the cause. Verdict: cannot-solve if fewer "
-    "than 10 of the 20 networks have an own score of at least 0.5; no-test if the first step fails, because training then kept every cell "
-    "busy; breaks-at-loudness if the first holds and the second does not; chain-holds if all three hold; holds-in-part if the first two hold "
-    "and of the two criteria of the third only the one on the means is met; breaks-at-reading if the first two hold and the means criterion "
-    "is not met; incomplete if a network is missing. The price is judged on the own score: costs, gains or no-cost-shown. Pilot: the first two seeds run first. Read are the two numbers of the remedies' pilot (exact-match on in at T; "
+    "its mean loudness is higher by more than 2 pooled s.e.; helps or repairs by the study of the cause. Verdict: incomplete if a network is "
+    "missing; cannot-solve if fewer than 10 of the 20 networks have an own score of at least 0.5; no-test if the first step fails, because "
+    "training then kept every cell busy; otherwise by the other two steps: chain-holds if the arm helps or repairs and its input is louder; "
+    "silence-without-loudness if it helps or repairs and its input is not louder; holds-in-part if of the two criteria of the third step only "
+    "the one on the means is met; breaks-at-reading if that one is not met either and the input is louder; breaks-at-loudness if it is not "
+    "met and the input is not louder. (Amended on 2026-12-28 before any fit: the first version called every arm without a louder input "
+    "breaks-at-loudness, also one that helps.) The price is judged on the own score: costs, gains or no-cost-shown. Pilot: the first two seeds run first. Read are the two numbers of the remedies' pilot (exact-match on in at T; "
     "mean exact-match over in and long at 4T) and the share of quiet cells in the usual run. The arm goes on if one of the two networks has "
     "at least 0.9 in the first and 0.5 in the second and the mean share of quiet cells of the two is above 0.5; both then count among the "
     "20. If only the share of quiet cells is too low, the pilot is repeated with c = 2 and then with c = 4, on seeds of their own; the "
@@ -100,8 +102,9 @@ def decide(entries: list, earlier: list = ()) -> dict:
         return {**result, "verdict": judged["verdict"], "score": judged}
     quiet = step(ref, arm, lambda e: silence.value(e, "quiet"))
     loud = step(ref, arm, reading.loudness)
-    reads = "chain-holds" if judged["verdict"] in ("helps", "repairs") else "holds-in-part" if judged["afterTheChange"]["means"] == "arm" else "breaks-at-reading"
-    verdict = "no-test" if quiet["side"] != "higher" else "breaks-at-loudness" if loud["side"] != "higher" else reads
+    helps, better, louder = judged["verdict"] in ("helps", "repairs"), judged["afterTheChange"]["means"] == "arm", loud["side"] == "higher"
+    verdict = ("no-test" if quiet["side"] != "higher" else ("chain-holds" if louder else "silence-without-loudness") if helps else "holds-in-part" if better
+               else "breaks-at-reading" if louder else "breaks-at-loudness")
     return {**result, "verdict": verdict, "steps": {"quieter-cells": quiet["side"] == "higher", "louder-input": loud["side"] == "higher", "next-maze": judged["verdict"]},
             "quiet": quiet, "loudness": loud, "score": judged, "price": judged["price"], "wallAdds": step(ref, arm, lambda e: silence.value(e, "wallAdds")),
             "loudnessWithSwapScore": reading.spearman([reading.loudness(e) for e in arm], [swap.swap_score(e) for e in arm]),

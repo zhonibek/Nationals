@@ -7654,6 +7654,35 @@ longer calls them the reason. The others are reported in the appendix, and nothi
 - **Journal update prepared 2026-12-28 12:21 local** (`date` immediately
   before commit).
 
+
+## The floor, amendment before any fit: a network that takes the next maze counts as repaired, also if its input is not louder by our measure (2026-12-28)
+
+**What was wrong.** The rule of 12:21 called every arm without a louder input `breaks-at-loudness`, also one that takes the next maze, and from this verdict the paper would have said that quiet cells are not enough. That would be false for such an arm.
+It is not far-fetched either. With a constant next to the variance a drive has to be larger than the constant to be normalized at all, so training may make the drives of the busy cells larger. Our loudness divides by the size of the drive averaged over all
+cells of the bottom layer, busy and quiet ones. It could stay where it is, or fall, while the quiet cells hear the input well.
+
+**The rule now** (`nglattice/floor.py`, `runs/floor/tools/recheck.py`; steps, thresholds, pilot, seeds and constant are unchanged). If the share of quiet cells is not higher, the verdict stays `no-test`. Otherwise:
+
+| The next maze | Input louder | Input not louder |
+|---|---|---|
+| `helps` or `repairs` | `chain-holds` | `silence-without-loudness` |
+| only the criterion on the means | `holds-in-part` | `holds-in-part` |
+| not even that | `breaks-at-reading` | `breaks-at-loudness` |
+
+**What follows from the new verdict.** `silence-without-loudness`: the paper says that letting a cell stay quiet is enough to take the next maze, although every cell is still normalized on its own, and recommends the constant. It also says that our measure of
+loudness does not show how in these networks, so the step from silence to a loud input rests on the two pools alone. The consequences of the other verdicts stay as they were.
+
+**What we expect.** As before, that the networks take the next maze more often, with fair confidence. Whether their input is louder by our measure, we do not know; this morning we would have said yes.
+
+**What was looked at.** No network with a floor has been trained. One forward and one backward pass of untrained ones on 16 mazes: with c = 1 the signal reaches the top layer about as weakly as without a regulator (it varies by 0.0012 over cells, against 0.0014), and gradients
+reach the input. The five lattices without a regulator of the first campaign learned the task from such a start (0.99 to 1.00 at T), but had lost every answer at 4T (0.00 to 0.01), because nothing bounds their activity. With the constant a strong drive is still
+bounded. The pilot will show whether that is enough.
+
+- The two counts agree on nine made-up studies, which cover every verdict but `incomplete`.
+- Texts of the paper for every outcome, written before any fit: SHA-256 `32690fff…` for the floor and `bc29a661…` for the larger mazes.
+- **Journal update prepared 2026-12-28 12:56 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
