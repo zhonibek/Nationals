@@ -27,7 +27,7 @@ A normalization brings its group to one fixed size. If the group is a single cel
 In part, and the paper says where the line is. An experiment shows that a quiet input causes the failure: on sudoku we changed nothing but the size of the input, and after another puzzle the networks solve 0.90, 0.76 and none. If the input is made loud for 16 steps, the last ones solve 0.874 ± 0.012 again. An experiment also shows where the quiet comes from: if we change only the size of the group, loudness goes from 0.32 to 0.60, and the networks solve 0.83 of the next mazes instead of 0.38. An experiment does not show that it is the silence itself that keeps the input loud. There are more quiet cells, 0.63 against 0.42, but we did not silence cells ourselves.
 
 **9. How many networks can you not explain?**
-Of the 41 networks that fail, 31 get back more than half when we clear the bottom layers, and 28 when the maze is louder. The others get back almost nothing, and we do not know why. That is in the main text, not hidden in the appendix.
+Of the 41 networks that fail, 31 get back more than half when we clear the bottom layers, 28 when the maze is four times as loud, and 36 when it is eight times as loud. One of the three helps 37 of them. The other 4 have read the new maze, its walls show in the bottom layers, and they still do not solve it. We do not know why. That is in the main text, not hidden in the appendix.
 
 **10. Why is there an astrocyte in the paper?**
 It is a second, very different way to regulate 32 cells together. If the size of the group is what matters, it should cope as well, and it does. An astrocyte that sees a single cell loses this ability: 0.099 against 0.993. Two mechanisms, one conclusion.

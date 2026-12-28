@@ -607,3 +607,15 @@ little confidence).
 
 **Result** (`73fbc69`, 15:19). `lets-go`, `by-the-board`. The new board 16 times as large for 16 ticks brings back 0.94 ± 0.01 of the loss, an equally large third puzzle 0.00. From a blank state the loud board changes nothing. *Descriptive:* 64 times as large brings back all of it, 4 times
 0.01 ± 0.01; after the loud third puzzle the first solution is gone, too, but the new one does not come. As the rule had fixed, the paper says that the last answer holds only as long as the board is quiet.
+
+## 26. The networks that clearing the entrance does not free
+
+*A look at saved records on 2026-12-28 (`02a892f`), nothing run, descriptive.* Of the 41 failing LayerNorm networks of Section 13, 31 are freed by clearing the two bottom layers, 28 by a maze four times as loud and 36 by one eight times as loud; 37 by one of the three. The other four show 0.85 to 0.98 of the changed walls in
+their bottom layers and still mark only 0.14 to 0.42 of the new route. A draft had said that a quarter to a third of the failing networks are freed by none of the treatments; that was wrong and has been corrected.
+
+## 27. Self-check: can a network notice by itself that it has missed the problem?
+
+Declared on 2026-12-28 at 16:31 (`3c220aa`), after a look at saved answers and before any run. Eight problems in a row, changes at unknown times, a loop that clears the state when the answer keeps contradicting the input. Expected: the published networks notice, with confidence; our lattices close to one half;
+the sudoku networks notice with a sixteenth of the board and not with a quarter.
+
+**Result**: [WAITS FOR RESULTS]
