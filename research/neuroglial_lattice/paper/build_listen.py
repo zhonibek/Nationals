@@ -2,8 +2,8 @@
 
     python paper/build_listen.py [--runs runs]
 
-Reads the raw records of the reading check, the silence check and, once they have ended, of the remedies, the sudoku studies and the
-published networks. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
+Reads the raw records of the reading check, the silence check and, once they have ended, of the remedies, the sudoku studies, the
+published networks, the self-check, the exchange and the borrowed architecture. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
 verdict, and a difference stops the script. Writes paper/tmlr/generated/listen-numbers.tex and paper/figures/fig9-reading.* and
 fig10-silence.*, and fig11 to fig15 with their tables once those checks have ended. The numbers of the earlier
 checks come from build_merged.py.
@@ -712,6 +712,155 @@ def published_figure(verdict):
     save(fig, "fig12-published")
 
 
+# --------------------------------------------------------------------------------------- the exchange and the borrowed architecture
+
+EXCHANGED = {"cell": "layernorm", "pool": "territory", "lone": "onecell", "gated": "astro"}  # the four kinds of networks, with their names in the macros
+MAZE_SIZES = {"0.25": "quarter", "0.5": "half", "1": "full", "2": "double"}
+
+
+def plain(word) -> str:
+    return str(word).replace("-", " ")
+
+
+def told(d, digits=3) -> str:
+    """A described group of a verdict, written as fmt does."""
+    return "none" if d is None or d["n"] < 2 else f"{d['mean']:.{digits}f} ± {d['se']:.{digits}f}".replace("-", "−")
+
+
+def short(x, digits=2) -> str:
+    return f"{x:.{digits}f}".replace("-", "−")
+
+
+def share_numbers(name, s) -> dict:
+    return {f"{name}_share": short(s["share"]), f"{name}_share_range": f"{short(s['low'])} to {short(s['high'])}", f"{name}_share_word": plain(s["verdict"])}
+
+
+def exchange_numbers(D, parts) -> dict:
+    """The exchange in trained networks. The means behind the three verdicts are recomputed from the single networks and compared with the recorded ones."""
+    over = lambda e, get, board=None: st.fmean(get(s) for s in (e["boards"][board] if board else e["sets"]).values())
+    of = lambda part, group: [e for e in parts[part] if e["group"] == group]
+    out = {}
+    for pair, name, kinds in (("layernorm", "norm", ("cell", "pool")), ("astrocyte", "astro", ("lone", "gated"))):
+        v = D["cells"][pair]
+        for kind in kinds:
+            table = v["table"][EXCHANGED[kind]]
+            for how in ("asIs", "own", "other"):
+                loud, quiet = table[how]["loudness"], table[how]["quiet"]
+                equal(st.fmean(over(e, lambda s: s[how]["loudness"]) for e in of("profiles", EXCHANGED[kind])), loud["mean"], f"exchange, {kind}, {how}")
+                out |= {f"exch_{kind}_{how.lower()}": told(loud), f"exch_{kind}_{how.lower()}_mean": short(loud["mean"]), f"exch_{kind}_{how.lower()}_quiet": short(quiet["mean"])}
+        out |= {f"exch_{name}_word": plain(v["verdict"]), f"exch_{name}_louder": told(v["louder"]), f"exch_{name}_quieter": told(v["quieter"]), **share_numbers(f"exch_{name}", v["share"])}
+    L = D["loudness"]
+    for kind in ("cell", "pool", "gated"):
+        group = EXCHANGED[kind]
+        for size, word in MAZE_SIZES.items():
+            row = L["table"][group][size]
+            for start in ("blank", "used"):
+                equal(st.fmean(over(e, lambda s: s["scores"][f"{start}-{size}"]) for e in of("measure", group)), row[start]["mean"], f"exchange, {kind}, {word}, {start}")
+                out |= {f"maze_{kind}_{word}_{start}": told(row[start]), f"maze_{kind}_{word}_{start}_mean": short(row[start]["mean"])}
+            out |= {f"maze_{kind}_{word}_able": str(row["able"]), f"maze_{kind}_{word}_loss": told(row["loss"])}
+        out |= {f"maze_{kind}_loudness": told(L["loudness"][group]), f"maze_{kind}_loudness_mean": short(L["loudness"][group]["mean"]), f"maze_{kind}_loudness_half": short(L["loudness"][group]["mean"] / 2)}
+    for kind in ("pool", "gated"):
+        v = L[EXCHANGED[kind]]
+        out |= {f"half_{kind}_word": plain(v["verdict"]), f"half_{kind}_able": str(v["able"]), f"half_{kind}_more": told(v["difference"]), f"half_{kind}_more_mean": short(v["difference"]["mean"]) if v["difference"] else "none"}
+    if L["share"]:
+        out |= {**share_numbers("half", L["share"]), "half_share_cells": str(L["share"]["networks"][0]), "half_share_pools": str(L["share"]["networks"][1])}
+    B = D["size"]
+    for name, row, group in (("small", "trained on 5x5", "layernorm-mi300x"), ("large", "trained on 7x7", "larger"), ("main", "trained on 5x5, T4", "layernorm")):
+        for board, t in B["table"][row].items():
+            key = f"size_{name}_{ {'5x5': 'five', '7x7': 'seven'}[board]}"
+            equal(st.fmean(over(e, lambda s: s["scores"]["used-1"], board) for e in of("sizes", group)), t["used"]["mean"], f"exchange, {row}, {board}")
+            out |= {f"{key}_{k}": told(t[k]) for k in ("blank", "used", "loss", "loudness")} | {f"{key}_loss_mean": short(t["loss"]["mean"]) if t["loss"] else "none", f"{key}_able": str(t["able"])}
+    out |= {"size_word": plain(B["verdict"]), "size_both_able": str(B["able"][0])}
+    if "training" in B:
+        t, m, s = B["training"], B["maze"], B["sign"]
+        out |= {"size_training_ratio": short(t["difference"] / t["pooledSe"], 1) if t["pooledSe"] else "none", "size_maze": told(m), "size_maze_mean": short(m["mean"]), "size_maze_ratio": short(m["mean"] / m["se"], 1) if m["se"] else "none",
+                "size_sign_r": short(s["r"]), "size_sign_p": small_p(s["p"]), "size_sign_n": str(s["n"]), "size_sign_word": plain(s["verdict"])}
+    return out
+
+
+def exchange_tables(v) -> dict:
+    """{file: (label, caption, table)}"""
+    kinds = {"cell": "LayerNorm per cell (60)", "pool": "LayerNorm per 32 cells (20)", "lone": "Astrocyte per cell (20)", "gated": "Astrocyte per 32 cells (35)"}
+    cells = ["| Networks | As they are | Own activity | Exchanged activity | Quiet cells | Exchanged |", "| --- | --- | --- | --- | --- | --- |"]
+    cells += [f"| {name} | " + " | ".join(v[f"exch_{k}_{x}"] for x in ("asis", "own", "other", "asis_quiet", "other_quiet")) + " |" for k, name in kinds.items()]
+    mazes = ["| Networks | Size of the next maze | From a blank state | After another maze | Able networks | Their loss |", "| --- | --- | --- | --- | --- | --- |"]
+    mazes += [f"| {kinds[k] if size == 'quarter' else ''} | { {'quarter': '1/4', 'half': '1/2', 'full': '1', 'double': '2'}[size]} | " + " | ".join(v[f"maze_{k}_{size}_{x}"] for x in ("blank", "used", "able", "loss")) + " |" for k in ("cell", "pool", "gated") for size in MAZE_SIZES.values()]
+    rows = (("small_five", "5×5 (15)", "5×5"), ("small_seven", "", "7×7"), ("main_seven", "5×5, on T4s (60)", "7×7"), ("large_five", "7×7 (5)", "5×5"), ("large_seven", "", "7×7"))
+    boards = ["| Trained on | Tested on | From a blank state | After another maze | Able networks | Their loss | Loudness |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    boards += [f"| {trained} | {tested} | " + " | ".join(v[f"size_{k}_{x}"] for x in ("blank", "used", "able", "loss", "loudness")) + " |" for k, trained, tested in rows if f"size_{k}_blank" in v]
+    return {"exchange-cells": ("tab:exchange-cells", r"Exchanged activity. Every cell keeps its direction and its rank and gets the activity that the other kind of networks has at this rank; the weights stay. Loudness of the input, mean $\pm$ s.e.\ over networks, "
+                               r"and in the last two columns the mean share of quiet cells before and after the exchange. Own activity: the control with the mean activity of the same kind.", "\n".join(cells)),
+            "exchange-mazes": ("tab:exchange-mazes", r"A next maze of another size. Share of mazes solved, mean $\pm$ s.e.\ over networks, averaged read-out. Able networks solve at least half of the mazes of this size from a blank state; the loss is what the other maze before it costs them.", "\n".join(mazes)),
+            "exchange-boards": ("tab:exchange-boards", r"Networks with LayerNorm per cell, trained on mazes of one size and tested on both. Able networks and their loss as in Table~\ref{tab:exchange-mazes}, with the maze at its usual size.", "\n".join(boards))}
+
+
+def borrowed_numbers(D, networks) -> dict:
+    """One LayerNorm in the recall network of Bansal et al., per cell or over the whole map."""
+    value = lambda n, key: st.fmean(s["scores"][key] if key in s["scores"] else s[key] for s in n["sets"].values())
+    out = {"bor_word": plain(D["verdict"])}
+    if "table" not in D:
+        return out
+    for arm, t in D["table"].items():
+        g = [n for n in networks if n["arm"] == arm]
+        for key in ("blank", "used", "loud", "shaken", "loudness", "quiet"):
+            equal(st.fmean(value(n, key) for n in g), t[key]["mean"], f"borrowed, {arm}, {key}")
+            out |= {f"bor_{arm}_{key}": told(t[key]), f"bor_{arm}_{key}_mean": short(t[key]["mean"])}
+        out |= {f"bor_{arm}_able": str(t["able"]), f"bor_{arm}_keep": str(t["keep"]), f"bor_{arm}_count": str(len(g)), f"bor_{arm}_loss": told(t["loss"])}
+    ratio = lambda d: short(d["difference"] / d["pooledSe"], 1) if d and d["pooledSe"] else "none"
+    sound, sign, counts = D["sound"], D["sign"], D["map"]["counts"]
+    out |= {"bor_cell_word": plain(D["cell"]["verdict"]), "bor_map_word": plain(D["map"]["verdict"]), "bor_ratio": ratio(D["map"]["after"]), "bor_p": small_p(counts["fisherP"]) if counts else "none", "bor_loudness_ratio": ratio(D["loudness"]),
+            "bor_sound_word": plain(sound["verdict"]), "bor_sound_able": str(sound["networks"]), "bor_sound_loud": told(sound["back"]["loud"]) if sound["back"] else "none", "bor_sound_shaken": told(sound["back"]["shaken"]) if sound["back"] else "none",
+            "bor_sign_r": short(sign["r"]), "bor_sign_p": small_p(sign["p"]), "bor_sign_word": plain(sign["verdict"])}
+    return out
+
+
+def borrowed_table(v) -> str:
+    rows = ["| Recall network with | Blank state | Another maze | Keep | Louder maze | Control | Loudness | Quiet cells |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for arm, name in (("cell", "LayerNorm per cell"), ("map", "LayerNorm over the map")):
+        if f"bor_{arm}_blank" in v:
+            rows.append(f"| {name} ({v[f'bor_{arm}_count']}) | " + " | ".join((v[f"bor_{arm}_blank"], v[f"bor_{arm}_used"], f"{v[f'bor_{arm}_keep']} of {v[f'bor_{arm}_count']}", v[f"bor_{arm}_loud"], v[f"bor_{arm}_shaken"], v[f"bor_{arm}_loudness"], v[f"bor_{arm}_quiet_mean"])) + " |")
+    return "\n".join(rows)
+
+
+def loop_numbers(D, folder: Path) -> dict:
+    """The self-check: a loop around a running network clears the state when the answer keeps contradicting the input. The scores are recomputed from the outcomes of the single problems."""
+    found = {"lattices": [], "own": [], "published": []}
+    for path in sorted(folder.rglob("record.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        with np.load(path.parent / "outcomes.npz") as z:
+            found[record["kind"]] += [(n, {m: float(solved[k, :, 1:].mean()) for k, m in enumerate(record["modes"])}) for n, solved in zip(record["networks"], z["solved"])]
+    for n, s in found["published"]:
+        for mode, v in s.items():
+            equal(v, D["published"][n["network"]]["scores"][mode], f"self-check, {n['network']}, {mode}")
+    out = {"loop_word": plain(D["question1"]), "loop_counted": str(D["counted"]), "loop_noticing": str(D["noticing"]), "loop_harmed": str(len({h.split(":")[0] for h in D["harmed"]}))}
+    groups = {"lattice": (D["lattices"], [s for n, s in found["lattices"] if n["seed"] not in LOOKED]), **{a: (D["own"][a], [s for n, s in found["own"] if n["arm"] == a]) for a in ("cell", "quarter", "sixteenth")}}
+    for name, (v, scores) in groups.items():
+        for mode, recorded in v["scores"].items():
+            equal(st.fmean(s[mode] for s in scores), recorded["mean"], f"self-check, {name}, {mode}")
+            out |= {f"loop_{name}_{mode}": told(recorded), f"loop_{name}_{mode}_mean": short(recorded["mean"])}
+        back = v["regained"]
+        out |= {f"loop_{name}_word": plain(v["verdict"]), f"loop_{name}_rules_word": plain(v["rules"]), f"loop_{name}_losing": str(v["losing"]), f"loop_{name}_count": str(v["networks"]), f"loop_{name}_back": told(back["input"], 2),
+                f"loop_{name}_back_mean": short(back["input"]["mean"]) if back["input"] else "none", f"loop_{name}_back_rules": told(back["rules"], 2)}
+    return out
+
+
+def loop_tables(D, v) -> dict:
+    """{file: (label, caption, table)}"""
+    rows = ["| Network | Never cleared | Told | Loop | Regained (95% interval) | Verdict |", "| --- | --- | --- | --- | --- | --- |"]
+    for task, title in (("maze", "Mazes 30×30"), ("sudoku", "Sudoku")):
+        for name, label in PUBLISHED.items():
+            n = D["published"].get(name)
+            if n and n["task"] == task:
+                back = f"{short(n['regained'])} ({short(n['interval']['low'])} to {short(n['interval']['high'])})" if n["loses"] else "–"
+                rows.append(f"| {title}, {label} | " + " | ".join(f"{n['scores'][m]:.3f}" for m in ("never", "told", "input")) + f" | {back} | {plain(n['verdict']) if n['loses'] else 'loses little'}{'' if n['counts'] else ' (not counted)'} |")
+    names = {"lattice": "Lattices, LayerNorm per cell", "cell": "Sudoku, usual board", "quarter": "Sudoku, one quarter", "sixteenth": "Sudoku, one sixteenth"}
+    ours = ["| Networks | Lose | Never | Told | Loop | Rules | Regained | By rules | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    ours += [f"| {label} | {v[f'loop_{k}_losing']} of {v[f'loop_{k}_count']} | " + " | ".join(v[f"loop_{k}_{x}"] for x in ("never", "told", "input", "rules", "back", "back_rules", "word")) + " |" for k, label in names.items()]
+    return {"loop-published": ("tab:loop-published", r"The self-check on the published networks. Share of the problems 2 to 8 of a row that are solved when the problem changes at unknown times. \emph{Told} clears the state at every change, \emph{loop} when the answer has contradicted the input for a while. "
+                               r"Regained: the part of what telling brings that the loop brings, too.", "\n".join(rows)),
+            "loop-own": ("tab:loop-own", r"The self-check on our own networks, mean $\pm$ s.e.; regained shares over the networks that lose at least 0.1. The loop with the rules also asks whether the answer breaks the rules of the puzzle.", "\n".join(ours))}
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -788,6 +937,23 @@ def main(argv=None) -> int:
         values |= answers_numbers(read(runs / "answers/out/lattices/answers.json"), R) | hrm_answers_numbers(runs / "answers/out/hrm")
         example_figure(runs / "answers/out/lattices")
         values |= contradiction_numbers(runs / "oldanswer/out", runs / "answers/out/hrm") | input_check_numbers(runs / "answers/out/lattices", R)
+    if (runs / "selfcheck/out/selfcheck.json").exists():
+        verdict = read(runs / "selfcheck/out/selfcheck.json")
+        values |= loop_numbers(verdict, runs / "selfcheck/out")
+        for name, (label, caption, table) in loop_tables(verdict, values).items():
+            (HERE / "tmlr" / "generated" / f"{name}.tex").write_text(markdown_table_to_tex(table, label, caption), encoding="utf-8", newline="\n")
+    if (runs / "exchange/out/exchange.json").exists():
+        parts = {"measure": [], "profiles": [], "sizes": []}
+        for found in map(read, sorted((runs / "exchange/out").rglob("measures.json"))):
+            parts[found["part"]] += found["entries"]
+        values |= exchange_numbers(read(runs / "exchange/out/exchange.json"), parts)
+        for name, (label, caption, table) in exchange_tables(values).items():
+            (HERE / "tmlr" / "generated" / f"{name}.tex").write_text(markdown_table_to_tex(table, label, caption), encoding="utf-8", newline="\n")
+    if (runs / "borrowed/out/borrowed.json").exists():
+        values |= borrowed_numbers(read(runs / "borrowed/out/borrowed.json"), [n for q in sorted((runs / "borrowed/out").rglob("measures.json")) for n in read(q)["networks"]])
+        caption = (r"The recall network of \citet{bansal2022endtoend} with one LayerNorm of the drive of its recurrent step, trained with its authors' recipe. Share of mazes solved from a blank state and after another maze, mean $\pm$ s.e.\ over networks. A network keeps its score if its share after another maze is at least "
+                   r"nine tenths of that from a blank state. A louder maze: the new one is four times as large for the first 16 ticks. The control shows a third maze, just as large, for these ticks.")
+        (HERE / "tmlr" / "generated" / "borrowed.tex").write_text(markdown_table_to_tex(borrowed_table(values), "tab:borrowed", caption), encoding="utf-8", newline="\n")
     paper = HERE / "tmlr" / "listen.tex"  # not in the supplement
     if paper.exists():
         table = paper.read_text(encoding="utf-8").split(r"\endhead")[1].split(r"\end{longtable}")[0]

@@ -8142,6 +8142,47 @@ fit and a second start end as intended. Mounting the real Drive has still not be
 - **Journal update prepared 2026-12-29 22:09 local** (`date` immediately
   before commit).
 
+
+## The pilot of the floor with the constant 2: too-busy again, so 4 is next (2026-12-29)
+
+**What ran.** Two networks of the floor with c = 2, seeds 9,620,000 and 9,620,001, on Colab, one Tesla T4, one fit after the other, from the packet `844a9df2…` that was built before the first pilot. Colab gave a GPU again at about 22:20. The fits ran from the single cells that had also run the pilot with c = 1, not from the notebook that
+asks for Drive, because the cells need no permission. The session had been opened from the notebook of the pilot with c = 4; that cell was not run, so the constants keep their order. A marker was written on the computer before each start. Both completed 10,000 steps in 33 minutes; none was lost. Each archive was compared with
+the hash that its cell had printed, checked file by file, copied to Drive and compared again before the next step. Then the pilot's evaluation ran in the same session.
+
+**What was read.** Only what the rule of the pilot allows. Nothing about a change of the maze was computed.
+
+| Network | *in* at T (at least 0.9) | *in* and *long* at 4T (at least 0.5) | Share of quiet cells |
+|---|---|---|---|
+| 0 | 1.000 | 0.872 | 0.30 |
+| 1 | 1.000 | 0.000 | 0.00 |
+
+**Verdict of the pilot: `too-busy`.** Network 0 holds the task, and one of the two is enough for the rule. Network 1 solves every training maze at T and none at 4T: it has lost its answer by then, although no maze was changed. But the mean share of quiet cells is 0.15, and the rule asks for more than 0.5. We had expected this, with little confidence. The other 18 networks with c = 2 are not trained.
+
+**What follows, as the rule says.** The pilot is repeated with c = 4 on seeds of its own (9,630,000 on). It is the last constant of the rule: if the cells are too busy there as well, the study ends as `no-test`, and the limitation in the paper stays as it is.
+
+**A look after the verdict (descriptive),** the same as for c = 1: the size of a cell's drive in the last 14 ticks of the usual run, 64 mazes, on this computer.
+
+| Network | Median size of the drive | Cells with a drive below 2 | Share of quiet cells |
+|---|---|---|---|
+| c = 2, network 0 | 1.94 | 0.53 | 0.30 |
+| c = 2, network 1 | 5.00 | 0.01 | 0.00 |
+| c = 1, network 0 | 5.18 | 0.08 | 0.00 |
+| c = 1, network 1 | 2.01 | 0.50 | 0.26 |
+
+Both pilots gave the same two kinds of networks. One grows its drive to two and a half times the usual size, and the constant hardly matters to it. The other keeps a drive of the usual size and still has no more quiet cells than LayerNorm without a constant (0.41 on average). Four networks are few, and why a network takes the one way or the other is not known.
+
+**The first network with c = 4** (seed 9,630,000) started at 23:43 in the same session, after this verdict, because the session had time left for one fit. The second one follows on another day, and only then the pilot is evaluated. No number of it has been read. **Expected:** `too-busy` for c = 4, now with some confidence, because the same two kinds came out twice. Then
+the study ends as `no-test`.
+
+**Also today, nothing trained.**
+
+- The code that turns the records of the self-check, the exchange and the borrowed architecture into the numbers and tables of the paper is written. It counts the means again from the single networks and stops if they differ from the recorded verdict. It was tried on made-up studies with every verdict. None of the three checks has run.
+- The texts for every outcome of the self-check are written, before its run: SHA-256 `121b8f94…`.
+- For a constant that passes, a Colab notebook that trains the other 18 networks, three per start, was built and rehearsed with stub fits. It is not needed for c = 2.
+- With the longest prepared texts in place the main text of the draft would be 22 lines too long for 12 pages. A script that moves details to the appendix is ready for that day. The draft itself has not changed.
+- **Journal update prepared 2026-12-29 23:44 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
