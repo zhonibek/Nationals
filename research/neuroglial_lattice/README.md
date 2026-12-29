@@ -7933,6 +7933,28 @@ The new notebook is on Kaggle as a draft, with two T4s, without internet, not ru
 - **Journal update prepared 2026-12-29 02:50 local** (`date` immediately
   before commit).
 
+
+## Why the constant 1 did not make cells quiet: a look at the two networks (2026-12-29)
+
+**The question.** The entry on the pilot said that a network can grow its weights until the constant no longer matters, and that this had not been measured. Now it has. A look, no rule, descriptive; `runs/floor/look/drive_size.py`, on this computer, trained networks only: the usual run on 64 mazes, the size of a
+cell's drive (standard deviation over its channels, before the normalization) in the last 14 ticks. Nothing about a change of the maze and no loudness was computed.
+
+| Network | Median size of the drive | Cells with a drive below 1 | Share of quiet cells (pilot) |
+|---|---|---|---|
+| c = 1, network 0 | 5.18 | 0.0005 | 0.00 |
+| c = 1, network 1 | 2.01 | 0.056 | 0.26 |
+| six LayerNorm networks of the confirmation | 1.52 to 2.17 | 0.0001 to 0.13 | not looked at here |
+
+**What it says.** Two different things. Network 0 has a drive more than twice as large as the largest of the six, next to which a constant of 1 is nothing: it has outgrown the constant. Network 1 has a drive of the usual size, and there the constant 1 is simply small: it lowers the output of a cell of median drive by about a
+tenth. So the guess was right for one network and not for the other.
+
+**What we expect from c = 2 and c = 4.** Nothing in this changes the rule, the bar or the order of the constants. The constant 2 is about the usual size of a drive, so it can matter, but both constants can be outgrown as in network 0. We expect `too-busy` for c = 2, with little confidence, and have no expectation for c = 4.
+
+**Where it runs.** Colab refused a GPU at 14:43 (free limit) and will be asked again in the evening. The notebooks for the outcomes of the next pilots were built and rehearsed with stub fits. Without Colab the draft on Kaggle does the pilot with c = 2 on 2 January.
+
+- **Journal update prepared 2026-12-29 14:47 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
