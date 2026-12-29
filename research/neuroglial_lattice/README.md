@@ -8102,6 +8102,28 @@ network fail, too, and the size of the pool does not mend it. `no-failure`: the 
 - **Journal update prepared 2026-12-29 19:38 local** (`date` immediately
   before commit).
 
+
+## Ready to start: the exchange, the borrowed architecture and a second Colab pilot (2026-12-29)
+
+**Notebooks.** Built from the commit of the two rules, `bc5b116`; none has been started.
+
+- *Run 3* (SHA-256 `9c6db615…`), one Kaggle session with two T4s: the self-check as declared, and the exchange in front of it. The files of both rules are unchanged since they were declared; the notebook builder checks this. Both print progress only. About 80 minutes, and at most three hours.
+- *Run 4a* and *Run 4b* (`5876f180…`, `9d047de0…`), one arm of the borrowed architecture each: the pilot, its rule, the other eight fits, then the measures. The pilot's two numbers are printed and nothing else. About 5 hours each.
+- *Run 0b* (`ac83326e…`), Colab: the pilot of the floor with c = 4. It is for the case that c = 2 ends as `too-busy`, as the rule of the floor asks. It is the notebook of c = 2 with another packet.
+
+**Rehearsed.** The exchange ran through the notebook's own code, with the real packets, two mazes per set and 16 ticks, on this computer: three parts, their archives, the bundle and the collecting script. No number was looked at. The two notebooks of the borrowed architecture ran with stub fits in five cases: all well, a pilot that
+does not pass, a fit that dies, one graphics card, none.
+
+**Texts for every outcome** were written before any run: SHA-256 `016e7247…` for the exchange and `92fc33e8…` for the borrowed architecture.
+
+**In the draft.** The title says "Can Miss" instead of "Miss", because three of four published maze solvers and the architecture of Bansal et al. do not. The sentence on that architecture now says that it was trained with its authors' recipe and their progressive loss. Both new checks stand in the table and the appendix with their rules, and
+places are marked for their results.
+
+**Order.** Kaggle's weekly quota of 30 hours returns on 2 January. The remedies come first (13 hours), then Run 3 and the borrowed architecture (about 12 hours). The rest of the floor follows a week later, unless its pilots on Colab end it earlier.
+
+- **Journal update prepared 2026-12-29 20:02 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

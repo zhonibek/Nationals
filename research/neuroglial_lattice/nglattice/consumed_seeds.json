@@ -192,6 +192,16 @@
       "note": "floor2, the same with the constant 2, NVIDIA T4s, planned 2026-12-29 by the rule of the pilot"
     },
     {
+      "first": 9640000,
+      "last": 9640009,
+      "note": "borrowed-cell, recall network of Bansal et al. (2022) with LayerNorm per cell, NVIDIA T4s on Kaggle, planned 2026-12-29"
+    },
+    {
+      "first": 9650000,
+      "last": 9650009,
+      "note": "borrowed-map, the same with one mean and variance for the whole map, planned 2026-12-29"
+    },
+    {
       "first": 9700000,
       "last": 9700003,
       "note": "sudoku pilot, LayerNorm per cell, Colab T4, 2026-12-27, all 4 completed"

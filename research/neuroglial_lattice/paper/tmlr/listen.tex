@@ -28,7 +28,7 @@
 
 \newcommand{\pending}[1]{\textcolor{red}{[#1]}}  % text that waits for a result; none may be left
 
-\title{Too Quiet to Be Read: Why Recurrent Maze Solvers Miss the Next Problem}
+\title{Too Quiet to Be Read: Why Recurrent Maze Solvers Can Miss the Next Problem}
 
 % Hidden by tmlr.sty in submission mode (no option): the PDF shows "Anonymous authors". Shown with [preprint] or
 % [accepted].
@@ -52,7 +52,7 @@ although they see their maze at every step. Their usual score gives no warning. 
 input brings back \numHearBottomMean{} of the loss, and clearing the other four \numHearUpperMean{}. A louder maze brings back \numHearLoudMean{}, an equally loud third maze \numHearShakenMean{}. The loudness of the
 input can be measured in the usual test, and it ranks these networks by how they do on the next maze (rank correlation \numHearRho{}). On the mazes it depends on how many cells are normalized together: when 32 cells share one mean and
 variance, the input is louder, and LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} On sudoku, networks of the same kind take the next puzzle, until we make their input quiet.
-With a board one sixteenth as large they solve \numSoftSixteenthBlankMean{} of the puzzles from a blank state and none after another one. They go on showing the last solution, until the next board is made loud. Of four published maze solvers one fails, and so do all \numPubSudokuCounted{} published
+With a board one sixteenth as large they solve \numSoftSixteenthBlankMean{} of the puzzles from a blank state and none after another one. They go on showing the last solution, until the next board is made loud. \pending{One clause on LayerNorm in the architecture of others.} Of four published maze solvers one fails, and so do all \numPubSudokuCounted{} published
 sudoku solvers that we could reproduce, with 5 to 27 million weights. These solve \numPubSudokuBlankRange{} of the puzzles from their usual start and \numPubSudokuUsedRange{} after another one. Most of them show the last solution, too, and for \numLouderHold{} even a much louder board is not enough. All decision rules were written down before the runs.
 \end{abstract}
 
@@ -181,7 +181,7 @@ second and \numStreamCellEighth{} of the eighth. It does not repeat the old answ
 one of the two routes only. In the \numCellsN{} LayerNorm networks that fail, the answer marks \numCellsUsedNew{} of the new route\footnote{The score of all \numCauseNRef{} networks in Table~\ref{tab:four} is the same number by coincidence; the two are counted from different records.}, against \numCellsBlankNew{} from a blank state, and \numCellsUsedOld{} of the old one, against \numCellsBlankOld{}. Other open cells are marked in \numCellsUsedOther{} of
 the cases. So these networks give neither answer. What they show is a faded mixture of the two (Figure~\ref{fig:example}).
 
-\paragraph{Not every solver fails.} The architecture of \citet{bansal2022endtoend}, trained on our mazes and without any normalization, solves \numWswNetOwn{} in the usual test and \numWswNetAfter{} after another maze. These are only \numWswNetN{} networks, too few for a verdict by our rule, but \numWswNetKeep{} of them keep their score,
+\paragraph{Not every solver fails.} The architecture of \citet{bansal2022endtoend} has no normalization. Trained on our mazes with their recipe and their progressive loss, it solves \numWswNetOwn{} in the usual test and \numWswNetAfter{} after another maze. These are only \numWswNetN{} networks, too few for a verdict by our rule, but \numWswNetKeep{} of them keep their score,
 in line with what its authors report (Appendix~\ref{sec:further}). So a recurrent solver need not fail, and we ask what is different in ours.
 
 \paragraph{The usual score gives no warning.} Of \numBothAllN{} LayerNorm networks \numBothGoodN{} reach 0.9 or more in the usual test, and \numBothGoodStay{} of these stay there on the next problem (Figure~\ref{fig:blank}b). Over the \numSwapGoodOf{} networks trained on T4s the
@@ -276,7 +276,9 @@ have an answer and lose it mark \numCellsOneLosingOld{} of the old route and \nu
 \paragraph{Fewer cells stay quiet.} Why would the size of the pool make the input quiet? A normalization brings its pool to a fixed size. If the pool is one cell, a cell with a weak drive is turned up to the size of all others. If the pool is 32
 cells, a few can be loud and the rest quiet (Figure~\ref{fig:silence}). Cells can still differ if each is normalized on its own, because the learned scale and shift and the ReLU come after the normalization, but fewer of them stay quiet. We call a cell quiet if its activity is below half of the level that 95\% of the cells of its network stay under. On networks not looked at before, \numQuietTerrMean{} of the cells
 are quiet with LayerNorm per 32 cells against \numQuietLnMean{} per cell (\numQuietTerrRatio{} pooled s.e.), and \numQuietAstroMean{} against \numQuietOneMean{} for astrocytes (\numQuietAstroRatio{}). What one opened wall adds has about the same size in all four, between
-\numWallAstro{} and \numWallTerr{}. So the input does not get weaker. The rest gets louder. These are differences between kinds of networks and no intervention on the quiet cells (Section~\ref{sec:limits}). Among the \numSilenceNLn{} networks with LayerNorm per cell, too, those with more quiet cells have the louder input (rank correlation \numSilenceRho{}, $p \numSilenceRhoP{}$).
+\numWallAstro{} and \numWallTerr{}. So the input does not get weaker. The rest gets louder. These are differences between kinds of networks and no intervention on the quiet cells (Section~\ref{sec:limits})\pending{; the exchange, part 1: each kind with the activity of the other}. Among the \numSilenceNLn{} networks with LayerNorm per cell, too, those with more quiet cells have the louder input (rank correlation \numSilenceRho{}, $p \numSilenceRhoP{}$).
+
+\pending{A quiet maze for networks that succeed. The exchange, part 2: the next maze at half its size for the networks per 32 cells and the astrocytes; how much of the gap follows the loudness.}
 
 \paragraph{Why training does not prevent it.} In training every maze starts from a blank state. At the first tick there is almost nothing but the input, and the normalization brings it to full size, however small it is. The network reads the maze in this silence. Nothing in the
 loss asks it to go on listening. This is our reading of the results and not a test; Section~\ref{sec:remedies} tests what follows from it.
@@ -324,6 +326,8 @@ the networks drop the first solution, too, but the new puzzle, quiet again, does
   \label{fig:published}
 \end{figure}
 
+\pending{The architecture of others. LayerNorm per cell and over the whole map in the recall network of Bansal et al., 10 networks each.}
+
 \paragraph{Networks that others published.} The Hierarchical Reasoning Model (HRM, 27 million weights) and the Tiny Recursive Model (TRM, 5 to 7 million) solve hard $30\times30$ mazes and extreme sudokus. They read the puzzle again
 at every update and normalize every cell of it on its own, like our lattices, and their code starts every puzzle from a fixed state. Like our lattices, they were never trained to go on from another puzzle. We took the twelve checkpoints that we found in public, from five sources, trained nothing, and gave them the next puzzle: 16 steps on one
 puzzle, the number their authors use, then 16 on another with the state kept.
@@ -367,7 +371,7 @@ LayerNorm miss many routes when only the goal has moved by 2 cells (Section~\ref
 
 \begin{itemize}
   \item \textbf{Scope.} The failure and its cause are shown for one kind of small network, on mazes of $5\times5$ rooms and on sudoku, where it takes a quieter board than the usual recipe gives. On $7\times7$ mazes we have only five networks of a kind. There LayerNorm loses less, \numBigLnLoss{} of its score instead of \numBigSmallLoss{}, although its input is not shown
-        to be louder (\numBigLnLoudness{} against \numBigSmallLoudness{}). So loudness does not explain why larger mazes are missed less, and we do not claim it as a sign there (Appendix~\ref{sec:nextmore}). On sudoku only the link from a quiet input to a missed problem is shown;
+        to be louder (\numBigLnLoudness{} against \numBigSmallLoudness{}). So loudness does not explain why larger mazes are missed less, and we do not claim it as a sign there (Appendix~\ref{sec:nextmore})\pending{; the exchange, part 3: whether it is the training or the maze}. On sudoku only the link from a quiet input to a missed problem is shown;
         a larger pool makes the input no louder there and is not shown to help. LayerNorm per 32 cells was tested with one shape of the territory.
   \item \textbf{What the interventions show.} Clearing layers and a louder input show where the failure sits in trained networks. That silence, and not something that comes with it, keeps the input loud is not shown by an intervention\pending{: the constant in LayerNorm, Appendix~\ref{sec:rules}}. The per-cell astrocyte differs
         from the original in two settings, the territory and the diffusion between units.
@@ -518,6 +522,12 @@ Self-check (12 published networks, 54 lattices and 60 sudoku networks, T4) & Pro
   & \pending{verdict} \\[2pt]
 A constant in LayerNorm (20 fresh seeds, the same reference; T4) & More quiet cells and a louder input ($>2$ s.e.\ each), and the criteria of the study of the regulator after a new maze
   & \pending{three numbers}
+  & \pending{verdict} \\[2pt]
+Exchange (155 trained networks, no training; T4) & Each kind of network with the activity of the other: more quiet cells, louder input ($>2$ s.e., both ways). The next maze at half its size: the networks per 32 cells \emph{miss when quiet} if they lose 0.1 more ($>2$ s.e.). Networks trained on small and on larger mazes on both: \emph{the training} or \emph{the maze}
+  & \pending{three numbers}
+  & \pending{three verdicts} \\[2pt]
+Borrowed architecture (recall network of Bansal et al., two arms of 10 fresh seeds; T4) & With LayerNorm per cell it \emph{fails} if its mean loss is above 0.1 beyond 2 s.e.; LayerNorm over the whole map \emph{helps} if its score after a new maze is higher ($>2$ s.e.) and more of its networks keep theirs (Fisher, $p<0.05$)
+  & \pending{two losses}
   & \pending{verdict} \\
 \bottomrule
 \end{longtable}
@@ -799,6 +809,19 @@ at single ticks, all others here averaged over 14 ticks.
         first step fails, because training then kept every cell busy. Otherwise it is \emph{chain holds} if the arm helps or repairs and its input is louder, \emph{silence without loudness} if it does so without a louder input, \emph{holds in part} if of the two criteria of the third step only the one on the means is met, and, if not even that is, \emph{breaks at reading} with a louder input and
         \emph{breaks at loudness} without one; \emph{cannot solve} if fewer than 10 networks have a usual score of at least 0.5. An amendment, also before any fit, separated \emph{silence without loudness} from the last case. A pilot of two seeds reads the two numbers of the remedies' pilot and the share of quiet cells in the usual run. The arm goes on if one of the two passes as there
         and the mean share is above 0.5; if only the cells are too busy, the pilot is repeated with $c = 2$ and then with $c = 4$ on other seeds, and the first constant that passes is used. Nothing about a change of the maze is computed before all 20 networks are trained.
+  \item \textbf{Exchange.} Declared after a review of the draft and before any of its runs. Trained networks only, 512 fresh $5\times5$ mazes and 256 fresh $7\times7$ mazes with the same path lengths; scores, loss and loudness are those of the reading check.
+        \emph{Part 1.} The 60 LayerNorm networks per cell and the 20 per 32 cells trained on T4s. The activity of a cell is the root mean square of its channels, the \emph{profile} of a network the distribution of this activity over the cells of its two bottom layers in the last 14 ticks, divided by its 95th percentile, and the profile of a kind the mean of the
+        quantile functions of its networks. In the state before each of these ticks every cell keeps its direction and its rank and gets the activity that the other kind's profile has at this rank; the weights stay. \emph{Silence counts} if the maze gets louder in the per-cell networks and quieter in the others, each beyond 2 s.e.; \emph{one way} if only
+        one holds; \emph{not shown} otherwise. The share of the gap in loudness that follows is \emph{most} or \emph{part} if its 95\% interval from 10{,}000 resamplings of the networks lies above or below one half, and \emph{open} otherwise. The two kinds of astrocytes are a second pair.
+        \emph{Part 2.} After the change the new maze stays at one quarter, one half, once or twice its size, and the same from a blank state. $D$ is the loss at one half minus that at full size, over the networks that solve half of the mazes from a blank state at both. The networks per 32 cells \emph{miss when quiet} if $D$ is at least 0.1 and beyond 2 s.e.\ above zero,
+        \emph{take it anyway} if $D$ plus 2 s.e.\ is below 0.1, and are \emph{unclear} otherwise; the same for the 35 original astrocytes. The share of the gap in the loss that follows the loudness, from both kinds: \emph{mostly loudness}, \emph{mostly something else} or \emph{both}, by its interval as above.
+        \emph{Part 3.} The 15 LayerNorm networks trained on $5\times5$ mazes on the MI300X and the 5 trained on $7\times7$ mazes there, on both kinds of maze. It is \emph{the training} if the 15 lose more than the 5 on the $7\times7$ mazes and do not lose less there than on $5\times5$ mazes, \emph{the maze} if the opposite, \emph{both} or \emph{unclear} otherwise (each beyond 2
+        s.e.). Over the 75 networks trained on $5\times5$ mazes: loudness on $7\times7$ mazes goes with the share of the score that is kept there if the rank correlation is positive with $p < 0.01$.
+  \item \textbf{Borrowed architecture.} Declared together with the exchange, before any of its fits. The recall network of \citet{bansal2022endtoend}, width 128, trained on our mazes as our four reference networks were, with the optimizer of their code and their progressive loss, and with one added line: the drive of the recurrent step, the output of the convolution that reads the
+        state and the maze, is normalized by LayerNorm with a learned scale and shift per channel. \emph{Cell} has one mean and variance per cell, \emph{map} one for the whole map; 10 fresh seeds each. Over its networks that solve half of the mazes from a blank state \emph{cell} \emph{fails} if the mean loss minus 2 s.e.\ is above 0.1, \emph{keeps} if the mean plus
+        2 s.e.\ is below, and is \emph{unclear} otherwise; with fewer than 5 such networks it \emph{cannot solve} the task. \emph{Map} \emph{helps} if its mean score after a change is higher by more than 2 pooled s.e.\ and more of its networks keep nine tenths of their blank score (Fisher, $p < 0.05$). The verdict is \emph{as in ours} if \emph{cell} fails and \emph{map} helps,
+        \emph{failure only} if \emph{cell} fails and \emph{map} does not help, \emph{no failure} if \emph{cell} keeps, and \emph{open} otherwise. A pilot of two seeds per arm read the two numbers of the remedies' pilot, with the same bar. Each arm was measured in the session that trained it, which printed no result; nothing about a change of the maze was read before both had
+        ended.
 \end{itemize}
 
 \section{Deviations, losses and blindness}
@@ -865,7 +888,7 @@ original astrocyte.
 blank state. Of the settled astrocyte networks of Section~\ref{sec:notwhy}, \numSwapSettledSmall{} lose 0.10 or less and one loses \numSwapSettledWorst{}.
 
 \paragraph{Groups without an answer in the wider swap check.} Of the \numWswProgressiveN{} LayerNorm networks that we had trained with the progressive loss, \numWswProgressiveKeep{} keep their score and two
-do not (\numWswProgressiveFailing{}). The architecture of \citet{bansal2022endtoend}, trained on our task (\texttt{earlier.pdf}), loses \numWswNetLoss{}: \numWswNetKeep{} of
+do not (\numWswProgressiveFailing{}). The architecture of \citet{bansal2022endtoend}, trained on our task with their recipe and their progressive loss (\texttt{earlier.pdf}), loses \numWswNetLoss{}: \numWswNetKeep{} of
 \numWswNetN{} networks keep their score, one goes from \numWswNetWorst{}, and the bar is missed at \numWswNetUpper{}. Among the astrocyte networks that solve
 at least half of the mazes in the usual test, \numWswNodiffKeep{} of \numWswNodiffAble{} without diffusion and \numWswFastKeep{} of
 \numWswFastAble{} with $\tau = 1$ keep their score, and one fails in each group. The verdict is \emph{unclear} for all four groups.

@@ -622,3 +622,23 @@ Declared on 2026-12-28 at 16:31 (`3c220aa`), after a look at saved answers and b
 the sudoku networks notice with a sixteenth of the board and not with a quarter.
 
 **Result**: [WAITS FOR RESULTS]
+
+## 28. The draft read against the records
+
+*2026-12-29 (`4722ea6`), nothing trained, no verdict and no rule changed; whatever is new is descriptive.* One number was wrong: 8 of the 20 networks with LayerNorm per 32 cells stay below 0.9 after a new maze, not a quarter. Four sentences said more than the records and were cut back: the next problem is read only in
+part (0.76 of the changed walls arrive in the failing networks, against 0.08 just before the change), loudness goes with the score on the next problem but does not separate the failing networks cleanly (0.77 of the pairs), fewer cells stay quiet with LayerNorm per cell (0.42 against 0.63), and the failure is that of the lattices with
+LayerNorm per cell. Results against the story moved from the appendix to the main text. In a rank test every comparison between groups of our networks behind Table 1 has p < 0.001.
+
+## 29. Exchange: three links tested in the other direction
+
+Declared on 2026-12-29 at 19:38 (`bc5b116`), after that review and before any of its runs. Trained networks only. (1) Each kind of network gets the activity of the other, cell by cell in the same order: does the loudness follow? (2) The next maze at half its size for the networks with LayerNorm per 32 cells and for the original
+astrocytes: do they miss it? How much of the gap between the two kinds follows the loudness? (3) Networks trained on 5x5 and on 7x7 mazes, each on both: is it the training or the maze? Expected: `silence-counts` with fair confidence; `misses-when-quiet` for the networks per 32 cells and `the-training`, both with little confidence.
+
+**Result**: [WAITS FOR RESULTS]
+
+## 30. Borrowed architecture: LayerNorm in the network of Bansal et al.
+
+Declared with Section 29, before any fit. Their recall network, their recipe and their progressive loss, with one added line, a LayerNorm of the drive of the recurrent step: `cell` with one mean and variance per cell, `map` with one for the whole map, 10 fresh seeds each. Does `cell` fail, and does `map` help? A pilot of two seeds per arm
+reads no number about a change of the maze. Expected: `as-in-ours`, with little confidence.
+
+**Result**: [WAITS FOR RESULTS]
