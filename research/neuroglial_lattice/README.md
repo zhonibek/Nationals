@@ -7955,6 +7955,30 @@ tenth. So the guess was right for one network and not for the other.
 - **Journal update prepared 2026-12-29 14:47 local** (`date` immediately
   before commit).
 
+
+## The remaining runs are ready to be started by hand; what happens to a lost fit of the pilot (2026-12-29)
+
+**What changed.** The attempt on Colab that the last entry announced for the evening does not take place by itself. The remaining runs are started by hand from prepared notebooks, at a time that is not fixed. The packets, seeds, steps, thresholds and the order of the constants are the same as before.
+
+**The pilot with c = 2 on Colab** is now one notebook with one cell (SHA-256 `c99220d8…`). It carries the packet `844a9df2…` that was built before the first pilot and calls a fit with the same command. It stops before anything else if the session has no Tesla T4. Then it trains seed 9,620,000, sends the
+archive to the computer and to the private Drive folder, compares the Drive copy with the original, and only then trains seed 9,620,001. Last it computes the numbers of the pilot, which the rule allows to be read, and releases the GPU. No loss and no accuracy of a running fit is shown.
+
+**Rule for a lost fit, before any fit with c = 2.** The rule of the floor did not say what happens if a session closes during a fit of the pilot.
+
+- Each start is written to a file next to the archives before the training begins. A start without an archive stays in that file as a lost fit and is reported.
+- The lost fit runs again with the same seed, code and packet, as in the study of the quiet board. No number of it has been read, so nothing can be chosen.
+- A fit that ends with an error is not started again. The notebook keeps its log and stops.
+- A finished network is never trained a second time.
+
+**On Kaggle** six drafts wait, none has been started: the two remaining parts of the remedies, the self-check, and three versions of the rest of the floor, of which exactly one will run. Which one follows from the pilot: networks 2 to 19 with c = 2 after `goes-on`, the pilot with c = 4 after `too-busy`, and the pilot with c = 2
+if it has not run on Colab. After `does-not-hold` none of the three runs.
+
+**Tested** on this computer with stub fits, no training: no GPU, no access to Drive, a missing folder, a normal run, a second start after a finished one, a lost fit, a fit with an error, a Drive that does not accept the file, and a stop by hand. The notebook has not run on Colab yet, so mounting Drive and the download to
+the computer are tested there only when it is started.
+
+- **Journal update prepared 2026-12-29 16:18 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
