@@ -8219,6 +8219,20 @@ had one kept it (0.987 at 4T). Six networks are few.
 - **Journal update prepared 2026-12-30 00:57 local** (`date` immediately
   before commit).
 
+
+## A look across the finished studies for new questions (2026-12-30)
+
+**A look at saved records, nothing was trained or run.** The question was what else they hold. No record of the remedies was opened. Everything here is exploratory: the networks are known, several relations were tried, and nothing of it is claimed in the draft. It is written down because a later rule about these relations will not be blind.
+
+- *Two kinds of networks.* Of the 58 networks with LayerNorm per cell trained on T4s that solve at least half of the mazes from a blank state, 34 keep less than 0.3 of their score after another maze, 21 keep 0.7 or more, and 3 lie between. Their usual score does not tell them apart (0.93 and 0.89). Counted a second time from the records of the reading check.
+- *The length of the route.* In the 36 networks that lose more than half, routes of at most 5 cells fall from 0.98 to 0.54, and those of 14 to 17 cells from 0.97 to 0.10. With the original astrocyte it is 1.00 and 1.00, 0.98 and 0.98.
+- *How alike the two mazes are.* In the failing networks neither the share of equal cells nor the share of the route that both mazes have in common goes with success, once the length of the new route is taken into account (rank correlations of at most 0.11).
+- *The weights alone.* The size of the learned gain of LayerNorm goes with the share of the score that is kept: rank correlation -0.72 over the 58 networks, -0.55, -0.81 and -0.63 in their three series, -0.65 in 19 networks per 32 cells and -0.60 in 19 with the progressive loss, but -0.02 in the 14 trained on the other platform. The gains of the two kinds differ
+  by 4% only, so this is a sign at most.
+- *No common threshold.* Half of the score is kept at a loudness of about 0.34 on mazes and of about 0.14 on sudoku.
+- **Journal update prepared 2026-12-30 01:18 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
