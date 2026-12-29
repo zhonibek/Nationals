@@ -8023,6 +8023,85 @@ built again from an unpacked draft of the supplement and are the same. Main text
 - **Journal update prepared 2026-12-29 18:39 local** (`date` immediately
   before commit).
 
+
+## The exchange: three links tested in the other direction (predeclared 2026-12-29)
+
+**Why.** The review of the draft left three holes that need no training. We made the maze louder in networks that fail, but never quieter in networks that take it. We say that quiet cells go with a loud input, but never changed the
+quiet cells. And we do not know why networks trained on 7x7 mazes lose less. Here one thing at a time is exchanged between trained networks: how active their cells are, how loud the maze is, and how large it is.
+
+**Rule** (`nglattice/exchange.py`, fixed in this commit; the full text is `DECISION_RULE`). Trained networks only. Fresh mazes: 512 of 5x5 rooms, 256 of 7x7 rooms, with the same path lengths. Scores, loss and loudness are those of the reading check.
+
+1. *The quiet cells.* 60 networks with LayerNorm per cell and 20 per 32 cells. In the state before each of the last 14 ticks of the usual run, every cell of the two bottom layers keeps its direction and its rank and gets the activity that the other
+   kind of network has at this rank. The weights stay. Read is the loudness of the maze with this state. `silence-counts` if the per-cell networks get louder and the others quieter, each by more than 2 s.e.; `one-way`; `not-shown`. The share of the
+   gap between the two kinds that follows: `most`, `part` or `open`, by a 95% interval against one half. The two kinds of astrocytes are the second pair.
+2. *The loudness.* After the change the new maze stays at one quarter, one half, once or twice its size until the end, after another maze and from a blank state. At one half it is as quiet for the networks per 32 cells (0.60 / 2 = 0.30) as it is for
+   those per cell (0.32). D is the loss at one half minus the loss at full size, over the networks that solve half of the mazes from a blank state at both sizes. `misses-when-quiet` if D is at least 0.1 and more than 2 s.e. above
+   zero; `takes-it-anyway` if D plus 2 s.e. is below 0.1; `unclear`; `cannot-tell` with fewer than 10 networks. Primary: the 20 networks per 32 cells; in the same way the 35 original astrocytes. How much of the gap between the two kinds follows the
+   loudness, from both sides: `mostly-loudness`, `mostly-something-else` or `both`.
+3. *The size of the maze.* The 15 per-cell networks trained on 5x5 mazes and the 5 trained on 7x7 mazes on the same platform, each on both kinds of maze. `the-training` if the 15 lose more than the 5 on the same 7x7 mazes and do not lose less there
+   than on 5x5 mazes; `the-maze` if it is the other way round; `both`; `unclear`; `cannot-tell`. And over all 75 per-cell networks trained on 5x5 mazes: does loudness on 7x7 mazes go with the share of the score that is kept there (p < 0.01)?
+
+**Not blind.** For all these networks we know the scores with the state kept and blank, the loudness and the share of quiet cells on 5x5 mazes, and that a maze twice as loud for 16 ticks brings back 0.36 of the loss of the per-cell networks. For the
+networks trained on 7x7 mazes the same on 7x7 mazes. Not known: anything with a quieter maze, anything with an exchanged activity, and any change of the maze on boards of another size than in training.
+
+**What we expect.** 1: `silence-counts`, fair confidence; the share, we do not know. 2: `misses-when-quiet` for the networks per 32 cells, little confidence; for the astrocytes we do not know; the share `both`. 3: `the-training`, little confidence;
+loudness goes with the score on 7x7 mazes, fair confidence.
+
+**What follows.**
+
+- 1. `silence-counts` with `most`: the paper says that the quiet cells keep the input loud, shown by an exchange in trained networks. With `part` or `open`: that they are a part of the reason, with the number. `one-way` or `not-shown`: the paper no longer
+  offers the quiet cells as the reason, and the row of Table 1 speaks of the pool alone.
+- 2. `misses-when-quiet`: the paper says that a quiet maze is enough to make networks fail that otherwise take the next one. `takes-it-anyway`: the abstract and Table 1 say that a louder input helps, and no longer that the quiet input is the reason;
+  the pool then does more than set the loudness. The share goes into the text in every case.
+- 3. The limitation on larger mazes says where the difference comes from, or that we could not tell. If loudness goes with the score on 7x7 mazes, the paper says so for networks trained on 5x5 ones.
+
+**Tests.** 8 new unit tests; at full size the module gives the same scores and the same loudness as the reading check. A second count that shares no code (`runs/exchange/tools/recheck.py`) agrees on 40 made-up studies that meet every verdict. All parts
+ran once through all networks with two mazes and 16 ticks on this computer, to see that they run; no number was looked at.
+
+**Platform.** The Kaggle session of the self-check, about 35 minutes more on two T4s.
+
+
+## The borrowed architecture: LayerNorm in the network of Bansal et al. (predeclared 2026-12-29)
+
+**Why.** Every network of ours that fails is a small 3D lattice. The recall network of Bansal et al. (2022) has no normalization and hardly loses in our test (0.840 and 0.798, 4 networks). If the way a network is normalized decides, their network
+should begin to miss the next maze once it is normalized per cell, and less so with one mean and variance for the whole map. Both kinds of LayerNorm are in common use in vision networks.
+
+**The change.** One line. The drive of the recurrent step, the output of the convolution that reads the state and the maze, is normalized, with a learned scale and shift per channel: `cell` with one mean and variance per cell, `map` with one for the
+whole map. 256 new weights next to 783,432; for the same seed all others are the same at the start. Training is that of our four reference networks: the optimizer and the settings of their code and their progressive loss.
+
+**Rule** (`nglattice/borrowed.py`, fixed in this commit). Two arms of 10 fresh seeds, `cell` 9,640,000 to 9,640,009 and `map` 9,650,000 to 9,650,009; 512 fresh mazes; the test of the next problem.
+
+1. Does `cell` fail? `fails` if its mean loss is above 0.1 beyond 2 s.e., `keeps` if below, `unclear`; `cannot-solve` with fewer than 5 networks that solve half of the mazes.
+2. Does the pool matter? `map` `helps` if its score after a change is higher by more than 2 pooled s.e. and more of its networks keep nine tenths of their blank score (Fisher, p < 0.05); `worse`; `not-shown`.
+
+| Verdict | When |
+|---|---|
+| `as-in-ours` | `cell` fails and `map` helps |
+| `failure-only` | `cell` fails and `map` does not help |
+| `no-failure` | `cell` keeps its score |
+| `open`, `cannot-solve`, `incomplete` | unclear; too few networks learn the task; a network is missing |
+
+Further: is the maze quieter in `cell` than in `map`; is a louder maze heard where `cell` fails; does loudness go with the score over the 20 networks.
+
+**Pilot.** The first two seeds of an arm run first, with the two numbers and the bar of the remedies' pilot. An arm that does not pass ends as `cannot-solve`. The job applies this by itself.
+
+**Blindness.** Each arm is measured in the session that trained it, and the session prints no result. No number about a change of the maze is read before both arms have ended. A fit that is lost with its session runs again with the same seed.
+
+**What we expect.** `as-in-ours`, with little confidence. Their network can make the maze as loud as it likes, but so could ours.
+
+**What follows.** `as-in-ours`: the paper says so in the abstract, the limit "one kind of small network" is taken back for this architecture, and it says that the choice between two common forms of LayerNorm decides here. `failure-only`: LayerNorm per cell makes their
+network fail, too, and the size of the pool does not mend it. `no-failure`: the paper says that LayerNorm per cell is not enough to make another architecture fail, in the abstract as well. The others go into the appendix.
+
+**Not blind.** The four reference networks in the test of the next problem.
+
+**Platform.** Two Kaggle sessions, one per arm, about 5 hours each on two T4s (a fit of the reference took 56 to 58 minutes), free quota only.
+
+- 9 new unit tests. A second count (`runs/borrowed/tools/recheck.py`) agrees on 30 made-up studies.
+- The configuration of their network has one more entry, the normalization. Older records do not have it and load without one; the older tests pass.
+- *Correction to the draft.* The sentence of this evening on their architecture did not say that our four networks were trained with their recipe and their progressive loss. It will.
+- **Journal update prepared 2026-12-29 19:38 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -67,5 +67,12 @@ FLOOR_VARIANTS: dict[str, dict] = {
     "leaky-layernorm-floor4": {"cell": "leaky", "regulator": "layernorm", "norm_floor": 4.0},
 }
 
+# The borrowed architecture (predeclared 2026-12-29, nglattice/borrowed.py): the recall network of Bansal et al. (2022) at their width with
+# one added line, a LayerNorm of the drive of every tick, per cell or over the whole map.
+BORROWED_VARIANTS: dict[str, dict] = {
+    "dt-recall-w128-cell": {"arch": "dt-recall", "width": 128, "norm": "cell"},
+    "dt-recall-w128-map": {"arch": "dt-recall", "width": 128, "norm": "map"},
+}
+
 ALL_VARIANTS: dict[str, dict] = {**VARIANTS, **STUDY_VARIANTS, **DT_VARIANTS, **TUNING_VARIANTS, **CAUSE_VARIANTS,
-                                 **ONECELL_VARIANTS, **REMEDY_VARIANTS, **FLOOR_VARIANTS}
+                                 **ONECELL_VARIANTS, **REMEDY_VARIANTS, **FLOOR_VARIANTS, **BORROWED_VARIANTS}

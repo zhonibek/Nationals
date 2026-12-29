@@ -12,6 +12,9 @@ All convolutions are 3x3 without bias, as in their code. The one change is the o
 with binary cross-entropy, the same target and loss as the lattice, instead of two classes with cross-entropy.
 Width 128 is the width they use for mazes; width 20 matches the lattices' parameter count (27,216 against
 27,841-28,150 for the lattices and 27,483 for the gated baseline).
+
+The borrowed architecture (nglattice/borrowed.py) adds one line to it: a LayerNorm of the drive, the output of the first convolution of a tick,
+with one mean and variance per cell or one for the whole map.
 """
 from __future__ import annotations
 
@@ -22,6 +25,7 @@ import torch.nn.functional as F
 from torch import nn
 
 ARCH = "dt-recall"
+NORMS = ("none", "cell", "map")
 
 
 @dataclass(frozen=True)
@@ -29,8 +33,11 @@ class DTConfig:
     in_channels: int = 3
     width: int = 128
     blocks: int = 2
+    norm: str = "none"  # of the drive of every tick: one mean and variance per cell, or one for the whole map
 
     def validate(self) -> None:
+        if self.norm not in NORMS:
+            raise ValueError(f"norm must be one of {NORMS}")
         if self.in_channels < 1 or self.width < 1 or self.blocks < 1:
             raise ValueError("in_channels, width and blocks must be positive")
 
@@ -54,6 +61,20 @@ class BasicBlock(nn.Module):
         return F.relu(self.conv2(F.relu(self.conv1(z))) + z)
 
 
+class DriveNorm(nn.Module):
+    """One mean and one variance over the channels of a cell, or over the whole map; then a learned scale and shift per channel."""
+
+    def __init__(self, width: int, pool: str, eps: float = 1e-5):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(1, width, 1, 1))
+        self.bias = nn.Parameter(torch.zeros(1, width, 1, 1))
+        self.over, self.eps = (1,) if pool == "cell" else (1, 2, 3), eps
+
+    def forward(self, d: torch.Tensor) -> torch.Tensor:
+        centred = d - d.mean(self.over, keepdim=True)
+        return centred * torch.rsqrt(centred.pow(2).mean(self.over, keepdim=True) + self.eps) * self.weight + self.bias
+
+
 class DTRecall(nn.Module):
     astro = None  # no regulator state; lets the training record treat it like a lattice without astrocytes
 
@@ -64,7 +85,14 @@ class DTRecall(nn.Module):
         w = config.width
         self.projection = nn.Sequential(conv3x3(config.in_channels, w), nn.ReLU())
         self.recur = nn.Sequential(conv3x3(w + config.in_channels, w), *[BasicBlock(w) for _ in range(config.blocks)])
+        self.recur_norm = DriveNorm(w, config.norm) if config.norm != "none" else None  # "recur": trains at the rate of the recurrent layers
         self.head = nn.Sequential(conv3x3(w, 32), nn.ReLU(), conv3x3(32, 8), nn.ReLU(), conv3x3(8, out_channels))
+
+    def step(self, thought: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+        """One tick: the drive from the thought and the input, its normalization if there is one, and the residual blocks."""
+        if self.recur_norm is None:
+            return self.recur(torch.cat([thought, x], 1))
+        return self.recur[1:](self.recur_norm(self.recur[0](torch.cat([thought, x], 1))))
 
     def forward(self, x: torch.Tensor, ticks, record_energy: bool = False, no_grad_ticks: int = 0):
         """Same contract as NeuroglialLattice.forward: ({tick: logits (batch, out, H, W)}, energy or None).
@@ -86,9 +114,9 @@ class DTRecall(nn.Module):
         for t in range(1, max(readout_at) + 1):
             if t <= no_grad_ticks:
                 with torch.no_grad():
-                    thought = self.recur(torch.cat([thought, x], 1))
+                    thought = self.step(thought, x)
             else:
-                thought = self.recur(torch.cat([thought, x], 1))
+                thought = self.step(thought, x)
             if record_energy:
                 energies.append(thought.detach().pow(2).mean(dim=(1, 2, 3)))
             if t in readout_at:

@@ -101,7 +101,7 @@ class AsLattice:
 
         x = inject[:, :, 0]
         thought = self.net.projection(x) if state is None else h[:, :, 0]
-        return self.net.recur(torch.cat([thought, x], 1)).unsqueeze(2), "started"
+        return self.net.step(thought, x).unsqueeze(2), "started"
 
     def readout(self, top):
         return self.net.head(top)
