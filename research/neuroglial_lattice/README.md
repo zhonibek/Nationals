@@ -7979,6 +7979,50 @@ the computer are tested there only when it is started.
 - **Journal update prepared 2026-12-29 16:18 local** (`date` immediately
   before commit).
 
+
+## The draft read as a strict referee would: one wrong number, and sentences that said more than the data (2026-12-29)
+
+The whole draft was read against the records. No verdict and no rule changed, nothing was trained. Whatever is computed new here is descriptive, after the verdicts.
+
+**A wrong number.** The limitations said that a quarter of the networks with LayerNorm per 32 cells stay below 0.9. In the test of the paper it is 8 of 20. The quarter (5 of 20) belongs to the early change. Corrected.
+
+**Sentences that were too strong**
+
+| The draft said | The records say | The paper says now |
+|---|---|---|
+| the next problem is not read | 64 ticks after a change the bottom layers of the failing networks show 0.76 of the changed walls with their new status, against 0.93 in the others. Just before the change it is 0.08 (0.00 to 0.25; a look at eight networks on this computer, `paper/walls_before.py`) | read only in part |
+| loudness predicts which networks will fail | rank correlation 0.76, but of one network that keeps its score and one that loses 0.1 or more the first is the louder in 0.77 of the pairs | goes with the score on the next problem |
+| no cell may be silent | with LayerNorm per cell 0.42 of the cells are quiet, with 32 cells 0.63 | fewer cells stay quiet |
+| most of our recurrent maze solvers cannot take the next problem | those with LayerNorm per cell | most of our lattices with LayerNorm in every cell |
+
+The names of the verdicts, `not-read-in` and `silence`, stay as the rules fixed them; Appendix F says that they say more than the data.
+
+**Results against the story that stood only in the appendix** are now in the main text: the architecture of Bansal et al. hardly loses in our test (0.840 ± 0.024 and 0.798 ± 0.056, 4 networks); three of four published maze solvers keep most of their score (abstract); on sudoku a larger pool does not make the input louder; three astrocyte networks with tau = 1 keep their score on 7x7 mazes with a loudness of
+0.14 to 0.30; the published sudoku networks that also normalize across cells fail like the others.
+
+**New descriptive numbers**
+
+| What | Value |
+|---|---|
+| LayerNorm, mazes with paths as in training, blank and after a change | 0.95, 0.47 |
+| the same, longer paths | 0.83, 0.29 |
+| loudness and the next problem among the 40 networks at 0.9 or more in the usual test | 0.77 |
+| among the 20 with the progressive loss, among the 20 with LayerNorm per 32 cells | 0.68, 0.57 |
+| loudness of the 4 networks per 32 cells that lose 0.1 or more, and of the other 16 | 0.49, 0.63 |
+| what clearing the bottom layers and a louder maze bring back in these 4 | 0.75, 0.74 |
+
+**Many checks.** The table of the paper lists 32, and nothing is corrected for their number. In a rank test (100,000 permutations) every comparison between groups of our networks behind Table 1 has p < 0.001. The build stops if that is no longer so.
+
+**Checked and right.** The share of the new route that the 41 failing networks mark (0.3827 ± 0.0457) and the score of all 60 networks (0.3828 ± 0.0464) print as the same number. They are counted from different records; a footnote says so.
+
+**Also new:** loudness as an equation; why the question matters, with work that goes on from an old state (Bai et al. 2022, read at the source: about 1.6 times faster on video); Labovich and Buehlmaier in the related work. The Russian reading version, both guides and the form texts have the same changes. The numbers of `build_merged.py` and `build_listen.py` were
+built again from an unpacked draft of the supplement and are the same. Main text 11.2 pages; a trial layout with the longest text of the remedies ends on page 12.
+
+**Still open:** the remedies; an intervention on the quiet cells; whether a quieter input makes networks fail that now take the next maze; larger mazes; one small architecture.
+
+- **Journal update prepared 2026-12-29 18:39 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

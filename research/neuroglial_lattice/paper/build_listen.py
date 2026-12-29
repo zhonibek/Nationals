@@ -19,7 +19,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from build import COLOR, GRID, HERE, INK, MUTED, fmt, markdown_table_to_tex, ms, save, style, tex_cell
+from build import COLOR, GRID, HERE, INK, MUTED, clear, correlation_p, fmt, markdown_table_to_tex, ms, paired_rank_test, rank_test, save, style, tex_cell
 from build_merged import after, equal, own
 
 SETS = ("read-in", "read-long")
@@ -43,6 +43,10 @@ def score(e, treatment) -> float:
 
 def loudness(e) -> float:
     return mean_of(e, "reading", "loudness")
+
+
+def span(v, digits=2) -> str:
+    return f"{min(v):.{digits}f} to {max(v):.{digits}f}"
 
 
 def rank_correlation(a, b) -> float:
@@ -88,6 +92,23 @@ def reading_numbers(E, verdict) -> dict:
         out |= {f"hear_third_{name}": f"{st.fmean(score(e, 'used') for e in third):.2f}", f"hear_third_{name}_blank": f"{st.fmean(score(e, 'blank') for e in third):.2f}",
                 f"hear_third_{name}_from": f"{loudness(third[0]):.2f}", f"hear_third_{name}_to": f"{loudness(third[-1]):.2f}"}
     out |= {"hear_walls_lose": fmt(walls(lose)), "hear_walls_lose_mean": f"{ms(walls(lose))[0]:.2f}", "hear_walls_keep": fmt(walls([e for e in fresh if e not in lose])), "hear_walls_keep_mean": f"{ms(walls([e for e in fresh if e not in lose]))[0]:.2f}"}
+    clear(paired_rank_test(score(e, "bottom") - score(e, "upper") for e in lose), "bottom layers against upper ones")
+    clear(paired_rank_test(score(e, "loud") - score(e, "shaken") for e in lose), "a louder new maze against a louder third one")
+    clear(correlation_p([loudness(e) for e in fresh], used), "loudness and the next problem")
+    # descriptive: mazes of training length and longer ones apart; the same correlation among the good networks and in two other groups; how well loudness separates
+    out |= {f"hear_{name}_{t}": f"{st.fmean(e['reading'][s]['scores'][key] for e in fresh):.2f}" for name, s in (("in", "read-in"), ("long", "read-long")) for t, key in (("blank", "blank"), ("used", "used"))}
+    good = [e for e in fresh if score(e, "blank") >= 0.9]
+    for name, g in (("good", good), ("prog", groups["progressive"]), ("terr", groups["territory"])):
+        a, b = [loudness(e) for e in g], [score(e, "used") for e in g]
+        out |= {f"hear_rho_{name}": f"{rank_correlation(a, b):.2f}", f"hear_rho_{name}_n": str(len(g)), f"hear_rho_{name}_p": small_p(correlation_p(a, b))}
+    keep = [loudness(e) for e in fresh if e not in lose]
+    out["hear_pairs"] = f"{st.fmean((a > loudness(e)) + 0.5 * (a == loudness(e)) for a in keep for e in lose):.2f}"
+    rest = [e for e in groups["territory"] if score(e, "blank") - score(e, "used") >= MIN_LOSS]
+    back = lambda t: f"{st.fmean((score(e, t) - score(e, 'used')) / (score(e, 'blank') - score(e, 'used')) for e in rest):.2f}"
+    out |= {"hear_terr_lose": str(len(rest)), "hear_terr_lose_loud": f"{st.fmean(loudness(e) for e in rest):.2f}", "hear_terr_keep_loud": f"{st.fmean(loudness(e) for e in groups['territory'] if e not in rest):.2f}",
+            "hear_terr_bottom": back("bottom"), "hear_terr_louder": back("loud")}
+    before = json.loads((HERE / "data" / "walls-before.json").read_text(encoding="utf-8"))["networks"]
+    out |= {"hear_walls_before": f"{st.fmean(n['beforeTheChange'] for n in before):.2f}", "hear_walls_before_n": str(len(before))}
     names = {"layernorm": "ln", "territory": "terr", "astro": "astro", "onecell": "one"}
     for group, name in names.items():
         g = groups[group]
@@ -96,6 +117,7 @@ def reading_numbers(E, verdict) -> dict:
     for key, high, low, recorded in (("terr", "territory", "layernorm", "territory over cell"), ("astro", "astro", "onecell", "astrocyte over one cell")):
         r = pooled([loudness(e) for e in groups[high]], [loudness(e) for e in groups[low]])
         equal(r, verdict["pool"][recorded]["difference"] / verdict["pool"][recorded]["pooledSe"], f"reading check, {recorded}")
+        clear(rank_test([loudness(e) for e in groups[high]], [loudness(e) for e in groups[low]]), f"loudness, {recorded}")
         out[f"loud_{key}_ratio"] = f"{r:.1f}"
     return out
 
@@ -107,6 +129,7 @@ def silence_numbers(E, verdict, R) -> dict:
     for (high, low), key in ((("territory", "layernorm"), "territory over cell"), (("astro", "onecell"), "astrocyte over one cell")):
         equal(ms([value(e, "quiet") for e in fresh[high]])[0], verdict["quiet"][key]["higher"]["mean"], "silence check, quiet")
         equal(ms([value(e, "quiet") for e in fresh[low]])[0], verdict["quiet"][key]["lower"]["mean"], "silence check, quiet")
+        clear(rank_test([value(e, "quiet") for e in fresh[high]], [value(e, "quiet") for e in fresh[low]]), f"quiet cells, {key}")
         out[f"quiet_{names[high]}_ratio"] = f"{pooled([value(e, 'quiet') for e in fresh[high]], [value(e, 'quiet') for e in fresh[low]]):.1f}"
         out[f"wall_{names[high]}_ratio"] = f"{verdict['wallAdds'][key]['ratio']:.2f}"
     for group, name in names.items():
@@ -153,7 +176,7 @@ def reading_figure(E):
     right.set(xlim=(0, 1.0), ylim=(-0.03, 1.04), xticks=[0, 0.25, 0.5, 0.75, 1.0], yticks=[0, 0.25, 0.5, 0.75, 1.0])
     right.set_xlabel("loudness of the input, before any change", fontsize=8)
     right.set_ylabel("solved after a new maze", fontsize=8)
-    right.set_title("(b) Loudness tells who will fail", fontsize=8.5, color=INK, loc="left")
+    right.set_title("(b) Loudness and the next maze", fontsize=8.5, color=INK, loc="left")
     right.legend(fontsize=6.8, frameon=False, loc="center right", bbox_to_anchor=(1.01, 0.42), handletextpad=0.2, borderaxespad=0.2, labelspacing=0.35)
     for ax in (left, right):
         style(ax)
@@ -409,6 +432,8 @@ def quiet_numbers(N, verdict) -> dict:
                 f"soft_{a}_printed": f"{st.fmean(st.fmean(n['tests'][s]['shown']['used'] for s in n['tests']) for n in g):.2f}", f"soft_{a}_loudness_se": fmt(test_value(n, "loudness") for n in g),
                 f"soft_{a}_blank_mean": f"{ms([test_score(n, 'blank') for n in g])[0]:.2f}", f"soft_{a}_used_mean": f"{ms([test_score(n, 'used') for n in g])[0]:.2f}"}
         size = {"quarter": 1 / 4, "sixteenth": 1 / 16}.get(a)
+        if size:
+            clear(rank_test([test_score(n, "used") for n in g], [test_score(n, "used") for n in N if n["arm"] == "cell"]), f"the next sudoku, {a}")
         if size:  # how far training turned the quiet board up again
             out[f"soft_{a}_up"] = f"{ms([test_value(n, 'oneDigitAdds') for n in g])[0] / (size * ms([test_value(n, 'oneDigitAdds') for n in N if n['arm'] == 'cell'])[0]):.1f}"
         left = [test_score(n, "used") / test_score(n, "blank") for n in g if test_score(n, "blank") >= 0.5]
@@ -485,6 +510,8 @@ def larger_numbers(N, verdict, R) -> dict:
            "big_able": str(verdict["sign"]["able"])}
     for k, g in groups.items():
         out |= {f"big_{k}_blank": fmt(map(blank, g)), f"big_{k}_used": fmt(map(used, g)), f"big_{k}_loss": fmt(map(lost, g)), f"big_{k}_loudness": fmt(map(loud, g)), f"big_{k}_losing": str(sum(lost(n) >= MIN_LOSS for n in g)), f"big_{k}_loss_mean": f"{ms([lost(n) for n in g])[0]:.2f}"}
+    able = [n for n in groups["fast"] if blank(n) >= 0.5]  # quiet and nevertheless not losing
+    out |= {"big_fast_able": str(len(able)), "big_fast_able_loudness": span([loud(n) for n in able]), "big_fast_able_loss_max": f"{max(lost(n) for n in able):.2f}"}
     for key, value in (("loss", lost), ("loudness", loud)):
         gap = pooled([value(n) for n in groups["ln"]], [value(n) for n in groups["small"]])
         equal(gap, verdict[key]["difference"] / verdict[key]["pooledSe"], f"larger mazes, {key}")
@@ -596,7 +623,7 @@ def hrm_answers_numbers(folder: Path) -> dict:
 def stream_numbers(verdict) -> dict:
     """Eight mazes in a row without clearing the state."""
     p, pool = verdict["primary"], verdict["pool"]
-    out = {"stream_verdict": verdict["verdict"].replace("-", " "), "stream_drift": f"{p['mean']:.3f} ± {p['se']:.3f}", "stream_pool": pool["verdict"].replace("-", " "), "stream_ratio": f"{pool['ratio']:.1f}",
+    out = {"stream_verdict": verdict["verdict"].replace("-", " "), "stream_drift": f"{p['mean']:.3f} ± {p['se']:.3f}".replace("-", "−"), "stream_pool": pool["verdict"].replace("-", " "), "stream_ratio": f"{pool['ratio']:.1f}",
            "stream_cell_later": f"{pool['cell']['mean']:.3f} ± {pool['cell']['se']:.3f}", "stream_terr_later": f"{pool['territory']['mean']:.3f} ± {pool['territory']['se']:.3f}"}
     for g, short in (("fresh", "cell"), ("territory", "terr"), ("astro", "astro")):
         out |= {f"stream_{short}_{word}": f"{verdict['places'][g][k]['mean']:.2f}" for k, word in ((0, "first"), (1, "second"), (7, "eighth"))}
@@ -761,6 +788,10 @@ def main(argv=None) -> int:
         values |= answers_numbers(read(runs / "answers/out/lattices/answers.json"), R) | hrm_answers_numbers(runs / "answers/out/hrm")
         example_figure(runs / "answers/out/lattices")
         values |= contradiction_numbers(runs / "oldanswer/out", runs / "answers/out/hrm") | input_check_numbers(runs / "answers/out/lattices", R)
+    paper = HERE / "tmlr" / "listen.tex"  # not in the supplement
+    if paper.exists():
+        table = paper.read_text(encoding="utf-8").split(r"\endhead")[1].split(r"\end{longtable}")[0]
+        values["checks"] = str(table.count(r"\\[2pt]") + 1)
     macros = [rf"\newcommand{{\num{''.join(p.capitalize() for p in key.split('_'))}}}{{{tex_cell(v)}}}" for key, v in values.items()]
     (HERE / "tmlr" / "generated" / "listen-numbers.tex").write_text("% generated by paper/build_listen.py from the run records; do not edit\n" + "\n".join(macros) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(values, indent=1, ensure_ascii=False))

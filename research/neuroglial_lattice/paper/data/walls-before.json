@@ -1,0 +1,45 @@
+{
+ "mazes": 64,
+ "networks": [
+  {
+   "seed": 9520001,
+   "beforeTheChange": 0.0117,
+   "ticks64After": 0.9918
+  },
+  {
+   "seed": 9520003,
+   "beforeTheChange": 0.0191,
+   "ticks64After": 0.9752
+  },
+  {
+   "seed": 9520007,
+   "beforeTheChange": 0.2349,
+   "ticks64After": 0.564
+  },
+  {
+   "seed": 9520009,
+   "beforeTheChange": 0.0044,
+   "ticks64After": 0.5279
+  },
+  {
+   "seed": 9520011,
+   "beforeTheChange": 0.0,
+   "ticks64After": 0.868
+  },
+  {
+   "seed": 9520013,
+   "beforeTheChange": 0.2478,
+   "ticks64After": 0.6194
+  },
+  {
+   "seed": 9520015,
+   "beforeTheChange": 0.0941,
+   "ticks64After": 0.8485
+  },
+  {
+   "seed": 9520017,
+   "beforeTheChange": 0.0035,
+   "ticks64After": 0.9946
+  }
+ ]
+}

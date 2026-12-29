@@ -119,6 +119,50 @@ def fmt(values, digits=3):
     return f"{m:.{digits}f} ± {se:.{digits}f}"
 
 
+def permuted(statistic, order, permutations: int = 100_000) -> float:
+    """Two-sided permutation p of a statistic of one permuted row of ranks; order gives a block of random rows."""
+    seen, hits = abs(statistic(None)), 0
+    rng = np.random.default_rng(0)
+    for _ in range(0, permutations, 10_000):
+        hits += int((np.abs(statistic(order(rng, 10_000))) >= seen - 1e-9).sum())
+    return (hits + 1) / (permutations + 1)
+
+
+def shared_ranks(v) -> np.ndarray:
+    v = np.asarray(list(v), dtype=float)
+    return np.array([(np.sum(v < x) + np.sum(v <= x) - 1) / 2 for x in v])
+
+
+def shuffled(n: int):
+    return lambda rng, k: np.argsort(rng.random((k, n)), axis=1)
+
+
+def correlation_p(a, b) -> float:
+    x, y = shared_ranks(a), shared_ranks(b)
+    x, y = x - x.mean(), y - y.mean()
+    return permuted(lambda o: (x @ y) if o is None else x[o] @ y, shuffled(len(x)))
+
+
+def rank_test(a, b) -> float:
+    """Do two groups of networks differ? The sum of the ranks of the first, permuted (Mann-Whitney)."""
+    r = shared_ranks([*a, *b])
+    r, k = r - r.mean(), len(a)
+    return permuted(lambda o: r[:k].sum() if o is None else r[o][:, :k].sum(axis=1), shuffled(len(r)))
+
+
+def paired_rank_test(differences) -> float:
+    """Do two treatments of the same networks differ? The signed ranks, signs permuted (Wilcoxon)."""
+    d = np.asarray(list(differences), dtype=float)
+    r = shared_ranks(np.abs(d)) + 1
+    return permuted(lambda s: (r * np.sign(d)).sum() if s is None else s @ r, lambda rng, k: rng.integers(0, 2, (k, len(d))) * 2 - 1)
+
+
+def clear(p: float, what: str) -> None:
+    """The limitations say that every comparison between groups of networks behind Table 1 has p < 0.001 in a rank test, too. If one has not, the build stops."""
+    if p >= 0.001:
+        raise SystemExit(f"rank test, {what}: p = {p:.4f}; the sentence on many checks in the limitations does not hold")
+
+
 def pick(runs, study, variant):
     return sorted((r for r in runs if r["_study"] == study and r["variant"] == variant), key=lambda r: r["seed"])
 

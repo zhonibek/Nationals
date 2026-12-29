@@ -48,12 +48,12 @@
 \begin{abstract}
 A recurrent solver works on a problem by repeating one step, and it is trained and tested from a blank state. What happens if the next problem arrives while it is still running? We train small 3D lattices of
 recurrent cells to find paths in mazes. With LayerNorm in each cell they solve \numCauseOwnRefMean{} of the mazes from a blank state, but only \numCauseRefShort{} of the same mazes when each follows another one,
-although they see their maze at every step. Their usual score gives no warning. The next maze is not read, because the input is quiet next to the network's own activity. Clearing the two layers that receive the
-input brings back \numHearBottomMean{} of the loss, and clearing the other four \numHearUpperMean{}. A louder maze brings back \numHearLoudMean{}, an equally loud third maze \numHearShakenMean{}. On these mazes
-the loudness of the input, measured in the usual test, predicts which networks will fail. The input is quiet because every cell is normalized on its own, so none may fall silent. When 32 cells share one mean and
-variance, LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} On sudoku, networks of the same kind take the next puzzle, until we make their input quiet.
-With a board one sixteenth as large they solve \numSoftSixteenthBlankMean{} of the puzzles from a blank state and none after another one. They go on showing the last solution, until the next board is made loud. Most of the published sudoku solvers that we tested, with 5 to 27 million weights, show the last solution, too:
-the \numPubSudokuCounted{} that we could reproduce solve \numPubSudokuBlankRange{} of the puzzles from their usual start and \numPubSudokuUsedRange{} after another one. All decision rules were written down before the runs.
+although they see their maze at every step. Their usual score gives no warning. The next maze gets in only in part, because the input is quiet next to the network's own activity. Clearing the two layers that receive the
+input brings back \numHearBottomMean{} of the loss, and clearing the other four \numHearUpperMean{}. A louder maze brings back \numHearLoudMean{}, an equally loud third maze \numHearShakenMean{}. The loudness of the
+input can be measured in the usual test, and it ranks these networks by how they do on the next maze (rank correlation \numHearRho{}). On the mazes it depends on how many cells are normalized together: when 32 cells share one mean and
+variance, the input is louder, and LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} On sudoku, networks of the same kind take the next puzzle, until we make their input quiet.
+With a board one sixteenth as large they solve \numSoftSixteenthBlankMean{} of the puzzles from a blank state and none after another one. They go on showing the last solution, until the next board is made loud. Of four published maze solvers one fails, and so do all \numPubSudokuCounted{} published
+sudoku solvers that we could reproduce, with 5 to 27 million weights. These solve \numPubSudokuBlankRange{} of the puzzles from their usual start and \numPubSudokuUsedRange{} after another one. Most of them show the last solution, too, and for \numLouderHold{} even a much louder board is not enough. All decision rules were written down before the runs.
 \end{abstract}
 
 \section{Introduction}
@@ -63,11 +63,11 @@ A recurrent solver spends more computation on a harder problem by repeating the 
 problem arrives while the network is still running?
 
 One could expect little to happen. Our networks see their problem at every step, so nothing hides the next one from them, and networks of this kind have been reported to recover when a maze
-is exchanged under them \citep{bansal2022endtoend}. Most of ours do not. We train small 3D lattices on maze paths. With LayerNorm \citep{ba2016layer} they solve \numCauseOwnRefMean{} of the mazes
+is exchanged under them \citep{bansal2022endtoend}. Many of ours do not. We train small 3D lattices on maze paths. With LayerNorm \citep{ba2016layer} they solve \numCauseOwnRefMean{} of the mazes
 from a blank state, and \numCauseRefShort{} of the same mazes when each one follows another. The usual score does not warn of this: of \numBothGoodN{} networks that reach 0.9 or more,
 \numBothGoodStay{} still do on the next problem.
 
-This paper is about the reason. In short, the next problem is not read. Figure~\ref{fig:example} shows one case, Figure~\ref{fig:reading} the main evidence and Table~\ref{tab:chain} the whole argument.
+This paper is about the reason. In short, the next problem is read only in part, because the input is too quiet next to the activity that the last problem has left. Figure~\ref{fig:example} shows one case, Figure~\ref{fig:reading} the main evidence and Table~\ref{tab:chain} the whole argument.
 
 \begin{figure}[t]
   \centering
@@ -81,7 +81,7 @@ This paper is about the reason. In short, the next problem is not read. Figure~\
 \begin{table}[t]
 \centering
 \small
-\caption{The argument of this paper, link by link. Every link was tested by a rule written before the runs, on networks or problems that had not been looked at.}
+\caption{The argument of this paper, link by link. Every link was tested by a rule written before the runs. Its primary question leaves out the networks or problems of the look that had suggested it.}
 \label{tab:chain}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}l@{}}
@@ -89,37 +89,39 @@ This paper is about the reason. In short, the next problem is not read. Figure~\
 \textbf{Claim} & \textbf{What we see} & \textbf{Section} \\
 \midrule
 Networks miss the next problem & LayerNorm solves \numCauseOwnRefMean{} from a blank state, \numCauseRefShort{} after another maze & \ref{sec:missed} \\[2pt]
-\ldots because they do not read it & Clearing the layers where the input arrives, or a louder input, brings most of it back & \ref{sec:notread} \\[2pt]
-\ldots because the input is too quiet & Loudness in the usual run predicts who will fail. On sudoku the same networks fail only once their input is made quiet & \ref{sec:notread}, \ref{sec:beyond} \\[2pt]
-\ldots because no cell may be silent & Normalizing 32 cells together lets cells fall silent, keeps the input loud, and the next maze is solved & \ref{sec:why} \\[2pt]
+\ldots because they read it only in part & Clearing the layers where the input arrives, or a louder input, brings most of it back & \ref{sec:notread} \\[2pt]
+\ldots because the input is too quiet & Loudness in the usual run goes with the score on the next problem. On sudoku the same networks fail only once their input is made quiet & \ref{sec:notread}, \ref{sec:beyond} \\[2pt]
+\ldots because every cell is normalized on its own & Normalizing 32 cells together leaves more cells quiet, keeps the input loud, and most of the next mazes are solved & \ref{sec:why} \\[2pt]
 It can be prevented & \pending{louder input, input normalized apart, training from used states} & \ref{sec:remedies} \\[2pt]
-How far it reaches & Of \numPubCounted{} published networks \numPubLosing{} fail: a maze solver much as ours, and all sudoku solvers, mostly because the last answer stays & \ref{sec:beyond} \\
+How far it reaches & Of \numPubCounted{} published networks \numPubLosing{} fail: one maze solver of four, much as ours do, and all sudoku solvers, mostly because the last answer stays & \ref{sec:beyond} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{What was known, and what we add.} Exchanging the problem under a running solver is not our idea. \citet{bansal2022endtoend} gave their networks the state of another maze; those that
 see the input at every step recovered and the others did not. \citet{shi2026input} fill in one more entry of a sudoku under a network that has settled on a wrong answer, and see that it does not leave it. We add
-(i) the observation that seeing the input at every step is not enough; (ii) a cause, tested by interventions on trained networks and by changes to their training; (iii) a sign that shows in the usual test which networks
-will fail; and (iv) its reach: on sudoku, where the same networks pass the test until their input is made quiet, and in twelve networks that others have published.
+(i) the observation that seeing the input at every step is not enough; (ii) a cause, tested by interventions on trained networks and by changes to their training; (iii) a measure, taken in the usual test, that goes with the score on the next problem on our small mazes and on sudoku; and (iv) its reach and its limits: networks that pass the test on sudoku until their input is made quiet, larger mazes on which
+the measure says nothing, and twelve networks that others have published, most of which fail, and mostly in another way.
 
 \section{Related work}
 
 \paragraph{Solvers that think longer.} \citet{bansal2022endtoend} keep recurrent maze solvers from degrading over many steps by showing them the input at every step and by a progressive loss.
-Our lattice sees its input at every step, and we test the loss as a remedy. Whether an answer survives more steps depends on the model
+Our lattice sees its input at every step, and we test the loss as a remedy. \citet{labovich2026stability} finds that seeing the input again, together with a normalization after each step, gives looped networks settled states that attract nearby ones. That does not say that
+there is only one, and our normalization acts inside the step. Whether an answer survives more steps depends on the model
 \citep{krishna2026finish,viakhirev2026shallow,buehlmaier2026spectral,li2026scaling} and on what its loss asks for \citep{zhou2026learning}. The Hierarchical Reasoning Model \citep{wang2025hierarchical} and the
 Tiny Recursive Model \citep{jolicoeur2025less} solve hard mazes and sudokus with 27 and 7 million weights. Both normalize every cell of the puzzle on its own, one variant of the second also normalizes across cells, and both start every puzzle from a fixed state.
 
 \paragraph{Does the answer depend on the start?} A driven recurrent network need not forget where it started; \citet{ceni2020echo} count how many stable responses it has to one input. \citet{anil2022path} call a
 network path independent if it reaches the same behaviour from any state, and find that this goes with extrapolation to harder problems. In our lattices the two come apart. Recursive reasoners settle in wrong answers
-that hold them \citep{ren2026reasoning,lai2026fractal}, and noise on the state \citep{sghaier2026probabilistic} or a changed input \citep{shi2026input} helps them out. These studies stay with one puzzle. We did not find one
+that hold them \citep{ren2026reasoning,lai2026fractal}, and noise on the state \citep{sghaier2026probabilistic} or a changed input \citep{shi2026input} helps them out. These studies of recursive reasoners stay with one puzzle. Among them we did not find one
 that gives a trained solver a different puzzle on top of its old state. Training can take used states into account. Recurrent language models are commonly trained from the state that the last batch left \citep{zaremba2014recurrent}, but there the text goes on, and here a new problem begins. \citet{geiping2025scaling} start a looped language model from random states,
 \citet{etcheverry2026reasoning} at times exchange the problem under a running cellular automaton, and \citet{dang2025hrmagent} train a recurrent reasoner to carry its state through mazes that change.
 
 \paragraph{Input against activity.} How strongly the input drives a network relative to its own activity is a classical design choice in reservoir computing, where the scale of the
 input is tuned \citep{jaeger2001echo} and whether a network forgets its initial state depends on its input \citep{manjunath2013echo,ceni2020echo}. A strong input can suppress the ongoing activity of a random network \citep{rajan2010stimulus}. In deep learning normalization sets this balance without
 being asked. \citet{ba2016layer} normalize the sum of the recurrent signal and the input in their plain recurrent network, and the two separately in their LSTM; \citet{cooijmans2017recurrent} separate them so that a
-network can weigh one against the other. A recent recursive solver normalizes its state before the puzzle is added \citep{glass2026simpler}. We know of no work that connects this choice to whether a solver can take
+network can weigh one against the other. A recent recursive solver normalizes its state before the puzzle is added \citep{glass2026simpler}, and a looped transformer that normalizes before each step becomes less sensitive at its settled state
+the more of the state it carries over \citep{buehlmaier2026spectral}. We know of no work that connects this choice to whether a solver can take
 the next problem.
 
 \paragraph{What is normalized together.} \citet{ren2017normalizing} describe batch, layer and divisive normalization as one operation with different pools, and \citet{ortiz2020local} normalize image features over a window. Our
@@ -172,26 +174,32 @@ and \numSwapOwnAstro{}. On the next problem LayerNorm falls to \numSwapLn{} and 
 (\numWswRatio{} pooled s.e.). More time does not help: LayerNorm stays near 0.3 until we stop, $8T$ ticks after the change (Figure~\ref{fig:blank}a). Nor do more mazes. In a stream of eight, with the state never cleared, it solves \numStreamCellFirst{} of the first, \numStreamCellSecond{} of the
 second and \numStreamCellEighth{} of the eighth. It does not repeat the old answer either, which it shows in full in \numSwapOldLn{} of the cases.
 
+\paragraph{Neither the time of the change nor the length of the path decides it.} The networks were trained for $T$ ticks, and a change after $4T$ comes late for them. So we also replaced the maze after 8, 32 and 128 ticks and counted a new maze as solved if its answer shows at any of the next $4T$ ticks. LayerNorm solves
+\numEarlyLnAtEight{}, \numEarlyLnNewMean{} and \numEarlyLnAtFour{} of them, against \numEarlyLnBlank{} from a blank state (Appendix~\ref{sec:causestudy}). Nor is it a matter of long paths. Mazes with paths as in training fall from \numHearInBlank{} to \numHearInUsed{}, the longer ones from \numHearLongBlank{} to \numHearLongUsed{} (descriptive).
+
 \paragraph{What a wrong answer looks like.} We count a maze as solved only if every cell is right, so a near miss would count as a failure. These are not near misses. With a rule of its own we saved the answers of \numHearNAll{} trained networks on 512 fresh mazes and looked at the cells that lie on
-one of the two routes only. In the \numCellsN{} LayerNorm networks that fail, the answer marks \numCellsUsedNew{} of the new route, against \numCellsBlankNew{} from a blank state, and \numCellsUsedOld{} of the old one, against \numCellsBlankOld{}. Other open cells are marked in \numCellsUsedOther{} of
+one of the two routes only. In the \numCellsN{} LayerNorm networks that fail, the answer marks \numCellsUsedNew{} of the new route\footnote{The score of all \numCauseNRef{} networks in Table~\ref{tab:four} is the same number by coincidence; the two are counted from different records.}, against \numCellsBlankNew{} from a blank state, and \numCellsUsedOld{} of the old one, against \numCellsBlankOld{}. Other open cells are marked in \numCellsUsedOther{} of
 the cases. So these networks give neither answer. What they show is a faded mixture of the two (Figure~\ref{fig:example}).
 
-\paragraph{The usual score gives no warning.} Of \numBothGoodN{} LayerNorm networks at 0.9 or more in the usual test, \numBothGoodStay{} stay there on the next problem (Figure~\ref{fig:blank}b). Over the \numSwapGoodOf{} networks trained on T4s the
+\paragraph{Not every solver fails.} The architecture of \citet{bansal2022endtoend}, trained on our mazes and without any normalization, solves \numWswNetOwn{} in the usual test and \numWswNetAfter{} after another maze. These are only \numWswNetN{} networks, too few for a verdict by our rule, but \numWswNetKeep{} of them keep their score,
+in line with what its authors report (Appendix~\ref{sec:further}). So a recurrent solver need not fail, and we ask what is different in ours.
+
+\paragraph{The usual score gives no warning.} Of \numBothAllN{} LayerNorm networks \numBothGoodN{} reach 0.9 or more in the usual test, and \numBothGoodStay{} of these stay there on the next problem (Figure~\ref{fig:blank}b). Over the \numSwapGoodOf{} networks trained on T4s the
 two scores are almost unrelated ($r = \numSwapRLn{}$).
 
 \paragraph{A small change is enough.} When only the goal moves, LayerNorm networks find \numSizeNoneLn{} of the routes after no change, \numSizeTwoLn{} after a move by 2 cells and \numSizeSixteenLn{} after 16; the astrocyte networks stay between
 \numSizeNoneAstro{} and \numSizeSixteenAstro{} (Figure~\ref{fig:blank}c).
 
-\section{The next problem is not read}
+\section{The next problem is read only in part}
 \label{sec:notread}
 
-The new maze is on the input at every tick after the change, so a network could read it at any time. A look at 13 networks suggested that most do not. We wrote a rule and tested it on the \numHearN{} LayerNorm networks that the look had left out, with
+The new maze is on the input at every tick after the change, so a network could read it at any time. A look at 13 networks suggested that most take in too little of it. We wrote a rule and tested it on the \numHearN{} LayerNorm networks that the look had left out, with
 512 fresh mazes. Of these networks \numHearLose{} lose at least 0.1. For everything we do to a network at the change we report the share of this loss that comes back: 0 if the network does as badly as before, 1 if it does as well as from a blank state.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{\figdir/fig9-reading.pdf}
-  \caption{The next maze is not read. (a) Share of the loss that comes back in each of the \numHearLose{} LayerNorm networks that lose at least 0.1, with mean $\pm$ s.e.; the four treatments are applied at the change and the state is kept otherwise. (b)
+  \caption{What brings the next maze back, and the loudness of the input. (a) Share of the loss that comes back in each of the \numHearLose{} LayerNorm networks that lose at least 0.1, with mean $\pm$ s.e.; the four treatments are applied at the change and the state is kept otherwise. (b)
            Loudness of the input at the end of the usual run, against the score on the next problem, for four kinds of network. The rule covers the \numHearN{} LayerNorm networks not looked at before; the picture with all four is descriptive.}
   \label{fig:reading}
 \end{figure}
@@ -202,14 +210,22 @@ upper layers instead, \numHearUpper{} does (Figure~\ref{fig:reading}a). So it is
 \paragraph{A louder maze is heard.} Now we leave the state alone and multiply the new maze by 4 for the first 16 ticks. This brings back \numHearLoud{}. It is not the jolt that helps: if a \emph{third} maze plays four times as loud for these 16 ticks, and
 then the new one at its normal size, \numHearShaken{} comes back. Twice as loud brings back \numHearLoudTwo{}, eight times as loud \numHearLoudEight{}.
 
-\paragraph{Loudness tells who will fail.} The new maze thus competes with what is going on in the network already. We call \emph{loudness} the size of what one opened wall adds to the drive of a bottom cell, divided by the size of the whole drive of the
-bottom cells (root mean squares over channels, each without its mean). It is measured at the end of the usual run and needs no change of the maze. Over the \numHearN{} networks it predicts the score on the next problem: the rank correlation is
-\numHearRho{} ($p \numHearRhoP{}$), against \numHearRhoUsual{} ($p \numHearRhoUsualP{}$) for the usual score. For the 15 LayerNorm networks trained on the other platform it is \numHearRhoMi{} ($p \numHearRhoMiP{}$). The quietest third of the \numHearN{}
-networks solve \numHearThirdQuietBlank{} of the mazes from a blank state and \numHearThirdQuiet{} of the next ones, the loudest third \numHearThirdLoudestBlank{} and \numHearThirdLoudest{} (descriptive). Figure~\ref{fig:reading}b shows four kinds of
-network on one axis. All this is on mazes of $5\times5$ rooms. On $7\times7$ mazes we could not show that loudness tells who will fail (Appendix~\ref{sec:nextmore}).
+\paragraph{Loudness goes with the score on the next problem.} The new maze thus competes with what is going on in the network already. We call \emph{loudness} the size of what one opened wall adds to the drive of a bottom cell, divided by the size of the whole drive of the bottom cells,
+\begin{equation}
+  \text{loudness} = \frac{\mathrm{rms}\,(\Delta-\bar\Delta)}{\mathrm{rms}\,(d-\bar d)}, \qquad \Delta = u(\text{open cell}) - u(\text{wall}),
+  \label{eq:loudness}
+\end{equation}
+where a bar is the mean over the channels, and the second root mean square runs over the channels, the bottom cells and the mazes. It is measured at the end of the usual run and needs no change of the maze. Over the \numHearN{} networks it goes with the score on the next problem: the rank correlation is
+\numHearRho{} ($p \numHearRhoP{}$), against \numHearRhoUsual{} ($p \numHearRhoUsualP{}$) for the usual score. For the 15 LayerNorm networks trained on the other platform it is \numHearRhoMi{} ($p \numHearRhoMiP{}$). The same shows, as a description, among the \numHearRhoGoodN{} of the \numHearN{} networks that reach 0.9 in the usual test (\numHearRhoGood{}), among
+\numHearRhoProgN{} networks trained with the progressive loss (\numHearRhoProg{}), and among the \numHearRhoTerrN{} networks of the next section that normalize 32 cells together (\numHearRhoTerr{}).
 
-What the answers show follows the same order (descriptive). The quieter the input, the more of the old route is left after the change (rank correlation $\numCellsRhoOld$) and the less of the new one is there ($\numCellsRhoNew$). We also looked at the place where the maze comes in: 64 ticks after the
-change the two bottom layers show \numHearWallsLoseMean{} of the changed walls with their new status in the networks that fail, and \numHearWallsKeepMean{} in the others. Where the networks fail, about a quarter of the change has not arrived.
+Loudness ranks the networks, but it draws no clean line between those that fail and the others. If we take one network that keeps its score and one that loses at least 0.1, the first has the louder input in \numHearPairs{} of all such pairs. The quietest third of the \numHearN{}
+networks solve \numHearThirdQuietBlank{} of the mazes from a blank state and \numHearThirdQuiet{} of the next ones, the loudest third \numHearThirdLoudestBlank{} and \numHearThirdLoudest{} (all descriptive). Figure~\ref{fig:reading}b shows four kinds of
+network on one axis. All this is on mazes of $5\times5$ rooms. On $7\times7$ mazes we could not show that loudness says anything about the next problem (Appendix~\ref{sec:nextmore}).
+
+What the answers show follows the same order (descriptive). The quieter the input, the more of the old route is left after the change (rank correlation $\numCellsRhoOld$) and the less of the new one is there ($\numCellsRhoNew$). We also looked at the place where the maze comes in. For every wall that changes we asked whether the state of the two bottom layers
+there is closer to that of open cells or to that of walls. 64 ticks after the change \numHearWallsLoseMean{} of the changed walls show their new status in the networks that fail, and \numHearWallsKeepMean{} in the others; just before the change it is \numHearWallsBefore{} (measured in \numHearWallsBeforeN{} networks). So most of the next maze does come in.
+Where the networks fail, about a quarter of the change does not.
 
 \paragraph{What this leaves open.} The means hide two groups. Of the \numHearLose{} networks, \numHearHalfBottom{} get back more than half when their bottom layers are cleared, \numHearHalfLoud{} when the maze is four times as loud and \numHearHalfEight{} when it is eight times as loud; \numHearHalfAny{} are freed by one of the three. In the other \numHearRest{} the bottom layers
 show \numHearRestWalls{} of the changed walls with their new status, and still the answers mark only \numHearRestNew{} of the new route (descriptive). These have read the next maze and do not solve it. For them we have no explanation.
@@ -220,22 +236,22 @@ show \numHearRestWalls{} of the changed walls with their new status, and still t
 \begin{table}[t]
 \centering
 \small
-\caption{Four regulators in two pairs. Mean $\pm$ s.e.\ over networks trained on T4s. Usual test and next problem: \numCauseNRef{}, \numCauseN{}, \numCauseN{} and \numOneArmN{} networks. Loudness: \numCauseNRef{}, 20, 35 and 20. Quiet cells and what one wall adds: only
-networks not looked at before (\numSilenceNLn{}, \numSilenceNTerr{}, \numSilenceNAstro{}, \numSilenceNOne{}).}
+\caption{Four regulators in two pairs. Mean $\pm$ s.e.\ over networks trained on T4s. Usual test and next problem: \numCauseNRef{}, \numCauseN{}, \numOneArmN{} and \numCauseN{} networks. Loudness: \numCauseNRef{}, 20, 20 and 35. Quiet cells and what one wall adds: only
+networks not looked at before (\numSilenceNLn{}, \numSilenceNTerr{}, \numSilenceNOne{}, \numSilenceNAstro{}).}
 \label{tab:four}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lllll@{}}
 \toprule
  & \multicolumn{2}{c}{LayerNorm} & \multicolumn{2}{c}{Astrocyte} \\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
- & per cell & per 32 cells & per 32 cells & per cell \\
+ & per cell & per 32 cells & per cell & per 32 cells \\
 \midrule
-Usual test & \numCauseOwnRef{} & \numCauseTerritoryOwn{} & \numCauseAstroOwn{} & \numOneArmOwn{}\rlap{$^*$} \\
-Next problem & \numCauseRef{} & \numCauseTerritoryAfter{} & \numCauseAstroAfter{} & \numOneArmAfter{}\rlap{$^*$} \\
+Usual test & \numCauseOwnRef{} & \numCauseTerritoryOwn{} & \numOneArmOwn{}\rlap{$^*$} & \numCauseAstroOwn{} \\
+Next problem & \numCauseRef{} & \numCauseTerritoryAfter{} & \numOneArmAfter{}\rlap{$^*$} & \numCauseAstroAfter{} \\
 \midrule
-Loudness of the input & \numLoudLn{} & \numLoudTerr{} & \numLoudAstro{} & \numLoudOne{} \\
-What one wall adds & \numWallLn{} & \numWallTerr{} & \numWallAstro{} & \numWallOne{} \\
-Quiet cells & \numQuietLn{} & \numQuietTerr{} & \numQuietAstro{} & \numQuietOne{} \\
+Loudness of the input & \numLoudLn{} & \numLoudTerr{} & \numLoudOne{} & \numLoudAstro{} \\
+What one wall adds & \numWallLn{} & \numWallTerr{} & \numWallOne{} & \numWallAstro{} \\
+Quiet cells & \numQuietLn{} & \numQuietTerr{} & \numQuietOne{} & \numQuietAstro{} \\
 \bottomrule
 \multicolumn{5}{@{}p{0.93\linewidth}@{}}{\footnotesize $^*$ Most of these networks lose their answer before $4T$ even without a change. If the maze is replaced after $T$ ticks and an answer counts at any later tick, they solve \numEarlyArmNew{} of the next
 mazes and \numEarlyArmBlank{} from a blank state; the original astrocyte solves \numEarlyRefNew{} and \numEarlyRefBlank{}.}
@@ -243,22 +259,24 @@ mazes and \numEarlyArmBlank{} from a blank state; the original astrocyte solves 
 \end{table}
 
 \paragraph{How many cells are normalized together.} We trained two of the four regulators to ask this question, 20 fresh seeds each. LayerNorm per 32 cells differs from plain LayerNorm in nothing else; it has as many weights and, for the same seed, starts from the same ones. It
-solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test, and still \numStreamTerrEighth{} of the eighth maze of a stream. In the other direction, an astrocyte that sees one cell loses the
+solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test, and still \numStreamTerrEighth{} of the eighth maze of a stream. At 0.9 or more after the change are \numCauseTerritoryCount{} networks, against \numCauseCountRef{}. In the other direction, an astrocyte that sees one cell loses the
 ability that the original has: \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} pooled s.e., Table~\ref{tab:four}). Loudness follows the pool in both pairs. It is \numLoudTerrMean{} against \numLoudLnMean{} for
-LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}). The astrocytes that see one cell have the quietest input of all, and there the old route stays: the \numCellsOneLosingN{} networks that
+LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}).
+
+The networks that still fail fit in (descriptive). The \numHearTerrLose{} networks with LayerNorm per 32 cells that lose 0.1 or more have the quieter input of their kind (\numHearTerrLoseLoud{} against \numHearTerrKeepLoud{} on average), and what helps the others helps them: clearing the two bottom layers brings back \numHearTerrBottom{} of the loss and a louder maze \numHearTerrLouder{}. The astrocytes that see one cell have the quietest input of all, and there the old route stays: the \numCellsOneLosingN{} networks that
 have an answer and lose it mark \numCellsOneLosingOld{} of the old route and \numCellsOneLosingNew{} of the new one. A maze four times as loud does not free them (\numCellsOneLosingLoudNew{}); four times their loudness is only what LayerNorm per cell has (descriptive).
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{\figdir/fig10-silence.pdf}
-  \caption{No cell may be silent. Activity of every cell of the layer that receives the maze, at the end of the usual run, relative to the loudest cells of that layer. Not picked by eye: the network of median loudness of its kind, and the first maze of the test set.}
+  \caption{Fewer cells are quiet if each is normalized on its own. Activity of every cell of the layer that receives the maze, at the end of the usual run, relative to the loudest cells of that layer. Not picked by eye: the network of median loudness of its kind, and the first maze of the test set.}
   \label{fig:silence}
 \end{figure}
 
-\paragraph{No cell may be silent.} Why would the size of the pool make the input quiet? A normalization brings its pool to a fixed size. If the pool is one cell, a cell with nothing to say is turned up until it is as loud as the others. If the pool is 32
-cells, a few can be loud and the rest silent (Figure~\ref{fig:silence}). We call a cell quiet if its activity is below half of the level that 95\% of the cells of its network stay under. On networks not looked at before, \numQuietTerrMean{} of the cells
+\paragraph{Fewer cells stay quiet.} Why would the size of the pool make the input quiet? A normalization brings its pool to a fixed size. If the pool is one cell, a cell with a weak drive is turned up to the size of all others. If the pool is 32
+cells, a few can be loud and the rest quiet (Figure~\ref{fig:silence}). Cells can still differ if each is normalized on its own, because the learned scale and shift and the ReLU come after the normalization, but fewer of them stay quiet. We call a cell quiet if its activity is below half of the level that 95\% of the cells of its network stay under. On networks not looked at before, \numQuietTerrMean{} of the cells
 are quiet with LayerNorm per 32 cells against \numQuietLnMean{} per cell (\numQuietTerrRatio{} pooled s.e.), and \numQuietAstroMean{} against \numQuietOneMean{} for astrocytes (\numQuietAstroRatio{}). What one opened wall adds has about the same size in all four, between
-\numWallAstro{} and \numWallTerr{}. So the input does not get weaker. The rest gets louder. Among the \numSilenceNLn{} networks with LayerNorm per cell, too, those with more quiet cells have the louder input (rank correlation \numSilenceRho{}, $p \numSilenceRhoP{}$).
+\numWallAstro{} and \numWallTerr{}. So the input does not get weaker. The rest gets louder. These are differences between kinds of networks and no intervention on the quiet cells (Section~\ref{sec:limits}). Among the \numSilenceNLn{} networks with LayerNorm per cell, too, those with more quiet cells have the louder input (rank correlation \numSilenceRho{}, $p \numSilenceRhoP{}$).
 
 \paragraph{Why training does not prevent it.} In training every maze starts from a blank state. At the first tick there is almost nothing but the input, and the normalization brings it to full size, however small it is. The network reads the maze in this silence. Nothing in the
 loss asks it to go on listening. This is our reading of the results and not a test; Section~\ref{sec:remedies} tests what follows from it.
@@ -277,6 +295,7 @@ These networks do not fail. With LayerNorm per cell, 20 of them solve \numSudCel
 normalizing a box or the whole board together, a louder board, or training from used states. What little is lost behaves as in the mazes: a louder board brings it back (\numSudCellLoud{}), a louder third puzzle does not (\numSudCellShaken{}; descriptive).
 
 So normalizing every cell on its own is not enough to make a network fail. But here the input enters every cell and not one layer of six, and it is louder, \numSudCellLoudnessMean{} against \numLoudLnMean{} in the mazes.
+Nor does a larger pool make it louder here: normalizing a box or the whole board together leaves it at \numSudBoxLoudnessMean{} and \numSudGridLoudnessMean{}, and hardly any cell is quiet with either (Appendix~\ref{sec:sudoku}).
 
 \begin{figure}[t]
   \centering
@@ -288,7 +307,7 @@ So normalizing every cell on its own is not enough to make a network fail. But h
 
 \paragraph{A quiet board brings the failure back.} If a quiet input is the cause, the same networks must fail once their board is quiet. We trained them again from the same seeds, with a board one quarter and one sixteenth as large, in training and in use. Training turned the board up again, but not all the way:
 its loudness is \numSoftQuarterLoudness{} and \numSoftSixteenthLoudness{}. From a blank state these networks still solve \numSoftQuarterBlank{} and \numSoftSixteenthBlank{} of the puzzles. After another puzzle they solve \numSoftQuarterUsed{} and none (Figure~\ref{fig:quiet}a). By our rule both arms \emph{fail}, and over the 40 networks
-loudness again tells how much of the usual score is left (rank correlation \numSoftRho{}, $p \numSoftRhoP{}$; most of this is the difference between the two arms, and within the arm with a quarter of the board it is \numSoftQuarterRho{}). So the cause holds on a second task. There the usual recipe simply makes the input loud enough.
+loudness again tells how much of the usual score is left (rank correlation \numSoftRho{}, $p \numSoftRhoP{}$; most of this is the difference between the two arms, and within the arm with a quarter of the board it is \numSoftQuarterRho{}). So on a second task, too, a quiet input makes a network miss the next problem. There the usual recipe simply makes the input loud enough.
 
 \paragraph{How quiet the input is decides how a network fails.} With a quarter of the board the failure is that of our lattices: a louder board at the change brings back \numSoftQuarterBackLoud{} of the loss, a louder third puzzle \numSoftQuarterBackShaken{}. With a sixteenth the louder board brings back nothing (\numSoftSixteenthBackLoud{}), and the
 answers show why. In the cells where the two solutions differ, \numSoftSixteenthOld{} still show the old digit, and the digits that are printed in the new puzzle are shown no more often than chance (\numSoftSixteenthPrinted{}; chance is 0.11). These networks go on showing the last solution (Figure~\ref{fig:quiet}b, descriptive). The mazes agree. There the
@@ -306,7 +325,7 @@ the networks drop the first solution, too, but the new puzzle, quiet again, does
 \end{figure}
 
 \paragraph{Networks that others published.} The Hierarchical Reasoning Model (HRM, 27 million weights) and the Tiny Recursive Model (TRM, 5 to 7 million) solve hard $30\times30$ mazes and extreme sudokus. They read the puzzle again
-at every update and normalize every cell of it on its own, like our lattices, and their code starts every puzzle from a fixed state. We took the twelve checkpoints that we found in public, from five sources, trained nothing, and gave them the next puzzle: 16 steps on one
+at every update and normalize every cell of it on its own, like our lattices, and their code starts every puzzle from a fixed state. Like our lattices, they were never trained to go on from another puzzle. We took the twelve checkpoints that we found in public, from five sources, trained nothing, and gave them the next puzzle: 16 steps on one
 puzzle, the number their authors use, then 16 on another with the state kept.
 
 Every sudoku network that we could reproduce fails (Figure~\ref{fig:published}b). The \numPubSudokuCounted{} networks solve \numPubSudokuBlankRange{} of the puzzles from their usual start and \numPubSudokuUsedRange{} after another puzzle, and twice the time does not help. Among the four maze
@@ -315,14 +334,13 @@ three quarters that we had asked for to call the failure \emph{general}; the ver
 
 \paragraph{A quiet input again.} HRM on mazes finds its way out as our lattices do. A louder maze in the first step brings back \numPubHrmMazeBackLoud{} of the loss and a louder third maze \numPubHrmMazeBackShaken{}. Clearing the state that receives the input brings back
 \numPubHrmMazeBackLow{}, clearing the other one nothing. Its input is also the quietest of the four maze networks (\numPubHrmMazeLoudness{} against \numPubTrmMazeLoudness{}, measured in the same way). What is left of the old maze can be seen in the answers. In \numGoalLeft{} of \numGoalN{} mazes the answer still marks the goal of the \emph{old} maze next to the new one. Otherwise it is nearly right: it shows \numRouteWalls{} of the new walls and
-\numRouteNew{} of the new route, and half of the mazes have at most \numGoalWrongMedian{} wrong cells of \numGoalCells{}. If we do not count the two cells of the old start and the old goal, the network solves \numGoalIgnored{} of the next mazes, against \numGoalIgnoredUsual{} from its usual start. With the louder maze the
-old goal is gone in all of them (descriptive).
+\numRouteNew{} of the new route, and half of the mazes have at most \numGoalWrongMedian{} wrong cells of \numGoalCells{}. With the louder maze the
+old goal is gone in all of them (descriptive; more in Appendix~\ref{sec:further}).
 
 \paragraph{An answer that holds itself.} The sudoku networks fail in the other way, that of our networks with the quietest board. A board four times as loud in the first step does not free \numPubSudokuNotHeard{} of the \numPubSudokuCounted{}. What holds them is the state from which the answer is read, which never sees the board directly: started anew, it alone brings back all of the loss in
 \numPubSudokuHighAll{} networks and \numPubSudokuHighPart{} of it in the others. We therefore asked what these networks show, with a rule of its own (Appendix~\ref{sec:rules}) and also for the one that we could not reproduce. In \numOldHold{} of the \numOldN{} the solution of the \emph{last} puzzle stays on the board. After 16 steps, in the cells where the
 two solutions differ, they show the old digit in \numOldShare{} of the cases, and they show the digits that are printed in the new puzzle no more often than chance (\numOldPrinted{}; chance is 0.11). It is not the sense of the old answer that holds them. If its cells change places at random, the networks
-show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing. Holding on is not a matter of sudoku alone: two gated lattices of our own go on showing the old path of a maze in \numWswGatedOld{} of
-the cases (Appendix~\ref{sec:further}, descriptive).
+show some of the printed digits (\numOldScrambledPrinted{}, descriptive) but still solve almost nothing. Nor does it protect them to normalize across cells: in the four networks of the \emph{mlp} variant one of the two sub-steps normalizes every channel over the whole board, and they fail like the others.
 
 So there are two ways to miss the next problem. Either the answer is a mixture of the old problem and the new one, and a louder input mends it: our lattices with LayerNorm, our sudoku networks with a quarter of the board, and HRM on mazes. Or the last answer stays: our sudoku networks with a sixteenth of the board, and most of the published ones.
 In our sudoku networks the size of the input decides between the two, and a loud enough board ends both. The published solvers hold on more firmly. We made the new board up to 16 times as large for up
@@ -331,17 +349,16 @@ to four steps. Of the \numLouderN{} networks that the first loud board had not f
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Reading in silence.} The networks that fail are good at one moment: the first one. They read their problem when nothing else is going on, and work on what they have read. The usual test asks for nothing more, and so it cannot tell a network that keeps
-listening from one that has stopped.
-
-\paragraph{When it matters.} If the moment of a change is known, one can clear the state, and the usual score is the right one. It is the wrong one if the input changes and nobody tells the network when, or if one hopes to save work by going on from the last answer.
+\paragraph{When it matters.} If the moment of a change is known, one can clear the state, and the usual score is the right one. It is the wrong one if the input changes and nobody tells the network when, or if one hopes to save work by going on from the last answer. Both occur.
+Video models start on a frame from what they computed for the last one \citep{ertenli2022recycling}, which makes one of them about 1.6 times as fast \citep{bai2022deep}, and recurrent networks keep their state through a stream of observations \citep{takashiro2026exploration} or through mazes that change \citep{dang2025hrmagent}. A small change does not make it safe: ours with
+LayerNorm miss many routes when only the goal has moved by 2 cells (Section~\ref{sec:missed}).
 
 \paragraph{What we suggest.}
 \begin{itemize}
   \item \emph{Test the next problem.} Replace the problem under the running network, keep the state, and score the answer. This costs one more pass over the test set and no training.
   \item \emph{Compare the answer with the input.} A missed problem can give itself away. In \numSelfSudokuAll{} of the \numOldN{} published sudoku networks the answer contradicts a printed digit in every puzzle that they miss after a change (in the other two in most), and HRM contradicts its maze in \numSelfHrm{} of them. From the usual start this happens
         in at most \numSelfUsualMax{} of the puzzles (descriptive). No solution is needed to see it, and where answer and input disagree the state can be cleared. For our own lattices this is not enough: when they miss a maze, only \numSelfLattice{} of the answers contradict it (mean over the failing networks, descriptive)\pending{; the check of a running network that clears its own state, Appendix~\ref{sec:rules}}.
-  \item \emph{Measure loudness.} It takes one run of the usual test. A network whose input is quiet next to its own activity deserves the test above.
+  \item \emph{Use loudness to look for the reason, not in place of the test.} It takes one run of the usual test and shows whether the input is quiet next to the network's own activity. It ranks our networks on small mazes and on sudoku, but not those on larger mazes, and the published sudoku networks fail whatever it is.
   \item \emph{Choose what is normalized together.} On our mazes it helps to normalize more than one cell at a time\pending{, or to keep the input out of the normalization of the state}.
 \end{itemize}
 
@@ -350,18 +367,21 @@ listening from one that has stopped.
 
 \begin{itemize}
   \item \textbf{Scope.} The failure and its cause are shown for one kind of small network, on mazes of $5\times5$ rooms and on sudoku, where it takes a quieter board than the usual recipe gives. On $7\times7$ mazes we have only five networks of a kind. There LayerNorm loses less, \numBigLnLoss{} of its score instead of \numBigSmallLoss{}, although its input is not shown
-        to be louder (\numBigLnLoudness{} against \numBigSmallLoudness{}). So loudness does not explain why larger mazes are missed less, and we do not claim it as a sign there (Appendix~\ref{sec:nextmore}). LayerNorm per 32 cells was tested with one shape of the territory.
+        to be louder (\numBigLnLoudness{} against \numBigSmallLoudness{}). So loudness does not explain why larger mazes are missed less, and we do not claim it as a sign there (Appendix~\ref{sec:nextmore}). On sudoku only the link from a quiet input to a missed problem is shown;
+        a larger pool makes the input no louder there and is not shown to help. LayerNorm per 32 cells was tested with one shape of the territory.
   \item \textbf{What the interventions show.} Clearing layers and a louder input show where the failure sits in trained networks. That silence, and not something that comes with it, keeps the input loud is not shown by an intervention\pending{: the constant in LayerNorm, Appendix~\ref{sec:rules}}. The per-cell astrocyte differs
         from the original in two settings, the territory and the diffusion between units.
-  \item \textbf{The rest of the failure.} Of the \numHearLose{} failing networks \numHearRest{} are not freed by any of our treatments, and others need a maze eight times as loud. A quarter of the networks with LayerNorm per 32 cells stay below 0.9. Normalizing single cells is not the only way to fail either: on $7\times7$ mazes two of five lattices without any regulator lose a large part of their score, too, and their input is loud (Appendix~\ref{sec:nextmore}).
-  \item \textbf{How the questions arose.} Most checks followed an exploratory look. Their primary question leaves out the networks of that look or, for the published networks, its problems. The question whether an astrocyte needs its territory was asked twice, because in the first attempt the networks had lost
+  \item \textbf{Loudness is not the whole story.} Of the \numHearLose{} failing networks \numHearRest{} are not freed by any of our treatments, and others need a maze eight times as loud. With LayerNorm per 32 cells \numCauseTerritoryUnder{} networks are below 0.9 after a change. On $7\times7$ mazes two of five lattices without any regulator lose a large part of their score although their input is loud,
+        and \numBigFastAble{} astrocyte networks with $\tau=1$ keep theirs with a loudness of \numBigFastAbleLoudness{} (Appendix~\ref{sec:nextmore}). The published sudoku networks fail at any loudness that we measured in them (Section~\ref{sec:beyond}).
+  \item \textbf{How the questions arose.} Most checks followed an exploratory look. Their primary question leaves out the networks of that look or, in the first check of the published networks, its problems. Later checks often use the networks of earlier ones; those of the old answer and of louder boards were written with the scores of their networks known. The question whether an astrocyte needs its territory was asked twice, because in the first attempt the networks had lost
         their answer before the change (Appendix~\ref{sec:further}).
+  \item \textbf{Many checks.} Table~\ref{tab:summary} lists \numChecks{} checks, and we did not correct for their number. The argument does not hang on this. In a rank test, which does not mind that most networks keep either nearly all of their score or little of it, every comparison between groups of our networks behind Table~\ref{tab:chain} has $p < 0.001$ (descriptive).
   \item \textbf{Predeclaration.} The rules were committed to our own repository; commit times are recorded by the repository, not by an independent registry. The supplementary material contains a condensed log and the commit list, but a reader has to trust that history.
 \end{itemize}
 
 \section{Conclusion}
-Most of our recurrent maze solvers cannot take the next problem while they are running. They neither repeat the old answer nor find the new one. The new problem does not get through, because their own activity is louder than the input, and it is louder because every cell is
-normalized on its own. Both can be seen in the usual test if one looks at the activity and not only at the score. \pending{One sentence on remedies.} On sudoku the same networks fail as soon as their input is quiet enough. With the quietest input the last answer stays, as it does in published sudoku solvers, and in our networks a loud input ends that.
+Most of our lattices with LayerNorm in every cell cannot take the next problem while they are running. They neither repeat the old answer nor find the new one. A part of the new problem does not get through, because the input is quiet next to the network's own activity, and on the mazes that depends on how many cells are
+normalized together. The usual score does not show it. \pending{One sentence on remedies.} On sudoku the same networks fail as soon as their input is quiet enough. With the quietest input the last answer stays, as it does in published sudoku solvers, and in our networks a loud input ends that. In the published ones it often does not, so a quiet input is one way to miss the next problem and not the only one. Whether a solver can take it is easily tested: replace the problem and keep the state.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
@@ -412,7 +432,7 @@ Reproduction (10 reruns, T4) & Rerun seeds of the first and third batch differ b
   & $D = \numReproD{}$ (\numReproRatio{} s.e.) & Follows the seed \\[2pt]
 Platform (30 paired reruns, T4) & Each regulator's MI300X$-$T4 shift beyond 2 s.e.; the astrocyte's shift above LayerNorm's by $>2$ s.e.; the held-out gap above 2 s.e.\ on the reruns
   & Shifts $\numPlatAstroDelta \pm \numPlatAstroSe$ (astrocyte), $\numPlatLnDelta \pm \numPlatLnSe$ (LayerNorm); difference $\numPlatInter \pm \numPlatInterSe$; gap \numPlatReplGap{} (\numPlatReplRatio{} s.e.)
-  & No shift; not shown; \textbf{not replicated} \\[2pt]
+  & No shift; not shown; not replicated \\[2pt]
 Confirmation (30 fresh per arm, T4) & LayerNorm above the tuned astrocyte by $>2$ s.e., and more of its seeds
 $\geq 0.9$ (Fisher, $p < 0.05$); both needed to confirm
   & \numConfGap{} (\numConfRatio{} s.e.); seeds $\geq 0.9$: \numConfCountLn{} against \numConfCountAstro{}
@@ -420,7 +440,7 @@ $\geq 0.9$ (Fisher, $p < 0.05$); both needed to confirm
 Read-out (the confirmation's 60 models, fresh mazes, T4) & The confirmation's two criteria on the answer averaged over 14
 ticks; and the astrocyte's gain from averaging above 2 s.e., also on the 14 models not looked at before
   & \numReadAvgGap{} (\numReadAvgRatio{} s.e.); seeds $\geq 0.9$: \numReadAvgCountLn{} against \numReadAvgCountAstro{}
-    ($p \numReadAvgFisherP{}$); gain \numReadGainAll{}, on the 14 \numReadGainUnseen{} & \textbf{Gap not shown};
+    ($p \numReadAvgFisherP{}$); gain \numReadGainAll{}, on the 14 \numReadGainUnseen{} & Gap not shown;
     averaging recovers the answer \\[2pt]
 Rhythm check (20 fresh astrocyte seeds planned; 60 LayerNorm models already trained; T4) & The original astrocyte, averaged
 over 14 ticks: ahead of LayerNorm by $>2$ s.e., and more of its seeds $\geq 0.9$ (Fisher, $p < 0.05$); both needed
@@ -432,64 +452,64 @@ $7\times7$ astrocyte; reference network
 Swap check (155 networks, fresh mazes, T4) & After a new maze, the 14 original astrocytes not looked at against the 54 LayerNorm networks not
 looked at: $>2$ s.e., and more networks $\geq 0.9$ (Fisher, $p < 0.05$); both needed
   & \numSwapAstro{} against \numSwapLn{} (\numSwapRatio{} s.e.); $\geq 0.9$: \numSwapCountAstro{} against \numSwapCountLn{}
-    ($p = \numSwapP{}$) & \textbf{Astrocyte recovers}; rhythm not shown \\[2pt]
+    ($p = \numSwapP{}$) & Astrocyte recovers; rhythm not shown \\[2pt]
 Change check (the same 155 networks, T4) & Ticks to the route after the goal moved by 4 cells over ticks from a blank state, $9\times9$: mean plus
 2 s.e.\ below 0.5, for the original astrocyte
   & \numChgRatio{}; share kept on $5\times5$: \numChgSafeAstro{} against \numChgSafeLn{} (\numChgSafeRatio{} s.e.) & Not cheaper; astrocyte safer \\[2pt]
 Wider swap check (99 other networks, T4) & The swap check's criteria on 15 networks per arm trained on the MI300X; a group \emph{keeps} its score if
 its mean loss plus 2 s.e.\ is below 0.1
   & \numWswAstro{} against \numWswLn{} (\numWswRatio{} s.e.); $\geq 0.9$: \numWswCountAstro{} against \numWswCountLn{}
-  & \textbf{Astrocyte recovers}; four groups unclear \\[2pt]
+  & Astrocyte recovers; four groups unclear \\[2pt]
 Study of the regulator (two arms of 20 fresh seeds, 60 LayerNorm networks as reference; T4) & After a new maze, each arm against LayerNorm by the swap
 check's criteria; \emph{repairs} if its mean loss plus 2 s.e.\ is also below 0.1
   & One mean and variance per territory \numCauseTerritoryAfter{} against \numCauseRef{} (\numCauseTerritoryRatio{} s.e.), loss plus 2 s.e.\ \numCauseTerritoryUpper{};
     progressive loss \numCauseProgressiveAfter{} (\numCauseProgressiveRatio{} s.e.)
-  & \textbf{Territory helps}; progressive loss not shown \\[2pt]
+  & Territory helps; progressive loss not shown \\[2pt]
 Reverse change (20 fresh seeds of an astrocyte that sees one cell, 35 original astrocyte networks as reference; T4) & After a new maze, by the swap check's criteria and the
 mean loss; needs 10 networks at 0.5 or more in the usual test
   & \numOneArmAble{} networks reach 0.5; usual test \numOneArmOwn{} against \numOneRefOwn{} (\numOneOwnRatio{} s.e.), new maze \numOneArmAfter{} against \numOneRefAfter{}
   & Cannot solve: no answer about recovery; costs in the usual test \\[2pt]
 Early change (the networks of the last two checks, 135 in all; T4) & New mazes solved at any of the $4T$ ticks after a change at $T$: the same criteria and the mean loss, with LayerNorm as a control that must lose
   & \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} s.e.); control \numEarlyLnNew{}; one mean and variance per territory \numEarlyTerrNew{} (\numEarlyTerrRatio{} s.e.)
-  & \textbf{Loses} (second attempt); territory helps LayerNorm again \\[2pt]
+  & Loses (second attempt); territory helps LayerNorm again \\[2pt]
 Reading check (185 networks, fresh mazes, T4) & The 54 LayerNorm networks not looked at: clearing the two bottom layers restores more than half of the loss and the upper four less; a loud new maze more than half and a loud
 third one less (each beyond 2 s.e.); loudness and score after a change correlate ($p < 0.01$)
   & \numHearBottom{} against \numHearUpper{}; \numHearLoud{} against \numHearShaken{}; rank correlation \numHearRho{}; loudness \numLoudTerr{} per territory against \numLoudLn{} (\numLoudTerrRatio{} s.e.)
-  & \textbf{Not read in}; the pool sets loudness; warns on both platforms \\[2pt]
+  & Not read in; the pool sets loudness; warns on both platforms \\[2pt]
 Silence check (the same 185 networks, T4) & More quiet cells with 32 cells per normalization than with one, in both pairs ($>2$ s.e.); one wall adds the same (ratio 0.8 to 1.25); within the 54 networks quiet cells and
 loudness correlate ($p < 0.01$)
   & \numQuietTerr{} against \numQuietLn{} (\numQuietTerrRatio{} s.e.), \numQuietAstro{} against \numQuietOne{} (\numQuietAstroRatio{} s.e.); ratios \numWallTerrRatio{} and \numWallAstroRatio{}; rank correlation \numSilenceRho{}
-  & \textbf{Silence} \\[2pt]
+  & Silence \\[2pt]
 Published networks (\numPubN{} checkpoints of others, no training; T4) & Share solved after another puzzle with the state kept: \emph{loses} if it drops by more than 0.05 beyond 2 s.e. Over all networks: \emph{general} if three quarters lose, \emph{none} if none does
   & \numPubLosing{} of \numPubCounted{} lose: sudoku \numPubSudokuLosing{} of \numPubSudokuCounted{}, mazes \numPubMazeLosing{} of \numPubMazeCounted{}; one network not reproduced
-  & \textbf{Some}; a loud board helps HRM on mazes, not the sudoku networks \\[2pt]
+  & Some; a loud board helps HRM on mazes, not the sudoku networks \\[2pt]
 Old answer (the \numOldN{} published sudoku networks, T4) & After 16 steps on a new puzzle more than half of the cells in which the solutions differ show the old digit ($>2$ s.e.), in at least six networks
   & \numOldHold{} of \numOldN{} networks; share of old digits in them \numOldShare{}
-  & \textbf{Old answer}; any filled answer state holds them \\[2pt]
+  & Old answer; any filled answer state holds them \\[2pt]
 The route after a change (HRM on mazes, \numRouteN{} mazes, T4) & The network \emph{holds on} if it marks more than half of the cells that lie on the old route only, \emph{lets go} if less ($>2$ s.e.); a \emph{trace} if it marks them more often than other cells
   & Old route \numRouteOld{}, new route \numRouteNew{}
   & Lets go; no trace \\[2pt]
 Cell by cell (\numHearNAll{} networks, the mazes of the reading check, T4) & The \numCellsN{} LayerNorm networks that lose: the old route \emph{lets go} if less than half of its own cells are marked; the new route is \emph{mostly missing} if less than half of its own cells are ($>2$ s.e.)
   & Old route \numCellsUsedOld{}, new route \numCellsUsedNew{}
-  & Lets go; \textbf{mostly missing} \\[2pt]
+  & Lets go; mostly missing \\[2pt]
 Stream (115 networks, eight mazes in a row, T4) & Mazes 3 to 8 against maze 2 for the 54 LayerNorm networks not looked at: \emph{stays} if the difference $\pm 2$ s.e.\ lies within 0.05 of zero; 32 cells per normalization against one on mazes 3 to 8 by the two criteria
   & Difference \numStreamDrift{}; \numStreamTerrLater{} against \numStreamCellLater{} (\numStreamRatio{} s.e.)
-  & Stays; \textbf{helps} \\[2pt]
+  & Stays; helps \\[2pt]
 Sudoku study (five arms of 20 networks, T4) & LayerNorm per cell after another puzzle: \emph{fails} if the mean loss is above 0.1 beyond 2 s.e., \emph{keeps} if below; each other arm against it by two criteria
   & Loss \numSudCellLoss{}; \numSudCellKeep{} networks keep their score
-  & \textbf{No failure}; no arm shown to help \\[2pt]
+  & No failure; no arm shown to help \\[2pt]
 Louder boards (the \numOldN{} published sudoku networks, T4) & A network is \emph{freed} if a new board 4 times as large for 4 steps, or 16 times for 1 or 4 steps, brings back more than half of its loss, and \emph{holds} if none of those that it can work with does; over the \numLouderN{} networks not freed before
   & \numLouderHold{} hold, \numLouderFreed{} are freed
-  & \textbf{Mixed} \\[2pt]
+  & Mixed \\[2pt]
 Quiet board (two arms of 20 networks on sudoku, T4) & The board enters one quarter or one sixteenth as large, in training and in use. An arm \emph{fails} if the mean loss is above 0.1 beyond 2 s.e., \emph{keeps} if below; it says something about the cause only if its input is quieter ($>2$ s.e.)
   & Loudness \numSoftQuarterLoudness{} and \numSoftSixteenthLoudness{} against \numSoftCellLoudness{}; loss \numSoftQuarterLoss{} and \numSoftSixteenthLoss{}
-  & \textbf{Quiet fails}; loudness warns \\[2pt]
+  & Quiet fails; loudness warns \\[2pt]
 Letting go (the 20 sudoku networks with a board one sixteenth as large, T4) & After another puzzle the new board enters 16 times as large for 16 ticks: \emph{lets go} if more than half of the loss comes back ($>2$ s.e.), \emph{holds} if less; a third puzzle played the same way is the control
   & Share that comes back \numReleaseSixteen{}; third puzzle \numReleaseOther{}
-  & \textbf{Lets go}, by the board \\[2pt]
+  & Lets go, by the board \\[2pt]
 Larger mazes (25 lattices trained on $7\times7$ mazes, T4) & Do the five LayerNorm networks lose less than the 15 trained on $5\times5$ mazes ($>2$ s.e.), and is their input louder ($>2$ s.e.)?
   & Loss \numBigLnLoss{} against \numBigSmallLoss{} (\numBigLossRatio{} s.e.); loudness \numBigLnLoudness{} against \numBigSmallLoudness{} (\numBigLoudnessRatio{} s.e.)
-  & \textbf{Does not fit}; no warning \\[2pt]
+  & Does not fit; no warning \\[2pt]
 Remedies (three arms of 20 fresh seeds, 60 LayerNorm networks as reference; T4) & After a new maze, each arm against LayerNorm per cell by the criteria of the study of the regulator; loudness before any change
   & \pending{three scores}
   & \pending{three verdicts} \\[2pt]
@@ -596,6 +616,7 @@ But relative to a blank start on the same $5\times5$ problems, the astrocyte net
 evidence. Appendix~\ref{sec:further} has the other questions of this check.
 
 \subsection{The study of the regulator}
+\label{sec:causestudy}
 
 \begin{table}[t]
 \centering
@@ -650,7 +671,7 @@ The verdict is \emph{loses}. The networks that see one cell solve \numEarlyArmNe
 \numEarlyRefLoss{}. The control passes: LayerNorm solves \numEarlyLnNew{} (\numEarlyLnRatio{} pooled s.e.). As after a change at $4T$, one mean
 and variance per territory \emph{helps} LayerNorm: \numEarlyTerrNew{} (\numEarlyTerrRatio{} pooled s.e.\ above plain LayerNorm, $p \numEarlyTerrP{}$). All three outcomes were
 expected. Both directions thus agree. We still call this part
-of the cause: a quarter of the territory networks stay below 0.9, and the astrocyte arm changed two settings at once, the territory and the diffusion.
+of the cause: only \numEarlyTerrCount{} territory networks are at 0.9 or more here, and \numCauseTerritoryCount{} in the test of Section~\ref{sec:missed}, and the astrocyte arm changed two settings at once, the territory and the diffusion.
 
 Computed after the verdict: \numEarlyArmSilent{} of the \numEarlyArmN{} networks solve less than 1\% of the new mazes, and the other two almost all of them.
 These networks seem to keep to the first maze they see. After 8 ticks the output is almost never an answer
@@ -829,6 +850,8 @@ the published networks, with the same verdict and shares that differ by less tha
 
 \paragraph{Sentences that were measured late.} Two sentences of a draft were stronger than our data. One said that in HRM on mazes, as in our lattices, the old answer goes and nothing comes; the other that the published sudoku networks keep the old answer whatever the input says. Each got a rule and a run of its own. Both were wrong in part, and both were changed.
 
+\paragraph{Two names that say more than the data.} The rule of the reading check calls its verdict \emph{not read in}, and that of the silence check \emph{silence}. The names were fixed before the runs, and Table~\ref{tab:summary} keeps them. The text says less, because the same data do: most of the changed walls arrive (Section~\ref{sec:notread}), and \numQuietLnMean{} of the cells are quiet even if each is normalized on its own (Table~\ref{tab:four}).
+
 \section{Further results}
 \label{sec:further}
 
@@ -849,6 +872,8 @@ at least half of the mazes in the usual test, \numWswNodiffKeep{} of \numWswNodi
 Of the 10 gated lattices only
 \numWswGatedAble{} solve at least half of the mazes in the usual test, too few for a verdict. All \numWswGatedAble{} fall to \numWswGatedAfter{} after
 the change; the two of them trained on $7\times7$ mazes go on showing the old path in \numWswGatedOld{} of the cases.
+
+\paragraph{HRM on mazes.} If we do not count the two cells of the old start and the old goal, the network solves \numGoalIgnored{} of the next mazes, against \numGoalIgnoredUsual{} from its usual start.
 
 \paragraph{Going on after a small change.} The ratio of Section~\ref{sec:goingon} does not pass for the tuned astrocyte (\numChgTuned{}) or for the 15 earlier networks
 of the original one (\numChgEarlier{}) either. Nor is a moved wall shown to cost less than a fresh start (\numChgDoor{}). If every network may take the cheaper of the two ways, the astrocyte needs fewer ticks on $9\times9$ and $13\times13$ mazes

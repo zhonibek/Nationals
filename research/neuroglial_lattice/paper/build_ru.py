@@ -18,6 +18,7 @@ def russian(value: str) -> str:
     value = re.sub(r"(?<=\d)\{,\}(?=\d{3})", r"\\,", value)  # thousands
     value = re.sub(r"(?<=\d)\.(?=\d)", "{,}", value)
     value = re.sub(r"^([-+\d{},]+) to ([-+\d{},]+)$", r"от \1 до \2", value)
+    value = re.sub(r"^(\d+) of (\d+)$", r"\1 из \2", value)
     return value.replace(r"\% and ", r"\,\% и ").replace(r"\%", r"\,\%").replace(r"\,\,", r"\,")
 
 

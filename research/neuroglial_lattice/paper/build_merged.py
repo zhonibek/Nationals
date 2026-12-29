@@ -19,7 +19,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from build import COLOR, GRID, HERE, INK, MUTED, fmt, fmt_p, markdown_table_to_tex, ms, save, spread, style, tex_cell
+from build import COLOR, GRID, HERE, INK, MUTED, clear, fmt, fmt_p, markdown_table_to_tex, ms, rank_test, save, spread, style, tex_cell
 
 LN, ASTRO, TUNED, DAMPED = "leaky-layernorm", "leaky-astro", "leaky-astro-t2-244", "leaky-astro-pd"
 SPLITS = ("same-in", "same-long")
@@ -108,6 +108,7 @@ def swap_numbers(S, verdict) -> dict:
         equal(ms(values)[0], first["arms"][arm]["mean"], "swap check, mean")
         equal(sum(v >= GOOD for v in values), first["atLeast09"][arm], "swap check, count")
     equal(ratio(a, b), first["ratio"], "swap check, ratio")
+    clear(rank_test(a, b), "swap check")
     p = fisher(first["atLeast09"][ASTRO], len(b), first["atLeast09"][LN], len(a))
     equal(p, first["fisherP"], "swap check, p")
     good = [e for e in ln if own(e) >= GOOD]
@@ -186,6 +187,7 @@ def wide_numbers(W, verdict, S) -> dict:
     a, b, first = [after(e) for e in ln], [after(e) for e in astro], verdict["primary"]
     equal(ms(a)[0], first["arms"][LN]["mean"], "wider swap check, mean")
     equal(ratio(a, b), first["ratio"], "wider swap check, ratio")
+    clear(rank_test(a, b), "wider swap check")
     good = [e for e in ln if own(e) >= GOOD]
     earlier_good = [e for e in pick(S, LN) if own(e) >= GOOD]
     groups = {"progressive": pick(W, LN, study="progressive"), "net": [e for e in W if e["variant"] == "dt-recall-w128"],
@@ -200,6 +202,7 @@ def wide_numbers(W, verdict, S) -> dict:
         "wsw_own_ratio": f"{ratio([own(e) for e in ln], [own(e) for e in astro]):.1f}",
         "wsw_single_ln": f"{ms([own(e, 'single') for e in ln])[0]:.3f}", "wsw_single_astro": f"{ms([own(e, 'single') for e in astro])[0]:.3f}",
         "wsw_good_n": str(len(good)), "wsw_good_stay": str(sum(after(e) >= GOOD for e in good)),
+        "both_all_n": str(len(ln) + len(pick(S, LN))),
         "both_good_n": str(len(good) + len(earlier_good)),
         "both_good_stay": str(sum(after(e) >= GOOD for e in good + earlier_good)),
     }
@@ -208,6 +211,7 @@ def wide_numbers(W, verdict, S) -> dict:
         m, s = ms([loss(e) for e in able])
         out |= {f"wsw_{name}_n": str(len(arm)), f"wsw_{name}_able": str(len(able)), f"wsw_{name}_loss": fmt(loss(e) for e in able),
                 f"wsw_{name}_upper": f"{m + 2 * s:.3f}", f"wsw_{name}_keep": str(sum(loss(e) <= 0.1 for e in able))}
+    out |= {"wsw_net_own": fmt(map(own, groups["net"])), "wsw_net_after": fmt(map(after, groups["net"]))}
     for name, key in (("progressive", "progressive loss"), ("net", "deep thinking"), ("nodiff", "no diffusion"), ("damped", "damped"),
                       ("fast", "fast")):
         recorded = verdict["groups"][key]
@@ -278,6 +282,8 @@ def cause_numbers(K, verdict, S) -> dict:
         worst = max(solving, key=loss)
         p = fisher(sum(v >= GOOD for v in b), len(b), sum(v >= GOOD for v in a), len(a))
         equal(ratio(a, b), recorded["afterTheChange"]["ratio"], f"study of the cause, {name}, ratio")
+        if name == "territory":
+            clear(rank_test(a, b), "32 cells per normalization against one")
         equal(p, recorded["afterTheChange"]["fisherP"], f"study of the cause, {name}, p")
         equal(ratio([own(e) for e in ref], [own(e) for e in arm]), recorded["usualTest"]["ratio"], f"study of the cause, {name}, price")
         m, s = ms([loss(e) for e in solving])
@@ -285,7 +291,7 @@ def cause_numbers(K, verdict, S) -> dict:
                 f"cause_{name}_after": fmt(b), f"cause_{name}_own": fmt(own(e) for e in arm), f"cause_{name}_ratio": f"{ratio(a, b):.1f}",
                 f"cause_{name}_p": fmt_p(p), f"cause_{name}_count": f"{sum(v >= GOOD for v in b)} of {len(b)}",
                 f"cause_{name}_own_ratio": f"{ratio([own(e) for e in ref], [own(e) for e in arm]):.1f}",
-                f"cause_{name}_able": str(len(solving)), f"cause_{name}_loss": fmt(loss(e) for e in solving), f"cause_{name}_upper": f"{m + 2 * s:.3f}",
+                f"cause_{name}_under": f"{sum(v < GOOD for v in b)} of {len(b)}", f"cause_{name}_able": str(len(solving)), f"cause_{name}_loss": fmt(loss(e) for e in solving), f"cause_{name}_upper": f"{m + 2 * s:.3f}",
                 f"cause_{name}_after_mean": f"{ms(b)[0]:.3f}", f"cause_{name}_after_short": f"{ms(b)[0]:.2f}", f"cause_{name}_losers": str(sum(loss(e) > 0.1 for e in solving)),
                 f"cause_{name}_worst": f"{own(worst):.2f} to {after(worst):.2f}",
                 f"cause_{name}_own_single": f"{ms([own(e, 'single') for e in arm])[0]:.3f}",
@@ -360,6 +366,7 @@ def early_numbers(L, verdict) -> dict:
     for name, (base, recorded) in pairs.items():
         p = fisher(count(name), len(new[name]), count(base), len(new[base]))
         equal(ratio(new[base], new[name]), recorded["ratio"], f"early change, {name}, ratio")
+        clear(rank_test(new[base], new[name]), f"early change, {name}")
         equal(p, recorded["fisherP"], f"early change, {name}, p")
         out |= {f"early_{name}_ratio": f"{ratio(new[base], new[name]):.1f}".replace("-", "−"), f"early_{name}_p": fmt_p(p),
                 f"early_{name}_blank_ratio": f"{ratio(blank[base], blank[name]):.1f}".replace("-", "−")}
