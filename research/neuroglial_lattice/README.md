@@ -8124,6 +8124,24 @@ places are marked for their results.
 - **Journal update prepared 2026-12-29 20:02 local** (`date` immediately
   before commit).
 
+
+## A start on Colab that trained nothing; the pilot's notebooks now wait longer for Drive (2026-12-29)
+
+**What happened.** The pilot of the floor with c = 2 was started by hand on Colab this afternoon. Colab gave a Tesla T4, the notebook got no access to Drive and stopped before the first fit; its output was saved at 17:11. Nothing was trained: the notebook writes a marker to Drive before a fit begins, and there is none. Seeds
+9,620,000 and 9,620,001 are unused, and this start does not count as a lost fit. At about 22:03 Colab refused a GPU again (free limit).
+
+**Why.** The notebook asked for Drive with the default of `drive.mount`, which waits 120 seconds for an answer. By the public source of that function an unanswered question ends in `ValueError: mount failed`, the error in our output, and a refusal in another error. So most likely nobody answered within two minutes. This is read from the
+code, not observed. The notebook also left the GPU connected after it had stopped, which can use up the free limit. Both are faults of the notebook, not of the person who started it.
+
+**Changed, before any fit with c = 2.** Both pilot notebooks wait ten minutes for the answer, ask again up to twice if the access is refused or fails, and release the GPU by themselves if they stop before anything was started. If anything was started in the session they do not release it, so an archive that is not yet saved cannot be lost this
+way. The packets (`844a9df2…`, `0d2bed77…`), the command of a fit, the seeds and the rule are the same. New SHA-256: *Run 0* `c1dfecc9…` (was `c99220d8…`), *Run 0b* `b2a97287…` (was `ac83326e…`). The cells of the two notebooks on Colab were compared with the local files by hash after saving.
+
+**Rehearsed** on this computer with stub fits, no training, 15 cases. With an answer that comes too late the old notebook gives the same output as on Colab, and the new one runs to its end. No answer, a refusal, a refusal once, a missing folder, no T4, a Drive that does not accept the file, a fit with an error, a stop by hand, a lost
+fit and a second start end as intended. Mounting the real Drive has still not been seen to work from this notebook.
+
+- **Journal update prepared 2026-12-29 22:09 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
