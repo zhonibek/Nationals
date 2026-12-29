@@ -601,7 +601,11 @@ the next mazes solved, with fair confidence; no expectation for the loudness.
 **Pilot with c = 1** on 2026-12-29 (Colab, one Tesla T4, two fits one after the other, none lost). Both networks hold the task: 0.996 and 1.000 on the training mazes at T, 0.987 and 0.953 over both kinds of mazes at 4T. Their share of quiet cells is 0.00 and 0.26, mean 0.13, where the rule asks for more than 0.5:
 `too-busy`. As the rule says, the pilot is repeated with c = 2 on seeds of its own, and the other 18 networks with c = 1 are not trained.
 
-**Pilot with c = 2 and result**: [WAITS FOR RESULTS]
+**Pilot with c = 2** the same evening, in the same way (`038d703`). Network 0 holds the task (1.000 and 0.872), network 1 has lost its answer by 4T (1.000 and 0.000). Their share of quiet cells is 0.30 and 0.00, mean 0.15: `too-busy`.
+
+**Pilot with c = 4.** Both numbers of the task: 1.000 and 0.000 for network 0, 1.000 and 0.152 for network 1. Share of quiet cells 0.00 and 0.02, mean 0.01: `does-not-hold`.
+
+**Result**: `does-not-hold`. With the last constant no network keeps the task, so the arm was not trained and nothing about a change of the maze was computed. The limitation in the paper stays. *Descriptive:* four of the six networks grow the drive of their cells to a median of 5.0 or more (usual: 1.5 to 2.2) and have hardly a quiet cell; the other two keep a drive of the usual size and still have few (0.26 and 0.30).
 
 ## 25. Letting go: does a board of the usual size free the networks with the quietest one?
 

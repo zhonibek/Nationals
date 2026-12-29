@@ -8183,6 +8183,42 @@ the study ends as `no-test`.
 - **Journal update prepared 2026-12-29 23:44 local** (`date` immediately
   before commit).
 
+
+## The pilot of the floor with the constant 4: no network keeps the task, so the study ends as does-not-hold (2026-12-30)
+
+**What ran.** Two networks with c = 4, seeds 9,630,000 and 9,630,001, from the packet `0d2bed77…`, on the same Tesla T4 and in the same session on Colab as the pilot with c = 2. The last entry said that the second one would follow on another day; the session had more time left than it had shown, so it ran right after the first one. Both completed 10,000 steps in
+33 minutes; none was lost. Each archive was compared with the hash that its cell had printed, checked file by file, copied to Drive and compared again before the next step. Then the pilot's evaluation ran in the same session, and the GPU was released.
+
+**What was read.** Only what the rule of the pilot allows. Nothing about a change of the maze was computed.
+
+| Network | *in* at T (at least 0.9) | *in* and *long* at 4T (at least 0.5) | Share of quiet cells |
+|---|---|---|---|
+| 0 | 1.000 | 0.000 | 0.00 |
+| 1 | 1.000 | 0.152 | 0.02 |
+
+**Verdict of the pilot: `does-not-hold`.** Both networks solve every training maze at T and have lost most or all of their answers by 4T, although no maze was changed. The rule asks for 0.5 there in one of the two. We had expected `too-busy`. That was wrong as a verdict; the cells are busy as well, 0.01 of them are quiet on average.
+
+**The study of the floor ends here as `does-not-hold`,** as its rule says for the case that no network keeps the task; there is no constant after 4. The arm of 20 networks is not trained, and nothing about a change of the maze has been computed in any of the six networks. So the study says nothing about whether quiet cells make room for the input. The limitation in the
+paper stays: that silence keeps the input loud is not shown by an intervention. The first part of the exchange (rule of 29 December) asks the same in trained networks, without training them.
+
+**A look after the verdict (descriptive),** as for the other two constants:
+
+| Network | Median size of the drive | Cells with a drive below 4 | Share of quiet cells |
+|---|---|---|---|
+| c = 4, network 0 | 6.95 | 0.13 | 0.00 |
+| c = 4, network 1 | 5.70 | 0.17 | 0.02 |
+
+With c = 1 and c = 2 one of the two networks had grown its drive, with c = 4 both have: medians of 5.0 to 7.0 in these four, against 1.5 to 2.2 in six networks without a constant. The constant then lowers the output of a cell of median drive by at most 0.18. So training works against the constant. A grown drive alone does not cost the answer: the network with c = 1 that
+had one kept it (0.987 at 4T). Six networks are few.
+
+**What changes.**
+
+- The draft has the outcome in the table of all checks, in one paragraph of Appendix D and in one sentence of the limitations. The appendix with the rules now also says what the declared rule says, that the study ends if no network keeps the task or no constant passes. The numbers come from the records of the pilots, which the supplement now holds, too (draft: 85.8 MB).
+- None of the three versions of the rest of the floor on Kaggle will run. The runs that are left start on 2 January and are the last ones: the remedies and their test, the self-check with the exchange, and the borrowed architecture.
+- The Russian texts for every outcome of the remedies are written, before anything about them has been read.
+- **Journal update prepared 2026-12-30 00:57 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

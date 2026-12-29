@@ -385,6 +385,27 @@ def floor_numbers(E, verdict) -> dict:
                   "floor_loss": fmt(own(e) - after(e) for e in fit), "floor_able": str(len(fit)), "floor_high": high(arm), "floor_ref_high": high(ref), "floor_p": small_p(verdict["score"]["afterTheChange"]["fisherP"])}
 
 
+def floor_pilot_numbers(folder: Path) -> dict:
+    """The pilots with a constant c in LayerNorm, two networks each. The rule asks for one network that holds the task and a mean share of quiet cells above 0.5.
+    The size of the drive (standard deviation over the channels of a cell, median over cells) was measured after the verdicts."""
+    out, read = {}, lambda path: json.loads(path.read_text(encoding="utf-8"))
+    for c, name in ((1, "one"), (2, "two"), (4, "four")):
+        if not (folder / f"pilot-{c}.json").exists():
+            continue
+        p = read(folder / f"pilot-{c}.json")
+        quiet = st.fmean(n["quiet"] for n in p["networks"])
+        word = "does-not-hold" if not any(n["passes"] for n in p["networks"]) else "goes-on" if quiet > 0.5 else "too-busy"
+        if word != p["verdict"] or len(p["networks"]) != 2:
+            raise SystemExit(f"the pilot with c = {c}: {word} here, {p['verdict']} in the record")
+        out |= {f"floorpilot_{name}_quiet": f"{quiet:.2f}", f"floorpilot_{name}_word": word.replace("-", " "), f"floorpilot_{name}_late": " and ".join(f"{v:.2f}" for v in sorted(n["inAndLongAt4T"] for n in p["networks"]))}
+    sizes = [r for q in sorted((folder / "look").glob("drive_size*.json")) for r in read(q)]
+    arm = [(r["sigma_5_25_50_75_95"][2], int(r["variant"].removeprefix(FLOOR[0]) or 1)) for r in sizes if r["variant"].startswith(FLOOR[0])]  # (median drive, c)
+    usual = [r["sigma_5_25_50_75_95"][2] for r in sizes if r["variant"] == "leaky-layernorm"]
+    grown = [v for v, _ in arm if v > 2 * max(usual)]
+    taken = max(1 - v / math.hypot(v, c) for v, c in arm if v in grown)  # by how much c lowers the output of a cell of median drive
+    return out | {"floorpilot_networks": str(len(arm)), "floorpilot_grown": str(len(grown)), "floorpilot_grown_least": f"{min(grown):.1f}", "floorpilot_grown_taken": f"{taken:.2f}", "floorpilot_usual_range": span(usual, 1), "floorpilot_usual_networks": str(len(usual))}
+
+
 def remedy_figure(E, TERRITORY, WITH_FLOOR=()):
     """(a) every network on the next problem, one column per way of training; (b) loudness of the input against that score."""
     groups = remedy_groups(E)
@@ -937,6 +958,8 @@ def main(argv=None) -> int:
         values |= answers_numbers(read(runs / "answers/out/lattices/answers.json"), R) | hrm_answers_numbers(runs / "answers/out/hrm")
         example_figure(runs / "answers/out/lattices")
         values |= contradiction_numbers(runs / "oldanswer/out", runs / "answers/out/hrm") | input_check_numbers(runs / "answers/out/lattices", R)
+    if (runs / "floor/pilot-4.json").exists():  # the last of the three pilots
+        values |= floor_pilot_numbers(runs / "floor")
     if (runs / "selfcheck/out/selfcheck.json").exists():
         verdict = read(runs / "selfcheck/out/selfcheck.json")
         values |= loop_numbers(verdict, runs / "selfcheck/out")

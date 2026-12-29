@@ -98,7 +98,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 `model-final.pt`; fits trained on T4s come with `fit.json` (GPU identity, commands, exit codes, SHA-256 of every file) and logs.
 
 - `records/cause-fits/`, `records/onecell-fits/`: the 40 and 20 fits behind Section "Why the input is quiet". `records/remedies-fits/`: the 60 fits of the remedies.
-  `records/floor-fits/`: the 20 fits with a constant in LayerNorm.
+  `records/floor-fits/`: the six pilot fits with a constant in LayerNorm, two for each of three constants. The arm was not trained. `records/floor/`: what the pilots read, and the size of the drive.
 - `records/sudoku/study/fits/`: the 100 sudoku networks, ten to a file, with their logs. `records/quiet/networks/`: those with a quiet board; `records/quiet/lost/` holds the
   marker of the one fit that was lost when its session was closed, and was run again.
 - `records/pilot`, `h1-7x7`, `damping`, `progressive`: the 105 models of the first campaigns, trained on the MI300X.
@@ -114,7 +114,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 
 Records of evaluations, one JSON file per model or network, with the GPU, the software, the hashes of the problems and the verdict file.
 
-- `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`, `floor/`: result folders under `out/`, one per GPU of the session.
+- `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`: result folders under `out/`, one per GPU of the session.
 - `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `selfcheck/`, `exchange/`, `borrowed/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
 - `records/heldout-5x5/`, `heldout-7x7/`, `readout-main/`, `readout-replication/`, `rhythm/`, `wide/`: the checks of the usual test. Their per-maze
   arrays are left out for size.
@@ -313,6 +313,9 @@ def main(argv=None) -> int:
             members[f"records/{check}-fits/{path.relative_to(folder / 'fits').as_posix()}"] = path.read_bytes()
         for path in sorted(folder.glob("campaign-*.json")):
             members[f"records/{check}-fits/{path.name}"] = path.read_bytes()
+        if check == "floor":  # the numbers of its pilots and the look at the size of the drive
+            for path in [*sorted(folder.glob("pilot-*.json")), *sorted((folder / "look").glob("drive_size*"))]:
+                members[f"records/floor/{path.relative_to(folder).as_posix()}"] = path.read_bytes()
     dropped = [name for name in members if name.endswith("/model-latest.pt")]
     for name in dropped:
         final = name.replace("model-latest", "model-final")
