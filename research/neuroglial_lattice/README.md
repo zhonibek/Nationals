@@ -8233,6 +8233,39 @@ had one kept it (0.987 at 4T). Six networks are few.
 - **Journal update prepared 2026-12-30 01:18 local** (`date` immediately
   before commit).
 
+
+## A pause, and an input that is loud where it changes (predeclared 2026-12-30)
+
+**Why.** Clearing the two bottom layers or making the new maze louder frees most of the networks that miss it. But somebody has to say when the maze changes. Two things would not need that. A pause only needs time. And an input can adapt, as the senses do: what stays is heard as it is, what changes is heard loudly.
+Neither needs any training.
+
+**Rules** (`nglattice/notice.py`, fixed in this commit; the full text is `RULES`). Trained networks only, 256 fresh 5x5 mazes in two sets, 4T = 128 ticks per maze, answers averaged over 14 ticks. The restored share of a treatment is the part of the loss that it brings back, over the networks that lose at least 0.1. Primary are the 54 networks with
+LayerNorm per cell trained on T4s that were not in the look of the reading check. A share counts as above or below one half if it is so by more than 2 s.e.
+
+1. *The pause.* Between the two mazes the network gets an empty field, walls everywhere, for 16, 32, 64 or 128 ticks.
+   - Does it forget by itself? `forgets` if a pause of 128 ticks, as long as a whole problem, brings back more than half; `does-not-forget` if less; `unclear`.
+   - What is in the way? The networks also get the empty field for 128 ticks from a blank state, with no maze before, and then the maze. `any-activity` if this alone costs them more than half of what another maze costs; `the-old-maze` if less; `unclear`.
+2. *The loud change.* What enters is the maze plus 3 times its difference from a running mean of what entered before; the mean follows with a time of 16 ticks. So the usual test stays the same. After a change of the maze the change enters four times as large at first, in the changed cells only, and fades. The surplus sums to that of the loud maze of the reading check.
+   - `notices` if this brings back more than half and a false change of the same size and course, towards a third maze, less than half; `jolt` if both more; `does-not-notice` if it brings back less; `unclear`.
+   - Eight mazes in a row: `lasts`, `fades` or `unclear`, by the mean of mazes 3 to 8.
+   - Only the goal moves, by two cells: `small-too`, `not-small` or `unclear`.
+   - Harm: every one of 115 networks (60 per cell, 20 per 32 cells, 35 original astrocytes) that solves the next maze less often with this input, by more than 0.05 beyond 2 s.e., is named.
+
+**Not blind.** For all these networks we know the scores with the state kept and blank, and that a maze four times as loud for 16 ticks brings back 0.69 of the loss, a loud third maze 0.05. From the look of today we know that in the failing networks it does not matter how alike the two mazes are. Not known: anything after a pause or an empty field, and anything
+with an input that adapts.
+
+**What we expect.** 1: `does-not-forget`, little confidence; `any-activity`, little confidence. 2: `notices`, fair confidence; `lasts`, fair confidence if it notices; `small-too`, little confidence. We would not be surprised if single networks were named for harm.
+
+**What follows.** Both go into the table of all checks and into Appendix D in every case. The main text is full; it gets one sentence each at most, in exchange for others: that it is any activity and not the old maze that is in the way, and that an input can be made to adapt. The words for every outcome are written (SHA-256 `a0de731b…`).
+
+**Order and place.** The pause first; its verdict is read before the second one runs, and both rules are fixed now. On one T4 in Colab, or on Kaggle after the quota renews. By the times of the reading check about 20 and 40 minutes.
+
+**Tests.** 11 new unit tests: what enters at every tick of every play, and on a trained network that misses the next maze the same answers as the reading check and the stream. A second count that shares no code (`runs/notice/tools/recheck.py`) agrees on 30 made-up studies that meet every verdict but `unclear` and `too-few`, which the unit tests cover. Both
+parts ran with a few real networks and 16 ticks on this computer, to see that they run; no number was looked at.
+
+- **Journal update prepared 2026-12-30 01:45 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
