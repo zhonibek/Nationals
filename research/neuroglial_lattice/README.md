@@ -8348,6 +8348,24 @@ on, and where a cell closes it is negative, which no network has met in training
 - **Journal update prepared 2026-12-30 18:01 local** (`date` immediately
   before commit).
 
+
+## The exchange and the self-check may run on Colab (amendment 2026-12-30, before any of their runs)
+
+**What changes.** Only the place and the order. Both were declared for one Kaggle session with two T4s, after the remedies. They train nothing and need no result of the remedies, so they may now run on single T4s on Colab before 2 January. What has not ended by then runs on Kaggle as planned. No part runs in both places.
+
+**What stays.** The rules; the code, `exchange.py` as in `bc5b116` and `selfcheck.py` as in `3c220aa`; the commands of Run 3; the networks, the problems and their seeds; the words for every outcome. No number of the exchange is read before its three parts have ended, and none of the self-check before all fourteen have.
+
+**The notebook** (SHA-256 `a06a0731…`, code of `b0ecde4`, packet `f4bd0a74…`). Three cells that do not depend on one another: the exchange with 3 commands, the self-check of our own networks with 2, that of the published ones with 12. It is started by hand, prints only progress and hashes, and does not use Google Drive. After every command, or every fourth of the published
+networks, it sends a copy to the computer. If a session breaks off, the commands that have ended are kept, and the others run again from their start with the same seeds. Every break is recorded here.
+
+**Rehearsed** on this computer with a few real networks, two mazes and 16 ticks, the published networks as a stub; no number was looked at. Eight cases, among them a session that is cut in the middle of the exchange and taken up in a new one, a wrong file, a network that fails, and no T4. The collecting script refuses a wrong hash, another packet and a second run of the same part.
+What this could not show is whether the browser saves the copies on the way; the whole file at the end is saved as it was today.
+
+**Time.** About an hour for the exchange; half an hour and an hour for the two cells of the self-check.
+
+- **Journal update prepared 2026-12-30 18:17 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
