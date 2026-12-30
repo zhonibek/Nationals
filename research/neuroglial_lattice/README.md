@@ -8803,6 +8803,50 @@ also without holding. Part *cell*: 60 networks with LayerNorm per cell, held for
 - **Journal update prepared 2026-12-31 02:04 local** (`date` immediately
   before commit).
 
+
+## A held regulator: it is not what the astrocytes do, it is what LayerNorm does (2026-12-31)
+
+**Run.** 03:07 local, one T4 on Colab, 30.7 minutes, packet `b503593a…` (commit 31f7f42), bundle `67e891ab…`. All 130 networks were measured. The numbers were read only after both parts had ended. The second count (`recheck.py`) gives the same verdicts and means.
+
+**A first run was lost.** It began at 02:19 with the same packet. At 02:32 the browser had put the tab to sleep, because small looks on the laptop had used up its memory, and the notebook then got another machine. Its only output was that the first part had begun. The second run took the same networks, seeds and mazes.
+
+**Verdict.**
+
+| Question | Verdict | Lost share on a half-size maze, or score |
+| --- | --- | --- |
+| 1. The original astrocytes held (primary) | `takes-it-held` | 0.025 ± 0.007 (28 networks) |
+| 2. Those whose swing has died down | `takes-it-held` | 0.026 ± 0.007 (26) |
+| Control: LayerNorm per 32 cells at work | passes | 0.282 ± 0.073 (13) |
+| 3. Both kinds held | `in-the-network` | LayerNorm per 32 cells 0.128 ± 0.048 (15), 2.1 pooled s.e. more |
+| 4. LayerNorm per cell held | `cannot-be-held` | 52 of 52 networks lose their maze: 0.912 before, 0.000 after |
+| Descriptive: the original astrocytes from the other platform | `takes-it-held` | 0.050 ± 0.019 (13) |
+
+All four came out as expected. The swing went from 1.87 ± 0.09 to 0.21 ± 0.03 decades. The held astrocyte networks still solve the first maze after 256 ticks (0.824, before 0.909).
+
+**What the rule did not ask, and what we find more telling** (descriptive, after the verdict; the scores without holding were part of the declared run). Holding does not help the astrocytes. It helps LayerNorm:
+
+- 13 networks with LayerNorm per 32 cells can be tested both ways. At work they lose 0.282 ± 0.073 of their score on the quiet maze, held 0.095 ± 0.044. 12 of the 13 lose less if they are held (exact paired test, p 0.0007).
+- From a blank state, too, they solve more of the quiet mazes if they are held: 0.61 instead of 0.37 (17 networks, p < 0.0001). At full size they do not (0.89 and 0.92).
+- The original astrocytes lose 0.046 ± 0.015 at work and 0.024 ± 0.007 held (26 networks).
+- So the gap between the two kinds shrinks from 0.24 to 0.07. 0.70 of it (95% interval 0.43 to 1.01) goes with LayerNorm's work after the change.
+- Loudness says why (ten of the same mazes for every network, measured on this computer after the verdict, `runs/held/after/quiet.py`). In the ticks 29 to 56 after the change the half-size maze has 0.67 of the usual loudness with LayerNorm per 32 cells at work and 0.79 held, more in 17 of 17 networks. With the astrocytes at work it has 0.80. In the two layers where the maze comes in the activity keeps 0.82 of its usual size with LayerNorm at work, 0.67 held, and 0.71 with the astrocytes at work.
+- In a straight line with this loudness it makes no further difference whether LayerNorm is held (0.01, 95% interval -0.11 to 0.11). But at the same loudness after the change the astrocytes at work lose less than LayerNorm per 32 cells (-0.18, -0.31 to -0.07). That part stays unexplained.
+
+**What this means.** We had asked what protects the astrocytes. Nothing that they do: neither the swing nor an answer to the change is needed. The difference is mostly on the other side. LayerNorm turns the activity up again at every tick, and so a quiet maze stays quiet. It is the cause that the paper already names, a quiet input, and here it is shown by a change inside the same networks.
+
+**What to be careful about.**
+
+- The comparison of LayerNorm at work and held was not a question of the rule. The idea to measure loudness after the change came from small looks at ten excluded networks while the run was going (`runs/within/look`).
+- LayerNorm per 32 cells only. Per cell it cannot be held, so for these networks the same cannot be shown in this way.
+- Question 3 passes its bar by little (2.1 pooled s.e.). What is left of the gap, 0.07 to 0.10, may be in the trained networks or in the form of the held regulator: a held astrocyte only multiplies, a held LayerNorm still subtracts a mean and adds a bias.
+- For the same reason `takes-it-held` is less surprising than it sounds. With the gain held, an astrocyte network has hardly any size of its own, and a maze at half size makes nearly everything half as large.
+- Loudness still counts. In a line with the usual loudness and the kind of network the astrocytes lose 0.23 less at work (0.11 to 0.36) and 0.10 less held (0.02 to 0.19).
+
+**What follows.** Section 6 of the paper says this in place of the sentences on the swing; the comparison of settled and swinging networks moves to the appendix, as fixed before the run. The prepared sentence "the protection is in the trained networks" goes in only in part, because the paired numbers say more. Abstract, title, advice and conclusion stay.
+
+- **Journal update prepared 2026-12-31 03:41 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
