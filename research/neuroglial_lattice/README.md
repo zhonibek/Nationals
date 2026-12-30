@@ -8439,6 +8439,23 @@ to spare.
 - **Journal update prepared 2026-12-30 20:11 local** (`date` immediately
   before commit).
 
+
+## The self-check: 13 of 14 parts have ended, the last could not fetch its network (2026-12-30)
+
+**What ran.** Colab, one Tesla T4, 20:25 to 21:47, the packet `f4bd0a74…` of the amendment. Our own networks: 60 lattices in 16.1 minutes and 60 sudoku networks in 5.6 minutes. Of the 12 published networks 11 have ended, in 3.4 to 9.3 minutes each.
+
+**What broke.** `hrm-sudoku`, the last command, ended after 0.6 minutes with exit 1: the public server of its weights answered with "502 Bad Gateway". The network was never loaded and no sudoku was shown to it, so there is nothing of a result. The log of the failed try is kept.
+
+**What follows**, as the amendment says: the parts that have ended are kept, and this one runs again from its start with the same cell, the same packet and the same seeds. The server gives the file again, with the size and the hash that are recorded in the code. Rehearsed with the real bundle and a stub in place of the network: only `hrm-sudoku` runs, in the same session as well as in a new one, and
+the eleven others stay the same bit by bit.
+
+**Nothing has been read.** The collecting script checked the 13 parts and printed only their names, the number of networks and the seconds. The verdicts are computed when all fourteen are there.
+
+Bundles, hashes computed on this computer and not compared with the page: `de870554…` (our own networks), `fb973fe9…` (published networks, first try).
+
+- **Journal update prepared 2026-12-30 21:51 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
