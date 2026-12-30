@@ -638,7 +638,12 @@ LayerNorm per cell. Results against the story moved from the appendix to the mai
 Declared on 2026-12-29 at 19:38 (`bc5b116`), after that review and before any of its runs. Trained networks only. (1) Each kind of network gets the activity of the other, cell by cell in the same order: does the loudness follow? (2) The next maze at half its size for the networks with LayerNorm per 32 cells and for the original
 astrocytes: do they miss it? How much of the gap between the two kinds follows the loudness? (3) Networks trained on 5x5 and on 7x7 mazes, each on both: is it the training or the maze? Expected: `silence-counts` with fair confidence; `misses-when-quiet` for the networks per 32 cells and `the-training`, both with little confidence.
 
-**Result**: [WAITS FOR RESULTS]
+**Amendment** on 2026-12-30 (`bb8a8f1`), before any run: the exchange and the self-check may run on a single T4 on Colab. Rules, code, networks and seeds stay.
+
+**Result** (`411dd19`, 20:00; Colab, one Tesla T4, 57 minutes). (1) `silence-counts`, as expected, but only a `part`: 0.12 (0.08 to 0.16) of the gap in loudness between the two kinds of LayerNorm follows the activity of the cells; for the two kinds of astrocytes 0.39 (0.36 to 0.42). (2) `cannot-tell`: only 6 of the 20 networks per 32 cells solve half of the mazes at half size from a
+blank state, and the rule asks for 10; these six lose 0.20 ± 0.08 more. The original astrocytes: `takes-it-anyway`, 0.02 ± 0.01 more over 27 networks. How much of the gap in the loss follows the loudness cannot be said for the same reason. (3) `both`: on the same 7x7 mazes the networks trained on 5x5 mazes lose 0.570 ± 0.100 and the five trained on 7x7 mazes 0.065 ± 0.029; the first
+lose 0.049 ± 0.024 less there than on 5x5 mazes. Loudness on 7x7 mazes `goes-with-the-score` of the networks trained on 5x5 mazes (rank correlation 0.68 over 67). *Descriptive, computed after the verdicts:* the largest part of the gap in loudness, 0.42 (0.33 to 0.54), is that the signals of neighbouring cells add up better with LayerNorm per cell; the quiet cells make up 0.13. The program
+stopped at the line that prints the verdict, after it had written it; the line was mended and the file is the same. *Changes in the paper:* the quiet cells are a small part of the reason, their figure is in the appendix and Table 1 no longer names them; a quiet maze does not stop every network; the difference on larger mazes is mostly the training.
 
 ## 30. Borrowed architecture: LayerNorm in the network of Bansal et al.
 

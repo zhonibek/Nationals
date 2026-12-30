@@ -830,8 +830,9 @@ def exchange_numbers(D, parts) -> dict:
             for start in ("blank", "used"):
                 equal(st.fmean(over(e, lambda s: s["scores"][f"{start}-{size}"]) for e in of("measure", group)), row[start]["mean"], f"exchange, {kind}, {word}, {start}")
                 out |= {f"maze_{kind}_{word}_{start}": told(row[start]), f"maze_{kind}_{word}_{start}_mean": short(row[start]["mean"])}
-            out |= {f"maze_{kind}_{word}_able": str(row["able"]), f"maze_{kind}_{word}_loss": told(row["loss"])}
-        out |= {f"maze_{kind}_loudness": told(L["loudness"][group]), f"maze_{kind}_loudness_mean": short(L["loudness"][group]["mean"]), f"maze_{kind}_loudness_half": short(L["loudness"][group]["mean"] / 2)}
+            out |= {f"maze_{kind}_{word}_able": str(row["able"]), f"maze_{kind}_{word}_loss": told(row["loss"]), f"maze_{kind}_{word}_loss_mean": short(row["loss"]["mean"]) if row["loss"] else "none", f"kept_{kind}_{word}": short(row["used"]["mean"] / row["blank"]["mean"]) if row["blank"]["mean"] else "none"}
+        out |= {f"maze_{kind}_loudness": told(L["loudness"][group]), f"maze_{kind}_loudness_mean": short(L["loudness"][group]["mean"]), f"maze_{kind}_loudness_half": short(L["loudness"][group]["mean"] / 2),
+                f"maze_{kind}_loudness_double": short(L["loudness"][group]["mean"] * 2)}
     for kind in ("pool", "gated"):
         v = L[EXCHANGED[kind]]
         out |= {f"half_{kind}_word": plain(v["verdict"]), f"half_{kind}_able": str(v["able"]), f"half_{kind}_more": told(v["difference"]), f"half_{kind}_more_mean": short(v["difference"]["mean"]) if v["difference"] else "none"}
@@ -851,6 +852,29 @@ def exchange_numbers(D, parts) -> dict:
     return out
 
 
+GAP = ("wall", "level", "shape", "weights", "fit")  # loudness is the first divided by the product of the others
+
+
+def gap_numbers(networks, silence) -> dict:
+    """The gap in loudness between LayerNorm per cell and per 32 cells, as a sum of logarithms: the share of every factor, with a 95% interval over the networks. Descriptive; the factors of each network come from loudness_gap.py."""
+    of = lambda group, key: [n[key] for n in networks if n["group"] == group]
+    for group in ("layernorm", "territory"):
+        recorded = st.fmean(mean_of(e, "silence", "drive") for e in silence if e["group"] == group)
+        if abs(st.fmean(of(group, "drive")) - recorded) > 1e-5 or any(abs(n["drive"] / math.prod(n[k] for k in GAP[1:]) - 1) > 1e-5 for n in networks):
+            raise SystemExit("data/loudness-gap.json does not fit the records: run loudness_gap.py")
+    logs = {g: {k: np.log(of(g, k)) * (1 if k == "wall" else -1) for k in GAP} for g in ("layernorm", "territory")}
+    rng = np.random.default_rng(0)
+    draw = {g: rng.integers(0, len(v["wall"]), (10_000, len(v["wall"]))) for g, v in logs.items()}
+    part = {k: float(logs["territory"][k].mean() - logs["layernorm"][k].mean()) for k in GAP}
+    drawn = {k: logs["territory"][k][draw["territory"]].mean(1) - logs["layernorm"][k][draw["layernorm"]].mean(1) for k in GAP}
+    alone = {g: st.fmean(math.log(n["fit"]) + math.log(1 - (n["heard"] / n["drive"]) ** 2) / 2 for n in networks if n["group"] == g) for g in logs}  # without the input's own part of the drive, if the two are unrelated
+    out = {"gap_fit_ratio": short(math.exp(part["fit"]), 1), "gap_fit_ratio_alone": short(math.exp(alone["layernorm"] - alone["territory"]), 1)}
+    for k in GAP:
+        low, high = np.quantile(drawn[k] / sum(drawn.values()), (0.025, 0.975))
+        out |= {f"gap_{k}": short(part[k] / sum(part.values())), f"gap_{k}_range": f"{short(low)} to {short(high)}"}
+    return out
+
+
 def exchange_tables(v) -> dict:
     """{file: (label, caption, table)}"""
     kinds = {"cell": "LayerNorm per cell (60)", "pool": "LayerNorm per 32 cells (20)", "lone": "Astrocyte per cell (20)", "gated": "Astrocyte per 32 cells (35)"}
@@ -864,7 +888,7 @@ def exchange_tables(v) -> dict:
     return {"exchange-cells": ("tab:exchange-cells", r"Exchanged activity. Every cell keeps its direction and its rank and gets the activity that the other kind of networks has at this rank; the weights stay. Loudness of the input, mean $\pm$ s.e.\ over networks, "
                                r"and in the last two columns the mean share of quiet cells before and after the exchange. Own activity: the control with the mean activity of the same kind.", "\n".join(cells)),
             "exchange-mazes": ("tab:exchange-mazes", r"A next maze of another size. Share of mazes solved, mean $\pm$ s.e.\ over networks, averaged read-out. Able networks solve at least half of the mazes of this size from a blank state; the loss is what the other maze before it costs them.", "\n".join(mazes)),
-            "exchange-boards": ("tab:exchange-boards", r"Networks with LayerNorm per cell, trained on mazes of one size and tested on both. Able networks and their loss as in Table~\ref{tab:exchange-mazes}, with the maze at its usual size.", "\n".join(boards))}
+            "exchange-boards": ("tab:exchange-boards", r"Networks with LayerNorm per cell, trained on mazes of one size and tested on both. Able networks and their loss as in Table~\ref{tab:exchange-mazes}, with the maze at its usual size. The paths are equally long on both, 2 to 48 grid steps.", "\n".join(boards))}
 
 
 def borrowed_numbers(D, networks) -> dict:
@@ -1024,6 +1048,7 @@ def main(argv=None) -> int:
         for found in map(read, sorted((runs / "exchange/out").rglob("measures.json"))):
             parts[found["part"]] += found["entries"]
         values |= exchange_numbers(read(runs / "exchange/out/exchange.json"), parts)
+        values |= gap_numbers(read(HERE / "data" / "loudness-gap.json")["networks"], read(runs / "silence/out/silence/measures.json")["entries"])
         for name, (label, caption, table) in exchange_tables(values).items():
             (HERE / "tmlr" / "generated" / f"{name}.tex").write_text(markdown_table_to_tex(table, label, caption), encoding="utf-8", newline="\n")
     if (runs / "borrowed/out/borrowed.json").exists():

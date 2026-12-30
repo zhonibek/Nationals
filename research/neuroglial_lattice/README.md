@@ -8417,6 +8417,28 @@ The share of the quiet cells is the same as in the exchange, by another way of c
 - **Journal update prepared 2026-12-30 20:00 local** (`date` immediately
   before commit).
 
+
+## The paper after the exchange (2026-12-30)
+
+**What changed**, as fixed on 29 December, in the English paper, in the Russian reading version, in the condensed log and in both guides:
+
+- Section 6 says "Quiet cells are a small part of the reason", with the number of the exchange, and has a new paragraph, "A quiet maze does not stop every network". The figure of the quiet cells is in the appendix now.
+- Table 1 no longer names the quiet cells. It says that networks with another regulator take even a quiet maze. The conclusion says so, too.
+- Section 5: tested on 7x7 mazes, the networks trained on 5x5 ones show the sign as well. For networks trained on 7x7 mazes it is still not shown.
+- Limitations: networks trained on larger mazes lose less mostly because of the training; activity was exchanged in trained networks only; most of the gap in loudness is described and not explained. And, descriptive: with a maze at twice its size LayerNorm per cell hears it as loud as LayerNorm per 32 cells hears the usual one, and still loses 0.33 against 0.11. So the pool does more than set the loudness.
+- Appendix: three tables, the parts of the gap in loudness, and why the question about LayerNorm per 32 cells got no answer.
+
+**One number is defined more carefully than in the last entry.** The part of the neighbours in the gap is 0.42 (0.33 to 0.54), not 0.43 (0.33 to 0.55): the parts are now shares of their own sum. For random signals this factor is 1.00 ± 0.01, as it has to be. The drive contains the input as well, 0.08 of its square per cell and 0.28 with 32 cells. If that is taken out, and the two are unrelated, the drive is
+1.5 instead of 1.3 times as large for the same activity and weights; so the part of the neighbours is rather too small than too large. The script is `paper/loudness_gap.py` now, its output `paper/data/loudness-gap.json`.
+
+**Checked.** Every mean of the exchange in the paper is recomputed from the single networks and compared with the verdict. Both versions compile, and the 273 numbers of the main text agree between them. The draft of the supplement builds with 88.3 MB, and no name is found in it. With the longest texts prepared for the open checks and the prepared cuts the main text ends on page 12 with seven lines
+to spare.
+
+**Still open in the paper:** the remedies, the self-check and the borrowed architecture.
+
+- **Journal update prepared 2026-12-30 20:11 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

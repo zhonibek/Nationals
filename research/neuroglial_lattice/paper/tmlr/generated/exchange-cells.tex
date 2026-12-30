@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Exchanged activity. Every cell keeps its direction and its rank and gets the activity that the other kind of networks has at this rank; the weights stay. Loudness of the input, mean $\pm$ s.e.\ over networks, and in the last two columns the mean share of quiet cells before and after the exchange. Own activity: the control with the mean activity of the same kind.}
+\label{tab:exchange-cells}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Networks} & \textbf{As they are} & \textbf{Own activity} & \textbf{Exchanged activity} & \textbf{Quiet cells} & \textbf{Exchanged} \\
+\midrule
+LayerNorm per cell (60) & 0.321 $\pm$ 0.009 & 0.318 $\pm$ 0.009 & 0.347 $\pm$ 0.010 & 0.24 & 0.41 \\
+LayerNorm per 32 cells (20) & 0.600 $\pm$ 0.023 & 0.596 $\pm$ 0.018 & 0.558 $\pm$ 0.018 & 0.41 & 0.19 \\
+Astrocyte per cell (20) & 0.087 $\pm$ 0.017 & 0.049 $\pm$ 0.008 & 0.121 $\pm$ 0.020 & 0.17 & 0.69 \\
+Astrocyte per 32 cells (35) & 0.603 $\pm$ 0.019 & 0.597 $\pm$ 0.017 & 0.237 $\pm$ 0.008 & 0.69 & 0.08 \\
+\bottomrule
+\end{tabular}}
+\end{table}

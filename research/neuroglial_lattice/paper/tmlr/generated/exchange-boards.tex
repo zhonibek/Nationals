@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Networks with LayerNorm per cell, trained on mazes of one size and tested on both. Able networks and their loss as in Table~\ref{tab:exchange-mazes}, with the maze at its usual size. The paths are equally long on both, 2 to 48 grid steps.}
+\label{tab:exchange-boards}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Trained on} & \textbf{Tested on} & \textbf{From a blank state} & \textbf{After another maze} & \textbf{Able networks} & \textbf{Their loss} & \textbf{Loudness} \\
+\midrule
+5$\times$5 (15) & 5$\times$5 & 0.884 $\pm$ 0.068 & 0.309 $\pm$ 0.090 & 14 & 0.614 $\pm$ 0.093 & 0.328 $\pm$ 0.019 \\
+ & 7$\times$7 & 0.803 $\pm$ 0.075 & 0.291 $\pm$ 0.091 & 13 & 0.570 $\pm$ 0.100 & 0.336 $\pm$ 0.021 \\
+5$\times$5, on T4s (60) & 7$\times$7 & 0.812 $\pm$ 0.025 & 0.345 $\pm$ 0.043 & 54 & 0.493 $\pm$ 0.048 & 0.329 $\pm$ 0.010 \\
+7$\times$7 (5) & 5$\times$5 & 1.000 $\pm$ 0.000 & 0.933 $\pm$ 0.026 & 5 & 0.067 $\pm$ 0.026 & 0.342 $\pm$ 0.024 \\
+ & 7$\times$7 & 0.995 $\pm$ 0.002 & 0.930 $\pm$ 0.029 & 5 & 0.065 $\pm$ 0.029 & 0.352 $\pm$ 0.022 \\
+\bottomrule
+\end{tabular}}
+\end{table}

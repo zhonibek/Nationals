@@ -85,7 +85,7 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 - `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU of the first campaigns.
 - `code/recheck/`: second counts of the verdicts, from the raw records only. All but `swap.py` were written before the result they
   count was known; `swap.py` was written for this archive, because the script used at the time was not kept.
-- `code/paper/data/`: per-model output of `build.py`, and the activity of the four networks of the figure on silence, written by `silence_example.py`, and what the bottom layers show just before a change, written by `walls_before.py`.
+- `code/paper/data/`: per-model output of `build.py`, the activity of the four networks of the figure on silence, written by `silence_example.py`, what the bottom layers show just before a change, written by `walls_before.py`, and the factors of the loudness of 80 networks, written by `loudness_gap.py`.
 - `next.html`: an interactive page for the main text. Pick any of 135 networks and any of 32 pairs of mazes, and see its answers from a blank state, after another maze, and
   after a louder one. Built from `records/answers` and `records/reading` by `code/paper/build_next_explorer.py`.
 - `explorer.html`: an interactive page for the read-out check (`earlier.pdf`). Both open in a browser and need no network.
@@ -215,7 +215,7 @@ def main(argv=None) -> int:
         members[f"code/tests/{path.name}"] = path.read_bytes()
     for name in ("run_pilot.sh", "run_study.sh"):
         members[f"code/{name}"] = (ROOT / name).read_bytes()
-    for name in ("build.py", "build_merged.py", "build_listen.py", "silence_example.py", "data/silence-example.json", "walls_before.py", "data/walls-before.json"):
+    for name in ("build.py", "build_merged.py", "build_listen.py", "silence_example.py", "data/silence-example.json", "walls_before.py", "data/walls-before.json", "loudness_gap.py", "data/loudness-gap.json"):
         members[f"code/paper/{name}"] = (HERE / name).read_bytes()
     if args.readout:
         members["explorer.html"] = (HERE / "explorer" / "explorer.html").read_bytes()
