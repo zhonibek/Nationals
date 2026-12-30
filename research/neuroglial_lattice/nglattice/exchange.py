@@ -390,7 +390,7 @@ def main(argv=None) -> int:
     if args.command == "decide":
         result = decide(args.folder)
         (args.folder / "exchange.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-        print(json.dumps({k: v.get("verdict", {p: q["verdict"] for p, q in v.items()}) for k, v in result.items() if k != "rule"}, indent=1))
+        print(json.dumps({k: v["verdict"] if "verdict" in v else {p: q["verdict"] for p, q in v.items()} for k, v in result.items() if k != "rule"}, indent=1))
         return 0
     result = go(args.command, args.packets, args.output, args.half, getattr(args, "larger", None), getattr(args, "measures", ()))
     print(args.command, len(result["entries"]), "networks", result["seconds"], "s", flush=True)

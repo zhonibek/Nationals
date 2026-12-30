@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -83,6 +85,20 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(exchange.size_part(sizes(small5=(0.95, 0.1, 0.3), small7=(0.9, 0.1, 0.3)))["verdict"], "unclear")
         self.assertEqual(exchange.size_part(sizes(small7=(0.4, 0.3, 0.3)))["verdict"], "cannot-tell")
         self.assertEqual(exchange.size_part(sizes(n=14))["verdict"], "incomplete")
+
+    def test_command_line_on_a_whole_study(self):
+        """All parts complete: the file is written and the words are printed (the first real run stopped at the print, after the file)."""
+        with tempfile.TemporaryDirectory() as folder:
+            for part, entries in (("measure", loud({0.25: 0.5, 0.5: 0.4, 1.0: 0.1, 2.0: 0.05})), ("profiles", cells()), ("sizes", sizes())):
+                (Path(folder) / part).mkdir()
+                record = {"part": part, "rule": exchange.DECISION_RULE, "entries": entries, "sets": exchange.fingerprints(2), "countOverride": 2}
+                (Path(folder) / part / "measures.json").write_text(json.dumps(record), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as printed:
+                self.assertEqual(exchange.main(["decide", folder]), 0)
+            written = json.loads((Path(folder) / "exchange.json").read_text(encoding="utf-8"))
+        words = json.loads(printed.getvalue())
+        self.assertEqual(words, {"cells": {k: written["cells"][k]["verdict"] for k in ("layernorm", "astrocyte")}, "loudness": written["loudness"]["verdict"], "size": written["size"]["verdict"]})
+        self.assertEqual(words["loudness"], "misses-when-quiet")
 
     def test_rule_names_its_numbers(self):
         for text in ("512 fresh 5x5", "256 fresh 7x7", "last 14 ", "95th percentile", "10,000 resamplings", "more than 2 s.e.", "at least 0.1", "fewer than 10", "60 LayerNorm", "20 per 32 cells", "35 original",

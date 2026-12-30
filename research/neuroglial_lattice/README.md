@@ -8366,6 +8366,57 @@ What this could not show is whether the browser saves the copies on the way; the
 - **Journal update prepared 2026-12-30 18:17 local** (`date` immediately
   before commit).
 
+
+## The exchange: `silence-counts`, `cannot-tell`, `both` (2026-12-30)
+
+**Verdicts**, by the rule of `bc5b116`, read after all three parts had ended.
+
+1. *The quiet cells:* `silence-counts`, and the share is `part`. With the activity of the other kind the 60 networks with LayerNorm per cell hear the maze with a loudness of 0.347 instead of 0.321 (+0.025 ± 0.006), and the 20 per 32 cells with 0.558 instead of 0.600 (−0.042 ± 0.011). **Only 0.12 of the gap between the two kinds follows** (0.08 to 0.16). The control, the mean activity of
+   their own kind, moves them by −0.004 and −0.003. The astrocytes: `silence-counts` and `part` as well, 0.39 (0.36 to 0.42), nearly all of it from one side. With the busy cells of the one-cell kind the original astrocytes hear the maze with 0.24 instead of 0.60. The one-cell astrocytes gain 0.034, but the control alone moves them by −0.038, so this side says little.
+2. *The loudness:* `cannot-tell`. At half its size only 6 of the 20 networks per 32 cells solve half of the mazes from a blank state, and the rule asks for 10. These six lose 0.20 ± 0.08 more than with the full maze. The share of the gap that follows the loudness cannot be given for the same reason. The 35 original astrocytes: `takes-it-anyway`. 27 can be tested, and they lose only
+   0.02 ± 0.01 more.
+3. *The size of the maze:* `both`, but not in equal parts. On the same 7x7 mazes the networks trained on 5x5 mazes lose 0.570 ± 0.100 (13 of 15 can be tested) and the five trained on 7x7 mazes 0.065 ± 0.029, 4.8 pooled s.e. The 13 lose 0.049 ± 0.024 less on 7x7 mazes than on 5x5 ones, just beyond 2 s.e. And loudness `goes-with-the-score` on 7x7 mazes: over the 67 networks trained on
+   5x5 mazes that can be tested the rank correlation is 0.68 (p < 0.0001).
+
+| Mazes solved: from a blank state / after another maze | next maze at 1/4 | at 1/2 | full | twice |
+|---|---|---|---|---|
+| 60 networks, LayerNorm per cell | 0.07 / 0.00 | 0.40 / 0.05 | 0.90 / 0.38 | 0.79 / 0.51 |
+| 20 networks, LayerNorm per 32 cells | 0.02 / 0.01 | 0.41 / 0.25 | 0.93 / 0.83 | 0.77 / 0.73 |
+| 35 networks, original astrocytes | 0.08 / 0.07 | 0.63 / 0.60 | 0.93 / 0.92 | 0.85 / 0.85 |
+
+**What we expected.** 1: `silence-counts`, right; about the share we had no expectation. 2: `misses-when-quiet` and `both`, with little confidence; neither could be told. 3: `the-training`, with little confidence, wrong by the rule; the loudness on 7x7 mazes, right.
+
+**What it means.**
+
+- Quiet cells keep the input loud, but they are a small part of the reason. The draft gave them a figure and a place in Table 1; that is too much.
+- **A quiet maze does not make every network miss it.** At half its size the maze is about as quiet for the original astrocytes (0.60 / 2 = 0.30) as the full one is for LayerNorm per cell (0.32), and they take it. The networks trained on 7x7 mazes hear theirs with 0.35 and take it, too. So a quiet input is the reason in the LayerNorm networks that we trained on small mazes and on sudoku,
+  where making it louder or quieter changes the outcome, and it is not a law for all networks.
+- That networks trained on larger mazes lose less is mostly the training, and their loudness does not say why.
+
+**Where the rest of the gap is** (descriptive, computed after the verdicts from saved records and weights, no network was run; `runs/exchange/look/gap.py`). Loudness is what one opened wall adds, divided by the size of the drive. The size of the drive is the level of the loud cells, times the shape of the activity (smaller with more quiet cells), times the size of the recurrent weights that reach the
+bottom layer, times how well the signals of neighbouring cells add up, compared with unrelated ones. The shares of the gap in log loudness, with 95% intervals over the networks:
+
+| Factor | Ratio, 32 cells to one | Share of the gap |
+|---|---|---|
+| how well the neighbours add up | 0.76 | 0.43 (0.33 to 0.55) |
+| the level of the loud cells | 0.88 | 0.21 (0.09 to 0.32) |
+| the size of the recurrent weights | 0.90 | 0.17 (0.11 to 0.23) |
+| the shape, that is the quiet cells | 0.92 | 0.13 (0.04 to 0.20) |
+| what one wall adds | 1.05 | 0.07 (0.02 to 0.12) |
+
+The share of the quiet cells is the same as in the exchange, by another way of counting. The largest part is one that the exchange left as it is: the direction of the states.
+
+**A fault in the program, without effect.** `decide` wrote its file and then stopped at the line that prints the words. The line is mended, a new test runs the whole command, and the file is the same bit by bit (`cd06073f…`). The rule and everything that counts are as in `bc5b116`.
+
+**Second count.** `runs/exchange/tools/recheck.py`, which shares no code, gives the same verdicts and the same numbers.
+
+**Run.** One Tesla T4 on Colab, 18:53 to 19:50, the three commands one after the other (34.9, 15.3 and 6.3 minutes), none cut off; 135, 80 and 135 networks. Packet `f4bd0a74…`, bundle `452c0ca1…`; its hash was computed on this computer and not compared with the page. The copies on the way arrived, too, and hold the same files. Hashes of the measures: `749abc2f…`, `9c5b0f35…`, `dbb4c661…`.
+
+**What follows**, as fixed on 29 December. The paper says that quiet cells are a small part of the reason, with the number; that we could not settle whether a quiet maze makes the networks per 32 cells fail; that the astrocytes take it; and that the difference on larger mazes is mostly the training. The figure of the quiet cells goes to the appendix, and Table 1 no longer names them.
+
+- **Journal update prepared 2026-12-30 20:00 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
