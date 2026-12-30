@@ -8299,6 +8299,42 @@ measures (`dee7536c…`) agree. The hash printed on the page was not compared.
 - **Journal update prepared 2026-12-30 17:10 local** (`date` immediately
   before commit).
 
+
+## The loud change: `does-not-notice` (2026-12-30)
+
+**Verdicts**, by the rule of `1e46e2d`. Of the 54 primary networks, 40 lose at least 0.1 on the next maze.
+
+1. `does-not-notice`. With an input that is loud where it changes they get back 0.36 ± 0.06 of what they lose; the median is 0.14. A false change of the same size and course, towards a third maze, makes it worse: −0.15 ± 0.04.
+2. `fades` is the rule's word for eight mazes in a row: on mazes 3 to 8 they get back 0.31 ± 0.06 (39 networks), less than half. But nothing fades. For the same 40 networks the share is 0.36 on the second maze and 0.36 on the eighth. The word was badly chosen.
+3. `not-small`. When only the goal moves, by two cells, they get back −0.14 ± 0.14 (31 networks).
+4. Harm: none of the 115 networks is named.
+
+| Mazes solved | from a blank state | right after a maze | the same, with the input that adapts |
+|---|---|---|---|
+| 60 networks, LayerNorm per cell | 0.90 | 0.38 | 0.55 |
+| 20 networks, LayerNorm per 32 cells | 0.93 | 0.83 | 0.89 |
+| 35 networks, original astrocytes | 0.92 | 0.92 | 0.92 |
+
+**What it means.** To make only the change loud is not enough. The whole new maze four times as loud for 16 ticks brings back 0.69 ± 0.06 on the same mazes, as in the reading check. Per changed cell the surplus is the same in both. Three things differ, and this check does not separate them: here the surplus goes to the changed cells only, it fades from the first tick
+on, and where a cell closes it is negative, which no network has met in training. So the louder maze stays our suggestion, with its price: somebody has to know when the maze changes.
+
+**What we expected.** `notices` and `lasts` with fair confidence, `small-too` with little. All three were wrong.
+
+**Descriptive**, counted after the verdicts:
+
+- 13 of the 40 networks get back at least half with the input that adapts, 29 with the loud maze, 11 with both.
+- The largest loss of a single network with this input is 0.03.
+- What the two runs share, 80 networks on the next maze from a blank and from a used state, agrees in every single answer, on two different cards.
+
+**Second count.** `runs/notice/tools/recheck.py` gives the same verdicts, the same shares and no harm.
+
+**Run.** One Tesla T4 on Colab, 25.7 minutes from 17:20, 115 networks, the same packet (`b831f6b9…`). It began after the verdict on the pause had been read and committed (`05378a6`, 17:10). Started by hand in the same notebook, saved and checked in the same way as the pause; the hash of the measures is `47206510…`.
+
+**What follows.** Both checks are finished. The paper gets them in the table of all checks and in Appendix D, and one sentence in Section 5: an empty field is enough to make a network miss the next maze. "What we suggest" gets no input that adapts.
+
+- **Journal update prepared 2026-12-30 17:48 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
