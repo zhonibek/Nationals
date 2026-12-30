@@ -974,6 +974,107 @@ def loop_tables(D, v) -> dict:
             "loop-own": ("tab:loop-own", r"The self-check on our own networks, mean $\pm$ s.e.; regained shares over the networks that lose at least 0.1. The loop with the rules also asks whether the answer breaks the rules of the puzzle.", "\n".join(ours))}
 
 
+# ------------------------------------------------------------------------------------------------------------------------- the hum
+
+HUM_KINDS = {"cell": ("layernorm", "LayerNorm per cell (60)"), "pool": ("territory", "LayerNorm per 32 cells (20)"), "astro": ("astro", "Original astrocytes (35)")}
+HUM_LIMIT = 0.54
+
+
+def hum_mean(e, *path) -> float:
+    def get(s):
+        for key in path:
+            s = s[key]
+        return s
+    return st.fmean(get(s) for s in e["sets"].values())
+
+
+def hum_score(e, play) -> float:
+    return st.fmean(s["solved"][play].count("1") / len(s["solved"][play]) for s in e["sets"].values())
+
+
+def hum_back(e, play) -> float:
+    return (hum_score(e, play) - hum_score(e, "used")) / (hum_score(e, "blank") - hum_score(e, "used"))
+
+
+def hum_networks(entries) -> list:
+    """The networks of the primary question: not in the look, a loss of at least 0.1, and clearing gives back more than half of it."""
+    fresh = [e for e in entries if e["group"] == "layernorm" and e["seed"] not in LOOKED]
+    lose = [e for e in fresh if hum_score(e, "blank") - hum_score(e, "used") >= MIN_LOSS]
+    return [e for e in lose if hum_back(e, "cleared") > 0.5]
+
+
+def hum_numbers(D, entries, pause) -> dict:
+    """The hum. The means of the verdict are recomputed from the answers to the single mazes."""
+    freed = hum_networks(entries)
+    equal(len(freed), D["freed"], "hum, networks")
+    back = {k: [hum_back(e, k) for e in freed] for k in ("cleared", "hum", "traces", "dimmed")}
+    for k, v in back.items():
+        equal(st.fmean(v), D["restored"][k]["mean"], f"hum, {k}")
+    part = [hum_mean(e, "parts", "hum") for e in freed]
+    equal(rank_correlation(part, back["hum"]), D["kinds"]["r"], "hum, rank correlation")
+    order = sorted(range(len(freed)), key=lambda i: part[i])
+    third = [order[i * len(order) // 3:(i + 1) * len(order) // 3] for i in range(3)]
+    fresh = [e for e in entries if e["group"] == "layernorm" and e["seed"] not in LOOKED]
+    ratio = lambda k: short(st.fmean(hum_mean(e, "loudness", k) / hum_mean(e, "loudness", "asIs") for e in fresh))
+    out = {"hum_word": plain(D["verdict"]), "hum_losing": str(D["losing"]), "hum_freed": str(D["freed"]), "hum_alone": told(D["restored"]["hum"], 2), "hum_traces": told(D["restored"]["traces"], 2), "hum_cleared": told(D["restored"]["cleared"], 2),
+           "hum_dimmed": told(D["restored"]["dimmed"], 2), "hum_kinds": short(D["kinds"]["r"]), "hum_kinds_p": small_p(D["kinds"]["p"]), "hum_right": str(D["limit"]["right"]), "hum_few": str(sum(v < 0.2 for v in back["hum"])), "hum_most": str(sum(v > 0.8 for v in back["hum"])),
+           "hum_gap": short(D["gap"]["share"]), "hum_gap_range": f"{short(D['gap']['low'])} to {short(D['gap']['high'])}", "hum_louder": ratio("withoutHum"), "hum_swapped": ratio("exchanged"),
+           "hum_loudness_r": short(D["loudnessAndHumAlone"]["r"]), "hum_loudness_p": f"= {D['loudnessAndHumAlone']['p']:.2f}"}
+    for name, k in zip(("weak", "middle", "strong"), third):
+        out |= {f"hum_{name}_part": short(st.fmean(part[i] for i in k)), f"hum_{name}_back": short(st.fmean(back["hum"][i] for i in k))}
+    for name, (group, _) in HUM_KINDS.items():
+        g = [e for e in entries if e["group"] == group]
+        for key, path in (("part", ("parts", "hum")), ("differs", ("parts", "differs")), ("input", ("parts", "input")), ("loudness", ("loudness", "asIs")), ("without", ("loudness", "withoutHum")), ("swapped", ("loudness", "exchanged"))):
+            equal(st.fmean(hum_mean(e, *path) for e in g), D["table"][group][path[0]][path[1]]["mean"], f"hum, {name}, {key}")
+            out |= {f"hum_{name}_{key}": told(D["table"][group][path[0]][path[1]]), f"hum_{name}_{key}_mean": short(D["table"][group][path[0]][path[1]]["mean"])}
+    before = {(e["study"], e["run"]): e for e in pause}  # the same networks in the check of the pause, where an empty field took the place of the first maze
+    cost = lambda e: (hum_score(e, "blank") - hum_score(e, "empty")) / (hum_score(e, "blank") - hum_score(e, "used"))
+    loses = lambda e: hum_score(e, "blank") - hum_score(e, "used") >= MIN_LOSS
+    costs = [cost(before[e["study"], e["run"]]) for e in fresh if loses(before[e["study"], e["run"]])]
+    pairs = [(hum_back(e, "hum"), cost(before[e["study"], e["run"]])) for e in freed if loses(before[e["study"], e["run"]])]
+    return out | {"hum_empty_all": str(sum(c >= 0.9 for c in costs)), "hum_empty_none": str(sum(c < 1 / 3 for c in costs)), "hum_empty_count": str(len(costs)), "hum_empty_r": short(rank_correlation([a for a, _ in pairs], [-b for _, b in pairs])), "hum_empty_pairs": str(len(pairs))}
+
+
+def hum_table(v) -> str:
+    rows = ["| Networks | Hum | What differs | Input | Loudness | Without the hum | Directions exchanged |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    return "\n".join(rows + [f"| {label} | " + " | ".join(v[f"hum_{k}_{x}"] for x in ("part", "differs", "input", "loudness", "without", "swapped")) + " |" for k, (_, label) in HUM_KINDS.items()])
+
+
+def hum_figure(entries):
+    """(a) what comes back with one part of the activity alone, one dot per network; (b) the size of the hum and what comes back with the hum alone."""
+    freed = hum_networks(entries)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.2, 2.9), gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.2})
+    columns = (("cleared", "nothing\n(cleared)"), ("hum", "only\nthe hum"), ("traces", "only\nthe traces"), ("dimmed", "both, but\nsmaller"))
+    for y in (0, 1):
+        left.axhline(y, color=GRID, linewidth=1.2, zorder=1)
+    for x, (play, _) in enumerate(columns):
+        values, rows = sorted(hum_back(e, play) for e in freed), {}
+        for v in values:
+            rows.setdefault(round(v / 0.04), []).append(v)
+        for row in rows.values():
+            step = min(0.05, 0.62 / len(row))
+            left.scatter([x + step * (i - (len(row) - 1) / 2) for i in range(len(row))], row, s=15, color=COLOR["leaky-layernorm"], edgecolors="white", linewidths=0.4, zorder=3)
+        m, s = ms(values)
+        left.errorbar(x + 0.42, m, yerr=s, color=INK, marker="_", markersize=9, markeredgewidth=1.8, linewidth=1.1, zorder=4)
+    left.set_xticks(range(4), [name for _, name in columns])
+    left.set(xlim=(-0.5, 3.7), ylim=(-0.25, 1.2))
+    left.set_yticks([0, 0.5, 1], ["0\nnothing", "0.5", "1\nall"])
+    left.set_ylabel("share of the loss that comes back", fontsize=8)
+    left.set_title(f"(a) What stays in the two bottom layers ({len(freed)} networks)", fontsize=8.5, color=INK, loc="left")
+    right.axvline(HUM_LIMIT, color=INK, linewidth=0.9, linestyle=(0, (4, 3)), zorder=1)
+    right.text(HUM_LIMIT + 0.008, 1.13, "limit fixed before the run", fontsize=6.8, color=INK, va="center")
+    right.scatter([hum_mean(e, "parts", "hum") for e in freed], [hum_back(e, "hum") for e in freed], s=20, color=COLOR["leaky-layernorm"], edgecolors="white", linewidths=0.5, zorder=3)
+    right.set(xlim=(0.15, 0.9), ylim=(-0.25, 1.2), xticks=[0.2, 0.4, 0.6, 0.8], yticks=[0, 0.5, 1])
+    right.set_xlabel("hum, share of the drive before the change", fontsize=8)
+    right.set_ylabel("comes back with the hum alone", fontsize=8)
+    right.set_title("(b) A strong hum is enough", fontsize=8.5, color=INK, loc="left")
+    for ax in (left, right):
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+    left.grid(False)
+    save(fig, "fig16-hum")
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -1067,6 +1168,13 @@ def main(argv=None) -> int:
         values |= gap_numbers(read(HERE / "data" / "loudness-gap.json")["networks"], read(runs / "silence/out/silence/measures.json")["entries"])
         for name, (label, caption, table) in exchange_tables(values).items():
             (HERE / "tmlr" / "generated" / f"{name}.tex").write_text(markdown_table_to_tex(table, label, caption), encoding="utf-8", newline="\n")
+    if (runs / "hum/out/verdict.json").exists():
+        H = [e for q in sorted((runs / "hum/out").rglob("measures.json")) for e in read(q)["entries"]]
+        values |= hum_numbers(read(runs / "hum/out/verdict.json"), H, read(runs / "notice/out/pause/measures.json")["entries"])
+        hum_figure(H)
+        caption = (r"What the cells of the bottom layer hear, in the last 14 ticks before the change, mean $\pm$ s.e.\ over networks. The first three columns are shares of the mean square of the drive: the part of the recurrent signal that is the same in all cells and mazes, the part that differs, "
+                   r"and the input. They need not sum to 1, because they may go together. Then the loudness of the input, as it is, without the hum, and with the directions exchanged between the cells of a layer.")
+        (HERE / "tmlr" / "generated" / "hum.tex").write_text(markdown_table_to_tex(hum_table(values), "tab:hum", caption), encoding="utf-8", newline="\n")
     if (runs / "borrowed/out/borrowed.json").exists():
         values |= borrowed_numbers(read(runs / "borrowed/out/borrowed.json"), [n for q in sorted((runs / "borrowed/out").rglob("measures.json")) for n in read(q)["networks"]])
         caption = (r"The recall network of \citet{bansal2022endtoend} with one LayerNorm of the drive of its recurrent step, trained with its authors' recipe. Share of mazes solved from a blank state and after another maze, mean $\pm$ s.e.\ over networks. A network keeps its score if its share after another maze is at least "

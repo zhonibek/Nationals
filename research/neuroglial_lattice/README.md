@@ -8615,6 +8615,26 @@ Descriptive: how many networks the limit 0.54 sorts right, half way between the 
 - **Journal update prepared 2026-12-30 23:31 local** (`date` immediately
   before commit).
 
+
+## The paper after the hum (2026-12-30)
+
+**What changed**, as fixed before the run, in the English paper, in the Russian reading version, in the condensed log and in both guides:
+
+- Section 5, at the end of what the reading check leaves open: there are two kinds of networks. With the hum alone 0.39 ± 0.08 of the loss comes back, with the traces of the old maze alone 0.05 ± 0.02, and the size of the hum goes with the first (−0.62).
+- Section 6: neighbours add up in part because they are the same. Without the hum 0.30 (0.17 to 0.40) of the gap in loudness is gone. The limitation that most of the gap is not explained stays.
+- Appendix: a part on the hum with a figure and a table, the rule, a row in the table of all checks (37 now), and a word on where the run took place. It also says that the mean of the pause check, 0.79, hid the same two kinds: the empty field alone costs at least 0.9 of what a maze costs in 27 of 40 networks and less than a third in 8.
+- Abstract, title, advice and conclusion stay.
+
+**One number of the last entry is rounded wrongly.** In its second table the loudness of the original astrocytes is 0.60, not 0.61 (0.605 ± 0.019, cut from more digits). The paper has it right.
+
+**Checked.** The means and the rank correlation are recomputed from the answers to the single mazes and compared with the verdict. Both versions compile, and the 279 numbers of the main text agree between them. The draft of the supplement has 88.7 MB; its own code gives the same verdict from its own records, and no name is found in it. With the longest texts for the two open checks and the
+prepared cuts the main text ends exactly at the foot of page 12.
+
+**Still open in the paper:** the remedies and the borrowed architecture.
+
+- **Journal update prepared 2026-12-30 23:40 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

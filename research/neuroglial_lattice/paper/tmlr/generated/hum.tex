@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{What the cells of the bottom layer hear, in the last 14 ticks before the change, mean $\pm$ s.e.\ over networks. The first three columns are shares of the mean square of the drive: the part of the recurrent signal that is the same in all cells and mazes, the part that differs, and the input. They need not sum to 1, because they may go together. Then the loudness of the input, as it is, without the hum, and with the directions exchanged between the cells of a layer.}
+\label{tab:hum}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Networks} & \textbf{Hum} & \textbf{What differs} & \textbf{Input} & \textbf{Loudness} & \textbf{Without the hum} & \textbf{Directions exchanged} \\
+\midrule
+LayerNorm per cell (60) & 0.550 $\pm$ 0.018 & 0.412 $\pm$ 0.016 & 0.078 $\pm$ 0.005 & 0.322 $\pm$ 0.009 & 0.458 $\pm$ 0.014 & 0.353 $\pm$ 0.010 \\
+LayerNorm per 32 cells (20) & 0.416 $\pm$ 0.028 & 0.462 $\pm$ 0.023 & 0.282 $\pm$ 0.022 & 0.601 $\pm$ 0.023 & 0.709 $\pm$ 0.021 & 0.633 $\pm$ 0.023 \\
+Original astrocytes (35) & 0.269 $\pm$ 0.010 & 0.498 $\pm$ 0.013 & 0.384 $\pm$ 0.026 & 0.605 $\pm$ 0.019 & 0.654 $\pm$ 0.017 & 0.660 $\pm$ 0.019 \\
+\bottomrule
+\end{tabular}}
+\end{table}

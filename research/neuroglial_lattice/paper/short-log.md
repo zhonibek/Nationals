@@ -53,6 +53,7 @@ registry.
 | Exchange | 2026-12-29 19:38, `bc5b116` | 2026-12-30 18:53 | T4 | silence-counts; cannot-tell; both |
 | A pause | 2026-12-30 01:45, `1e46e2d` | 2026-12-30 16:47 | T4 | does-not-forget; any-activity |
 | An input that is loud where it changes | 2026-12-30 01:45, `1e46e2d` | 2026-12-30 17:20 | T4 | does-not-notice; fades; not-small |
+| The hum | 2026-12-30 22:36, `3d4f4da` | 2026-12-30 22:55 | T4 | tells-them-apart; the traces suffice; part |
 
 The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
 
@@ -64,7 +65,7 @@ reverse change known. The reading check, the published networks and the silence 
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix E of the paper, for the first eleven checks in `earlier.pdf`, and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
 `swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
-`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py` and `notice.py`.
+`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py` and `hum.py`.
 
 ## 2. Studies before the confirmation
 
@@ -676,3 +677,13 @@ these 9 miss the next one all the same.
 
 **Result of the loud change** (`2d00003`, 17:48; Colab, one Tesla T4, 26 minutes). `does-not-notice`: 0.36 ± 0.06 of the loss comes back, a false change makes it worse (−0.15 ± 0.04), and a whole new maze four times as loud for 16 ticks brings back 0.69 ± 0.06 on the same mazes. `fades` (0.31 ± 0.06 on mazes 3 to 8) is a misleading name: the share is
 the same from the second maze to the eighth. `not-small` (−0.14 ± 0.14). None of the 115 networks is harmed. All three expectations were wrong. The paper gets one sentence on the empty field, and no advice to use an input that adapts.
+
+## 32. The hum: a signal that all cells share, or the old maze?
+
+Declared on 2026-12-30 at 22:36 (`3d4f4da`), after the results of Sections 27 and 29 and a look at the six networks that every check since Section 13 leaves out, on old mazes, and before its run. The look changed the question. The first idea was that neighbouring cells fit each other; but when they exchanged their directions, loudness hardly changed. Their signals add up because a part of them, the *hum*, is
+the same in all cells and mazes. Trained networks only, 512 fresh mazes. At the change the two bottom layers keep only the hum, or only the rest, the traces of the old maze. Primary: the networks per cell that were not in the look, lose at least 0.1 and are freed by clearing. Expected: the traces `they-suffice`, with confidence; the hum `unclear`, because there are two kinds of networks; its size `tells-them-apart`, with
+fair confidence; a `part` of the gap in loudness, with little.
+
+**Result** (`1f52a25`, 23:31; Colab, one Tesla T4, 28 minutes, no break). All four as expected. With the traces alone 0.053 ± 0.023 of the loss comes back, with the hum alone 0.393 ± 0.083 (30 networks); the control, both made smaller, brings back 0.000 ± 0.007. The size of the hum before the change goes with what comes back with the hum alone: rank correlation −0.62, p = 0.0003; the limit fixed after the look sorts 24 of
+30 right. Without the hum 0.30 (0.17 to 0.40) of the gap in loudness between the two kinds of LayerNorm is gone. *Descriptive:* with the hum alone 17 networks get back less than 0.2 and 10 more than 0.8; the pause of Section 31 had the same two kinds in it (rank correlation 0.85 over 29 networks). *Changes in the paper:* a few sentences in the main text, a paragraph, a table and a figure in the appendix. The limitation that
+most of the gap in loudness is not explained stays.
