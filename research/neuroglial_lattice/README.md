@@ -8757,6 +8757,52 @@ So networks with a territorial astrocyte whose activity has settled lose a quiet
 - **Journal update prepared 2026-12-31 01:38 local** (`date` immediately
   before commit).
 
+
+## A held regulator: do the astrocytes protect their networks by what they do, or is it in the networks? (predeclared 2026-12-31)
+
+**Why.** The last check compared different networks: those with a swing took the quiet maze, those without did not, and loudness explained it as well. A comparison cannot settle this. Here one thing is changed inside the same trained networks.
+
+**The idea.** The gain of the astrocytes is held at one constant value. Then nothing can answer to a change of maze, and the swing, which comes from the slow loop between activity and gain, dies down. The weights are the same. If the network still takes the quiet maze, neither the swing nor the astrocyte at work protects it.
+
+**The look.** 14 networks that earlier looks had used, 8 to 12 old mazes, on this computer (`runs/held/look`). Six with the original astrocyte, the gain held at its mean over all mazes and the last cycle, 256 held ticks with the first maze before the change:
+
+| Network | swing before, decades of energy | after 256 held ticks | first maze still solved | half-size next maze | the same from a blank state |
+|---|---|---|---|---|---|
+| 9,530,001 | 2.12 | 0.12 | 1.00 | 0.70 | 0.70 |
+| 9,530,004 | 1.97 | 0.42 | 1.00 | 0.50 | 0.40 |
+| 9,530,005 | 2.48 | 0.60 | 0.90 | 0.70 | 0.80 |
+| 9,530,006 | 2.32 | 0.95 | 1.00 | 0.90 | 0.90 |
+| 9,530,007 | 2.27 | 0.20 | 0.80 | 0.50 | 0.50 |
+| 9,530,010 | 2.56 | 0.39 | 1.00 | 0.60 | 0.50 |
+
+- LayerNorm per 32 cells can be held as well, and of three networks the one that fails still fails.
+- LayerNorm per cell cannot: with the mean and the variance held, five of five networks lose the maze that they had solved, and their activity runs away.
+- *An idea that did not hold:* that astrocyte networks forget the first maze sooner. Without any input what tells the mazes apart stays longer in them (0.27 to 1.35 of its size after 4T held ticks) than in LayerNorm per 32 cells (0.08 to 0.10).
+
+**The check.** Trained networks only, 512 fresh mazes. Part *pool*: 35 networks with the original astrocyte, 20 with LayerNorm per 32 cells, and 15 with the original astrocyte trained on the MI300X. One maze for 4T ticks; then the regulator is held (the gain, or the mean and the variance), and the same maze goes on for 256 ticks; then the next maze, at full size or at half. Reference: the same mazes from a blank state with the same held values. All of it
+also without holding. Part *cell*: 60 networks with LayerNorm per cell, held for 4T ticks with the maze that they have.
+
+**Rule** (`nglattice/held.py`, fixed in this commit). Networks of the looks do not count; 29, 17 and 15 are left, and 54 per cell. Lost share: one minus the score after another maze over that from a blank state, for networks that solve at least a quarter of these mazes from a blank state.
+
+1. *The astrocytes held, half size* (primary): `takes-it-held` if the mean lost share plus 2 s.e. is below 0.1, `loses-it` if minus 2 s.e. it is above, `unclear` otherwise; `cannot-tell` with fewer than 10 networks; `control-fails` if LayerNorm per 32 cells, not held, does not lose more than 0.1 beyond 2 s.e.
+2. *The swing*: the same words over those of them whose energy varies by less than 0.5 decades just before the change.
+3. *The contrast*, both kinds held: `in-the-network` if LayerNorm per 32 cells loses more beyond 2 pooled s.e., `not-shown` otherwise.
+4. *LayerNorm per cell*: `cannot-be-held` if at least three quarters of the networks keep less than half of their score on the same maze, `can-be-held` if at most one quarter does, `mixed` otherwise.
+
+**What we expect.** 1 and 2: `takes-it-held`, with confidence. 3: `in-the-network`, with fair confidence. 4: `cannot-be-held`, with confidence.
+
+**What follows.** The texts for every outcome are written: SHA-256 `924f9b5a…`. If question 1 has an answer, it takes the place of what Section 6 says about the swing, and the comparison of settled and swinging networks moves to the appendix. With `takes-it-held` the paper says that the protection is in the trained networks and not in the astrocyte at work, and that we do not know what it is in the weights. Abstract, title, advice and conclusion stay.
+
+**What it cannot show.** What the networks have learned, and why they learned it with this regulator. The held values belong to the network, too: they differ from territory to territory, but they are the same for all mazes.
+
+**Platform.** One T4 on Colab, two parts one after the other, about half an hour, estimated from the last check. No number is read before both have ended.
+
+- 10 new unit tests. A tick with the values that were read in this very tick is the tick of the network, for all three regulators; without holding the scores are those of the exchange.
+- A second count that shares no code (`runs/held/tools/recheck.py`) agrees with the first on 60 made-up studies, in which every word appears.
+- *Seeds* 8,500,201 and 8,500,202 are new.
+- **Journal update prepared 2026-12-31 02:04 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
