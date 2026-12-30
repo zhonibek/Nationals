@@ -8699,6 +8699,46 @@ The two primary questions are not corrected for being two.
 - **Journal update prepared 2026-12-31 00:22 local** (`date` immediately
   before commit).
 
+
+## A rhythm: `unclear` for LayerNorm, and it costs; the astrocytes by the rule `needs-the-swing`, but loudness explains it as well (2026-12-31)
+
+**Verdicts**, by the rule of `9913794`, read after both parts had ended.
+
+1. *Does a rhythm help LayerNorm networks?* (primary) **`unclear`**. 0.479 ± 0.094 of what clearing at every change brings comes back, over the 40 of the 54 networks that lose at least 0.1.
+2. *The rhythm or the size?* `the-rhythm`: it regains 0.194 ± 0.076 more than the same input spread evenly (0.285 ± 0.068).
+3. *The price*: `costs`. Of the first mazes, from a blank state, 0.078 ± 0.019 fewer are solved. 21 of the 80 networks score lower with the rhythm than without and are named in the verdict file: 10 of the 60 per cell and 11 of the 20 per 32 cells.
+4. *Do the astrocytes need their swing?* (primary) **`needs-the-swing`**. On the quiet next maze the 16 settled networks that can be tested lose 0.338 ± 0.087 of their score and the 24 that swing 0.062 ± 0.025 (3.0 pooled s.e.). The control holds: LayerNorm per 32 cells loses 0.311 ± 0.078 (16 networks). The original astrocytes lose 0.035 ± 0.011 (34).
+
+| Mazes 2 to 8 of a row | as usual | cleared at every change | rhythm | always larger |
+|---|---|---|---|---|
+| LayerNorm per cell, the 40 that lose | 0.239 | 0.909 | 0.597 | 0.431 |
+| LayerNorm per cell, the other 14 | 0.818 | 0.847 | 0.735 | 0.725 |
+| LayerNorm per 32 cells (20) | 0.824 | 0.930 | 0.745 | 0.823 |
+
+**What we expected.** 1 was wrong: `helps`, with fair confidence. 2 was right. 3 was right in the word and wrong in the size: we had allowed for 0.05. 4 was right, with little confidence.
+
+**The look misled us.** The four failing networks of the look do well with the rhythm on these mazes, too (0.81 to 0.97). They were not typical: of the 40 others 8 get back more than 0.9 and 17 less than one half.
+
+**The fourth verdict says more than the data.** The settled networks also have the quieter input, 0.44 against 0.65, measured with a maze of the usual size. Computed after the verdict (`runs/pulse/look/after.py`):
+
+- Over the 40 networks the lost share goes more closely with loudness (rank correlation −0.67) than with the depth of the swing (−0.43).
+- In one straight line with both, swinging or not changes nothing (−0.02, 95% interval −0.17 to 0.12), and loudness does (−1.26, −1.69 to −0.56).
+- Within the tuned networks alone the difference between settled and swinging is 1.9 pooled s.e.
+- The original astrocytes, which all swing, lose little even where their input is quiet: 0.07 with a loudness below 0.5 (7 networks), against 0.47 for the settled ones (9) and 0.85 for LayerNorm per 32 cells (3). With them in the line a swing takes off 0.15 (0.04 to 0.30). But they are another kind of astrocyte, too.
+
+So networks with a territorial astrocyte whose activity has settled lose a quiet maze as LayerNorm with the same territory does. Whether the swing protects the others or their louder input, this check cannot tell. For the original astrocytes loudness is not enough as an explanation.
+
+**What it also answers.** The exchange could not tell whether a quiet maze makes LayerNorm per 32 cells fail, because only 6 of the 20 networks solve half of the quiet mazes. With the lower bar of this check, a quarter, 16 can be tested, and they do lose.
+
+**Second count.** `runs/pulse/tools/recheck.py`, written before the run and without shared code, gives the same verdicts and the same numbers.
+
+**Run.** One Tesla T4 on Colab, 00:44 to 01:24, two parts of 20.3 and 19.6 minutes, no break; 80 and 120 networks. Packet `4f7ffc41…`, bundle `6f094390…`, the same hash on the page and on this computer. The networks went up in three pieces, and their joined hash was checked there. Verdict file `719f5008…`.
+
+**What follows**, as fixed before the run (`8767ef87…`): no advice about a rhythm; the appendix has the numbers. In Section 6 the sentence on what protects the astrocytes gives the two lost shares and calls them a comparison. It also says that loudness explains the difference as well; the text written before the run did not have this, and without it the paper would claim too much.
+
+- **Journal update prepared 2026-12-31 01:34 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
