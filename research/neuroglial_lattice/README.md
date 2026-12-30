@@ -8266,6 +8266,39 @@ parts ran with a few real networks and 16 ticks on this computer, to see that th
 - **Journal update prepared 2026-12-30 01:45 local** (`date` immediately
   before commit).
 
+
+## The pause: `does-not-forget`, and `any-activity` is in the way (2026-12-30)
+
+**Verdicts**, by the rule of `1e46e2d`. Of the 54 primary networks, 40 lose at least 0.1 on the next maze.
+
+1. `does-not-forget`. After a pause of 128 ticks, as long as a whole problem, they get back 0.14 ± 0.05 of what they lose; the median is 0.00. After 16, 32 and 64 ticks it is 0.09, 0.12 and 0.14.
+2. `any-activity`. An empty field for 128 ticks from a blank state, with no maze before it, costs them 0.79 ± 0.06 of what another maze costs; the median is 0.99.
+
+| Mazes solved | from a blank state | right after a maze | after a pause of 128 ticks | after the empty field alone |
+|---|---|---|---|---|
+| 60 networks, LayerNorm per cell | 0.90 | 0.38 | 0.42 | 0.46 |
+| 20 networks, LayerNorm per 32 cells | 0.93 | 0.83 | 0.84 | 0.84 |
+
+**What it means.** It is not the old maze that is in the way. An empty field is enough to make these networks busy, and a busy network misses the next maze. Time alone does not help, because nothing makes the network quiet again. This fits the cause that the paper names, an input that is too quiet against what already goes on.
+
+**What we expected.** Both verdicts, with little confidence in either.
+
+**Descriptive**, counted after the verdicts:
+
+- In 9 of the 40 networks the pause wipes out the first maze: the states after different first mazes differ by less than 1% of what they did before. Three of these nine then solve the new maze, 0.95 or more. The other six miss it as before; they get back 0.23 at most.
+- What the empty field does to a network from a blank state goes with what the pause does for it (rank correlation 0.81). How much is left of the old maze does not (−0.06).
+- 27 of the 40 miss after the empty field at least 0.9 of what they miss after a maze.
+
+**Second count.** `runs/notice/tools/recheck.py`, which shares no code, gives the same verdicts and the same shares.
+
+**Run.** One Tesla T4 on Colab, 12.3 minutes from 16:47, 80 networks, code of `1e46e2d` (packet `b831f6b9…`). It was started by hand in a notebook made for these two checks, which does not use Google Drive; the browser saved the result on the computer. The log inside the archive, the packet's hash, the card, the exit code, the number of networks and the hash of the
+measures (`dee7536c…`) agree. The hash printed on the page was not compared.
+
+**What follows.** The loud change runs next, as declared; its rule has not changed. The prepared words on the pause go into the paper together with those on the loud change. From today a copy of each result on the computer is enough; one on Google Drive is optional.
+
+- **Journal update prepared 2026-12-30 17:10 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
