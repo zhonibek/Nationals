@@ -55,6 +55,7 @@ registry.
 | An input that is loud where it changes | 2026-12-30 01:45, `1e46e2d` | 2026-12-30 17:20 | T4 | does-not-notice; fades; not-small |
 | The hum | 2026-12-30 22:36, `3d4f4da` | 2026-12-30 22:55 | T4 | tells-them-apart; the traces suffice; part |
 | A rhythm | 2026-12-31 00:22, `9913794` | 2026-12-31 00:44 | T4 | unclear; costs; needs-the-swing |
+| A held regulator | 2026-12-31 02:04, `31f7f42` | 2026-12-31 02:19 (lost), 02:36 | T4 | takes-it-held; in-the-network; cannot-be-held |
 
 The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
 
@@ -66,7 +67,7 @@ reverse change known. The reading check, the published networks and the silence 
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix E of the paper, for the first eleven checks in `earlier.pdf`, and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
 `swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
-`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py`, `hum.py` and `pulse.py`.
+`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py`, `hum.py`, `pulse.py` and `held.py`.
 
 ## 2. Studies before the confirmation
 
@@ -698,3 +699,13 @@ in the look, in a row of mazes that change at unknown times? (2) Is it the rhyth
 **Result** (`b29dfc4`, 01:34; Colab, one Tesla T4, 40 minutes, no break). (1) `unclear`: the rhythm brings back 0.479 ± 0.094 of what clearing at every change does, over 40 networks. *Against our expectation*; the four networks of the look, which do well again, were not typical. (2) `the-rhythm`: the same input spread evenly brings back 0.285 ± 0.068. (3) `costs`: 0.078 ± 0.019 fewer first mazes are solved, more than we had expected, and 21 of the 80
 networks do worse with the rhythm than without. (4) `needs-the-swing`: on the quiet next maze the 16 settled astrocyte networks that can be tested lose 0.338 ± 0.087 of their score, the 24 that swing 0.062 ± 0.025, and LayerNorm per 32 cells, the control, 0.311 ± 0.078. *Descriptive, computed after the verdict:* the settled networks also have the quieter input (0.44 against 0.65), and in a line with both only loudness counts; for the original
 astrocytes, which all swing, loudness is not enough (0.07 lost where it is below 0.5, against 0.47 for settled networks). *Changes in the paper:* no advice about a rhythm; Section 6 gives the comparison of settled and swinging networks and says that loudness explains it as well. The last sentence was not in the text written before the run; without it the paper would claim too much.
+
+## 34. A held regulator: do the astrocytes protect their networks by what they do, or is it in the networks?
+
+Declared on 2026-12-31 at 02:04 (`31f7f42`), after the result of Section 33, which compared different networks and could not tell the swing from loudness, and after looks at 14 networks of earlier looks. One thing is changed inside the same trained networks: the regulator is held at its mean over all mazes and the last cycle, so that nothing can answer to a change and the swing dies down. An idea of the look did not hold, that astrocyte networks forget the first maze
+sooner. (1) Do networks with held astrocytes still take the next maze at half its size? (2) Also those whose swing has died down? (3) Do networks with LayerNorm per 32 cells, held in the same way, lose more? (4) Can LayerNorm per cell be held at all? Expected: `takes-it-held` twice, with confidence, `in-the-network`, with fair confidence, `cannot-be-held`, with confidence.
+
+**Result** (`158139d`, 03:41; Colab, one Tesla T4, 31 minutes). All four as expected. (1) `takes-it-held`: held, the original astrocytes lose 0.025 ± 0.007 of their score on a half-size maze (28 networks); the control, LayerNorm per 32 cells at work, loses 0.282 ± 0.073. (2) `takes-it-held` for the 26 whose swing has died down, too (0.026 ± 0.007), and for 13 networks from the other platform (0.050 ± 0.019). (3) `in-the-network`, by little: held,
+LayerNorm per 32 cells loses 0.128 ± 0.048 (15 networks, 2.1 pooled s.e. more). (4) `cannot-be-held`: 52 of 52 networks with LayerNorm per cell lose the maze that they had solved. *Descriptive, and more telling than the verdicts:* to be held helps LayerNorm. The 13 networks per 32 cells that can be tested both ways lose 0.282 ± 0.073 at work and 0.095 ± 0.044 held; 12 of them lose less (exact paired test, p 0.0007). So 0.70 of the gap to
+the astrocytes (0.43 to 1.01) goes with what LayerNorm does after the change. It turns the activity up again, and the half-size maze stays at 0.67 of the usual loudness instead of 0.79 (17 of 17 networks; measured after the verdict). What is left of the gap is open. *A first run was lost* after a quarter of an hour, when the browser put its page to sleep; it had printed no result, and the second run took the same seeds and files. *Changes in the paper:* Section 6
+says that the difference is not what the astrocytes do but what LayerNorm does; the comparison of settled and swinging networks is now in the appendix only, with a paragraph, a table and a figure on the held regulator. The sentence written before the run, that the protection is in the trained networks, went in only in part.

@@ -80,7 +80,7 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 
 - `code/nglattice/`: model, tasks, trainer and the decision rules. Main text: `swap.py`, `swap_wide.py`, `change.py` (the next problem is missed), `reading.py`
   (what brings it back, and how loud it is), `exchange.py` (activity, loudness and size exchanged between networks), `borrowed.py` (LayerNorm in the architecture of Bansal et al.), `cause.py`, `onecell.py`, `early.py`, `silence.py` (why the input is quiet), `remedies.py`, `floor.py` (one constant in LayerNorm), `sudoku.py`, `sudoku_study.py`, `sudoku_quiet.py`, `published.py`,
-  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`, `release.py`, `selfcheck.py`, `notice.py` (a pause, and an input that is loud where it changes), `hum.py` (a signal that all cells share, and the traces of the old maze), `pulse.py` (a rhythm in the input, and the swing of the astrocytes). Appendix: `larger.py` (loudness on 7x7 mazes). Earlier studies: `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
+  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`, `release.py`, `selfcheck.py`, `notice.py` (a pause, and an input that is loud where it changes), `hum.py` (a signal that all cells share, and the traces of the old maze), `pulse.py` (a rhythm in the input, and the swing of the astrocytes), `held.py` (regulators held at one value). Appendix: `larger.py` (loudness on 7x7 mazes). Earlier studies: `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
   `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`. `consumed_seeds.json` is the seed ledger.
 - `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU of the first campaigns.
 - `code/recheck/`: second counts of the verdicts, from the raw records only. All but `swap.py` were written before the result they
@@ -115,7 +115,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 Records of evaluations, one JSON file per model or network, with the GPU, the software, the hashes of the problems and the verdict file.
 
 - `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`: result folders under `out/`, one per GPU of the session.
-- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `selfcheck/`, `notice/`, `exchange/`, `hum/`, `pulse/`, `borrowed/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
+- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `selfcheck/`, `notice/`, `exchange/`, `hum/`, `pulse/`, `held/`, `borrowed/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
 - `records/heldout-5x5/`, `heldout-7x7/`, `readout-main/`, `readout-replication/`, `rhythm/`, `wide/`: the checks of the usual test. Their per-maze
   arrays are left out for size.
 
@@ -131,7 +131,7 @@ for every model that both hold the same weights. `fit.json` still lists its hash
 CHECKS = ("swap", "change", "swap-wide", "cause", "onecell", "early", "reading", "remedies", "floor")  # result folders of our own networks under out/
 FLAT = {"silence": "published/tools/recheck_silence.py", "published": "published/tools/recheck.py", "oldanswer": "oldanswer/tools/recheck.py",
         "newroute": "newroute/tools/recheck.py", "answers": "answers/tools/recheck.py", "stream": "stream/tools/recheck.py",
-        "louder": "louder/tools/recheck.py", "selfcheck": "selfcheck/tools/recheck.py", "notice": "notice/tools/recheck.py", "exchange": "exchange/tools/recheck.py", "hum": "hum/tools/recheck.py", "pulse": "pulse/tools/recheck.py", "borrowed": "borrowed/tools/recheck.py"}  # everything under out/ as it left the session, and the second script
+        "louder": "louder/tools/recheck.py", "selfcheck": "selfcheck/tools/recheck.py", "notice": "notice/tools/recheck.py", "exchange": "exchange/tools/recheck.py", "hum": "hum/tools/recheck.py", "pulse": "pulse/tools/recheck.py", "held": "held/tools/recheck.py", "borrowed": "borrowed/tools/recheck.py"}  # everything under out/ as it left the session, and the second script
 LOGIN = re.compile(r"account|google|teammate|main-owned", re.I)
 
 
@@ -294,6 +294,9 @@ def main(argv=None) -> int:
         for path in sorted(p for p in out.rglob("*") if p.is_file() and p.suffix in (".json", ".npz", ".txt")):
             members[f"records/{check}/out/{path.relative_to(out).as_posix()}"] = path.read_bytes()
         members[f"code/recheck/{check}.py"] = (args.checks / second).read_bytes().replace(f"runs/{second}".encode(), f"recheck/{check}.py".encode())
+        if check == "held":  # measured after the verdict: how loud the quiet maze is after the change
+            for path in sorted((args.checks / "held/after").glob("quiet-*-of-*.json")):
+                members[f"records/held/after/{path.name}"] = path.read_bytes()
     study = args.checks / "sudoku" / "study" if args.checks else None
     if study and ended("sudoku", study):
         for path in sorted(p for p in study.rglob("*") if p.is_file() and p.suffix in (".json", ".jsonl", ".npz", ".txt", ".log", ".pt")):

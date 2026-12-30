@@ -8847,6 +8847,25 @@ All four came out as expected. The swing went from 1.87 ± 0.09 to 0.21 ± 0.03 
 - **Journal update prepared 2026-12-31 03:41 local** (`date` immediately
   before commit).
 
+
+## The paper after the held regulator (2026-12-31)
+
+**What changed** in the English paper, in the Russian reading version, in the condensed log and in both guides:
+
+- Section 6, "A quiet maze does not stop every network": the sentences on the swing are gone, as fixed before the run. In their place: the difference is not what the astrocytes do at the change, because with their gain held the same networks still take the quiet maze (0.02 ± 0.01 lost). It is LayerNorm that does harm. The 13 networks with LayerNorm per 32 cells that can be tested both ways lose 0.09 ± 0.04 held instead of 0.28 ± 0.07 at work. This half is marked as descriptive.
+- Appendix: a part "A held regulator" with a table and a figure (the same networks at work and held; loudness of the quiet maze after the change), what is left unexplained, and why `takes-it-held` is less surprising than it sounds; the rule; a row in the table of all checks (39 now); the lost run. The comparison of settled and swinging networks stays there, too.
+- One sentence of the rhythm part was made exact. A LayerNorm whose mean and variance follow over a few ticks still restores the size of the activity; the held one does not.
+- Abstract, title, advice and conclusion stay.
+
+**Not taken over:** the sentence "the protection is in the trained networks", written before the run for this outcome. The paired numbers say more, and what is left of the gap can also come from the form of the held regulator.
+
+**Checked.** The means of the verdict are recomputed from the scores of the single networks. Both versions compile, and the 279 numbers of the main text agree between them. All 359 tests pass. The draft of the supplement has 88.8 MB; its own code gives the same verdict from its own records, and no name is found in it. With the longest texts for the two open checks and the prepared cuts the main text still ends on page 12.
+
+**Still open in the paper:** the remedies and the borrowed architecture, from 2 January.
+
+- **Journal update prepared 2026-12-31 03:51 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

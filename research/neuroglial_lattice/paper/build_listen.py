@@ -1153,6 +1153,139 @@ def pulse_tables(v) -> dict:
             "pulse-swing": ("tab:pulse-swing", r"Astrocyte networks of three other kinds (tuned, damped, and one that follows activity at once), split by whether their activity swings before the change. Lost share: the part of the score from a blank state that another maze before it costs, over the networks that solve at least a quarter of these mazes from a blank state.", "\n".join(quiet))}
 
 
+# ---------------------------------------------------------------------------------------------------------------- the held regulator
+
+HELD_LOOKED = LOOKED | {9_530_001, 9_530_004, 9_530_005, 9_530_006, 9_530_007, 9_530_010, 9_550_002, 9_550_005, 9_550_006}
+HELD_KINDS = {"astro": ("astro", "Original astrocytes"), "far": ("astro-mi300x", "The same, other platform"), "pool": ("territory", "LayerNorm per 32 cells")}
+
+
+def held_numbers(D, pool, cell) -> dict:
+    """The check "A held regulator". Every mean of its verdict is recomputed from the scores of the single networks."""
+    A, C = D["pool"], D["cell"]
+    value = lambda e, key: st.fmean(s["scores"][key] for s in e["sets"].values())
+    mean = lambda e, key: st.fmean(s[key] for s in e["sets"].values())
+    word = lambda d: told(d["lost"], 2) if d.get("lost") else "none"
+    out = {"held_word": plain(A["verdict"]), "held_lost": word(A), "held_able": str(A["able"]), "held_calm": str(A["calmed"]), "held_calm_word": plain(A["swing"]["verdict"]), "held_calm_lost": word(A["swing"]),
+           "held_far_word": plain(A["platform"]["verdict"]), "held_far_lost": word(A["platform"]), "held_far_able": str(A["platform"]["lost"]["n"]) if A["platform"].get("lost") else "0", "held_control": told(A["control"], 2),
+           "held_contrast_word": plain(A["contrast"]["verdict"]), "held_pool_lost": told(A["contrast"]["territory"], 2) if A["contrast"].get("territory") else "none", "held_pool_able": str(A["contrast"]["territory"]["n"]) if A["contrast"].get("territory") else "0",
+           "held_ratio": short(A["contrast"]["difference"] / A["contrast"]["pooledSe"], 1) if A["contrast"].get("pooledSe") else "none",
+           "held_cell_word": plain(C["verdict"]), "held_cell_broken": str(C["broken"]), "held_cell_count": str(C["networks"]), "held_cell_grown": str(C["grown"]), "held_cell_before": short(C["before"]["mean"]), "held_cell_stays": short(C["stays"]["mean"])}
+    good = [e for e in cell if e["seed"] not in LOOKED and st.fmean(s["before"] for s in e["sets"].values()) >= 0.5]
+    changes = [math.inf if s["heldSwing"] is None else s["heldSwing"] for e in good for s in e["sets"].values()]
+    out |= {"held_cell_least": str(int(10 ** min(changes))), "held_cell_endless": str(sum(any(s["heldSwing"] is None for s in e["sets"].values()) for e in good))}  # energy over the last 32 held ticks
+    for name, (group, _) in HELD_KINDS.items():
+        g = [e for e in pool if e["group"] == group and e["seed"] not in HELD_LOOKED]
+        t = A["table"][group]
+        equal(st.fmean(mean(e, "swing") for e in g), t["swing"]["mean"], f"held, {name}, swing")
+        out |= {f"held_{name}_count": str(len(g)), f"held_{name}_before": short(t["before"]["mean"]), f"held_{name}_stays": short(t["stays"]["mean"]), f"held_{name}_swing": short(t["swing"]["mean"], 1), f"held_{name}_still": short(t["heldSwing"]["mean"], 1) if t["heldSwing"] else "none"}
+        for way, prefix in (("free", ""), ("kept", "held-")):
+            for size, label in (("1", "full"), ("0.5", "half")):
+                able = [e for e in g if value(e, f"{prefix}blank-{size}") >= 0.25]
+                lost = [1 - value(e, f"{prefix}used-{size}") / value(e, f"{prefix}blank-{size}") for e in able]
+                recorded = t[f"{prefix}{size}"]
+                if len(lost) > 1:
+                    equal(st.fmean(lost), recorded["lost"]["mean"], f"held, {name}, {way}, {label}")
+                out |= {f"held_{name}_{way}_{label}": told(recorded["lost"], 2), f"held_{name}_{way}_{label}_able": str(len(able)), f"held_{name}_{way}_{label}_blank": told(recorded["blank"]), f"held_{name}_{way}_{label}_used": told(recorded["used"])}
+    return out
+
+
+def held_value(e, key) -> float:
+    return st.fmean(s["scores"][key] for s in e["sets"].values())
+
+
+def held_shares(e, size="0.5") -> tuple:
+    """(lost share at work, lost share with the regulator held)"""
+    return tuple(1 - held_value(e, f"{way}used-{size}") / held_value(e, f"{way}blank-{size}") for way in ("", "held-"))
+
+
+def held_both(pool, group) -> list:
+    """The networks that solve at least a quarter of the half-size mazes from a blank state both ways."""
+    return [e for e in pool if e["group"] == group and e["seed"] not in HELD_LOOKED and min(held_value(e, "blank-0.5"), held_value(e, "held-blank-0.5")) >= 0.25]
+
+
+def flips(d) -> float:
+    """Exact two-sided sign-flip test of a paired difference."""
+    d = np.asarray(d, float)
+    signs = ((np.arange(2 ** len(d))[:, None] >> np.arange(len(d))) & 1) * 2 - 1
+    return float(np.mean(np.abs(signs @ d) >= abs(d.sum()) - 1e-12))
+
+
+def held_pairs(pool, quiet) -> dict:
+    """Descriptive, after the verdict: the same networks with the regulator at work and held, and how loud the quiet maze is after the change."""
+    out, gaps = {}, {}
+    for name, (group, _) in HELD_KINDS.items():
+        g = held_both(pool, group)
+        v = np.array([held_shares(e) for e in g])
+        gaps[name] = v
+        out |= {f"held_pair_{name}_count": str(len(g)), f"held_pair_{name}_work": fmt(v[:, 0], 2), f"held_pair_{name}_held": fmt(v[:, 1], 2), f"held_pair_{name}_less": str(int((v[:, 0] > v[:, 1]).sum()))}
+    out["held_pair_pool_p"] = small_p(flips(gaps["pool"][:, 0] - gaps["pool"][:, 1]))
+    a, b, rng = gaps["pool"], gaps["astro"], np.random.default_rng(1)
+    share = lambda x, y: 1 - (x[:, 1].mean() - y[:, 1].mean()) / (x[:, 0].mean() - y[:, 0].mean())
+    low, high = np.quantile([share(a[rng.integers(0, len(a), len(a))], b[rng.integers(0, len(b), len(b))]) for _ in range(10_000)], (0.025, 0.975))
+    out |= {"held_gap": short(share(a, b)), "held_gap_range": f"{short(low)} to {short(high)}"}
+    every = [e for e in pool if e["group"] == "territory" and e["seed"] not in HELD_LOOKED]
+    more = [held_value(e, "held-blank-0.5") - held_value(e, "blank-0.5") for e in every]
+    out |= {"held_blank_work": short(st.fmean(held_value(e, "blank-0.5") for e in every)), "held_blank_held": short(st.fmean(held_value(e, "held-blank-0.5") for e in every)), "held_blank_p": small_p(flips(more))}
+    for name in ("astro", "pool"):
+        q = [e for e in quiet if e["group"] == HELD_KINDS[name][0] and e["seed"] not in HELD_LOOKED]
+        out |= {f"held_quiet_{name}_count": str(len(q)), f"held_quiet_{name}_usual": short(st.fmean(e["usual"] for e in q)), f"held_quiet_{name}_louder": str(sum(e["held"] > e["work"] for e in q))}
+        for way in ("work", "held"):
+            out |= {f"held_quiet_{name}_{way}": short(st.fmean(e[way] for e in q)), f"held_quiet_{name}_{way}_part": short(st.fmean(e[way] / e["usual"] for e in q)),
+                    f"held_size_{name}_{way}": short(st.fmean(e[f"{way}Level"] / e["level"] for e in q))}
+    # one line with the loudness after the change: is it still something else to be held (LayerNorm per 32 cells, both ways), or to be an astrocyte (both kinds at work)?
+    after_change = {(e["study"], e["run"]): e for e in quiet}
+    point = lambda e, k: (held_shares(e)[k], after_change[e["study"], e["run"]][("work", "held")[k]])
+    able = lambda e, k: held_value(e, ("", "held-")[k] + "blank-0.5") >= 0.25
+    every = [e for e in pool if e["group"] in ("territory", "astro") and e["seed"] not in HELD_LOOKED]
+    lines = {"held_line_held": [[(*point(e, k), k) for k in (0, 1) if able(e, k)] for e in every if e["group"] == "territory"],
+             "held_line_kind": [[(*point(e, 0), e["group"] == "astro")] for e in every if able(e, 0)]}
+    for name, networks in lines.items():
+        networks = [n for n in networks if n]
+        fit = lambda which: np.linalg.lstsq(np.array([[1.0, r[1], r[2]] for k in which for r in networks[k]]), np.array([r[0] for k in which for r in networks[k]]), rcond=None)[0][2]
+        low, high = np.quantile([fit(rng.integers(0, len(networks), len(networks))) for _ in range(10_000)], (0.025, 0.975))  # whole networks are drawn
+        out |= {name: short(fit(range(len(networks)))), f"{name}_range": f"{short(low)} to {short(high)}"}
+    return out
+
+
+def held_figure(pool, quiet):
+    """The same networks with the regulator at work and held: (a) the lost share on a quiet maze; (b) how loud this maze is after the change, against the usual loudness."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.4, 2.6), gridspec_kw={"wspace": 0.34})
+    rng = np.random.default_rng(2)
+    for place, name in enumerate(("territory", "astro")):
+        _, colour, marker = KINDS[name]
+        shares = [held_shares(e) for e in held_both(pool, name)]
+        q = [e for e in quiet if e["group"] == name and e["seed"] not in HELD_LOOKED]
+        for ax, pairs in ((left, shares), (right, [(e["work"] / e["usual"], e["held"] / e["usual"]) for e in q])):
+            for a, b in pairs:
+                shift = rng.uniform(-0.05, 0.05)
+                ax.plot([2.4 * place + shift, 2.4 * place + 1 + shift], [a, b], color=colour, linewidth=0.7, alpha=0.45, zorder=2)
+                ax.scatter([2.4 * place + shift, 2.4 * place + 1 + shift], [a, b], s=13, color=colour, marker=marker, edgecolors="white", linewidths=0.4, zorder=3)
+            for k in (0, 1):
+                ax.plot([2.4 * place + k - 0.2, 2.4 * place + k + 0.2], [st.fmean(v[k] for v in pairs)] * 2, color=INK, linewidth=1.6, zorder=4)
+        for ax in (left, right):
+            ax.text(2.4 * place + 0.5, 1.02, {"territory": "LayerNorm", "astro": "astrocytes"}[name], transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7.8, color=INK)
+    left.set_ylabel("lost share on the quiet maze", fontsize=8)
+    right.set_ylabel("loudness of the quiet maze,\nshare of the usual one", fontsize=8)
+    right.axhline(0.5, color=INK, linewidth=0.9, linestyle=(0, (4, 3)), zorder=1)
+    for ax, title in ((left, "(a) What another maze before it costs"), (right, "(b) How loud it is after the change")):
+        style(ax)
+        ax.set(xlim=(-0.5, 3.9), xticks=[0, 1, 2.4, 3.4])
+        ax.set_xticklabels(["at work", "held"] * 2, fontsize=7.5)
+        ax.tick_params(labelsize=7.5)
+        ax.set_title(title, fontsize=8.5, color=INK, loc="left", pad=16)
+    save(fig, "fig17-held")
+
+
+def held_table(v) -> str:
+    rows = ["| Networks | Regulator | Swing | Next maze | From a blank state | After another maze | Can be tested | Lost share |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for k, (_, label) in HELD_KINDS.items():
+        for way, name, swing in (("free", "at work", "swing"), ("kept", "held", "still")):
+            for size in ("full", "half"):
+                rows.append(f"| {f'{label} ({v[f'held_{k}_count']})' if way == 'free' and size == 'full' else ''} | {name if size == 'full' else ''} | {v[f'held_{k}_{swing}'] if size == 'full' else ''} | {'full size' if size == 'full' else 'half'} | "
+                            + " | ".join(v[f"held_{k}_{way}_{size}{x}"] for x in ("_blank", "_used", "_able", "")) + " |")
+    return "\n".join(rows)
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -1260,6 +1393,17 @@ def main(argv=None) -> int:
         values |= pulse_numbers(read(runs / "pulse/out/verdict.json"), parts["row"], parts["swing"])
         for name, (label, caption, table) in pulse_tables(values).items():
             (HERE / "tmlr" / "generated" / f"{name}.tex").write_text(markdown_table_to_tex(table, label, caption), encoding="utf-8", newline="\n")
+    if (runs / "held/out/verdict.json").exists():
+        parts = {"pool": [], "cell": []}
+        for found in map(read, sorted((runs / "held/out").rglob("measures.json"))):
+            parts[found["part"]] += found["entries"]
+        values |= held_numbers(read(runs / "held/out/verdict.json"), parts["pool"], parts["cell"])
+        quiet = [e for found in sorted((runs / "held/after").glob("quiet-*-of-*.json")) for e in read(found)]
+        values |= held_pairs(parts["pool"], quiet)
+        held_figure(parts["pool"], quiet)
+        caption = (r"The regulator held at one value for all mazes, without the networks of the looks. Swing: decades of energy over the last 32 ticks before the change. Lost share: the part of the score from a blank state that another maze before it costs, "
+                   r"over the networks that solve at least a quarter of these mazes from a blank state. With the regulator held, the blank state is run with the same held values.")
+        (HERE / "tmlr" / "generated" / "held.tex").write_text(markdown_table_to_tex(held_table(values), "tab:held", caption), encoding="utf-8", newline="\n")
     if (runs / "borrowed/out/borrowed.json").exists():
         values |= borrowed_numbers(read(runs / "borrowed/out/borrowed.json"), [n for q in sorted((runs / "borrowed/out").rglob("measures.json")) for n in read(q)["networks"]])
         caption = (r"The recall network of \citet{bansal2022endtoend} with one LayerNorm of the drive of its recurrent step, trained with its authors' recipe. Share of mazes solved from a blank state and after another maze, mean $\pm$ s.e.\ over networks. A network keeps its score if its share after another maze is at least "

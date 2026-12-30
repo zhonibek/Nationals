@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The regulator held at one value for all mazes, without the networks of the looks. Swing: decades of energy over the last 32 ticks before the change. Lost share: the part of the score from a blank state that another maze before it costs, over the networks that solve at least a quarter of these mazes from a blank state. With the regulator held, the blank state is run with the same held values.}
+\label{tab:held}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Networks} & \textbf{Regulator} & \textbf{Swing} & \textbf{Next maze} & \textbf{From a blank state} & \textbf{After another maze} & \textbf{Can be tested} & \textbf{Lost share} \\
+\midrule
+Original astrocytes (29) & at work & 1.9 & full size & 0.909 $\pm$ 0.035 & 0.908 $\pm$ 0.029 & 28 & 0.01 $\pm$ 0.00 \\
+ &  &  & half & 0.612 $\pm$ 0.041 & 0.583 $\pm$ 0.039 & 27 & 0.05 $\pm$ 0.01 \\
+ & held & 0.2 & full size & 0.847 $\pm$ 0.031 & 0.826 $\pm$ 0.028 & 29 & 0.02 $\pm$ 0.01 \\
+ &  &  & half & 0.682 $\pm$ 0.041 & 0.665 $\pm$ 0.040 & 28 & 0.02 $\pm$ 0.01 \\
+The same, other platform (15) & at work & 1.9 & full size & 0.979 $\pm$ 0.008 & 0.974 $\pm$ 0.008 & 15 & 0.00 $\pm$ 0.00 \\
+ &  &  & half & 0.690 $\pm$ 0.050 & 0.660 $\pm$ 0.046 & 15 & 0.04 $\pm$ 0.01 \\
+ & held & 0.2 & full size & 0.843 $\pm$ 0.037 & 0.818 $\pm$ 0.040 & 15 & 0.03 $\pm$ 0.01 \\
+ &  &  & half & 0.666 $\pm$ 0.074 & 0.639 $\pm$ 0.074 & 13 & 0.05 $\pm$ 0.02 \\
+LayerNorm per 32 cells (17) & at work & 0.0 & full size & 0.918 $\pm$ 0.043 & 0.845 $\pm$ 0.049 & 17 & 0.09 $\pm$ 0.03 \\
+ &  &  & half & 0.366 $\pm$ 0.054 & 0.243 $\pm$ 0.039 & 13 & 0.28 $\pm$ 0.07 \\
+ & held & 0.0 & full size & 0.889 $\pm$ 0.047 & 0.849 $\pm$ 0.048 & 16 & 0.04 $\pm$ 0.02 \\
+ &  &  & half & 0.611 $\pm$ 0.068 & 0.540 $\pm$ 0.069 & 15 & 0.13 $\pm$ 0.05 \\
+\bottomrule
+\end{tabular}}
+\end{table}
