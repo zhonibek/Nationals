@@ -8570,6 +8570,51 @@ Descriptive: how many networks the limit 0.54 sorts right, half way between the 
 - **Journal update prepared 2026-12-30 22:36 local** (`date` immediately
   before commit).
 
+
+## The hum: it `tells-them-apart`; the traces alone suffice; the hum alone is `unclear`; a `part` of the gap (2026-12-30)
+
+**Verdicts**, by the rule of `3d4f4da`, read after both parts had ended. Of the 54 networks per cell that were not in the look 39 lose at least 0.1, and clearing frees 30 of these. The questions are about the 30.
+
+1. *The traces of the old maze alone*: **`they-suffice`** to keep the next maze out. Without the hum 0.053 ± 0.023 of the loss comes back.
+2. *The hum alone*: **`unclear`**. With the old maze wiped out and only the hum left, 0.393 ± 0.083 comes back. The control, both made smaller until the new maze is as loud, brings back 0.000 ± 0.007, and clearing both 0.922 ± 0.022.
+3. *Two kinds of networks* (primary): **`tells-them-apart`**. The larger the share of the hum in the drive, the less comes back with the hum alone: rank correlation −0.62, p = 0.0003. The limit 0.54, fixed after the look, sorts 24 of 30 right.
+4. *The gap in loudness* between the networks per cell and per 32 cells: **`part`**. 0.30 of it (0.17 to 0.40) goes if the hum is taken out of both.
+
+| The 30 networks, by the size of the hum | hum, share of the drive | comes back with the hum alone |
+|---|---|---|
+| weakest third | 0.39 | 0.83 ± 0.11 |
+| middle third | 0.56 | 0.32 ± 0.13 |
+| strongest third | 0.69 | 0.03 ± 0.03 |
+
+| Kind of network | hum | what differs from cell to cell | input | loudness | without the hum | directions exchanged |
+|---|---|---|---|---|---|---|
+| LayerNorm per cell (60) | 0.55 | 0.41 | 0.08 | 0.32 | 0.46 | 0.35 |
+| LayerNorm per 32 cells (20) | 0.42 | 0.46 | 0.28 | 0.60 | 0.71 | 0.63 |
+| original astrocytes (35) | 0.27 | 0.50 | 0.38 | 0.61 | 0.65 | 0.66 |
+
+**What we expected.** All of it came as expected: `they-suffice`; `unclear`, because there are two kinds; `tells-them-apart`, with exactly four fifths sorted right; `part`.
+
+**What it means.**
+
+- **What keeps the next maze out is not the same in all networks.** The traces of the old maze are enough in nearly all of them. In more than half the hum is enough, too, a signal that is the same in all cells and mazes and knows nothing of any maze. In the others the old maze has to be there.
+- There is hardly anything in between: with the hum alone 17 of the 30 get back less than 0.2 of their loss, 10 more than 0.8. The mean of the pause check, 0.79 for an empty field, hid the same two kinds. Network by network the two checks agree (rank correlation 0.85 over 29 networks), although the mazes and the treatment were others.
+- **Why neighbours add up:** in part because they all say the same. If the cells of a layer exchange their directions, loudness grows only by a tenth, so it matters little who stands next to whom; without the hum it grows by 1.45.
+- The hum is a larger part of the gap in loudness than the quiet cells (0.12 by their exchange), but the two together are still less than half.
+
+**What it does not show.** The hum was taken out or left alone for one moment; it is back after about four ticks. Its size was measured and not changed, so question 3 is a relation and no cause. In 9 of the 39 failing networks clearing brings back less than half, and nothing is said about them here.
+
+**Descriptive** (`runs/hum/look/after.py`). What differs from cell to cell tells the two kinds apart as well as the hum (0.70); the one is large where the other is small. Loudness does not (0.31, p = 0.10). Over all 54 networks the hum goes with the score on the next maze less closely than loudness (−0.36 against 0.77), so it does not replace loudness as a sign. With the cost of the empty field the hum goes only loosely
+(0.33, p = 0.04). The astrocytes and most networks per 32 cells take the next maze with either part.
+
+**Second count.** `runs/hum/tools/recheck.py`, written before the run and without shared code, gives the same verdicts and the same numbers.
+
+**Run.** One Tesla T4 on Colab, 22:55 to 23:23, two parts of 14.0 and 13.7 minutes, no break; 60 and 55 networks. Packet `b17975a1…`, bundle `07cba920…`, its hash computed on this computer and not compared with the page. Verdict file `72f4e9b0…`.
+
+**What follows**, as fixed before the run (`45d92c82…`). The main text says in the paragraph on what the reading check leaves open that there are two kinds of networks and what tells them apart. Section 6 gives the share of the hum next to that of the quiet cells. The limitation that most of the gap in loudness is described and not explained stays.
+
+- **Journal update prepared 2026-12-30 23:31 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
