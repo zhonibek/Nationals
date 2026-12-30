@@ -29,7 +29,8 @@ In part, and the paper says where the line is. An experiment shows that a quiet 
 **9. How many networks can you not explain?**
 Of the 41 networks that fail, 31 get back more than half when we clear the bottom layers, 28 when the maze is four times as loud, and 36 when it is eight times as loud. One of the three helps 37 of them. The other 4 have read the new maze, its walls show in the bottom layers, and they still do not solve it. We do not know why. That is in the main text, not hidden in the appendix.
 
-**10. Why is there an astrocyte in the paper?**
+**10. Why is there an astrocyte in the paper, and where does its lead come from?**
+Nearly all of the lead is the shared territory. LayerNorm per cell solves 0.383 ± 0.046 of the next mazes, LayerNorm with the same territory of 32 cells 0.830 ± 0.053, and the original astrocyte 0.888 ± 0.041. The rest we have not explained: astrocytes take even a maze at half its size, and LayerNorm with the territory often does not.
 It is a second, very different way to regulate 32 cells together. If the size of the group is what matters, it should cope as well, and it does. An astrocyte that sees a single cell loses this ability: 0.099 against 0.993. Two mechanisms, one conclusion.
 
 **11. Is this one toy task with small networks?**

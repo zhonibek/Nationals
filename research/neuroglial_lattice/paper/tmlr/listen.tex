@@ -261,7 +261,7 @@ mazes and \numEarlyArmBlank{} from a blank state; the original astrocyte solves 
 \end{table}
 
 \paragraph{How many cells are normalized together.} We trained two of the four regulators to ask this question, 20 fresh seeds each. LayerNorm per 32 cells differs from plain LayerNorm in nothing else; it has as many weights and, for the same seed, starts from the same ones. It
-solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test, and still \numStreamTerrEighth{} of the eighth maze of a stream. At 0.9 or more after the change are \numCauseTerritoryCount{} networks, against \numCauseCountRef{}. In the other direction, an astrocyte that sees one cell loses the
+solves \numCauseTerritoryAfter{} of the next mazes against \numCauseRef{} (\numCauseTerritoryRatio{} pooled s.e.), at no price that we could show in the usual test. At 0.9 or more after the change are \numCauseTerritoryCount{} networks, against \numCauseCountRef{}. So most of the lead that the original astrocyte has over LayerNorm per cell lies in the shared territory and not in the astrocyte (Table~\ref{tab:four}). In the other direction, an astrocyte that sees one cell loses the
 ability that the original has: \numEarlyArmNew{} against \numEarlyRefNew{} (\numEarlyArmRatio{} pooled s.e., Table~\ref{tab:four}). Loudness follows the pool in both pairs. It is \numLoudTerrMean{} against \numLoudLnMean{} for
 LayerNorm (\numLoudTerrRatio{} pooled s.e.) and \numLoudAstroMean{} against \numLoudOneMean{} for astrocytes (\numLoudAstroRatio{}).
 

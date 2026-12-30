@@ -8635,6 +8635,27 @@ prepared cuts the main text ends exactly at the foot of page 12.
 - **Journal update prepared 2026-12-30 23:40 local** (`date` immediately
   before commit).
 
+
+## Where the lead of the astrocytes comes from: a plain sentence in the paper, and a look at what is left (2026-12-31)
+
+**A remark on the draft:** it does not fully explain why astrocytes with a territory do so much better.
+
+**What is explained, and now said plainly.** After a new maze LayerNorm per cell solves 0.383 ± 0.046, LayerNorm with the same territory of 32 cells 0.830 ± 0.053 and the original astrocyte 0.888 ± 0.041. So most of the lead lies in the shared territory and not in the astrocyte. The numbers were in Table 2, the conclusion was not in the text; Section 6 has it now, in both languages. A half sentence on the
+stream left the main text for it and stands in the table of checks.
+
+**What is not explained:** why the astrocytes take even a maze at half its size (0.97 of the blank score is kept), and LayerNorm per 32 cells often does not (0.62).
+
+**A look, no check.** 13 networks that earlier looks had used already, 10 to 24 old mazes, on this computer (`runs/holds/look`); the first number is from saved records of all networks.
+
+- *They swing.* The energy of all 35 original astrocyte networks goes up and down, by 0.6 to 2.8 decades within a cycle. None of the 80 networks with LayerNorm does so, and of the 20 with one astrocyte per cell 13 have settled.
+- *A first idea was wrong.* It looked as if they fell silent when the maze changes and read the new one in this silence. But they fall as deep in every cycle. And when two new mazes were shown in turn, one in the quiet and one in the loud half of the cycle, two networks solved neither (0.04 and 0.04, 0.08 and 0.00). Keeping the activity up destroys the answer without any change of maze, so this says nothing.
+- *A rhythm for LayerNorm.* The six networks per cell got the maze eight times as large in 4 of every 32 ticks, all the time, and nobody told them when it changed. In a row of three mazes the four that fail went from 0.10, 0.00, 0.05 and 0.10 on the second and third maze to 1.00, 0.85, 1.00 and 1.00. The two that do not fail went from 1.00 to 0.95 and 0.80, so it may have a price.
+
+**What this is worth.** A lead. No network outside earlier looks was tried, five rhythms were compared on the same few mazes, and nothing shows yet that the swing is what protects the astrocytes. A check with a rule of its own could ask both: do astrocyte networks that do not swing (34 trained ones have settled) lose the next maze when it is quiet, and does a rhythm help LayerNorm networks that were not looked at?
+
+- **Journal update prepared 2026-12-31 00:06 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
