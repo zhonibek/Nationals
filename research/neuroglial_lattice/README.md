@@ -8656,6 +8656,49 @@ stream left the main text for it and stands in the table of checks.
 - **Journal update prepared 2026-12-31 00:06 local** (`date` immediately
   before commit).
 
+
+## A rhythm: does it protect the astrocytes from a quiet maze, and does it help LayerNorm networks? (predeclared 2026-12-31)
+
+**Why.** Most of the lead of the astrocytes after a change of maze is their shared territory. What is left without an explanation is that they take even a maze at half its size (last entry). They differ from LayerNorm in one more thing: their activity swings.
+
+**What the look did not confirm.** 17 networks that earlier looks had used, 8 to 24 old mazes, on this computer (`runs/pulse/look`). Four ideas in turn, and none of them held:
+
+1. *They read the new maze in their silent phase.* No: shown two mazes in turn, one in each half of the cycle, they solve neither.
+2. *LayerNorm keeps the old maze alive because it restores the size of the activity at once, and the astrocyte is slow.* No: with the same weights and a mean and variance that follow the activity in 2, 4 or 8 ticks, five LayerNorm networks per cell and three per 32 cells miss the next maze as before, or lose the usual answer.
+3. *Without the swing the protection goes.* This could not be tested by calming a trained network: a fast term in the gain or a faster astrocyte breaks the usual answer before the swing is gone.
+4. *Without the silence the protection goes.* If no territory may fall below the lowest level of its last cycle, a quiet next maze is missed, but so is the quiet old one that goes on. So this says nothing.
+
+**What did something.** LayerNorm networks per cell got the maze 8 times as large in 4 of every 32 ticks, always (last entry): four of four failing ones then took the next maze.
+
+**What the records say already** (descriptive). Of 65 trained networks with other territorial astrocytes 34 have settled. After a change at full size 7 of the 21 settled ones that can be tested keep less than 0.9 of their score, and 3 of the 29 that swing. So the swing may matter, and the quiet maze is the harder test.
+
+**The check.** Trained networks only, fresh mazes, two parts.
+
+*Row.* 60 networks with LayerNorm per cell, 20 per 32 cells. Eight mazes in a row as in the self-check, each for a random time of 192 to 256 ticks, 64 streams, and nobody says when they change. `never`: as usual. `told`: the state is cleared at every change. `pulse`: the maze enters 8 times as large in the first 4 of every 32 ticks, whatever happens. `steady`: it is always 1.875 times as large, the same input on average.
+
+*Swing.* The 65 networks (tuned 45, damped 15, fast 5), and for comparison the 35 original astrocytes and the 20 networks with LayerNorm per 32 cells. One maze for 4T ticks, then the next one, at full size or at half. A network has settled if its energy varies by less than 0.1 decades over the last 32 ticks before the change.
+
+**Rule** (`nglattice/pulse.py`, fixed in this commit).
+
+1. *Does a rhythm help?* (primary) The 54 networks per cell that were not in the look, those that lose at least 0.1. Regained share = (`pulse` - `never`) / (`told` - `never`): `helps` if its mean is above one half beyond 2 s.e., `does-not-help` if below, `unclear` otherwise.
+2. *The rhythm or the size?* `the-rhythm` if `pulse` regains more than `steady`, network by network, beyond 2 s.e.; `not-shown` otherwise.
+3. *The price*, over all 54: `costs` if the first maze of the row, from a blank state, is solved less often with the pulse beyond 2 s.e.; `no-cost-shown` otherwise. Every one of the 80 networks that scores lower with the pulse than without by more than 0.05 beyond 2 s.e. is named.
+4. *Do the astrocytes need their swing?* (primary) Half size, the share of the blank score that is lost after another maze, over the networks that solve at least a quarter of the quiet mazes from a blank state. `needs-the-swing` if the settled ones lose more than those that swing beyond 2 pooled s.e., and at least 0.1; `takes-it-without` if they lose less than 0.1 beyond 2 s.e.; `unclear` otherwise; `cannot-tell` with fewer than 8 networks in a group; `control-fails` if LayerNorm per 32 cells does not lose more than 0.1 beyond 2 s.e.
+
+The two primary questions are not corrected for being two.
+
+**What we expect.** 1: `helps`, with fair confidence. 2: `the-rhythm`, with fair confidence; a maze twice as large all the time did not save these networks in the exchange. 3: `costs`, but not more than 0.05. 4: `needs-the-swing`, with little confidence.
+
+**What follows.** The texts for every outcome are written: SHA-256 `8767ef87…`. With `helps` the paper gets a new advice, a rhythm, in place of what it says now about our own lattices in the advice on the self-check, and the abstract may get one clause for another. With 4 the sentence "we do not know what" in Section 6 is replaced only by `needs-the-swing` or `takes-it-without`. The first is a comparison between trained networks and will be called one.
+
+**Platform.** One T4 on Colab, the two parts one after the other, about 40 minutes, estimated from the self-check and the exchange. The 65 networks are in a new packet, SHA-256 `a610453a…`, each checked against its record. No number is read before both parts have ended.
+
+- 11 new unit tests. Without a rhythm the row gives, answer by answer, what the self-check gives; what enters is checked tick by tick; the quiet maze is scored as in the exchange, and the swing as in the read-out check.
+- A second count that shares no code (`runs/pulse/tools/recheck.py`) agrees with the first on 45 made-up studies, in which every word appears.
+- *Seeds* 8,500,191 to 8,500,195 are new.
+- **Journal update prepared 2026-12-31 00:22 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
