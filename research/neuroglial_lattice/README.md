@@ -8866,6 +8866,55 @@ All four came out as expected. The swing went from 1.87 ± 0.09 to 0.21 ± 0.03 
 - **Journal update prepared 2026-12-31 03:51 local** (`date` immediately
   before commit).
 
+
+## The whole way, and a held regulator on sudoku: two rules before their run (predeclared 2026-12-31)
+
+**Why.** Two things are open in the account of the cause. Four of the 41 networks that miss the next maze are freed by nothing that we tried, and a maze four times as loud leaves 13 of them behind. And that LayerNorm at work does harm on a quiet maze was found after a verdict, on one task.
+
+### The whole way
+
+**The idea.** The maze comes in at the bottom layer and the answer is read at the top. So the new maze has to be heard five more times on its way, by every layer from the one below. A quiet input may be only the most common case: any step can be the quiet one.
+
+**The look.** 21 networks, 6 to 8 old mazes in most cases, on this computer (`runs/within/look`, parts 6 to 10).
+
+- What a change of the maze adds to the drive of a layer from below is 0.10 to 0.18 of the drive at the entrance in networks that fail, and 0.3 to 0.6 further up. At the entrance the layer's own memory of the other maze is 5 to 6 times as large, further up about as large.
+- For 16 ticks after the change every signal from below was made 4 times as large, the maze and that of each layer to the next. All networks that had failed then took the next maze (0.92 to 1.00 solved), except one of the other platform that cannot solve mazes at all. Two of them, 9,550,005 and 9,300,000, are not freed by a louder maze alone (0.25 and 0.17).
+- With a *third* maze on the louder way nothing came back, in six of six networks. Louder signals between the layers without a louder maze do little (0.00 to 0.17, and 0.42).
+- Networks trained on 7x7 mazes hear the maze as quietly at the entrance, but further up they hear more of it than those trained on 5x5 mazes (top layer 0.65 to 0.75 of the drive against 0.40 to 0.51). All five that we have were in the look, so this stays a description.
+- *An idea that did not hold:* that the part of the state which survives one tick tells the networks apart. It is 1.00 in all of them.
+
+**Rule** (`nglattice/way.py`, fixed in this commit). 384 fresh mazes. 60 networks with LayerNorm per cell; further groups are 20 per 32 cells, 15 of the other platform and the 5 trained on 7x7 mazes. Restored share as in the reading check. Primary population: the 54 per cell that were not in the look of the reading check and lose at least 0.1.
+
+1. *Those of them to which the louder maze gives back less than half* (primary): `higher-up` if the mean restored share of the louder way minus 2 s.e. is above one half, `not-higher-up` if plus 2 s.e. it is below, `unclear` otherwise, `too-few` with fewer than 8.
+2. *All that lose*: `nearly-all` of the loss comes back if the mean share minus 2 s.e. is above 0.8, `most` if above one half, `not-most` otherwise.
+3. *Control*, a third maze on the louder way: `the-right-maze` if the mean share plus 2 s.e. is below 0.25, `any-signal` if minus 2 s.e. it is above one half, `unclear` otherwise.
+4. *The other way round*: networks that cope, with signals between the layers 0.75 times as large from the change on: `a-quieter-way-costs` if their lost share grows beyond 2 s.e., `not-shown` otherwise.
+
+The four that nothing has freed are named in the rule (9,520,015, 9,520,041, 9,520,045, 9,520,057) and reported one by one.
+
+**What we expect.** 1: `higher-up`, with fair confidence. 2: `nearly-all`, with little. 3: `the-right-maze`, with confidence. 4: open.
+
+**What it cannot show.** Four times as large from below is as much as the rest of the drive a quarter as large, because LayerNorm brings the sum to one size. So this says that the new maze has to win against the old activity at every step, and not which of the two should change. And it does not say why training leaves the way quiet.
+
+### A held regulator on sudoku
+
+**The look.** Eight pilot networks that no check uses, 32 puzzles. With LayerNorm per cell held, four of four lose the puzzle that they had solved. With LayerNorm per board of 81 cells they keep it. Then a next board of half size is lost more often if LayerNorm is held (0.94, 0.75, 0.07 and 0.00 of the score) than if it works (at most 0.06). *This is the other way round than on mazes.*
+
+**Rule** (`nglattice/held_boards.py`, fixed in this commit). The 60 networks of the sudoku study with LayerNorm per board, per box of 9 cells and per cell, 512 fresh puzzles, everything else as on mazes. Over the networks that can be held and tested both ways: `as-on-mazes` if the lost share at work minus that held is above 0 by more than 2 s.e., `the-other-way-round` if below, `unclear` otherwise, `cannot-tell` with fewer than 8. Primary: per board. Second: per box. Third: per cell, `cannot-be-held`, `can-be-held` or `mixed`, as on mazes.
+
+**What we expect.** Per board `the-other-way-round`, with fair confidence. Per box: open. Per cell `cannot-be-held`, with confidence.
+
+**What follows from it.** The paper limits its sentence to mazes from now on ("Here it is LayerNorm that does harm") and has a red place for sudoku in the appendix.
+
+### For both
+
+- The texts for every outcome are written: SHA-256 `11b962e9…` and `8ba36556…`.
+- 20 new unit tests. The part of a tick that comes from below is checked by hand, a louder maze alone gives the scores of the earlier player, and the held tick with the values of this very tick is the tick of the network for all three pools. A second count for each check that shares no code agrees with the first on 60 made-up studies each.
+- One T4 on Colab, three parts one after the other, estimated at 35 minutes. No number is read before all parts of a check have ended. The run is started later.
+- *Seeds* 8,500,211 and 8,500,212 (mazes), 8,500,221 and 8,500,222 (puzzles) are new.
+- **Journal update prepared 2026-12-31 04:17 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
