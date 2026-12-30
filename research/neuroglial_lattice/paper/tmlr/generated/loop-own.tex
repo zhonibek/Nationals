@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The self-check on our own networks, mean $\pm$ s.e.; regained shares over the networks that lose at least 0.1. The loop with the rules also asks whether the answer breaks the rules of the puzzle.}
+\label{tab:loop-own}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Networks} & \textbf{Lose} & \textbf{Never} & \textbf{Told} & \textbf{Loop} & \textbf{Rules} & \textbf{Regained} & \textbf{By rules} & \textbf{Verdict} \\
+\midrule
+Lattices, LayerNorm per cell & 39 of 54 & 0.386 $\pm$ 0.049 & 0.891 $\pm$ 0.022 & 0.668 $\pm$ 0.041 & 0.909 $\pm$ 0.018 & 0.55 $\pm$ 0.06 & 1.05 $\pm$ 0.02 & unclear \\
+Sudoku, usual board & 0 of 20 & 0.911 $\pm$ 0.005 & 0.953 $\pm$ 0.004 & 0.911 $\pm$ 0.005 & 0.961 $\pm$ 0.004 & – & – & too few \\
+Sudoku, one quarter & 19 of 20 & 0.765 $\pm$ 0.011 & 0.945 $\pm$ 0.004 & 0.780 $\pm$ 0.008 & 0.953 $\pm$ 0.003 & 0.08 $\pm$ 0.02 & 1.05 $\pm$ 0.01 & do not notice \\
+Sudoku, one sixteenth & 20 of 20 & 0.000 $\pm$ 0.000 & 0.921 $\pm$ 0.008 & 0.921 $\pm$ 0.008 & 0.920 $\pm$ 0.008 & 1.00 $\pm$ 0.00 & 1.00 $\pm$ 0.00 & notice \\
+\bottomrule
+\end{tabular}}
+\end{table}

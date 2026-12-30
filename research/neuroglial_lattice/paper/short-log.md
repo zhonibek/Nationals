@@ -45,6 +45,16 @@ registry.
 | Stream | 2026-12-28 04:12, `d8b085b` | 2026-12-28 04:37 | T4 | stays; helps |
 | Sudoku study | 2026-12-28 00:00, `ee848d3` | 2026-12-28 02:58 | T4 | no-failure; four arms not-shown |
 | Louder boards | 2026-12-28 05:18, `872ea42` | 2026-12-28 05:26 | T4 | mixed |
+| Quiet board | 2026-12-28 08:47, `6ec31db` | 2026-12-28 08:56 | T4 | quiet-fails; warns |
+| Larger mazes | 2026-12-28 10:28, `02b0e82` | 2026-12-28 12:59 | T4 | does-not-fit; no-warning |
+| A constant in LayerNorm | 2026-12-28 12:21, `cad4ba4`; amended 12:56, `3ab207b` | 2026-12-29 01:26 | T4 | does-not-hold |
+| Letting go | 2026-12-28 13:56, `2f83278` | 2026-12-28 15:16 | T4 | lets-go; by-the-board |
+| Self-check | 2026-12-28 16:31, `3c220aa` | 2026-12-30 20:25 | T4 | they-notice; our lattices unclear |
+| Exchange | 2026-12-29 19:38, `bc5b116` | 2026-12-30 18:53 | T4 | silence-counts; cannot-tell; both |
+| A pause | 2026-12-30 01:45, `1e46e2d` | 2026-12-30 16:47 | T4 | does-not-forget; any-activity |
+| An input that is loud where it changes | 2026-12-30 01:45, `1e46e2d` | 2026-12-30 17:20 | T4 | does-not-notice; fades; not-small |
+
+The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
@@ -54,7 +64,7 @@ reverse change known. The reading check, the published networks and the silence 
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix E of the paper, for the first eleven checks in `earlier.pdf`, and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
 `swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
-`sudoku_study.py` and `louder.py`.
+`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py` and `notice.py`.
 
 ## 2. Studies before the confirmation
 
@@ -625,7 +635,10 @@ their bottom layers and still mark only 0.14 to 0.42 of the new route. A draft h
 Declared on 2026-12-28 at 16:31 (`3c220aa`), after a look at saved answers and before any run. Eight problems in a row, changes at unknown times, a loop that clears the state when the answer keeps contradicting the input. Expected: the published networks notice, with confidence; our lattices close to one half;
 the sudoku networks notice with a sixteenth of the board and not with a quarter.
 
-**Result**: [WAITS FOR RESULTS]
+**Result** (`e0ee59e`, 22:01 on 2026-12-30; Colab, one Tesla T4; the amendment is in Section 29). `they-notice`: 8 of the 9 published networks that count and lose; the loop brings back 0.95 to 1.00 of what clearing at every change does, and they solve 0.52 to 0.89 of the problems after the first instead of 0.00 to 0.21. The ninth, a TRM for mazes, loses only 0.10: `unclear`. Our
+lattices: `unclear`, 0.55 ± 0.06 over the 39 of 54 that lose. Sudoku with a sixteenth of the board: `notice`, 1.00 ± 0.00; with a quarter: `do-not-notice`, 0.08 ± 0.02. A loop that also checks the rules of the puzzle brings back all of the loss in each group. None of the 132 networks is harmed. Every expectation came true. *Descriptive:* in the losing lattices the loop clears the
+state in 0.53 of the mazes that they miss without it, and then 0.90 of these are solved. One of the 14 parts stopped at 21:47 before it began, because the public server answered with an error instead of the network, and ran again at 21:55 with the same code (`d4ddff1`). *Changes in the paper:* it recommends the loop where the last answer stays, and says that a mixture can fit the
+input and that there the rules of the puzzle have to be checked, too.
 
 ## 28. The draft read against the records
 

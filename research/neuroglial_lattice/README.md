@@ -8504,6 +8504,26 @@ its patience allows. With the rules the lattices do a little better than with a 
 - **Journal update prepared 2026-12-30 22:01 local** (`date` immediately
   before commit).
 
+
+## The paper after the self-check (2026-12-30)
+
+**What changed**, as fixed on 28 and 29 December, in the English paper, in the Russian reading version, in the condensed log and in both guides:
+
+- *What we suggest*, second item: the loop is recommended where the last answer stays, with the count of the published networks (8 of the 9 that lose) and without harm. For our lattices the text gives the number and says that it is too close to one half to call, and that there the rules of the puzzle have to be checked, too. What had been read off saved answers is shorter now.
+- Table of all checks: the row of the self-check has its outcome.
+- Appendix, *Further results*: a new part, "The self-check: a loop that clears the state", with two tables, one row for each published network and one for each group of our own. It says why the input gives away an answer that stays and not a mixture, that the loop with the rules cannot overlook a miss, and that a loop which remembers the last input has it easier still.
+- Appendix, *Deviations*: the exchange and the self-check were moved to Colab by an amendment before their runs, and one of the 14 parts of the self-check had to be started twice.
+- The abstract, the title and the conclusion do not depend on this check and stay.
+- The condensed log lists the eight later rules in its first table, too; until now they stood only in their own sections.
+
+**Checked.** Every score of the self-check in the paper is recomputed from the outcomes of the single problems and compared with the verdict. Both versions compile, and the 274 numbers of the main text agree between them. The draft of the supplement has 88.4 MB; its own code gives the same verdict from its own records, and no name is found in it. With the longest texts for the two open
+checks and the prepared cuts the main text still ends on page 12.
+
+**Still open in the paper:** the remedies and the borrowed architecture. Both need training and start on 2 January.
+
+- **Journal update prepared 2026-12-30 22:10 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

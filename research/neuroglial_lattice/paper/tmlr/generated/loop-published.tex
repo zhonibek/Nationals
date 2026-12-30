@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The self-check on the published networks. Share of the problems 2 to 8 of a row that are solved when the problem changes at unknown times. \emph{Told} clears the state at every change, \emph{loop} when the answer has contradicted the input for a while. Regained: the part of what telling brings that the loop brings, too.}
+\label{tab:loop-published}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Network} & \textbf{Never cleared} & \textbf{Told} & \textbf{Loop} & \textbf{Regained (95\% interval)} & \textbf{Verdict} \\
+\midrule
+Mazes 30$\times$30, HRM, 27M & 0.000 & 0.804 & 0.804 & 1.00 (1.00 to 1.00) & notices \\
+Mazes 30$\times$30, TRM 1, 7M & 0.726 & 0.827 & 0.768 & 0.41 (0.15 to 0.80) & unclear \\
+Mazes 30$\times$30, TRM 2, 7M & 0.887 & 0.887 & 0.887 & – & loses little \\
+Mazes 30$\times$30, TRM 3, 7M & 0.875 & 0.851 & 0.875 & – & loses little \\
+Sudoku, HRM, 27M & 0.000 & 0.533 & 0.516 & 0.97 (0.94 to 0.99) & notices \\
+Sudoku, TRM att. 1, 7M & 0.205 & 0.790 & 0.775 & 0.97 (0.95 to 0.99) & notices \\
+Sudoku, TRM att. 2, 7M & 0.261 & 0.547 & 0.540 & 0.98 (0.84 to 1.14) & notices (not counted) \\
+Sudoku, TRM att. 3, 7M & 0.000 & 0.752 & 0.743 & 0.99 (0.98 to 1.00) & notices \\
+Sudoku, TRM mlp 1, 5M & 0.000 & 0.862 & 0.848 & 0.98 (0.97 to 0.99) & notices \\
+Sudoku, TRM mlp 2, 5M & 0.000 & 0.904 & 0.888 & 0.98 (0.97 to 0.99) & notices \\
+Sudoku, TRM mlp 3, 5M & 0.000 & 0.763 & 0.748 & 0.98 (0.96 to 0.99) & notices \\
+Sudoku, TRM mlp 4, 5M & 0.000 & 0.884 & 0.844 & 0.95 (0.93 to 0.97) & notices \\
+\bottomrule
+\end{tabular}}
+\end{table}

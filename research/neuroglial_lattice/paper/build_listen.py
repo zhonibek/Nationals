@@ -921,15 +921,29 @@ def borrowed_table(v) -> str:
 
 def loop_numbers(D, folder: Path) -> dict:
     """The self-check: a loop around a running network clears the state when the answer keeps contradicting the input. The scores are recomputed from the outcomes of the single problems."""
-    found = {"lattices": [], "own": [], "published": []}
+    found, seen = {"lattices": [], "own": [], "published": []}, []
     for path in sorted(folder.rglob("record.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
         with np.load(path.parent / "outcomes.npz") as z:
             found[record["kind"]] += [(n, {m: float(solved[k, :, 1:].mean()) for k, m in enumerate(record["modes"])}) for n, solved in zip(record["networks"], z["solved"])]
+            if record["kind"] == "lattices":  # of the mazes that a losing network misses without the loop: where does the loop clear, and what comes of it?
+                never, loop = record["modes"].index("never"), record["modes"].index("input")
+                for (n, s), solved, clears in zip(found["lattices"], z["solved"], z["clears"]):
+                    if n["seed"] not in LOOKED and s["told"] - s["never"] >= 0.1:
+                        missed = ~solved[never, :, 1:]
+                        seen.append((missed, clears[loop, :, 1:] > 0, solved[loop, :, 1:]))
     for n, s in found["published"]:
         for mode, v in s.items():
             equal(v, D["published"][n["network"]]["scores"][mode], f"self-check, {n['network']}, {mode}")
-    out = {"loop_word": plain(D["question1"]), "loop_counted": str(D["counted"]), "loop_noticing": str(D["noticing"]), "loop_harmed": str(len({h.split(":")[0] for h in D["harmed"]}))}
+    out = {"loop_word": plain(D["question1"]), "loop_counted": str(D["counted"]), "loop_noticing": str(D["noticing"]), "loop_harmed": str(len({h.split(":")[0] for h in D["harmed"]})) if D["harmed"] else "none", "loop_networks": str(sum(map(len, found.values()))), "loop_reached": str(sum(r["counts"] for r in D["published"].values()))}
+    good = [r for r in D["published"].values() if r["counts"] and r["loses"] and r["verdict"] == "notices"]
+    rest = [r for r in D["published"].values() if r["counts"] and r["loses"] and r["verdict"] != "notices"]
+    span = lambda v: f"{short(min(v))} to {short(max(v))}"
+    out |= {f"loop_good_{m}": span([r["scores"][m] for r in good]) for m in ("never", "told", "input")} | {"loop_good_back": span([r["regained"] for r in good]), "loop_good_short": short(max(r["scores"]["told"] - r["scores"]["input"] for r in good))}
+    if len(rest) == 1:
+        out |= {"loop_rest_loss": short(rest[0]["scores"]["told"] - rest[0]["scores"]["never"]), "loop_rest_clearings": short(rest[0]["clearings"])}
+    missed, cleared, solved = (np.concatenate([s[k].ravel() for s in seen]) for k in range(3))
+    out |= {"loop_lattice_missed": short(missed.mean()), "loop_lattice_cleared": short(cleared[missed].mean()), "loop_lattice_then": short(solved[missed & cleared].mean()), "loop_lattice_else": short(solved[missed & ~cleared].mean())}
     groups = {"lattice": (D["lattices"], [s for n, s in found["lattices"] if n["seed"] not in LOOKED]), **{a: (D["own"][a], [s for n, s in found["own"] if n["arm"] == a]) for a in ("cell", "quarter", "sixteenth")}}
     for name, (v, scores) in groups.items():
         for mode, recorded in v["scores"].items():
@@ -938,6 +952,8 @@ def loop_numbers(D, folder: Path) -> dict:
         back = v["regained"]
         out |= {f"loop_{name}_word": plain(v["verdict"]), f"loop_{name}_rules_word": plain(v["rules"]), f"loop_{name}_losing": str(v["losing"]), f"loop_{name}_count": str(v["networks"]), f"loop_{name}_back": told(back["input"], 2),
                 f"loop_{name}_back_mean": short(back["input"]["mean"]) if back["input"] else "none", f"loop_{name}_back_rules": told(back["rules"], 2)}
+    more = [s["rules"] - s["told"] for n, s in found["lattices"] if n["seed"] not in LOOKED]
+    out["loop_lattice_more"] = f"{st.fmean(more):.3f} ± {st.stdev(more) / len(more) ** 0.5:.3f}"
     return out
 
 
@@ -952,7 +968,7 @@ def loop_tables(D, v) -> dict:
                 rows.append(f"| {title}, {label} | " + " | ".join(f"{n['scores'][m]:.3f}" for m in ("never", "told", "input")) + f" | {back} | {plain(n['verdict']) if n['loses'] else 'loses little'}{'' if n['counts'] else ' (not counted)'} |")
     names = {"lattice": "Lattices, LayerNorm per cell", "cell": "Sudoku, usual board", "quarter": "Sudoku, one quarter", "sixteenth": "Sudoku, one sixteenth"}
     ours = ["| Networks | Lose | Never | Told | Loop | Rules | Regained | By rules | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-    ours += [f"| {label} | {v[f'loop_{k}_losing']} of {v[f'loop_{k}_count']} | " + " | ".join(v[f"loop_{k}_{x}"] for x in ("never", "told", "input", "rules", "back", "back_rules", "word")) + " |" for k, label in names.items()]
+    ours += [f"| {label} | {v[f'loop_{k}_losing']} of {v[f'loop_{k}_count']} | " + " | ".join(v[f"loop_{k}_{x}"].replace("none", "–") for x in ("never", "told", "input", "rules", "back", "back_rules", "word")) + " |" for k, label in names.items()]
     return {"loop-published": ("tab:loop-published", r"The self-check on the published networks. Share of the problems 2 to 8 of a row that are solved when the problem changes at unknown times. \emph{Told} clears the state at every change, \emph{loop} when the answer has contradicted the input for a while. "
                                r"Regained: the part of what telling brings that the loop brings, too.", "\n".join(rows)),
             "loop-own": ("tab:loop-own", r"The self-check on our own networks, mean $\pm$ s.e.; regained shares over the networks that lose at least 0.1. The loop with the rules also asks whether the answer breaks the rules of the puzzle.", "\n".join(ours))}
