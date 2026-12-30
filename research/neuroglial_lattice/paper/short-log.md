@@ -646,3 +646,15 @@ Declared with Section 29, before any fit. Their recall network, their recipe and
 reads no number about a change of the maze. Expected: `as-in-ours`, with little confidence.
 
 **Result**: [WAITS FOR RESULTS]
+
+## 31. Two ways that need no word: a pause, and an input that is loud where it changes
+
+Declared together on 2026-12-30 at 01:45 (`1e46e2d`), after a look across the finished studies and before any of their runs. Trained networks only, 256 fresh mazes, primary the 54 LayerNorm networks per cell that were not in the look of Section 13. (1) An empty field between two mazes, for 16 to 128 ticks: do the networks forget by themselves?
+And the same field from a blank state: is it the old maze that is in the way, or any activity? (2) What enters is the maze plus three times its difference from a running mean of what entered before: does it bring the next maze in, against a false change of the same size, over eight mazes in a row, and when only the goal moves? Harmed networks are
+named. The second runs only after the verdict on the first. Expected: `does-not-forget` and `any-activity`, both with little confidence; `notices` and `lasts` with fair confidence, `small-too` with little.
+
+**Result of the pause** (`05378a6`, 17:10; Colab, one Tesla T4, 12 minutes). `does-not-forget`: a pause of 128 ticks brings back 0.14 ± 0.05 of the loss. `any-activity`: the empty field alone, with no maze before, costs 0.79 ± 0.06 of what a maze costs. *Descriptive:* in 9 of 40 networks the pause wipes out the first maze, and 6 of
+these 9 miss the next one all the same.
+
+**Result of the loud change** (`2d00003`, 17:48; Colab, one Tesla T4, 26 minutes). `does-not-notice`: 0.36 ± 0.06 of the loss comes back, a false change makes it worse (−0.15 ± 0.04), and a whole new maze four times as loud for 16 ticks brings back 0.69 ± 0.06 on the same mazes. `fades` (0.31 ± 0.06 on mazes 3 to 8) is a misleading name: the share is
+the same from the second maze to the eighth. `not-small` (−0.14 ± 0.14). None of the 115 networks is harmed. All three expectations were wrong. The paper gets one sentence on the empty field, and no advice to use an input that adapts.

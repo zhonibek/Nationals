@@ -8335,6 +8335,19 @@ on, and where a cell closes it is negative, which no network has met in training
 - **Journal update prepared 2026-12-30 17:48 local** (`date` immediately
   before commit).
 
+
+## The pause and the loud change in the paper (2026-12-30)
+
+- **Main text.** Section 5 gets two sentences: after an empty field, with no maze before, the networks lose 0.793 ± 0.060 of what they lose after a maze, and a pause of 4T brings back 0.144 ± 0.050. "What we suggest" stays as it was.
+- **Appendix.** Two rows in the table of all checks, which now lists 36; both rules in full; a paragraph with the results; how the two checks ran. `fades` joins the names that say more than the data.
+- **Numbers.** `paper/build_listen.py` takes them from the raw records, recounts the five words of the verdicts and stops if one differs.
+- **Other texts.** The Russian reading version (254 numbers agree), the condensed log (Section 31), the contents of the supplement and both guides. The guides still said that the study of the constant was to come; that is corrected.
+- **Length.** With the longest prepared texts for every open result and the planned cuts the main text ends on page 12, with room for at least three more lines.
+- **Checked.** The paper builds without undefined references, a draft of the supplement contains both checks (85.9 MB), and the 11 unit tests pass.
+
+- **Journal update prepared 2026-12-30 18:01 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

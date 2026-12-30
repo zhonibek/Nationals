@@ -406,6 +406,58 @@ def floor_pilot_numbers(folder: Path) -> dict:
     return out | {"floorpilot_networks": str(len(arm)), "floorpilot_grown": str(len(grown)), "floorpilot_grown_least": f"{min(grown):.1f}", "floorpilot_grown_taken": f"{taken:.2f}", "floorpilot_usual_range": span(usual, 1), "floorpilot_usual_networks": str(len(usual))}
 
 
+def notice_numbers(folder: Path) -> dict:
+    """The pause between two mazes and the input that is loud where it changes, recounted from the raw records and compared with the recorded verdicts."""
+    read = lambda part, name: json.loads((folder / part / name).read_text(encoding="utf-8"))
+    part_of = lambda solved: solved.count("1") / len(solved)
+    score = lambda e, k: st.fmean(part_of(s["solved"][k]) for s in e["sets"].values())
+    with_se = lambda v: told({"n": len(v), "mean": ms(v)[0], "se": ms(v)[1]})
+    group = lambda E, name: [e for e in E if e["group"] == name]
+    fresh = lambda E: [e for e in group(E, "layernorm") if e["seed"] not in LOOKED]
+    level = lambda E, k: short(st.fmean(score(e, k) for e in E))
+
+    def back(E, treated, used, blank) -> list:
+        """Share of the loss that comes back, over the networks that lose at least 0.1."""
+        return [(treated(e) - used(e)) / (blank(e) - used(e)) for e in E if blank(e) - used(e) >= 0.1]
+
+    def verdict(v, above, below) -> str:
+        return above if ms(v)[0] - 2 * ms(v)[1] > 0.5 else below if ms(v)[0] + 2 * ms(v)[1] < 0.5 else "unclear"
+
+    def same(ours, recorded, what):
+        if ours != recorded:
+            raise SystemExit(f"{what}: {ours} here, {recorded} in the recorded verdict")
+
+    of = lambda k: (lambda e: score(e, k))
+    E, V = read("pause", "measures.json")["entries"], read("pause", "verdict.json")
+    after = {k: back(fresh(E), of(f"pause-{k}"), of("used"), of("blank")) for k in ("16", "32", "64", "128")}
+    lose = [e for e in fresh(E) if score(e, "blank") - score(e, "used") >= 0.1]
+    alone = [(score(e, "blank") - score(e, "empty")) / (score(e, "blank") - score(e, "used")) for e in lose]
+    for k, v in after.items():
+        equal(ms(v)[0], V["restored"][k]["mean"], f"the pause of {k} ticks")
+    equal(ms(alone)[0], V["alone"]["mean"], "the empty field alone")
+    same((verdict(after["128"], "forgets", "does-not-forget"), verdict(alone, "any-activity", "the-old-maze")), (V["verdict"], V["way"]), "the pause")
+    forgot = [b for e, b in zip(lose, after["128"]) if st.fmean(s["trace"]["128"] for s in e["sets"].values()) < 0.01]
+    stuck, L = [b for b in forgot if b < 0.5], group(E, "layernorm")
+    out = {"pause_networks": str(len(E)), "pause_losing": str(len(lose)), "pause_back": with_se(after["128"]), "pause_alone": with_se(alone), "pause_alone_mean": short(ms(alone)[0]),
+           "pause_sixteen": short(ms(after["16"])[0]), "pause_thirtytwo": short(ms(after["32"])[0]), "pause_sixtyfour": short(ms(after["64"])[0]),
+           "pause_blank": level(L, "blank"), "pause_used": level(L, "used"), "pause_after": level(L, "pause-128"), "pause_empty": level(L, "empty"),
+           "pause_forgot": str(len(forgot)), "pause_forgot_free": str(len(forgot) - len(stuck)), "pause_forgot_stuck": str(len(stuck)), "pause_forgot_most": short(max(stuck))}
+    E, V = read("change", "measures.json")["entries"], read("change", "verdict.json")
+    late = lambda kind: (lambda e: st.fmean(score(e, f"{kind}-{place}") for place in range(3, 9)))
+    moved = lambda k: (lambda e: part_of(e["moved"]["solved"][k]))
+    shares = {k: back(fresh(E), of(k), of("plain-2"), of("blank")) for k in ("adapting-2", "wrong", "loud")}
+    shares |= {"row": back(fresh(E), late("adapting"), late("plain"), of("blank")), "small": back(fresh(E), moved("adapting-2"), moved("plain-2"), moved("blank"))}
+    for k, v in shares.items():
+        equal(ms(v)[0], V["restored"][k]["mean"], f"the loud change, {k}")
+    same((verdict(shares["adapting-2"], "above", "does-not-notice"), verdict(shares["row"], "lasts", "fades"), verdict(shares["small"], "small-too", "not-small"), 0),
+         (V["verdict"], V["row"], V["small"], len(V["harmed"])), "the loud change")
+    L = group(E, "layernorm")
+    last = [(score(e, "adapting-8") - score(e, "plain-8")) / (score(e, "blank") - score(e, "plain-2")) for e in fresh(E) if score(e, "blank") - score(e, "plain-2") >= 0.1]
+    return out | {"notice_networks": str(len(E)), "notice_harmed": "none" if not V["harmed"] else str(len(V["harmed"])), "notice_back": with_se(shares["adapting-2"]), "notice_wrong": with_se(shares["wrong"]), "notice_loud": with_se(shares["loud"]),
+                  "notice_row": with_se(shares["row"]), "notice_small": with_se(shares["small"]), "notice_second": short(ms(shares["adapting-2"])[0]), "notice_eighth": short(ms(last)[0]),
+                  "notice_used": level(L, "plain-2"), "notice_after": level(L, "adapting-2"), "notice_worst": short(max(score(e, "plain-2") - score(e, "adapting-2") for e in E))}
+
+
 def remedy_figure(E, TERRITORY, WITH_FLOOR=()):
     """(a) every network on the next problem, one column per way of training; (b) loudness of the input against that score."""
     groups = remedy_groups(E)
@@ -960,6 +1012,8 @@ def main(argv=None) -> int:
         values |= contradiction_numbers(runs / "oldanswer/out", runs / "answers/out/hrm") | input_check_numbers(runs / "answers/out/lattices", R)
     if (runs / "floor/pilot-4.json").exists():  # the last of the three pilots
         values |= floor_pilot_numbers(runs / "floor")
+    if (runs / "notice/out/change/verdict.json").exists():
+        values |= notice_numbers(runs / "notice/out")
     if (runs / "selfcheck/out/selfcheck.json").exists():
         verdict = read(runs / "selfcheck/out/selfcheck.json")
         values |= loop_numbers(verdict, runs / "selfcheck/out")
