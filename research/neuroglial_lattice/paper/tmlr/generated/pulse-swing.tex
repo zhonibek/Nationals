@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Astrocyte networks of three other kinds (tuned, damped, and one that follows activity at once), split by whether their activity swings before the change. Lost share: the part of the score from a blank state that another maze before it costs, over the networks that solve at least a quarter of these mazes from a blank state.}
+\label{tab:pulse-swing}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Networks} & \textbf{Next maze} & \textbf{From a blank state} & \textbf{After another maze} & \textbf{Can be tested} & \textbf{Lost share} \\
+\midrule
+Settled (33) & full size & 0.535 $\pm$ 0.072 & 0.426 $\pm$ 0.075 & 21 & 0.24 $\pm$ 0.08 \\
+ & half & 0.327 $\pm$ 0.055 & 0.231 $\pm$ 0.052 & 16 & 0.34 $\pm$ 0.09 \\
+Swing (32) & full size & 0.794 $\pm$ 0.058 & 0.776 $\pm$ 0.062 & 28 & 0.06 $\pm$ 0.04 \\
+ & half & 0.508 $\pm$ 0.054 & 0.484 $\pm$ 0.054 & 24 & 0.06 $\pm$ 0.02 \\
+Original astrocytes, all swing (35) & full size & 0.924 $\pm$ 0.029 & 0.923 $\pm$ 0.024 & 34 & 0.01 $\pm$ 0.00 \\
+ & half & 0.629 $\pm$ 0.036 & 0.604 $\pm$ 0.034 & 34 & 0.04 $\pm$ 0.01 \\
+LayerNorm per 32 cells (20) & full size & 0.932 $\pm$ 0.037 & 0.824 $\pm$ 0.055 & 20 & 0.12 $\pm$ 0.04 \\
+ & half & 0.408 $\pm$ 0.055 & 0.255 $\pm$ 0.042 & 16 & 0.31 $\pm$ 0.08 \\
+\bottomrule
+\end{tabular}}
+\end{table}

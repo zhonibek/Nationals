@@ -54,6 +54,7 @@ registry.
 | A pause | 2026-12-30 01:45, `1e46e2d` | 2026-12-30 16:47 | T4 | does-not-forget; any-activity |
 | An input that is loud where it changes | 2026-12-30 01:45, `1e46e2d` | 2026-12-30 17:20 | T4 | does-not-notice; fades; not-small |
 | The hum | 2026-12-30 22:36, `3d4f4da` | 2026-12-30 22:55 | T4 | tells-them-apart; the traces suffice; part |
+| A rhythm | 2026-12-31 00:22, `9913794` | 2026-12-31 00:44 | T4 | unclear; costs; needs-the-swing |
 
 The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
 
@@ -65,7 +66,7 @@ reverse change known. The reading check, the published networks and the silence 
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix E of the paper, for the first eleven checks in `earlier.pdf`, and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
 `swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
-`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py` and `hum.py`.
+`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py`, `hum.py` and `pulse.py`.
 
 ## 2. Studies before the confirmation
 
@@ -687,3 +688,13 @@ fair confidence; a `part` of the gap in loudness, with little.
 **Result** (`1f52a25`, 23:31; Colab, one Tesla T4, 28 minutes, no break). All four as expected. With the traces alone 0.053 ± 0.023 of the loss comes back, with the hum alone 0.393 ± 0.083 (30 networks); the control, both made smaller, brings back 0.000 ± 0.007. The size of the hum before the change goes with what comes back with the hum alone: rank correlation −0.62, p = 0.0003; the limit fixed after the look sorts 24 of
 30 right. Without the hum 0.30 (0.17 to 0.40) of the gap in loudness between the two kinds of LayerNorm is gone. *Descriptive:* with the hum alone 17 networks get back less than 0.2 and 10 more than 0.8; the pause of Section 31 had the same two kinds in it (rank correlation 0.85 over 29 networks). *Changes in the paper:* a few sentences in the main text, a paragraph, a table and a figure in the appendix. The limitation that
 most of the gap in loudness is not explained stays.
+
+## 33. A rhythm: does it protect the astrocytes from a quiet maze, and does it help LayerNorm networks?
+
+Declared on 2026-12-31 at 00:22 (`9913794`), after a remark that the draft does not fully explain the lead of the territorial astrocytes, and after looks at 17 networks that earlier looks had used, on old mazes. Most of the lead is the shared territory, which LayerNorm can have, too (Section 10). What is left is that astrocytes take even a maze at half its size. In the looks two ideas did not hold: that they read the new maze in their silent
+phase, and that LayerNorm keeps the old maze alive because it restores the size of the activity at once. Two could not be tested without breaking the network: calming the swing of a trained network, and keeping its activity from falling. One thing did something: with a maze 8 times as large in 4 of every 32 ticks, always, four of four failing LayerNorm networks took the next maze. (1) Does this rhythm help the 54 networks per cell that were not
+in the look, in a row of mazes that change at unknown times? (2) Is it the rhythm, or does the same input do as well if it is spread evenly? (3) What does it cost? (4) Do trained astrocyte networks whose activity has settled lose a quiet maze, and those that swing not? Expected: `helps` and `the-rhythm` with fair confidence, `costs` but at most 0.05, `needs-the-swing` with little confidence.
+
+**Result** (`b29dfc4`, 01:34; Colab, one Tesla T4, 40 minutes, no break). (1) `unclear`: the rhythm brings back 0.479 ± 0.094 of what clearing at every change does, over 40 networks. *Against our expectation*; the four networks of the look, which do well again, were not typical. (2) `the-rhythm`: the same input spread evenly brings back 0.285 ± 0.068. (3) `costs`: 0.078 ± 0.019 fewer first mazes are solved, more than we had expected, and 21 of the 80
+networks do worse with the rhythm than without. (4) `needs-the-swing`: on the quiet next maze the 16 settled astrocyte networks that can be tested lose 0.338 ± 0.087 of their score, the 24 that swing 0.062 ± 0.025, and LayerNorm per 32 cells, the control, 0.311 ± 0.078. *Descriptive, computed after the verdict:* the settled networks also have the quieter input (0.44 against 0.65), and in a line with both only loudness counts; for the original
+astrocytes, which all swing, loudness is not enough (0.07 lost where it is below 0.5, against 0.47 for settled networks). *Changes in the paper:* no advice about a rhythm; Section 6 gives the comparison of settled and swinging networks and says that loudness explains it as well. The last sentence was not in the text written before the run; without it the paper would claim too much.

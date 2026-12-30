@@ -1075,6 +1075,84 @@ def hum_figure(entries):
     save(fig, "fig16-hum")
 
 
+# ------------------------------------------------------------------------------------------------------------------------ the rhythm
+
+PULSE_MODES = {"never": "as usual", "told": "cleared at every change", "pulse": "rhythm", "steady": "always 1.875 times as large"}
+PULSE_BOTH = {"leaky-astro-t2-244", "leaky-astro-pd", "leaky-astro-fast"}  # the kinds of astrocyte networks of which some swing and some have settled
+
+
+def pulse_score(e, mode, place=None) -> float:
+    grid = np.array([int(c) for c in e["row"][mode]], float).reshape(-1, 8)
+    return float((grid[:, 1:] if place is None else grid[:, place]).mean())
+
+
+def pulse_lost(networks, size: str) -> list:
+    value = lambda e, key: st.fmean(s["scores"][key] for s in e["sets"].values())
+    return [1 - value(e, f"used-{size}") / value(e, f"blank-{size}") for e in networks if value(e, f"blank-{size}") >= 0.25]
+
+
+def pulse_numbers(D, row, swing) -> dict:
+    """The check "A rhythm". Every mean of its verdict is recomputed from the answers to the single mazes."""
+    A, B = D["row"], D["swing"]
+    fresh = [e for e in row if e["group"] == "layernorm" and e["seed"] not in LOOKED]
+    lose = [e for e in fresh if pulse_score(e, "told") - pulse_score(e, "never") >= MIN_LOSS]
+    keep = [e for e in fresh if e not in lose]
+    back = {m: [(pulse_score(e, m) - pulse_score(e, "never")) / (pulse_score(e, "told") - pulse_score(e, "never")) for e in lose] for m in ("pulse", "steady")}
+    for m, v in back.items():
+        equal(st.fmean(v), A["regained"][m]["mean"], f"rhythm, {m}")
+    first = {m: st.fmean(pulse_score(e, m, 0) for e in fresh) for m in PULSE_MODES}
+    equal(first["never"] - first["pulse"], A["price"]["difference"]["mean"], "rhythm, price")
+    out = {"pulse_word": plain(A["verdict"]), "pulse_rhythm_word": plain(A["rhythm"]), "pulse_price_word": plain(A["price"]["verdict"]), "pulse_losing": str(A["losing"]), "pulse_back": told(A["regained"]["pulse"], 2), "pulse_steady": told(A["regained"]["steady"], 2),
+           "pulse_more": told(A["more"], 2), "pulse_price": told(A["price"]["difference"]), "pulse_harmed": str(len(A["harmed"])) if A["harmed"] else "none", "pulse_first": short(first["never"]), "pulse_first_pulsed": short(first["pulse"]),
+           "pulse_freed": str(sum(v > 0.5 for v in back["pulse"])), "pulse_all": str(sum(v > 0.9 for v in back["pulse"]))}
+    for name, g in (("fresh", fresh), ("lose", lose), ("keep", keep), ("pool", [e for e in row if e["group"] == "territory"])):
+        if len(g) < 2:
+            continue
+        for m in PULSE_MODES:
+            v = [pulse_score(e, m) for e in g]
+            out |= {f"pulse_{name}_{m}": f"{st.fmean(v):.3f} ± {st.stdev(v) / len(v) ** 0.5:.3f}", f"pulse_{name}_{m}_mean": short(st.fmean(v))}
+        out[f"pulse_{name}_count"] = str(len(g))
+    calm = [e for e in swing if e["group"] in PULSE_BOTH and e["sets"]["pulse-in"]["swing"] < 0.1]
+    kinds = {"settled": calm, "swinging": [e for e in swing if e["group"] in PULSE_BOTH and e not in calm], "original": [e for e in swing if e["group"] == "astro"], "pool": [e for e in swing if e["group"] == "territory"]}
+    out |= {"swing_word": plain(B["verdict"]), "swing_ratio": short(B["difference"] / B["pooledSe"], 1) if B.get("pooledSe") else "none"}
+    for name, g in kinds.items():
+        out[f"swing_{name}_count"] = str(len(g))
+        for size, word in (("1", "full"), ("0.5", "half")):
+            v = pulse_lost(g, size)
+            recorded = B["table"][size][{"original": "astro", "pool": "territory"}.get(name, name)]
+            if v:
+                equal(st.fmean(v), recorded["lost"]["mean"], f"swing, {name}, {word}")
+            out |= {f"swing_{name}_{word}": told(recorded["lost"], 2), f"swing_{name}_{word}_able": str(recorded["able"]), f"swing_{name}_{word}_blank": told(recorded["blank"]), f"swing_{name}_{word}_used": told(recorded["used"])}
+    # descriptive, after the verdict: the settled networks also have the quieter input
+    value = lambda e, key: st.fmean(s["scores"][key] for s in e["sets"].values())
+    able = {k: [e for e in g if value(e, "blank-0.5") >= 0.25] for k, g in kinds.items()}
+    loud, lost = (lambda e: st.fmean(s["loudness"] for s in e["sets"].values())), (lambda e: 1 - value(e, "used-0.5") / value(e, "blank-0.5"))
+    for name, g in able.items():
+        out[f"swing_{name}_loudness"] = short(st.fmean(map(loud, g)))
+        quiet = [lost(e) for e in g if loud(e) < 0.5]
+        out |= {f"swing_{name}_quiet": short(st.fmean(quiet)) if quiet else "none", f"swing_{name}_quiet_count": str(len(quiet))}
+    g = able["settled"] + able["swinging"]
+    y, x = np.array([lost(e) for e in g]), np.array([[1.0, e["sets"]["pulse-in"]["swing"] >= 0.1, loud(e)] for e in g], float)
+    line, rng = (lambda i: np.linalg.lstsq(x[i], y[i], rcond=None)[0]), np.random.default_rng(0)
+    many = np.array([line(rng.integers(0, len(g), len(g))) for _ in range(10_000)])
+    for k, name in ((1, "swing_line_swing"), (2, "swing_line_loudness")):
+        low, high = np.quantile(many[:, k], (0.025, 0.975))
+        out |= {name: short(line(np.arange(len(g)))[k]), f"{name}_range": f"{short(low)} to {short(high)}"}
+    return out | {"swing_rank_loudness": short(rank_correlation([loud(e) for e in g], y)), "swing_rank_swing": short(rank_correlation([e["sets"]["pulse-in"]["swing"] for e in g], y)), "swing_tested": str(len(g))}
+
+
+def pulse_tables(v) -> dict:
+    """{file: (label, caption, table)}"""
+    groups = {"lose": "LayerNorm per cell, lose at least 0.1", "keep": "LayerNorm per cell, the others", "pool": "LayerNorm per 32 cells"}
+    rows = ["| Networks | As usual | Cleared at every change | Rhythm | Always larger |", "| --- | --- | --- | --- | --- |"]
+    rows += [f"| {label} ({v[f'pulse_{k}_count']}) | " + " | ".join(v[f"pulse_{k}_{m}"] for m in PULSE_MODES) + " |" for k, label in groups.items() if f"pulse_{k}_count" in v]
+    kinds = {"settled": "Settled", "swinging": "Swing", "original": "Original astrocytes, all swing", "pool": "LayerNorm per 32 cells"}
+    quiet = ["| Networks | Next maze | From a blank state | After another maze | Can be tested | Lost share |", "| --- | --- | --- | --- | --- | --- |"]
+    quiet += [f"| {f'{label} ({v[f'swing_{k}_count']})' if word == 'full' else ''} | {size} | " + " | ".join(v[f"swing_{k}_{word}{x}"] for x in ("_blank", "_used", "_able", "")) + " |" for k, label in kinds.items() for word, size in (("full", "full size"), ("half", "half"))]
+    return {"pulse-row": ("tab:pulse-row", r"A rhythm. Share of the mazes 2 to 8 of a row that are solved when they change at unknown times, mean $\pm$ s.e.\ over networks. Rhythm: the maze enters 8 times as large in 4 of every 32 ticks, always. Always larger: 1.875 times all the time, the same input on average.", "\n".join(rows)),
+            "pulse-swing": ("tab:pulse-swing", r"Astrocyte networks of three other kinds (tuned, damped, and one that follows activity at once), split by whether their activity swings before the change. Lost share: the part of the score from a blank state that another maze before it costs, over the networks that solve at least a quarter of these mazes from a blank state.", "\n".join(quiet))}
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -1175,6 +1253,13 @@ def main(argv=None) -> int:
         caption = (r"What the cells of the bottom layer hear, in the last 14 ticks before the change, mean $\pm$ s.e.\ over networks. The first three columns are shares of the mean square of the drive: the part of the recurrent signal that is the same in all cells and mazes, the part that differs, "
                    r"and the input. They need not sum to 1, because they may go together. Then the loudness of the input, as it is, without the hum, and with the directions exchanged between the cells of a layer.")
         (HERE / "tmlr" / "generated" / "hum.tex").write_text(markdown_table_to_tex(hum_table(values), "tab:hum", caption), encoding="utf-8", newline="\n")
+    if (runs / "pulse/out/verdict.json").exists():
+        parts = {"row": [], "swing": []}
+        for found in map(read, sorted((runs / "pulse/out").rglob("measures.json"))):
+            parts[found["part"]] += found["entries"]
+        values |= pulse_numbers(read(runs / "pulse/out/verdict.json"), parts["row"], parts["swing"])
+        for name, (label, caption, table) in pulse_tables(values).items():
+            (HERE / "tmlr" / "generated" / f"{name}.tex").write_text(markdown_table_to_tex(table, label, caption), encoding="utf-8", newline="\n")
     if (runs / "borrowed/out/borrowed.json").exists():
         values |= borrowed_numbers(read(runs / "borrowed/out/borrowed.json"), [n for q in sorted((runs / "borrowed/out").rglob("measures.json")) for n in read(q)["networks"]])
         caption = (r"The recall network of \citet{bansal2022endtoend} with one LayerNorm of the drive of its recurrent step, trained with its authors' recipe. Share of mazes solved from a blank state and after another maze, mean $\pm$ s.e.\ over networks. A network keeps its score if its share after another maze is at least "

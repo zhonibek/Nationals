@@ -8739,6 +8739,24 @@ So networks with a territorial astrocyte whose activity has settled lose a quiet
 - **Journal update prepared 2026-12-31 01:34 local** (`date` immediately
   before commit).
 
+
+## The paper after the rhythm (2026-12-31)
+
+**What changed** in the English paper, in the Russian reading version, in the condensed log and in both guides:
+
+- Section 6, "A quiet maze does not stop every network": what protects the astrocytes is open. Among networks with other territorial astrocytes those that swing lose 0.06 ± 0.02 of their score on the quiet maze and those that have settled 0.34 ± 0.09, but the settled ones also hear every maze less loudly, and this explains the difference as well. The same paragraph now says what LayerNorm per 32 cells does with a quiet maze: with a lower bar 16 networks can be tested, and they lose 0.31 ± 0.08. The verdict `cannot-tell` of the exchange stays in the table.
+- No advice about a rhythm, as fixed before the run.
+- Appendix: a part "A rhythm, and the swing of the astrocytes" with two tables, the ideas of the look that did not hold or could not be tested, the line with loudness and the swing, and the price of the rhythm; the rule; a row in the table of all checks (38 now).
+- One sentence left the limitations, because the appendix has it: LayerNorm per cell with a maze at twice its size.
+- Abstract, title, advice and conclusion stay.
+
+**Checked.** The means of the verdict are recomputed from the answers to the single mazes. Both versions compile, and the 278 numbers of the main text agree between them. The draft of the supplement has 88.7 MB; its own code gives the same verdict from its own records, and no name is found in it. With the longest texts for the two open checks and the prepared cuts the main text ends on page 12.
+
+**Still open in the paper:** the remedies and the borrowed architecture, from 2 January.
+
+- **Journal update prepared 2026-12-31 01:38 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
