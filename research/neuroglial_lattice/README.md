@@ -8456,6 +8456,54 @@ Bundles, hashes computed on this computer and not compared with the page: `de870
 - **Journal update prepared 2026-12-30 21:51 local** (`date` immediately
   before commit).
 
+
+## The self-check: `they-notice`; our lattices `unclear`; a sixteenth `notice`, a quarter `do-not-notice`; no harm (2026-12-30)
+
+**Verdicts**, by the rule of `3c220aa`, read after all fourteen parts had ended.
+
+1. *Published networks* (primary): **`they-notice`**. Ten of the twelve lose at least 0.1 in a row of eight problems, nine of them count, and in 8 of the 9 the 95% interval of the regained share is above one half. The ninth, `trm-maze-1`, loses only 0.10 and is `unclear`.
+2. *Our lattices* (primary): **`unclear`**. The loop brings back 0.55 ± 0.06 of the loss, over the 39 of 54 networks that lose.
+3. *Sudoku, a board one sixteenth as large*: `notice`, 1.00 ± 0.00 (20 networks). *One quarter*: `do-not-notice`, 0.08 ± 0.02 (19 of 20 lose). With the usual board no network loses 0.1, so there is nothing to bring back (`too-few`).
+4. *Harm*: no loop makes any of the 132 networks worse.
+
+| Published network | never cleared | cleared at every change | the loop | regained, 95% interval |
+|---|---|---|---|---|
+| HRM, mazes | 0.000 | 0.804 | 0.804 | 1.00 (1.00 to 1.00) |
+| TRM, mazes, 1 | 0.726 | 0.827 | 0.768 | 0.41 (0.15 to 0.80) |
+| TRM, mazes, 2 and 3 | 0.887, 0.875 | 0.887, 0.851 | 0.887, 0.875 | lose nothing here |
+| HRM, sudoku | 0.000 | 0.533 | 0.516 | 0.97 (0.94 to 0.99) |
+| TRM, sudoku, attention 1 and 3 | 0.205, 0.000 | 0.790, 0.752 | 0.775, 0.743 | 0.97, 0.99 |
+| TRM, sudoku, attention 2 (does not reach its reported score, does not count) | 0.261 | 0.547 | 0.540 | 0.98 (0.84 to 1.14) |
+| TRM, sudoku, mlp 1 to 4 | 0.000 | 0.862, 0.904, 0.763, 0.884 | 0.848, 0.888, 0.748, 0.844 | 0.98, 0.98, 0.98, 0.95 |
+
+| Our networks, mean over all | never | at every change | the loop | the loop with the rules | regained, input / rules |
+|---|---|---|---|---|---|
+| 54 lattices, LayerNorm per cell | 0.386 | 0.891 | 0.668 | 0.909 | 0.55 ± 0.06 / 1.05 ± 0.02 |
+| 20 sudoku networks, usual board | 0.911 | 0.953 | 0.911 | 0.961 | |
+| 20 with one quarter of the board | 0.765 | 0.945 | 0.780 | 0.953 | 0.08 ± 0.02 / 1.05 ± 0.01 |
+| 20 with one sixteenth | 0.000 | 0.921 | 0.921 | 0.920 | 1.00 ± 0.00 / 1.00 ± 0.00 |
+
+**What we expected.** All of it came as expected: `they-notice`; the lattices `unclear`, close to one half; `notice` with a sixteenth and `do-not-notice` with a quarter; `notice` with the rules; no harm. The look at saved answers had put the losing lattices at 0.62 with the loop, against 0.24 without it and 0.93 from a blank state; running, they reach 0.605, 0.219 and 0.907.
+
+**What it means.**
+
+- The eight published solvers that notice solve none or few of the problems after the first one (0.00 to 0.21) when they are left alone. A loop that only asks whether the answer contradicts the input, and that knows no solution, brings them to 0.52 to 0.89, within 0.04 of what clearing at every change gives.
+- The input gives away an answer that *stays*. It does not give away a *mixture* that fits the givens. The two quiet boards show this side by side: with a sixteenth the last solution stays and the loop sees every miss, with a quarter the answer is a mixture and it sees almost none. Our lattices are in between.
+- Where the input says nothing, the rules of the puzzle do. With them the loop brings back all of the loss.
+- To be plain, as declared: a loop that compares every input with the one before can clear at every change for nothing. What the self-check offers is that it needs no memory of the last input.
+
+**Descriptive** (`runs/selfcheck/look/describe.py`). In the 39 losing lattices the network misses 0.78 of the mazes without the loop. In 0.53 of these the loop clears the state, and then 0.90 of them are solved; without a clearing 0.05. So the loop is quick enough, it just does not see half of the misses. In the eight published networks that notice it clears about once per problem, 8 steps after the change, that is as early as
+its patience allows. With the rules the lattices do a little better than with a clearing at every change (0.018 ± 0.005, paired), above all the few that do not keep their own answer from a blank state.
+
+**Second count.** `runs/selfcheck/tools/recheck.py`, written before any run and without shared code, gives the same verdicts and the same numbers.
+
+**Run.** One Tesla T4 on Colab. The last part, `hrm-sudoku`, ran again at 21:55 with the same cell and packet and ended in 2.5 minutes; it fetched its network this time. The bundle is `7a49d1de…`; its eleven other parts are those of the first try, bit by bit. The verdict file is `f1439501…`.
+
+**What follows**, as fixed on 28 December. The paper recommends the loop with its numbers for networks whose last answer stays, and says that the input alone does not give away a mixture and that there the rules of the puzzle are needed. The words for it were written before the run (`121b8f94…`).
+
+- **Journal update prepared 2026-12-30 22:01 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
