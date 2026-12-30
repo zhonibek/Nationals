@@ -8524,6 +8524,52 @@ checks and the prepared cuts the main text still ends on page 12.
 - **Journal update prepared 2026-12-30 22:10 local** (`date` immediately
   before commit).
 
+
+## The hum: is it a signal that all cells share that keeps the next maze out, or the old maze? (predeclared 2026-12-30)
+
+**Why.** The largest part of the gap in loudness between LayerNorm per cell and per 32 cells is that the signals of neighbouring cells add up better (0.42, descriptive). The paper describes this and does not explain it. Why do they add up, and is it this that keeps the next maze out?
+
+**What the records say already** (descriptive, nothing was run).
+
+- In the networks per cell the neighbours' signals make the drive twice as large as unrelated ones would (2.09 on average). With LayerNorm per cell a recurrent signal half as large is the same as a maze twice as loud, and a maze twice as loud for 16 ticks brought back 0.36 ± 0.06 of the loss in the reading check. So through loudness alone the adding up cannot be the whole reason.
+- The mean of the pause check hides two kinds of networks. The empty field alone costs 0.79 of what a maze costs; but in 27 of the 40 networks it costs 0.9 or more, and in 8 less than a third. In most networks any activity is in the way, in a few only the old maze.
+
+**The look.** The six LayerNorm networks that every check since the reading check leaves out, 10 to 32 old mazes, on this computer; `runs/hum/look`. The first idea was that neighbours fit each other, so the cells exchanged their directions. This changes little: loudness goes from 0.30 to 0.33 on average. The signals add up because all cells say the same. Between 0.38 and
+0.65 of the drive (mean square) is one signal that is the same in all cells and in all mazes: a *hum*. So we took the hum and the traces of the old maze apart when the maze changes:
+
+| Network | hum, share of the drive | cleared, comes back | hum alone | traces alone | both smaller |
+|---|---|---|---|---|---|
+| 9,520,009 | 0.38 | 1.00 | 0.80 | 0.00 | 0.00 |
+| 9,520,011 | 0.42 | 1.00 | 1.00 | 0.00 | −0.06 |
+| 9,520,003 | 0.47 | 1.00 | 1.00 | 0.40 | 0.00 |
+| 9,520,013 | 0.60 | 1.00 | 0.00 | 0.00 | 0.00 |
+| 9,520,007 | 0.65 | 1.00 | 0.00 | 0.00 | 0.00 |
+| 9,520,001 | 0.44 | loses less than 0.1 | | | |
+
+**The check.** Trained networks only: 60 with LayerNorm per cell, 20 per 32 cells, 35 original astrocytes. 512 fresh mazes. A maze for 4T ticks, then the next one for 4T. At the change the two bottom layers, where the maze comes in, are treated once: nothing is done (`used`), they are set to zero (`cleared`), every cell gets the mean state of its layer over all cells and mazes (`hum`: the old maze is gone), this mean is
+subtracted (`traces`: the hum is gone), or both are made smaller by one factor, so that the new maze is as loud in the next tick as with the hum alone (`dimmed`, the control).
+
+**Rule** (`nglattice/hum.py`, fixed in this commit). Primary: of the 54 networks per cell that were not in the look those that lose at least 0.1 and that clearing frees; in the others the reason is not in these two layers.
+
+1. *The traces alone*: `they-suffice` to keep the next maze out if the mean restored share plus 2 s.e. is below one half, `they-do-not` if minus 2 s.e. it is above, `unclear` otherwise.
+2. *The hum alone*: `it-suffices` and `it-does-not` in the same way; `louder-is-enough` in place of `it-does-not` if the control brings back more than half as well.
+3. *Two kinds of networks* (primary): `tells-them-apart` if the hum's share of the drive, measured before the change, has a negative rank correlation with what comes back with the hum alone, p < 0.01; `does-not-tell` otherwise.
+4. *The gap in loudness* between the networks per cell and per 32 cells: the share of it that goes if the hum is taken out of both, in logarithms; `most` if the 95% interval is above one half, `part` if below, `open` otherwise.
+
+Descriptive: how many networks the limit 0.54 sorts right, half way between the two kinds of the look and fixed here; whether the hum also goes with what the empty field costs in the pause check; loudness if the cells exchange their directions; the course after the change; the two other groups.
+
+**What we expect.** 1: `they-suffice`, with confidence. 2: `unclear`, because there are two kinds. 3: `tells-them-apart`, with fair confidence, and at least four fifths sorted right. 4: `part`, with little confidence; nothing was looked at in the networks per 32 cells.
+
+**What follows.** The texts for every outcome are written: SHA-256 `45d92c82…`. The main text gets at most three lines, in the paragraph on what the reading check leaves open; the appendix a paragraph, a table and a row. The limitation that most of the gap in loudness is described and not explained goes only with `most`. Abstract, title and advice do not depend on it.
+
+**Platform.** One T4 on Colab, in two parts one after the other (60 networks, then 55), about half an hour, estimated from the exchange. No number is read before both have ended.
+
+- 13 new unit tests. On six mazes of the reading check a trained network gives the same scores, the same loudness and the same share of changed walls as the check itself.
+- A second count that shares no code (`runs/hum/tools/recheck.py`) agrees with the first on 40 made-up studies, in which every word appears.
+- *Seeds* 8,500,181 to 8,500,183 are new.
+- **Journal update prepared 2026-12-30 22:36 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
