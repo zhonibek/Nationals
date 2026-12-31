@@ -3,7 +3,7 @@
     python paper/build_listen.py [--runs runs]
 
 Reads the raw records of the reading check, the silence check and, once they have ended, of the remedies, the sudoku studies, the
-published networks, the self-check, the exchange and the borrowed architecture. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
+published networks, the self-check, the exchange, the further training, the asking elsewhere and the borrowed architecture. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
 verdict, and a difference stops the script. Writes paper/tmlr/generated/listen-numbers.tex and paper/figures/fig9-reading.* and
 fig10-silence.*, and fig11 to fig15 with their tables once those checks have ended. The numbers of the earlier
 checks come from build_merged.py.
@@ -761,11 +761,11 @@ def published_table(verdict) -> str:
     return "\n".join(rows)
 
 
-def published_figure(verdict):
-    """One line per published network: what it solves from its usual start and from the state another puzzle left."""
+def published_figure(verdict, trained=None):
+    """One line per published network: what it solves from its usual start and from the state another puzzle left. `trained`: {network: the latter once it was trained on from used states}."""
     names = [n for n in PUBLISHED if n in verdict["networks"]]
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 2.9), gridspec_kw={"wspace": 0.34})
-    marks = (("blank", "usual start", "o", "white", MUTED), ("used", "after another puzzle", "o", INK, INK), ("loud", "the same, board 4 times louder at first", "^", "#eda100", "white"), ("high", "the same, answer state cleared", "D", "#1baf7a", "white"))
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 2.6), gridspec_kw={"wspace": 0.34})
+    marks = (("blank", "usual start", "o", "white", MUTED), ("used", "after another puzzle", "o", INK, INK), ("loud", "the same, louder board", "^", "#eda100", "white"), ("high", "the same, answer state cleared", "D", "#1baf7a", "white"))
     for ax, task, title in zip(axes, ("maze", "sudoku"), ("(a) 30×30 mazes", "(b) Extreme sudokus")):
         rows = [n for n in names if verdict["networks"][n]["task"] == task]
         for y, name in enumerate(reversed(rows)):
@@ -773,6 +773,8 @@ def published_figure(verdict):
             ax.plot([s["used"], s["blank"]], [y, y], color=GRID, linewidth=2.2, zorder=1)
             for k, (t, _, marker, face, edge) in enumerate(marks):
                 ax.scatter(s[t], y, s=30, marker=marker, facecolors=face, edgecolors=edge, linewidths=0.9 if t == "blank" else 0.5, zorder=3 + k)
+            if name in (trained or {}):
+                ax.scatter(trained[name], y, s=44, marker="P", facecolors="#a3195b", edgecolors="white", linewidths=0.5, zorder=8)
         ax.set_yticks(range(len(rows)), [PUBLISHED[n] for n in reversed(rows)])
         ax.set(xlim=(-0.02, 1.02), ylim=(-0.6, len(rows) - 0.4))
         ax.set_xlabel("share of puzzles solved after 16 steps", fontsize=8)
@@ -780,8 +782,10 @@ def published_figure(verdict):
         style(ax)
         ax.tick_params(labelsize=7.5)
         ax.grid(False, axis="y")
+    if trained:
+        marks = (*marks, ("asked", "the same, trained on from used states", "P", "#a3195b", "white"))
     handles = [plt.Line2D([], [], linestyle="", marker=m, markerfacecolor=f, markeredgecolor=e, markersize=5.5, label=label) for _, label, m, f, e in marks]
-    fig.legend(handles=handles, fontsize=7.2, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.06), handletextpad=0.2, columnspacing=1.6)
+    fig.legend(handles=handles, fontsize=7.2, frameon=False, loc="upper center", ncol=len(marks), bbox_to_anchor=(0.5, 1.07), handletextpad=0.2, columnspacing=1.2)
     save(fig, "fig12-published")
 
 
@@ -1669,6 +1673,137 @@ def further_figure(entries, trained):
     save(fig, "fig20-further")
 
 
+# ------------------------------------------------------------------------------------------------------------ asking elsewhere
+
+ASKED_BOARDS = {"quarter": "Ours, a quarter of the board (20)", "sixteenth": "Ours, a sixteenth (20)"}
+ASKED_SOLVERS = {"hrm-sudoku": "hrm", "trm-sudoku-att-3": "att", "trm-sudoku-mlp-4": "mlp"}  # letters only: the names of the macros
+ASKED_STATES = {"before": "", "on": r"\quad from blank states only", "asked": r"\quad half from used states"}
+
+
+def asked_records(folder: Path) -> tuple:
+    """The check "Asking elsewhere": (entries of our networks, {published network: {arm: (record, {"before", "after": {"blank", "next": which puzzles}})}})."""
+    entries, runs = [], {}
+    for path in sorted(folder.rglob("measures.json")):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        if r["kind"] == "boards":
+            entries += r["entries"]
+            continue
+        with np.load(path.parent / "solved.npz") as z:
+            runs.setdefault(r["network"], {})[r["arm"]] = (r, {w: {k: z[f"{w}_{k}"].astype(bool) for k in ("blank", "next")} for w in ("before", "after")})
+    if len(entries) != 40 or set(runs) != set(ASKED_SOLVERS) or any(set(r) != {"on", "asked"} for r in runs.values()):
+        raise SystemExit("asking elsewhere: networks are missing")
+    return sorted(entries, key=lambda e: (e["board"], e["seed"])), runs
+
+
+def asked_state(e, state) -> dict:
+    return e["before"] if state == "before" else e["arms"][state]["after"]
+
+
+def asked_shares(runs, name, state) -> dict:
+    """{"blank", "next"}: the shares of the 512 puzzles that a published network solves in this state."""
+    solved = runs[name]["asked" if state == "before" else state][1]["before" if state == "before" else "after"]
+    return {k: float(v.mean()) for k, v in solved.items()}
+
+
+def asked_numbers(D, entries, runs, look) -> dict:
+    out = {"asked_ours": str(len(entries)), "asked_count": str(len(entries) + len(runs)), "asked_pub_word": plain(D["published"]["verdict"])}
+    for board in ASKED_BOARDS:
+        group, r = [e for e in entries if e["board"] == board], D["boards"][board]
+        back = {arm: [(e["arms"][arm]["after"]["next"] - e["before"]["next"]) / (e["before"]["blank"] - e["before"]["next"]) for e in group] for arm in ("on", "asked")}
+        equal(st.fmean(back["asked"]), r["restored"]["mean"], f"asking elsewhere, {board}")
+        equal(st.fmean(back["on"]), r["control"]["restored"]["mean"], f"asking elsewhere, {board}, control")
+        out |= {f"asked_{board}": fmt(back["asked"], 2), f"asked_{board}_control": fmt(back["on"], 2), f"asked_{board}_mean": short(st.fmean(back["asked"])), f"asked_{board}_word": plain(r["verdict"]), f"asked_{board}_control_word": plain(r["control"]["verdict"]),
+                f"asked_{board}_price": told(r["price"]["difference"]), f"asked_{board}_price_word": plain(r["price"]["verdict"]), f"asked_{board}_able": str(r["able"])}
+        for state in ASKED_STATES:
+            for key in ("blank", "next", "loudness", "oldDigits"):
+                v = [asked_state(e, state)[key] for e in group]
+                out |= {f"asked_{board}_{state}_{key.lower()}": fmt(v), f"asked_{board}_{state}_{key.lower()}_mean": short(st.fmean(v))}
+        after, before = [asked_state(e, "asked")["next"] for e in group], [e["before"]["next"] for e in group]
+        out |= {f"asked_{board}_best": short(max(after)), f"asked_{board}_least": short(min(after)), f"asked_{board}_none": str(sum(v < 0.005 for v in after)), f"asked_{board}_more": str(sum(a > b for a, b in zip(after, before)))}
+    seconds, shares = [], {}
+    for name, s in ASKED_SOLVERS.items():
+        r, was, now = D["published"]["networks"][name], *(runs[name]["asked"][1][w] for w in ("before", "after"))
+        shares[s] = {state: asked_shares(runs, name, state) for state in ASKED_STATES}
+        b = shares[s]
+        equal((b["asked"]["next"] - b["before"]["next"]) / (b["before"]["blank"] - b["before"]["next"]), r["restored"]["share"], f"asking elsewhere, {name}")
+        if not all((runs[name]["on"][1]["before"][k] == was[k]).all() for k in was):
+            raise SystemExit(f"asking elsewhere, {name}: the two arms measured another network before training")
+        part = lambda i: f"{short(i['share'])} ({short(i['low'])} to {short(i['high'])})"
+        even = now["blank"].astype(float) - now["next"]
+        out |= {f"asked_{s}": part(r["restored"]), f"asked_{s}_share": short(r["restored"]["share"]), f"asked_{s}_control": part(r["control"]["restored"]), f"asked_{s}_control_word": plain(r["control"]["verdict"]), f"asked_{s}_word": plain(r["verdict"]), f"asked_{s}_price": told(r["price"]["difference"]), f"asked_{s}_price_word": plain(r["price"]["verdict"]),
+                f"asked_{s}_even": f"{even.mean():.3f} ± {even.std(ddof=1) / len(even) ** 0.5:.3f}".replace("-", "−"), f"asked_{s}_early": short(runs[name]["asked"][0]["course"]["250"]["next"]), f"asked_{s}_half": short(runs[name]["asked"][0]["course"]["500"]["next"])}
+        for state in ASKED_STATES:
+            for key in ("blank", "next"):
+                out |= {f"asked_{s}_{state}_{key}": f"{b[state][key]:.3f}", f"asked_{s}_{state}_{key}_mean": short(b[state][key])}
+        seconds += [runs[name][arm][0]["seconds"] for arm in ("on", "asked")]
+    jump = [r["asked"][0]["losses"][1] for r in runs.values()]  # after 50 steps
+    out |= {"asked_pub_next_range": span([b["asked"]["next"] for b in shares.values()]), "asked_pub_on_most": short(max(b["on"]["next"] for b in shares.values())), "asked_pub_control_most": short(max(D["published"]["networks"][n]["control"]["restored"]["share"] for n in ASKED_SOLVERS)), "asked_pub_puzzles": str(len(even)), "asked_pub_before_most": short(max(b["before"]["next"] for b in shares.values())),
+            "asked_minutes": f"{min(seconds) / 60:.0f} to {max(seconds) / 60:.0f}", "asked_pub_jump": span(jump, 1)}
+    # the look with separate code and 128 other puzzles (descriptive)
+    found = {(s, state): look["found"][f"{name} {state}"] for name, s in ASKED_SOLVERS.items() for state in ASKED_STATES}
+    row = lambda r: st.fmean(r["row"][1:])
+    for (s, state), r in found.items():
+        out |= {f"asked_look_{s}_{state}_first": short(r["row"][0]), f"asked_look_{s}_{state}_row": short(row(r)), f"asked_look_{s}_{state}_cut": short(r["afterTwoSteps"]), f"asked_look_{s}_{state}_same": short(r["distance"]["sameAfterBlank"]),
+                f"asked_look_{s}_{state}_kept": short(r["keptOnEmptyBoard"]["ofSolved"]), f"asked_look_{s}_{state}_loud": short(r["loudness"])}
+    over = lambda value, *states: span([value(r) for (s, state), r in found.items() if state in states])
+    out |= {"asked_look_puzzles": str(look["puzzles"]), "asked_look_row_range": over(row, "asked"), "asked_look_row_control": short(max(row(r) for (s, state), r in found.items() if state != "asked")), "asked_look_cut_range": over(lambda r: r["afterTwoSteps"], "asked"),
+            "asked_look_same_range": over(lambda r: r["distance"]["sameAfterBlank"], "asked"), "asked_look_same_before": over(lambda r: r["distance"]["sameAfterBlank"], "before"), "asked_look_two_range": over(lambda r: r["distance"]["twoPuzzles"], *ASKED_STATES)}
+    return out
+
+
+def asked_table(v) -> str:
+    rows = ["| Network and further training | From a blank state | After another puzzle | Loss that comes back | Verdict |", "| --- | --- | --- | --- | --- |"]
+    names = {**ASKED_BOARDS, **{s: PUBLISHED[n] for n, s in ASKED_SOLVERS.items()}}
+    for key, name in names.items():
+        for state, label in ASKED_STATES.items():
+            back, word = {"before": ("", ""), "on": (v[f"asked_{key}_control"], v[f"asked_{key}_control_word"]), "asked": (v[f"asked_{key}"], f"{v[f'asked_{key}_word']}; {v[f'asked_{key}_price_word']}")}[state]
+            rows.append(f"| {label or name + ', before'} | {v[f'asked_{key}_{state}_blank']} | {v[f'asked_{key}_{state}_next']} | {back} | {word} |")
+    return "\n".join(rows)
+
+
+def asked_look_table(v) -> str:
+    rows = ["| Network and further training | First | 2nd to 5th | After 2 steps | Distance | Answer kept | Loudness |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for name, s in ASKED_SOLVERS.items():
+        rows += [f"| {label or PUBLISHED[name] + ', before'} | " + " | ".join(v[f"asked_look_{s}_{state}_{k}"] for k in ("first", "row", "cut", "same", "kept", "loud")) + " |" for state, label in ASKED_STATES.items()]
+    return "\n".join(rows)
+
+
+def asked_figure(entries, runs):
+    """(a) the next puzzle in the course of further training, the three published networks; (b) every network in both tests, before and after it."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.8, 2.9), gridspec_kw={"width_ratios": [1.1, 1], "wspace": 0.28})
+    colours = {"hrm-sudoku": ("#2a78d6", "o"), "trm-sudoku-att-3": ("#eb6834", "s"), "trm-sudoku-mlp-4": ("#1baf7a", "^")}
+    steps = (0, 250, 500, 1000)
+    for name, (colour, marker) in colours.items():
+        for arm in ("on", "asked"):
+            y = [asked_shares(runs, name, "before")["next"], *(runs[name][arm][0]["course"][str(s)]["next"] for s in steps[1:3]), asked_shares(runs, name, arm)["next"]]
+            left.plot(steps, y, color=colour, linewidth=2 if arm == "asked" else 1.2, linestyle="-" if arm == "asked" else ":", marker=marker, markersize=5 if arm == "asked" else 3.5, markeredgecolor="white", markeredgewidth=0.5, zorder=4 if arm == "asked" else 3,
+                      label=PUBLISHED[name] if arm == "asked" else None)
+    left.plot([], [], color=MUTED, linewidth=1.2, linestyle=":", label="without used states")
+    left.set(xlim=(-30, 1040), ylim=(-0.04, 1.3), xticks=steps, yticks=[0, 0.5, 1])
+    left.set_xlabel("further training steps", fontsize=8)
+    left.set_ylabel("next puzzles solved", fontsize=8)
+    left.legend(fontsize=6.8, frameon=False, loc="upper left", bbox_to_anchor=(-0.02, 1.02), handletextpad=0.5, labelspacing=0.25, ncol=2, columnspacing=1.0)
+    left.set_title("(a) Three published networks", fontsize=8.5, color=INK, loc="left")
+    right.plot([0, 1], [0, 1], color=GRID, linewidth=1.4, zorder=1)
+    groups = [(f"ours, {size} of the board", colour, marker, [e for e in entries if e["board"] == board]) for board, size, colour, marker in (("quarter", "1/4", "#6250d6", "X"), ("sixteenth", "1/16", "#a3195b", "D"))]
+    pairs = [(label, colour, marker, [(asked_state(e, "before"), asked_state(e, "asked")) for e in group]) for label, colour, marker, group in groups]
+    pairs.append(("published", INK, "o", [(asked_shares(runs, n, "before"), asked_shares(runs, n, "asked")) for n in ASKED_SOLVERS]))
+    for label, colour, marker, group in pairs:
+        for was, now in group:
+            right.plot([was["blank"], now["blank"]], [was["next"], now["next"]], color=colour, linewidth=0.6, alpha=0.4, zorder=2)
+        right.scatter([w["blank"] for w, _ in group], [w["next"] for w, _ in group], s=9, facecolors="white", edgecolors=colour, linewidths=0.7, zorder=3)
+        right.scatter([n["blank"] for _, n in group], [n["next"] for _, n in group], s=26, marker=marker, color=colour, edgecolors="white", linewidths=0.4, zorder=4, label=label)
+    right.set(xlim=(-0.03, 1.03), ylim=(-0.04, 1.3), xticks=[0, 0.5, 1], yticks=[0, 0.5, 1])
+    right.set_xlabel("solved from a blank state", fontsize=8)
+    right.set_ylabel("solved after another puzzle", fontsize=8)
+    right.legend(fontsize=6.8, frameon=False, loc="upper left", bbox_to_anchor=(-0.03, 1.02), ncol=2, handletextpad=0.1, columnspacing=0.7, labelspacing=0.25)
+    right.set_title("(b) Before (small) and after", fontsize=8.5, color=INK, loc="left")
+    for ax in (left, right):
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+    save(fig, "fig21-asked")
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -1729,10 +1864,21 @@ def main(argv=None) -> int:
     if (runs / "published/out/published.json").exists():
         P = read(runs / "published/out/published.json")
         values |= published_numbers(P)
-        published_figure(P)
+        done = (runs / "asked/out/verdict.json").exists()
+        ours, theirs = asked_records(runs / "asked/out") if done else ([], {})
+        published_figure(P, {n: asked_shares(theirs, n, "asked")["next"] for n in theirs})
         caption = (r"The published networks after 16 supervised steps: share of puzzles solved in full. Every network saw the same puzzles in all columns, 256 mazes or 1{,}024 sudokus. The verdict is that of the rule "
                    r"(Appendix~\ref{sec:rules}); the last two columns of scores are descriptive.")
         (HERE / "tmlr" / "generated" / "published.tex").write_text(markdown_table_to_tex(published_table(P), "tab:published", caption), encoding="utf-8", newline="\n")
+        if done:
+            values |= asked_numbers(read(runs / "asked/out/verdict.json"), ours, theirs, read(runs / "asked/look/look.json"))
+            asked_figure(ours, theirs)
+            caption = (r"Asking elsewhere: 1{,}000 more steps, with and without used states, for networks that miss the next sudoku. Share of 512 fresh puzzles solved; the two arms draw the same puzzles in the same order. Our networks: mean $\pm$ s.e.\ over 20 networks for each size of the board. Published networks: "
+                       r"one trained copy per arm, with 95\% intervals over the puzzles for the loss that comes back. A verdict on the used states has two parts: do they repair, and do they cost puzzles from a blank state?")
+            (HERE / "tmlr" / "generated" / "asked.tex").write_text(markdown_table_to_tex(asked_table(values), "tab:asked", caption), encoding="utf-8", newline="\n")
+            caption = (r"A look at the three published networks with separate code and 128 other puzzles (descriptive). Share solved: of the first puzzle, from the usual start; of the second to the fifth in a row, 16 steps each; of a puzzle that replaces another one after only 2 steps. Distance: how far the state is, 16 steps after a change, "
+                       r"from the one that the same puzzle gives from the usual start, over its size. Answer kept: solved puzzles whose solution still stands after 16 steps with an empty board. Loudness: what a digit adds to the state that receives the board, over the whole input of this state.")
+            (HERE / "tmlr" / "generated" / "asked-look.tex").write_text(markdown_table_to_tex(asked_look_table(values), "tab:asked-look", caption), encoding="utf-8", newline="\n")
     if (runs / "oldanswer/out/oldanswer.json").exists():
         values |= oldanswer_numbers(read(runs / "oldanswer/out/oldanswer.json"))
     if (runs / "louder/out/louder.json").exists():

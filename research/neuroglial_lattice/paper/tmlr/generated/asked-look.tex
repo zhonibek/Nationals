@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{A look at the three published networks with separate code and 128 other puzzles (descriptive). Share solved: of the first puzzle, from the usual start; of the second to the fifth in a row, 16 steps each; of a puzzle that replaces another one after only 2 steps. Distance: how far the state is, 16 steps after a change, from the one that the same puzzle gives from the usual start, over its size. Answer kept: solved puzzles whose solution still stands after 16 steps with an empty board. Loudness: what a digit adds to the state that receives the board, over the whole input of this state.}
+\label{tab:asked-look}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Network and further training} & \textbf{First} & \textbf{2nd to 5th} & \textbf{After 2 steps} & \textbf{Distance} & \textbf{Answer kept} & \textbf{Loudness} \\
+\midrule
+HRM, 27M, before & 0.55 & 0.00 & 0.00 & 1.27 & 0.00 & 0.23 \\
+\quad from blank states only & 0.60 & 0.00 & 0.00 & 1.26 & 0.03 & 0.23 \\
+\quad half from used states & 0.60 & 0.62 & 0.62 & 0.16 & 0.00 & 0.28 \\
+TRM att. 3, 7M, before & 0.73 & 0.00 & 0.00 & 1.28 & 0.97 & 0.35 \\
+\quad from blank states only & 0.70 & 0.00 & 0.00 & 1.24 & 0.79 & 0.33 \\
+\quad half from used states & 0.76 & 0.73 & 0.74 & 0.21 & 0.08 & 0.34 \\
+TRM mlp 4, 5M, before & 0.86 & 0.00 & 0.00 & 1.17 & 1.00 & 0.32 \\
+\quad from blank states only & 0.82 & 0.03 & 0.02 & 1.19 & 1.00 & 0.31 \\
+\quad half from used states & 0.59 & 0.65 & 0.58 & 0.40 & 0.00 & 0.34 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Asking elsewhere: 1{,}000 more steps, with and without used states, for networks that miss the next sudoku. Share of 512 fresh puzzles solved; the two arms draw the same puzzles in the same order. Our networks: mean $\pm$ s.e.\ over 20 networks for each size of the board. Published networks: one trained copy per arm, with 95\% intervals over the puzzles for the loss that comes back. A verdict on the used states has two parts: do they repair, and do they cost puzzles from a blank state?}
+\label{tab:asked}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Network and further training} & \textbf{From a blank state} & \textbf{After another puzzle} & \textbf{Loss that comes back} & \textbf{Verdict} \\
+\midrule
+Ours, a quarter of the board (20), before & 0.939 $\pm$ 0.004 & 0.742 $\pm$ 0.011 &  &  \\
+\quad from blank states only & 0.946 $\pm$ 0.003 & 0.761 $\pm$ 0.013 & 0.09 $\pm$ 0.06 & stays \\
+\quad half from used states & 0.924 $\pm$ 0.006 & 0.899 $\pm$ 0.008 & 0.78 $\pm$ 0.05 & repairs; costs \\
+Ours, a sixteenth (20), before & 0.919 $\pm$ 0.008 & 0.000 $\pm$ 0.000 &  &  \\
+\quad from blank states only & 0.916 $\pm$ 0.007 & 0.000 $\pm$ 0.000 & 0.00 $\pm$ 0.00 & stays \\
+\quad half from used states & 0.609 $\pm$ 0.061 & 0.480 $\pm$ 0.062 & 0.53 $\pm$ 0.07 & helps; costs \\
+HRM, 27M, before & 0.541 & 0.000 &  &  \\
+\quad from blank states only & 0.582 & 0.000 & 0.00 (0.00 to 0.00) & stays \\
+\quad half from used states & 0.602 & 0.598 & 1.10 (1.03 to 1.18) & repairs; no cost shown \\
+TRM att. 3, 7M, before & 0.701 & 0.000 &  &  \\
+\quad from blank states only & 0.666 & 0.000 & 0.00 (0.00 to 0.00) & stays \\
+\quad half from used states & 0.703 & 0.676 & 0.96 (0.92 to 1.01) & repairs; no cost shown \\
+TRM mlp 4, 5M, before & 0.855 & 0.000 &  &  \\
+\quad from blank states only & 0.832 & 0.008 & 0.01 (0.00 to 0.02) & stays \\
+\quad half from used states & 0.656 & 0.652 & 0.76 (0.72 to 0.81) & repairs; costs \\
+\bottomrule
+\end{tabular}}
+\end{table}

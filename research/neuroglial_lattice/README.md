@@ -9258,7 +9258,7 @@ Three solvers that other groups have trained and published, 1,000 more steps eac
 | a new puzzle after only 2 steps | 0.00 | 0.00 | 0.62 | 0.00 | 0.00 | 0.74 | 0.00 | 0.02 | 0.58 |
 | distance of the state from that of the same puzzle after a blank start (two different puzzles: 1.19 to 1.32) | 1.27 | 1.26 | 0.16 | 1.28 | 1.24 | 0.21 | 1.17 | 1.19 | 0.40 |
 | solved puzzles whose answer still stands after 16 steps with an empty board | 0.00 | 0.03 | 0.00 | 0.97 | 0.79 | 0.08 | 1.00 | 1.00 | 0.00 |
-| loudness of the board | 0.23 | 0.23 | 0.28 | 0.35 | 0.33 | 0.34 | 0.32 | 0.31 | 0.35 |
+| loudness of the board | 0.23 | 0.23 | 0.28 | 0.35 | 0.33 | 0.34 | 0.32 | 0.31 | 0.34 |
 
 - It holds for a whole row of puzzles, and also when the puzzle changes long before it is solved.
 - **The hidden price is that of the mazes.** Both TRMs kept their answer when the puzzle was taken away. After `asked` they follow the input and lose it. HRM had not kept it before either.
@@ -9277,6 +9277,21 @@ Three solvers that other groups have trained and published, 1,000 more steps eac
 - The second count gives the same words for all five questions. No number was read before all six parts had ended.
 - Not in the paper yet. It changes a sentence there, "The published solvers hold on more firmly", and the advice.
 - **Journal update prepared 2027-01-01 01:17 local** (`date` immediately
+  before commit).
+
+
+## The paper after asking elsewhere: published solvers can be repaired, too (2027-01-01)
+
+- Section 8 ends with a new paragraph, "Asking helps here, too". The abstract, Table 1, what we add, the advice, the limits and the conclusion have the result as well. In Figure 5 (6 with the remedies) crosses show the three published networks after their further training. The appendix has a new part with two tables and a figure, a rule and a row in the table of all checks (44 now).
+- What the paper says about the reason is a little wider now. In our lattices the quiet input is how they fail. What they share with the published solvers is a training that never asks for the next problem. The prices stand next to the result, also those of the sudoku networks trained from used states from the beginning.
+- "On sudoku only the link from a quiet input to a missed problem is shown" was no longer true and is changed. So is the sentence that training from used states is no remedy on sudoku: it is about the usual board, where there is little to repair.
+- To make room, the cuts that had been prepared for the results of the remedies are made now (`runs/trim/trim.py`), and some more: short last lines, repetitions in the limits. Every number that left the main text stands in the appendix. With the longest texts for the open checks the main text ends on page 12, and two more lines would fit.
+- The Russian version, both guides, the form and the condensed log follow; the 255 numbers of the two main texts agree. The TL;DR of the form is new.
+- The supplement takes the new records, the look and its code. The weights of the sudoku networks after their further training (180 MB) stay out, with their hashes in the records. The draft has 92.3 MB and no name in it.
+- Rebuilt from the archive alone, 1,862 of the 1,863 numbers of the paper come out the same; the last one counts the rows of a table of the paper, which is not in the archive. This check found a mistake of 31 December: the records of the networks before and after training stood in another folder than the one that the code reads, so nobody could have rebuilt the numbers from the archive. Corrected in `make_supplement.py`.
+- One rounding in the table of the look in the last entry was wrong (loudness 0.34, not 0.35) and is corrected there.
+- All 416 tests pass.
+- **Journal update prepared 2027-01-01 01:59 local** (`date` immediately
   before commit).
 
 
