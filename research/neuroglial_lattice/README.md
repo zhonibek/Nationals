@@ -9295,6 +9295,47 @@ Three solvers that other groups have trained and published, 1,000 more steps eac
   before commit).
 
 
+## Noise in place of a used state: is any unusual start enough? (predeclared 2027-01-01)
+
+**Why.** 1,000 more steps repaired ten lattices and three published solvers once half of the problems began from the state that another problem had left. That state is two things at once: it is not the usual start, and it holds another problem. The paper says that we did not test whether noise would do as well, and this is the first thing that a reader can ask.
+
+It is a question about other people's advice, too. Anil et al. (2022) start half of the problems from zeros and the rest from standard normal noise (their Section 6.1), so that a network comes to the same answer from any state. They test it from the states of other inputs (their Section 4.2); in the main text we found no training from such states. Geiping et al. (2025) start every problem from noise, for the same reason (their Section 3.1). If noise is enough here, their recipe repairs what we found, and it is simpler than ours. If it is not, a network that was trained from noise still has to be tested on the next problem.
+
+`nglattice/noise.py`, fixed in this commit. One new arm, `noise`, for each of the 13 networks that `asked` has repaired: the same weights at the beginning, the same problems in the same order, the same draws of chance. Wherever `asked` began from a used state, `noise` begins from random numbers of the same size.
+
+- *Lattices.* Their states are never negative, so the noise is the absolute value of normal numbers, scaled in every layer to the size of the state that the batch before left.
+- *Published networks.* Normal numbers, with a root mean square of 1 in every token. Their own normalization gives each state this size.
+
+### The words
+
+1. *Does noise repair?* (primary) `repairs`, `helps`, `not-shown` and `cannot-solve` as in the two checks before, with the same limits, against `on` from their records; for the three published networks together `repairs-elsewhere`, `some`, `helps-elsewhere` or `not-shown`.
+2. *Is noise enough?* `asked` minus `noise` in the next problems solved: `noise-is-enough` if it is below 0.1 beyond 2 s.e., `a-used-state-does-more` if it is above 0.1 beyond 2 s.e., `unclear` otherwise.
+3. *The price* in problems solved from a blank state, against `on`.
+
+The arms `on` and `asked` are those on record, from the same kind of graphics card. The networks before training are measured again; if they do not give the recorded outcomes, the word is `not-comparable`.
+
+Descriptive: whether the networks solve a problem from a noise start, before and after. If they do before, such a start asks nothing new of them, and that would be the reason why it does not help.
+
+*Expected:* open, and we have no result that says which way. Our guess before the run: in the lattices noise helps, but a used state does more, because a network can learn to drop noise, which fits no maze, and still be held by an answer that fits one. For the published networks we expect that noise is not enough. If the guess is wrong, the advice in the paper gets simpler.
+
+### What could go wrong
+
+- One size of the noise and one share of noise starts, one half. A `not-shown` is about this recipe. It is the one of Anil et al., with the size adapted to each network.
+- One trained copy per network. For the published networks the intervals speak of puzzles, not of other trainings.
+- The records of `on` and `asked` are from another session. The measurement before training shows whether the tests agree, not whether a training would.
+
+### Before the run
+
+- `further.train` and `asked.train` got an optional argument that puts something else in the place of the used state. Without it they give the same weights as before, bit for bit, and both verdicts on record come out the same.
+- 14 new unit tests: the noise has the size of the used state in every layer and token and nothing of its content; noise starts happen exactly where the used starts were, for both states of a published network; the tests from a noise start pair every puzzle with its answer. The 25 tests of the two modules pass, and so do all 430.
+- A second count that shares no code agrees with the module on 50 of 50 made-up studies, in which all 25 possible answers occur.
+- The texts for every outcome are written: SHA-256 `9f48fb9c…`. They also say what no outcome allows us to say.
+- One T4 on Colab, one notebook, about 70 minutes. No number is read before all its parts have ended.
+- *Seeds* 8,500,261, 8,500,262, 8,600,061 and 8,600,062 are new and in the ledger. The problems are those of the two checks, on purpose.
+- **Journal update prepared 2027-01-01 03:41 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

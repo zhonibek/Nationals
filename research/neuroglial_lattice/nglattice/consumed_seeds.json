@@ -230,6 +230,16 @@
       "first": 8600053,
       "last": 8600054,
       "note": "asking elsewhere: puzzles and coins of the further training of three published networks (nglattice.asked), 6 fits of 1,000 steps, planned 2026-12-31"
+    },
+    {
+      "first": 8500261,
+      "last": 8500262,
+      "note": "noise in place of a used state: the noise in the training and in the tests of ten lattices that are trained already (nglattice.noise), 10 fits of 1,000 steps, planned 2027-01-01"
+    },
+    {
+      "first": 8600061,
+      "last": 8600062,
+      "note": "the same for three published networks (nglattice.noise), 3 fits of 1,000 steps, planned 2027-01-01"
     }
   ]
 }

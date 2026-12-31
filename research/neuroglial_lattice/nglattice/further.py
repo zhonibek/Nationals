@@ -98,8 +98,9 @@ def scores(model, sets: dict, device, ticks: int) -> dict:
     return {k: statistics.fmean(f[k] for f in found) for k in found[0]}
 
 
-def train(model, arm: str, mazes: list, device, seed: int, watch=None) -> dict:
-    """1,000 steps as in nglattice.train. `watch(step)` is called before the first step and then after every step."""
+def train(model, arm: str, mazes: list, device, seed: int, watch=None, other=None) -> dict:
+    """1,000 steps as in nglattice.train. `watch(step)` is called before the first step and then after every step. `other` makes something else
+    of the state that the batch before left, for the batches that start from it (nglattice.noise); the check itself does not use it."""
     import torch
     import torch.nn.functional as F
 
@@ -111,7 +112,7 @@ def train(model, arm: str, mazes: list, device, seed: int, watch=None) -> dict:
     for step, (xb, yb) in enumerate(mazes, 1):
         x, y = torch.from_numpy(xb).to(device), torch.from_numpy(yb).to(device)
         if arm == "asked":
-            outputs, left = from_used_state(model, x, T, left, start.random() < USED)
+            outputs, left = from_used_state(model, x, T, left if other is None or left is None else other(left), start.random() < USED)
         else:
             outputs, _ = model(x, T)
         loss = F.binary_cross_entropy_with_logits(outputs[T][:, 0], y)

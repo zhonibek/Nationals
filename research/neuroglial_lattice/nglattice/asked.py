@@ -284,8 +284,9 @@ def solve(weights: dict, name: str, arrays: tuple, device, dtype, chunk: int = 2
     return {"blank": np.roll(out["blank"], -1), "next": out["next"]}
 
 
-def train(weights: dict, name: str, arm: str, stream: Stream, device, dtype, steps: int, batch: int, watch=None) -> tuple:
-    """1,000 updates of the weights by the authors' recipe. Returns (averaged weights, what happened)."""
+def train(weights: dict, name: str, arm: str, stream: Stream, device, dtype, steps: int, batch: int, watch=None, other=None) -> tuple:
+    """1,000 updates of the weights by the authors' recipe. Returns (averaged weights, what happened). `other` makes something else of the
+    used states, for the puzzles that start from them (nglattice.noise); the check itself does not use it."""
     import torch
     import torch.nn.functional as F
 
@@ -309,6 +310,8 @@ def train(weights: dict, name: str, arm: str, stream: Stream, device, dtype, ste
         keep = ~halted if state is None or arm == "on" else ~halted | (coins[:, 0] < USED)
         counts["new"] += len(where)
         counts["used"] += int((keep & halted).sum())
+        if other is not None and state is not None:
+            state = tuple(torch.where((keep & halted)[:, None, None], n, s) for n, s in zip(other(state), state))
         state = tuple(f.contiguous() for f in first) if state is None else tuple(torch.where(keep[:, None, None], s, f) for s, f in zip(state, first))
         age = torch.where(halted, 0, age) + 1
         sound = net.embed(x)
