@@ -220,6 +220,16 @@
       "first": 8500241,
       "last": 8500241,
       "note": "further training: the stream of training mazes, together with the seeds of ten networks that are trained already (nglattice.further), 30 fits of 1,000 steps, planned 2026-12-31"
+    },
+    {
+      "first": 8500255,
+      "last": 8500255,
+      "note": "asking elsewhere: the stream of training puzzles, together with the seeds of 40 sudoku networks that are trained already (nglattice.asked), 80 fits of 1,000 steps, planned 2026-12-31"
+    },
+    {
+      "first": 8600053,
+      "last": 8600054,
+      "note": "asking elsewhere: puzzles and coins of the further training of three published networks (nglattice.asked), 6 fits of 1,000 steps, planned 2026-12-31"
     }
   ]
 }

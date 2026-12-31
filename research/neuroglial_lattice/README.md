@@ -9133,6 +9133,42 @@ All four as expected.
 - **Journal update prepared 2026-12-31 21:27 local** (`date` immediately
   before commit).
 
+## Is it enough to ask elsewhere, too? Our sudoku networks with a quiet board, and three published solvers (predeclared 2026-12-31)
+
+**Why.** 1,000 more steps repaired ten lattices on mazes once half of the batches began from used states, and did nothing without them. Ten small networks of our own on one task do not say that others can be repaired the same way. The case that would say most is a network that somebody else has trained and published.
+
+`nglattice/asked.py`, fixed in this commit. Two arms that draw the same puzzles in the same order, 1,000 more steps each: `on`, where every puzzle starts from a blank state, as in the first training, and `asked`, where it starts with probability one half from the state that the puzzle before it left.
+
+### Our networks
+
+The 40 networks of the quiet board. With one sixteenth of the board (primary) they solve 0.93 from a blank state and none after another puzzle, whose answer stays; with one quarter they lose 0.19. The recipe is that of their first training.
+
+### Published networks
+
+Of each kind the one that lost the most in the study of published networks, among those whose reported score was reproduced: `hrm-sudoku` (27 million weights), `trm-sudoku-att-3` (7 million), `trm-sudoku-mlp-4` (5 million). They lose 0.55, 0.75 and 0.86, which is everything. The training follows the authors' public code. Whenever a puzzle in the batch has halted, that code clears the state and puts in a new puzzle; `asked` leaves the state as it is half of the time. The rule in the module lists what differs from the authors: a smaller batch and learning rate, warm-up, AdamW, a faster average of the weights, a fixed puzzle embedding, and 4,044 puzzles of their training file, since the 1,000 that each group drew are not known. Both arms share all of this.
+
+### The words
+
+1. *asked*: `repairs` if more than half of the loss comes back, `helps` if only more than in `on`, `not-shown` otherwise; `cannot-solve` if the usual task is lost. For our networks beyond 2 s.e. over 20 networks, for a published one with a 95% interval over 512 puzzles. Over the three published networks: `repairs-elsewhere` if all three repair, `some`, `helps-elsewhere` or `not-shown`.
+2. *on*, the control: `stays` if less than a quarter comes back. 3. *The price* in puzzles solved from a blank state.
+
+*Expected:* `on` `stays` everywhere, with confidence. `asked` `repairs` the quarter, with fair confidence. The sixteenth is open: these networks read their board in a single tick, so they have to learn to listen and not only to listen on. The published networks are open, too. Their 1,000 steps are few against the authors' first training, and a `not-shown` would say only that so short a training is not enough.
+
+### What could go wrong
+
+- The learning rate for the published networks is computed from the authors' and was not tried, since nothing is trained on this computer. If it were too large, the control would lose puzzles from a blank state as well, and the price is measured against that control: read the scores of `on` against those before it first.
+- One trained copy per published network and arm. The intervals speak of puzzles, not of other trainings.
+
+### For both
+
+- 15 new unit tests, with small random networks of the three published layouts: a supervised step is the step of the study of published networks, gradients run where the authors let them, only `asked` keeps a state, the loss is that of the authors, the copies are valid puzzles.
+- A second count that shares no code agrees with the first on 23 of 24 made-up studies. In the other one the end of an interval lies on the limit of one quarter, and the two counts draw different resamples. If that happens in the real study, the word of the module counts and the text says that it is a close call.
+- One T4 on Colab, two notebooks, each part saved before the next begins. No number is read before all parts of a notebook have ended.
+- *Seeds* 8,500,251 to 8,500,255 and 8,600,051 to 8,600,054 are new. The streams of training puzzles are in the ledger.
+- **Journal update prepared 2026-12-31 22:38 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
