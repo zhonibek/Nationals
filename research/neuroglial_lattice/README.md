@@ -9336,6 +9336,18 @@ Descriptive: whether the networks solve a problem from a noise start, before and
   before commit).
 
 
+## The notebook for "Noise in place of a used state" is ready (2027-01-01)
+
+- Built from the commit with the rule (987bec7), nine parts: five with two lattices each, three with one published network each, and a look at the published networks. Each part is saved before the next begins.
+- The ten lattices are inside the notebook, so no file has to be chosen. They were picked by the hash of their weights in the records of further training, because the same seeds occur in several studies.
+- Rehearsed on this computer without a graphics card, with two training steps: a usual session, a cut one (the six parts that had ended were taken up), a failing part (the other eight went on), a damaged notebook, no graphics card and another one (nothing starts). For the published networks small random ones stood in. The training code of both checks has run on a T4 before; new there is only the noise. The module refuses the records of the rehearsal.
+- The look at the published networks has the code and the 128 puzzles of the look of asking elsewhere, and on small random networks it gives the same numbers. New in it is the noise start. A look at the lattices with 24 old mazes is written as well, for this computer and after the verdict. On the first network it gives the old numbers for `before` and `asked`; its numbers from a noise start were not read.
+- Expected time from the earlier runs: 33 minutes for the lattices, about 30 for the published networks, 4 for the look.
+- The run has not started.
+- **Journal update prepared 2027-01-01 03:49 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
