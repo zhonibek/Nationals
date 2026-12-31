@@ -8915,6 +8915,55 @@ The four that nothing has freed are named in the rule (9,520,015, 9,520,041, 9,5
 - **Journal update prepared 2026-12-31 04:17 local** (`date` immediately
   before commit).
 
+
+## The whole way: nearly all of the loss is a matter of being heard, and no failing network is left without a cure (2026-12-31)
+
+**Run.** Started 14:10 local, one T4 on Colab, three parts, 32 minutes of measuring, packet `c8c70a60…` (commit c05f9d1), bundle `43eb4aa5…`. All 100 lattices and 60 sudoku networks were measured. The numbers were read only after all parts had ended.
+
+### The whole way
+
+| Question | Verdict | Restored share, mean ± s.e. |
+| --- | --- | --- |
+| 1. The 12 networks to which a louder maze gives back less than half (primary) | `higher-up` | 0.778 ± 0.081 with the louder way; 9 of 12 freed |
+| 2. All 41 networks that lose | `nearly-all` | 0.881 ± 0.029 with the louder way, 38 freed (louder maze alone 0.694 ± 0.055, 29 freed) |
+| 3. Control: a third maze on the louder way | `the-right-maze` | 0.060 ± 0.024 |
+| 4. The other way round: a quieter way in 23 networks that cope | `a-quieter-way-costs` | 0.022 ± 0.010 more of the score lost, just beyond 2 s.e. |
+
+1, 2 and 3 as expected; 4 was open.
+
+**The four that nothing had freed** are all freed: 0.93, 0.75, 0.82 and 1.02 of their loss comes back. So the next maze was quiet further up in them, and the paper no longer has to say that it has no explanation for them.
+
+**The three that the louder way does not free** (9,510,017, 9,510,021 and 9,520,035; 0.28, 0.39 and 0.33) had been freed by a maze 8 times as large in the reading check (0.85, 0.90, 0.98). So each of the 41 networks is freed by at least one treatment that makes the new maze louder. *Descriptive:*
+
+- Louder signals between the layers do little without a louder maze (0.062 ± 0.021). Both are needed.
+- The other platform shows the same: 9 of 11 networks lose, the louder maze frees 6 of them and the louder way all 9 (0.960 ± 0.047).
+- The louder way costs networks that need no help 0.007 ± 0.005 of the mazes.
+- In the usual run a change of the maze makes up 0.13 of the drive at the entrance and 0.41 to 0.51 further up in the networks that fail. What the layer itself remembers of the other maze is 0.67 at the entrance and 0.44 to 0.49 further up. So the entrance is the quietest step.
+
+**What did not hold.**
+
+- *Networks trained on 7x7 mazes.* The looks suggested that they hear the maze better further up. Against the 11 other networks of the same platform this is not so (0.461 ± 0.023 and 0.452 ± 0.026 of the drive, layers 2 to 6). Only the two top layers hear more (0.59 and 0.48), and all five networks were in the look. Why they lose less stays open.
+- *A sign in the usual run* that tells which networks need the whole way: none found (entrance p 0.31, further up p 0.27). And the loudness of the whole way goes less closely with the score on the next maze (rank correlation 0.66) than that of the entrance (0.76).
+
+**A mistake in our count.** The first count had 50 networks in the primary population and not the 54 of the rule. It left out four networks that had not been looked at, because they share their seeds with four looked-at networks from the other platform. Both counts had it, since both used the same list. Counted as the rule says, one more network loses (41), and all four verdicts are the same (first count: 0.778, 0.878 ± 0.030, 0.063 ± 0.024 and 0.023 ± 0.011). The code now leaves networks out group by group, and a test holds the number.
+
+### A held regulator on sudoku
+
+| Question | Verdict | Lost share on a half-size next board |
+| --- | --- | --- |
+| 1. LayerNorm per board of 81 cells (primary) | `unclear` | 0.062 ± 0.008 at work, 0.132 ± 0.044 held; difference -0.070 ± 0.043 (20 networks) |
+| 2. LayerNorm per box of 9 cells | `the-other-way-round` | 0.073 ± 0.013 at work, 0.362 ± 0.133 held (8 networks) |
+| 3. LayerNorm per cell | `cannot-be-held` | 20 of 20 lose the puzzle that they had solved |
+
+We had expected `the-other-way-round` for the first, so *this expectation was wrong*: 15 of 20 networks lose more if they are held (paired rank test p 0.014, descriptive), but one network does much better, and the mean is not clear. Per box 12 of 20 networks cannot be held either.
+
+So the harm that LayerNorm does at work on a quiet maze does not show on sudoku. There it is rather the other way round. It stays a finding about our mazes.
+
+**What follows.** The texts written before the run go into the paper: Section 4 says that the maze has to be heard all the way up, in place of "For them we have no explanation"; Section 6 says that the harm of LayerNorm could not be shown on sudoku.
+
+- **Journal update prepared 2026-12-31 15:00 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

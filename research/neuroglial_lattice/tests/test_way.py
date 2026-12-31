@@ -72,6 +72,22 @@ class RuleTests(unittest.TestCase):
         table = way.verdict(entries)["table"]
         self.assertEqual({g: v["networks"] for g, v in table.items()}, {"layernorm": 54, "territory": 17, "layernorm-mi300x": 11, "larger": 5})
 
+    def test_another_network_from_the_same_seed_counts(self):
+        """Four seeds of the looks on the other platform were trained on a T4, too. The first count left these networks out."""
+        entries = study()
+        for group, seeds in (("layernorm", [*sorted(reading.LOOKED), 9_300_000, 9_300_003, 9_300_006, 9_300_009]), ("layernorm-mi300x", [9_300_000, 9_300_003, 9_300_006, 9_300_009])):
+            for e, seed in zip([e for e in entries if e["group"] == group], seeds):
+                e["seed"] = seed
+        table = way.verdict(entries)["table"]
+        self.assertEqual((table["layernorm"]["networks"], table["layernorm-mi300x"]["networks"]), (54, 11))
+
+    def test_the_real_groups_have_the_sizes_of_the_rule(self):
+        folder = Path("runs/way/out")
+        if not (folder / "cell" / "measures.json").exists():
+            self.skipTest("the records are not on this computer")
+        seeds = [e["seed"] for e in json.loads((folder / "cell" / "measures.json").read_text(encoding="utf-8"))["entries"]]
+        self.assertEqual(sum(s not in way.LOOKED["layernorm"] for s in seeds), 54)
+
     def test_the_four_are_those_of_the_reading_check(self):
         folder = Path("runs/reading/out")
         if not folder.exists():
@@ -87,8 +103,8 @@ class RuleTests(unittest.TestCase):
                      "less than half of the loss", "above one half", "fewer than 8", "above 0.8", "below 0.25", "0.75 times", "less than a tenth", "at least half of the mazes"):
             self.assertIn(text, way.DECISION_RULE)
         self.assertEqual((way.T4, way.WINDOW, way.LOUD, way.LOUD_TICKS, way.QUIETER, way.MIN_LOSS, way.HALF, way.NEARLY, way.WRONG, way.MIN_STUCK), (128, 14, 4.0, 16, 0.75, 0.1, 0.5, 0.8, 0.25, 8))
-        self.assertEqual((len(way.LOOKED), len(way.LOOKED - reading.LOOKED)), (13, 7))
-        self.assertFalse(way.LOOKED & set(way.UNFREED))
+        self.assertEqual({g: len(s) for g, s in way.LOOKED.items()}, {"layernorm": 6, "territory": 3, "layernorm-mi300x": 4, "larger": 0})
+        self.assertFalse(way.LOOKED["layernorm"] & set(way.UNFREED))
 
     def test_fresh_mazes(self):
         seen = {v[0] for m in (reading.SETS, change.SETS, notice.SETS, exchange.SMALL, exchange.LARGE, hum.SETS, selfcheck.MAZES, pulse.ROW, pulse.QUIET, held.SETS) for v in m.values()} | {notice.MOVED_SEED, hum.DRAW, selfcheck.SEED, pulse.ORDER}

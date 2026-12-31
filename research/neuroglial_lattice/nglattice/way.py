@@ -29,7 +29,8 @@ from .tuning import describe
 T4, WINDOW, LOUD, LOUD_TICKS = reading.CHANGE, reading.WINDOW, 4.0, 16
 SETS = {"way-in": (8_500_211, 5, 2, 24, 192), "way-long": (8_500_212, 5, 25, 48, 192)}  # seed, cells, shortest, longest, mazes
 PARTS = {"cell": {"layernorm": 60}, "others": {"territory": 20, "layernorm-mi300x": 15, "larger": 5}}
-LOOKED = reading.LOOKED | {9_550_002, 9_550_005, 9_550_006, 9_300_000, 9_300_003, 9_300_006, 9_300_009}
+# The networks of the looks, group by group: the platform check trained four networks with LayerNorm per cell on a T4 from the same seeds as four that were looked at from the other platform. They are other networks and count.
+LOOKED = {"layernorm": reading.LOOKED, "territory": frozenset({9_550_002, 9_550_005, 9_550_006}), "layernorm-mi300x": frozenset({9_300_000, 9_300_003, 9_300_006, 9_300_009}), "larger": frozenset()}  # all of the last were in a look and stay a description
 UNFREED = (9_520_015, 9_520_041, 9_520_045, 9_520_057)  # the four that neither clearing the two bottom layers nor a maze 4 or 8 times as large freed in the reading check
 QUIETER = 0.75
 # play: (how large the maze, how large the signals between the layers, for how many ticks, begins from a blank state, a third maze during these ticks)
@@ -202,8 +203,7 @@ def verdict(entries: list) -> dict:
         counts[e["group"]] = counts.get(e["group"], 0) + 1
     if counts != wanted:
         return {"verdict": "incomplete", "networks": counts}
-    fresh = {g: [e for e in entries if e["group"] == g and e["seed"] not in LOOKED] for g in wanted}
-    fresh["larger"] = [e for e in entries if e["group"] == "larger"]  # all of them were in a look
+    fresh = {g: [e for e in entries if e["group"] == g and e["seed"] not in LOOKED[g]] for g in wanted}
     losing = [e for e in fresh["layernorm"] if loses(e)]
     stuck = [e for e in losing if back(e, "maze") < HALF]
     first, whole, wrong = (spread(v) for v in ((back(e, "way") for e in stuck), (back(e, "way") for e in losing), (back(e, "third") for e in losing)))
