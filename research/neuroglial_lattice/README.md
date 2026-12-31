@@ -9056,6 +9056,70 @@ The maze is there for k ticks, then a dull input; the answer is read at tick 32,
 - **Journal update prepared 2026-12-31 16:34 local** (`date` immediately
   before commit).
 
+
+## It is enough to ask: training never asked for the next problem (results, 2026-12-31)
+
+The two checks declared this afternoon ran on one T4 on Colab, listening time from 18:03 to 18:37 and further training from 18:41 to 20:25. All eight parts ended, every archive agrees with its log and its hashes, and no number was read before the last part of both had ended. For each check a second count that shares no code with the first gives the same numbers.
+
+### Further training: `repairs`
+
+Ten trained networks with LayerNorm per cell that miss the next maze, 1,000 more steps each, 512 fresh mazes.
+
+| 1,000 more steps | from a blank state | after another maze | loss that comes back | ticks of the maze needed | loudness |
+| --- | --- | --- | --- | --- | --- |
+| before them | 0.989 | 0.126 | | 11.6 | 0.29 |
+| `on`, as before | 0.979 | 0.152 | 0.032 ± 0.025 | 12.4 | 0.29 |
+| `asked`, half of the batches from used states | 0.966 | 0.966 | 0.967 ± 0.015 | 21.9 | 0.38 |
+| `small`, own signal made small first, then as before | 0.971 | 0.681 | 0.659 ± 0.112 | 19.3 | 0.68 |
+
+1. **`asked` (primary) `repairs`.** All ten networks, and the worst of them solves 0.93 of the next mazes. No difference is left between a blank state and a used one. On 128 other mazes 0.95 is reached after 250 steps already, a fortieth of the first training.
+2. **`on`, the control, `stays`.** The same mazes in the same order without used states change nothing.
+3. **`small` `helps`.** It misses the bar for `repairs` (0.659 minus 2 s.e. is 0.435).
+4. **The price**: `no-cost-shown` for both, -0.013 ± 0.013 and -0.008 ± 0.015 in mazes solved from a blank state.
+5. **How**: `asked` `listens-longer` and is `louder`.
+
+*Expected* were `repairs` for `asked` and `stays` for `on`; `small` was open.
+
+**What it means.** The networks could have taken the next maze all along. Nothing in their training asked for it, because every maze began in silence. The quiet input is how these networks fail, and the missing demand is why they come out of training like this. Asked, they need no loud input: their loudness rises only from 0.29 to 0.38.
+
+### Listening time: `goes-with-it`
+
+1. **Networks that the look had not measured (primary)**: a network that needs its maze for longer loses less, rank correlation -0.43 over 88 networks in four groups (p = 0.0001). It is negative in all four (-0.20, -0.61, -0.44, -0.36).
+2. **`the-swing-keeps-them-listening`**: astrocyte networks that swing need the maze for 21.6 ± 0.3 ticks, those that have settled for 12.1 ± 1.5.
+3. **`explains-the-lead`**: on a next maze of half size the original astrocytes lose 0.28 less than LayerNorm per 32 cells (0.12 to 0.45), at the same listening time nothing (0.00, -0.14 to 0.13). This is what the held regulator had left open.
+4. **`quieter-is-shorter`**: on sudoku the networks need the usual board for 20.1 ticks, a quarter of it for 10.0 and a sixteenth for a single one. After one tick of 32 these solve 0.96 of the puzzles from memory. Of the astrocytes that see one cell 18 of 20 do the same with a maze.
+
+All four as expected.
+
+### What else could have made these answers (descriptive)
+
+- *The same ten networks in two checks.* Both measured them before the further training, on different mazes: loudness the same to 0.001, listening time to 1.2 ticks, next mazes to 0.05.
+- *A few extreme networks.* Without all networks that answer from memory the lead is 0.19 and 0.01 of it is left; the swinging networks still need the maze for longer (21.6 against 19.0 ticks), and also among the 45 tuned ones alone (21.7 against 13.6).
+- *Listening time is not a second cause.* Where 32 cells share a regulator it goes with loudness (rank correlation 0.71 and 0.87) and says nothing beside it. With LayerNorm per cell it does (-0.38).
+- *Loudness does not say everything.* From loudness and listening time a line over the 60 trained networks would give the repaired networks 0.64 of the next mazes, and they solve 0.97. Nine trained networks that are as loud as they are and need their maze as long solve 0.59. And in `small` two networks with loud input (0.60 and 0.66) still miss most of the next mazes. A louder maze frees them as it frees the others (0.08 to 0.96 and 0.79; louder on its whole way 1.00 and 1.00).
+- *Nothing keeps what nobody asks for.* In `small` 3 of 10 networks solve clearly fewer next mazes after 1,000 steps than after 250, and the loudness goes down again (0.77, 0.73, 0.68).
+
+### A look with separate code (24 old mazes, this computer)
+
+| | before | control `on` | `asked` | `small` |
+| --- | --- | --- | --- | --- |
+| the second to the fifth of five mazes in a row, 128 ticks each | 0.12 | | 0.99 | 0.64 |
+| the same, a new maze every 32 ticks | 0.04 | | 0.92 | 0.35 |
+| difference of the state from that of the same maze after a blank start (two different mazes: 0.79) | 0.62 | | 0.07 | 0.31 |
+| answers still right 32 ticks after the maze has given way to a dull input | 0.32 | 0.29 | 0.00 | 0.00 |
+| mazes of half size solved from a blank state | 0.60 | 0.56 | 0.27 | 0.66 |
+
+- The main result comes out of separate code, too, and it holds for a row of mazes and for quick changes. Nothing of the last maze is left in the state.
+- **There is a price that the usual test and our rule do not show.** A network that has learned to listen no longer remembers its answer, and it solves fewer mazes of half size. This comes from the used states and not from the further steps: the control has neither.
+- From an earlier study, now said next to the result: on sudoku, networks trained from used states from the beginning lost nothing after a change, but solved 0.888 of the puzzles from a blank state instead of 0.956.
+
+### What this changes
+
+- Section 7 of the paper opens with the further training, Section 6 gets the listening time, the appendix two parts with a table and a figure each, and the two rules. Why networks come out of training like this is no longer a guess.
+- Still open: whether networks trained from the beginning with used states do the same (20 networks, to be run on 2 January), and whether asking also repairs networks trained on 7x7 mazes, sudoku networks with a quiet board, and published solvers. The last would need a rule and a run of their own.
+- **Journal update prepared 2026-12-31 21:13 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
