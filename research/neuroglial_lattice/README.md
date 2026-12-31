@@ -9169,6 +9169,16 @@ Of each kind the one that lost the most in the study of published networks, amon
   before commit).
 
 
+## Both notebooks for "Is it enough to ask elsewhere, too?" are ready (2026-12-31)
+
+- Built from the commit with the rule. Each part is saved before the next begins; a copy that is too large for the browser goes without the weights, which come with the whole bundle at the end.
+- Rehearsed on this computer without a graphics card, with two training steps: both with a usual session, the published networks with a cut session (the part that had ended was taken up) and without a T4, our networks with a failing part. For the published networks small random ones stood in: neither their real weights nor half precision on a graphics card has been through this training code yet. The training puzzles were fetched from their public place and have the recorded hash.
+- The times are estimates: 40 minutes for our networks, from their first training, and about 90 for the published ones, from their speed in use.
+- All tests pass. Neither run has started.
+- **Journal update prepared 2026-12-31 22:41 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
