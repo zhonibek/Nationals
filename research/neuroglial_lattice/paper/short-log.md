@@ -58,6 +58,8 @@ registry.
 | A held regulator | 2026-12-31 02:04, `31f7f42` | 2026-12-31 02:19 (lost), 02:36 | T4 | takes-it-held; in-the-network; cannot-be-held |
 | The whole way | 2026-12-31 04:17, `c05f9d1` | 2026-12-31 14:10 | T4 | higher-up; nearly-all; the-right-maze; a-quieter-way-costs |
 | A held regulator on sudoku | 2026-12-31 04:17, `c05f9d1` | 2026-12-31 14:37 | T4 | unclear; the-other-way-round (per box); cannot-be-held (per cell) |
+| Listening time | 2026-12-31 16:19, `10b887d` | [WAITS] | T4 | [WAITS] |
+| Further training | 2026-12-31 16:19, `10b887d` | [WAITS] | T4 | [WAITS] |
 
 The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
 
@@ -69,7 +71,7 @@ reverse change known. The reading check, the published networks and the silence 
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix E of the paper, for the first eleven checks in `earlier.pdf`, and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
 `swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
-`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py`, `hum.py`, `pulse.py`, `held.py`, `way.py` and `held_boards.py`.
+`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py`, `hum.py`, `pulse.py`, `held.py`, `way.py`, `held_boards.py`, `listening.py` and `further.py`.
 
 ## 2. Studies before the confirmation
 
@@ -727,3 +729,21 @@ Declared together with Section 35, after a look at eight pilot networks for sudo
 
 **Result** (`9c2f069`, 15:00; same session, 5 minutes). Per board `unclear`, *against our expectation*: 0.062 ± 0.008 of the score lost at work and 0.132 ± 0.044 held (20 networks, 15 of them lose more held). Per box `the-other-way-round`: 0.073 ± 0.013 and 0.362 ± 0.133, over the 8 networks that can be held at all. Per cell `cannot-be-held`, 20 of 20. So the harm that LayerNorm does at work on a quiet maze does not show on sudoku. *Changes in the paper:* Section 6 limits its sentence, and the appendix
 has a paragraph and a table.
+
+## 37. Before and after training: networks are born loud (descriptive)
+
+Measured on 2026-12-31 (`10b887d`), no rule. The initial weights of a network follow from its seed. All 185 lattices of the reading check before training and after it, 8 old mazes. Before training all seven groups are about equally loud (0.65 to 0.75 on average), and this says nothing about the next maze (rank correlation -0.04 over the 60 networks with LayerNorm per cell, 0.77 after training). Training makes the recurrent weights 3.1 to 4.3 times as large in all groups and what one wall adds 1.2 to 1.5
+times. The network's own signal grows in 185 of 185 networks: 4.6 times with LayerNorm per cell, 2.1 to 2.3 times where 32 cells are regulated together, because there the activity goes down in return. *A sentence of the draft was wrong:* that networks read the maze in the silence of the first ticks and are not asked to go on listening. In a look most of 115 networks need the maze for more than half of the 32 ticks. The paper now has this measurement in its place.
+
+## 38. Listening time: does a network that listens longer lose less when another problem comes?
+
+Declared on 2026-12-31 at 16:19 (`10b887d`), after the look of Section 37: from a blank state the maze is there for k ticks and then a dull input. 19 of 60 networks with LayerNorm per cell need it for 12 ticks at most, none of 35 with the original astrocyte; and on a next maze of half size nothing is left of the astrocytes' lead at the same listening time. (1) Does it go with the loss within four groups that the look did not measure (primary)? (2) Do astrocyte networks that swing listen longer than settled ones? (3) Does it explain the lead of the astrocytes,
+on fresh mazes? (4) On sudoku, do networks with a quieter board listen for a shorter time? Expected: 1 and 3 as in the look, with confidence; 2 and 4 with fair confidence.
+
+**Result**: [WAITS FOR RESULTS]
+
+## 39. Further training: is it enough to ask?
+
+Declared at the same time. Ten trained networks with LayerNorm per cell that lose at least half of the next mazes, 1,000 more steps, three arms with the same mazes: `on`, as before; `asked`, half of the batches from the state that the batch before left; `small`, as before, but the recurrent signal is first divided by what its weights have grown. Expected: `asked` `repairs`, with fair confidence; `on` `stays`, with confidence; `small` open.
+
+**Result**: [WAITS FOR RESULTS]

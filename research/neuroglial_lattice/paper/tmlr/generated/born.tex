@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Every lattice before training, with the initial weights of its seed, and after it. Loudness as in Equation~\ref{eq:loudness}. The other columns say how many times as large something has become (geometric mean over the networks): the network's own signal at the bottom cells, its recurrent weights, the activity of the two bottom layers, what the contributions of the 27 neighbours gain by adding up, and what one opened wall adds. Eight mazes, the last 14 of $4T$ ticks (descriptive).}
+\label{tab:born}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Networks} & \textbf{Loudness before} & \textbf{after} & \textbf{Own signal} & \textbf{Recurrent weights} & \textbf{Activity} & \textbf{Adding up} & \textbf{One wall} \\
+\midrule
+LayerNorm per cell (60) & 0.67 & 0.32 & $\times$ 4.60 & $\times$ 3.42 & $\times$ 0.61 & $\times$ 1.62 & $\times$ 1.43 \\
+The same, other platform (15) & 0.71 & 0.33 & $\times$ 4.69 & $\times$ 3.46 & $\times$ 0.61 & $\times$ 1.63 & $\times$ 1.42 \\
+The same, progressive loss (20) & 0.67 & 0.33 & $\times$ 4.62 & $\times$ 3.35 & $\times$ 0.65 & $\times$ 1.60 & $\times$ 1.39 \\
+Astrocyte per cell (20) & 0.75 & 0.09 & $\times$ 24.21 & $\times$ 4.35 & $\times$ 2.94 & $\times$ 1.59 & $\times$ 1.27 \\
+LayerNorm per 32 cells (20) & 0.65 & 0.60 & $\times$ 2.33 & $\times$ 3.14 & $\times$ 0.50 & $\times$ 1.26 & $\times$ 1.46 \\
+Astrocyte per 32 cells (35) & 0.67 & 0.60 & $\times$ 2.20 & $\times$ 3.36 & $\times$ 0.45 & $\times$ 1.23 & $\times$ 1.26 \\
+The same, other platform (15) & 0.69 & 0.61 & $\times$ 2.14 & $\times$ 3.26 & $\times$ 0.46 & $\times$ 1.21 & $\times$ 1.22 \\
+\bottomrule
+\end{tabular}}
+\end{table}

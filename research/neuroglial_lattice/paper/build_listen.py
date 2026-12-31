@@ -1286,6 +1286,43 @@ def held_table(v) -> str:
     return "\n".join(rows)
 
 
+# ------------------------------------------------------------------------------------------------------ before and after training
+
+BORN = {"layernorm": "LayerNorm per cell", "layernorm-mi300x": "The same, other platform", "progressive": "The same, progressive loss", "onecell": "Astrocyte per cell", "territory": "LayerNorm per 32 cells", "astro": "Astrocyte per 32 cells", "astro-mi300x": "The same, other platform"}
+BORN_POOLS = ("territory", "astro", "astro-mi300x")
+BORN_NAME = {"layernorm": "per_cell", "layernorm-mi300x": "far_cell", "progressive": "prog", "onecell": "one", "territory": "terr", "astro": "astro", "astro-mi300x": "far_astro"}  # letters only: they become names of LaTeX macros
+
+
+def born_growth(e, key) -> float:
+    return e["after"][key] / e["before"][key]
+
+
+def born_mean(E, key) -> float:
+    return math.exp(st.fmean(math.log(born_growth(e, key)) for e in E))  # geometric mean over the networks
+
+
+def born_numbers(D, reading) -> dict:
+    """Descriptive: every network before training, with the initial weights of its seed, and after it."""
+    if {g: len(v) for g, v in D.items()} != {"layernorm": 60, "layernorm-mi300x": 15, "progressive": 20, "onecell": 20, "territory": 20, "astro": 35, "astro-mi300x": 15}:
+        raise SystemExit("before and after training: networks are missing")
+    every, after_change = [e for E in D.values() for e in E], {(e["study"], e["run"]): score(e, "used") for e in reading}
+    used = [after_change[e["study"], e["run"]] for e in D["layernorm"]]
+    means = lambda key: [born_mean(E, key) for E in D.values()]
+    out = {"born_count": str(len(every)), "born_before": span([st.fmean(e["before"]["loudness"] for e in E) for E in D.values()]), "born_rho_before": short(rank_correlation([e["before"]["loudness"] for e in D["layernorm"]], used)),
+           "born_rho_after": short(rank_correlation([e["after"]["loudness"] for e in D["layernorm"]], used)), "born_weights": span(means("weights"), 1), "born_wall": span(means("wall"), 1), "born_own_cell": short(born_mean(D["layernorm"], "own"), 1),
+           "born_own_pool": span([born_mean(D[g], "own") for g in BORN_POOLS], 1), "born_grew": str(sum(born_growth(e, "own") > 1 for e in every)), "born_more": str(sum(born_growth(e, "own") > born_growth(e, "wall") for e in every)),
+           "born_activity_cell": short(born_mean(D["layernorm"], "activity")), "born_activity_pool": span([born_mean(D[g], "activity") for g in BORN_POOLS]), "born_together_cell": short(born_mean(D["layernorm"], "together")), "born_together_pool": span([born_mean(D[g], "together") for g in BORN_POOLS])}
+    for g, E in D.items():
+        n = BORN_NAME[g]
+        out |= {f"born_{n}_{when}": short(st.fmean(e[when]["loudness"] for e in E)) for when in ("before", "after")} | {f"born_{n}_x_{k}": short(born_mean(E, k)) for k in ("own", "weights", "activity", "together", "wall")}
+    return out
+
+
+def born_table(v, D) -> str:
+    rows = ["| Networks | Loudness before | after | Own signal | Recurrent weights | Activity | Adding up | One wall |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    return "\n".join(rows + [f"| {label} ({len(D[g])}) | {v[f'born_{BORN_NAME[g]}_before']} | {v[f'born_{BORN_NAME[g]}_after']} | " + " | ".join(f"$\\times$ {v[f'born_{BORN_NAME[g]}_x_{k}']}" for k in ("own", "weights", "activity", "together", "wall")) + " |" for g, label in BORN.items()])
+
+
 # ----------------------------------------------------------------------------------------------------------------- the whole way
 
 WAY_LOOKED = {"layernorm": LOOKED, "territory": {9_550_002, 9_550_005, 9_550_006}, "layernorm-mi300x": {9_300_000, 9_300_003, 9_300_006, 9_300_009}, "larger": set()}
@@ -1529,6 +1566,11 @@ def main(argv=None) -> int:
         caption = (r"The regulator held at one value for all mazes, without the networks of the looks. Swing: decades of energy over the last 32 ticks before the change. Lost share: the part of the score from a blank state that another maze before it costs, "
                    r"over the networks that solve at least a quarter of these mazes from a blank state. With the regulator held, the blank state is run with the same held values.")
         (HERE / "tmlr" / "generated" / "held.tex").write_text(markdown_table_to_tex(held_table(values), "tab:held", caption), encoding="utf-8", newline="\n")
+    born = {g: read(runs / f"born/out/{g}.json") for g in BORN}
+    values |= born_numbers(born, R)
+    caption = (r"Every lattice before training, with the initial weights of its seed, and after it. Loudness as in Equation~\ref{eq:loudness}. The other columns say how many times as large something has become (geometric mean over the networks): the network's own signal at the bottom cells, its recurrent weights, the activity of the two bottom layers, "
+               r"what the contributions of the 27 neighbours gain by adding up, and what one opened wall adds. Eight mazes, the last 14 of $4T$ ticks (descriptive).")
+    (HERE / "tmlr" / "generated" / "born.tex").write_text(markdown_table_to_tex(born_table(values, born), "tab:born", caption), encoding="utf-8", newline="\n")
     if (runs / "way/out/verdict.json").exists():
         entries = [e for found in sorted((runs / "way/out").rglob("measures.json")) for e in read(found)["entries"]]
         values |= way_numbers(read(runs / "way/out/verdict.json"), entries)

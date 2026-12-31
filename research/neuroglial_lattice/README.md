@@ -9044,6 +9044,18 @@ The maze is there for k ticks, then a dull input; the answer is read at tick 32,
 - **Journal update prepared 2026-12-31 16:19 local** (`date` immediately
   before commit).
 
+
+## The paper: training makes the input quiet; both notebooks are ready (2026-12-31)
+
+- Section 6 ends with "Training makes the input quiet" in place of "Why training does not prevent it". The old paragraph said that networks read the maze in the silence of the first ticks; the look says that this is wrong for most of them. The new one gives what was measured in 185 networks before and after training. An appendix part and a table go with it.
+- One word of the entry before this one is too strong: with every cell normalized on its own the activity *does* go down in return, to 0.61 of its size, only less than where 32 cells are regulated together (0.45 to 0.50). The paper says it this way.
+- The paragraph on the quiet maze is shorter. That the first rule could not tell for LayerNorm per 32 cells stands in the table of all checks.
+- A red place waits for the listening time in the appendix.
+- Rehearsed on this computer without a graphics card: both notebooks with a usual session, the training notebook also with a cut session (the part that had ended was taken up) and with a failing part. All 401 tests pass. The draft of the supplement has 89.0 MB and no name in it. With the longest texts for the open checks and the prepared cuts the main text ends on page 12.
+- Neither run has started.
+- **Journal update prepared 2026-12-31 16:34 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
