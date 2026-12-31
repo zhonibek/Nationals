@@ -215,6 +215,11 @@
       "first": 9710000,
       "last": 9710019,
       "note": "sudoku study, five arms that share these seeds, 100 networks, 10,000 steps, Kaggle T4s, 2026-12-28, all completed, none lost"
+    },
+    {
+      "first": 8500241,
+      "last": 8500241,
+      "note": "further training: the stream of training mazes, together with the seeds of ten networks that are trained already (nglattice.further), 30 fits of 1,000 steps, planned 2026-12-31"
     }
   ]
 }

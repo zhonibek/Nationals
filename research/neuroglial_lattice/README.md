@@ -8983,6 +8983,67 @@ So the harm that LayerNorm does at work on a quiet maze does not show on sudoku.
 - **Journal update prepared 2026-12-31 15:11 local** (`date` immediately
   before commit).
 
+
+## Why does training leave the input quiet? Networks are born loud; and two rules before their run (predeclared 2026-12-31)
+
+**Why.** We know what is in the way of the next problem: it is not heard over the network's own activity. We did not know how trained networks come to be like that. The paper had a reading ("the network reads the maze in the silence and nothing asks it to go on listening") and said that it was no test.
+
+### Measured: what training does to loudness (descriptive)
+
+Every network has its initial weights from its seed. All 185 lattices of the reading check were measured before and after training, 8 old mazes, on this computer (`runs/training/look`).
+
+| Networks | loudness before | after | own signal | recurrent weights | one wall | activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| LayerNorm per cell (60) | 0.67 | 0.32 | x4.60 | x3.42 | x1.43 | x0.61 |
+| the same, other platform (15) | 0.71 | 0.33 | x4.69 | x3.46 | x1.42 | x0.61 |
+| progressive loss (20) | 0.67 | 0.33 | x4.62 | x3.35 | x1.39 | x0.65 |
+| astrocyte per cell (20) | 0.75 | 0.09 | x24.2 | x4.35 | x1.27 | x2.94 |
+| LayerNorm per 32 cells (20) | 0.65 | 0.60 | x2.33 | x3.14 | x1.46 | x0.50 |
+| astrocyte per 32 cells (35) | 0.67 | 0.60 | x2.20 | x3.36 | x1.26 | x0.45 |
+| the same, other platform (15) | 0.69 | 0.61 | x2.14 | x3.26 | x1.22 | x0.46 |
+
+- **All networks are born equally loud**, whatever regulates them. The loudness before training says nothing about the next maze (rank correlation -0.04 over the 60), the loudness after it does (0.77).
+- The network's own signal grew in 185 of 185 networks, and more than what a wall adds in 184.
+- The recurrent weights grow by the same factor everywhere. What differs is what the regulator does with it: if 32 cells are regulated together the activity goes down in return, if every cell is on its own it cannot, and the signals of neighbours add up more (x1.62 against x1.26).
+
+### Looked at: for how long does a network listen? (a look, 115 networks, 20 old mazes)
+
+The maze is there for k ticks, then a dull input; the answer is read at tick 32, as in training.
+
+- 19 of 60 networks with LayerNorm per cell need the maze for 12 ticks at most. They answer from memory, and they solve 0.20 of the next mazes; the others 0.46. Four of them need less than 2 ticks.
+- **Of 35 networks with the original astrocyte not one does.** 33 need the maze for 20 ticks and more.
+- On a next maze of half size the astrocytes lose 0.25 less than LayerNorm per 32 cells. At the same listening time nothing is left of this (-0.03, -0.15 to 0.07), and loudness adds nothing. This is what the held regulator had left open.
+- *What did not hold:* that networks in general read the maze once and then stop listening. Most need it nearly to the end. The sentence in the paper goes.
+
+### Rule 1: listening time
+
+`nglattice/listening.py`, fixed in this commit. 250 lattices and 60 sudoku networks, no training. Listening time: ticks of the maze after which half of what the network solves with the whole maze is solved.
+
+1. *Networks that the look has not measured* (primary; 15 LayerNorm per cell from the other platform, 20 with the progressive loss, 65 other astrocytes, 15 originals from the other platform): `goes-with-it` if within these groups a longer listening time goes with a smaller loss after a change, p < 0.001.
+2. *Why astrocytes listen*: `the-swing-keeps-them-listening` if among the 65 those that swing listen longer than those that have settled, p < 0.01.
+3. *The lead of the astrocytes* on a quiet maze, networks of the look, fresh mazes: `explains-the-lead` if with the listening time in the line the kind of network makes no difference beyond its 95% interval and less than a third of what it does alone; `part`, `does-not-explain-it`, `no-lead` otherwise.
+4. *Sudoku*: `quieter-is-shorter` if networks trained with a sixteenth of the board listen for a shorter time than those with the usual one, p < 0.01.
+
+*Expected:* 1 and 3 as in the look, with confidence; 2 and 4 with fair confidence.
+
+### Rule 2: further training
+
+`nglattice/further.py`, fixed in this commit. Ten trained networks with LayerNorm per cell that lose at least half of the next mazes, the first ten of 26 in the order of their seeds. Each is trained for 1,000 more steps, a tenth of its first training, in three arms that see the same mazes: `on`, as before; `asked`, half of the batches start from the state that the batch before left; `small`, as before, but the recurrent signal is first divided by what its weights have grown.
+
+1. *asked* (primary): `repairs` if more than half of the loss comes back beyond 2 s.e., `helps` if it takes more of the next mazes than `on` beyond 2 s.e., `not-shown` otherwise; `cannot-solve` if fewer than 7 of 10 still solve half of the mazes.
+2. *small*: the same words. 3. *on*, the control: `stays` if less than a quarter comes back beyond 2 s.e. 4. *The price* in mazes solved from a blank state. 5. *How*: does `asked` make a network listen longer, or hear its input louder?
+
+*Expected:* `asked` `repairs`, with fair confidence; `on` `stays`, with confidence; `small` open. If `asked` repairs, the networks could always have done it, and what was missing is the demand. If `small` repairs, too, the quiet input was never needed.
+
+### For both
+
+- The texts for every outcome are written: SHA-256 `3376302b…` and `cd1bdb66…`.
+- 20 new unit tests. A step of further training is a step of the first training, compared weight by weight; a smaller own signal is a louder maze, tick by tick. A second count for each check that shares no code agrees with the first on 15 and 60 made-up studies.
+- One T4 on Colab: listening about 35 minutes, further training about 90 minutes in five parts, each saved before the next begins. No number is read before all parts of a check have ended.
+- *Seeds* 8,500,231 to 8,500,236 and 8,500,241 to 8,500,246 are new. The stream of training mazes is in the ledger.
+- **Journal update prepared 2026-12-31 16:19 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
