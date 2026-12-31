@@ -9215,6 +9215,71 @@ Of each kind the one that lost the most in the study of published networks, amon
   before commit).
 
 
+## Asking elsewhere, published networks: all three `repairs`, so the verdict is `repairs-elsewhere` (results, 2027-01-01)
+
+Three solvers that other groups have trained and published, 1,000 more steps each by the public training code of their authors. The only difference between the two arms: when a puzzle in the batch gives way to a new one, `on` clears the state, as the authors do, and `asked` leaves it as it is half of the time. 512 fresh puzzles, share solved after 16 steps.
+
+| | from a blank state | after another puzzle | loss that comes back (95% interval) |
+| --- | --- | --- | --- |
+| `hrm-sudoku`, as published | 0.541 | 0.000 | |
+| `on` | 0.582 | 0.000 | 0.000 |
+| `asked` | 0.602 | 0.598 | 1.10 (1.03 to 1.18) |
+| `trm-sudoku-att-3`, as published | 0.701 | 0.000 | |
+| `on` | 0.666 | 0.000 | 0.000 |
+| `asked` | 0.703 | 0.676 | 0.96 (0.92 to 1.01) |
+| `trm-sudoku-mlp-4`, as published | 0.855 | 0.000 | |
+| `on` | 0.832 | 0.008 | 0.01 (0.00 to 0.02) |
+| `asked` | 0.656 | 0.652 | 0.76 (0.72 to 0.81) |
+
+1. **`asked` `repairs` all three**, so over the three it is `repairs-elsewhere`.
+2. **The control `stays`** in all three.
+3. **The price**: `no-cost-shown` for `hrm-sudoku` (+0.020 ± 0.017 against `on`) and `trm-sudoku-att-3` (+0.037 ± 0.017); `trm-sudoku-mlp-4` `costs`, -0.176 ± 0.021. It takes the next puzzle as well as a first one, but it solves fewer puzzles of both kinds than before.
+
+*Expected* was `stays` for the control; for `asked` it was open.
+
+**What it means.** The published sudoku solvers were the hard case. No board that we had tried, up to 16 times as large, freed the first two (at most 0.18 and 0.25 of the loss came back); the largest one freed the third (0.73). They can take the next puzzle at its usual size all the same, and what was missing is one line in their training. By the README files of the authors the first training takes about 10 hours (HRM, on a laptop RTX 4070) and less than 20 (TRM, on an L40S); the 1,000 steps took 9 to 12 minutes on one T4, with the measurements.
+
+### What else could have made these answers (descriptive)
+
+- *New training puzzles.* Both arms draw the same ones in the same order. They, or simply more training, may be why HRM got better in both arms (+0.041 and +0.061 from a blank state), and with it a restored share above one.
+- *Only after a solved puzzle.* No: after one that the network had not solved it takes the next about as often (0.62, 0.66 and 0.60, against 0.58, 0.68 and 0.68).
+- *A difference that is left.* Blank minus used start is 0.004 ± 0.013, 0.027 ± 0.011 and 0.004 ± 0.022. In the second network a little may be left.
+- *Half precision.* No step was skipped for it. All four measurements before training are the same in both arms, puzzle by puzzle.
+- *The price does not show in the loss.* In `asked` the loss stands at 1.7 to 3.1 after 50 steps. In both TRMs it then comes back to that of `on`, in `trm-sudoku-mlp-4`, too, although that network solves fewer puzzles.
+
+### A look with separate code (128 other puzzles, seed 8,600,055, the same T4)
+
+`runs/asked/look/look.py` was written after the verdict and shares no code with `nglattice`; on small random networks of the three layouts both codes give the same states for one pass.
+
+| | HRM before | `on` | `asked` | TRM att. before | `on` | `asked` | TRM mlp before | `on` | `asked` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| first puzzle, blank state | 0.55 | 0.60 | 0.60 | 0.73 | 0.70 | 0.76 | 0.86 | 0.82 | 0.59 |
+| the second to the fifth of five puzzles in a row | 0.00 | 0.00 | 0.62 | 0.00 | 0.00 | 0.73 | 0.00 | 0.03 | 0.65 |
+| a new puzzle after only 2 steps | 0.00 | 0.00 | 0.62 | 0.00 | 0.00 | 0.74 | 0.00 | 0.02 | 0.58 |
+| distance of the state from that of the same puzzle after a blank start (two different puzzles: 1.19 to 1.32) | 1.27 | 1.26 | 0.16 | 1.28 | 1.24 | 0.21 | 1.17 | 1.19 | 0.40 |
+| solved puzzles whose answer still stands after 16 steps with an empty board | 0.00 | 0.03 | 0.00 | 0.97 | 0.79 | 0.08 | 1.00 | 1.00 | 0.00 |
+| loudness of the board | 0.23 | 0.23 | 0.28 | 0.35 | 0.33 | 0.34 | 0.32 | 0.31 | 0.35 |
+
+- It holds for a whole row of puzzles, and also when the puzzle changes long before it is solved.
+- **The hidden price is that of the mazes.** Both TRMs kept their answer when the puzzle was taken away. After `asked` they follow the input and lose it. HRM had not kept it before either.
+- **A louder board is not what repairs them.** Loudness rises a little in two networks and not in the third. What they share with our lattices is the demand that their training never made.
+
+### Limits
+
+- One trained copy per network and arm. The intervals speak of puzzles, not of other trainings.
+- Sudoku only. HRM on mazes, the one published maze solver that fails, was not tried: a step on its mazes costs about ten times as much.
+- The state of another puzzle was the only start that we tried. Whether any other start that is not the usual one, such as noise, would do as well is not known. Starts from random states are known from other work and cited in the paper.
+- It is our own code after that of the authors, with the differences that the rule lists. Whether the price of `trm-sudoku-mlp-4` goes away with more steps is not known.
+
+### The run
+
+- One T4 on Colab, 64.5 minutes, six parts, all ended with exit 0. The bundle has the hash that the notebook printed. Copies of the first five parts arrived as well, the second one late. The look took 6 minutes in the same session, after the verdict.
+- The second count gives the same words for all five questions. No number was read before all six parts had ended.
+- Not in the paper yet. It changes a sentence there, "The published solvers hold on more firmly", and the advice.
+- **Journal update prepared 2027-01-01 01:17 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
