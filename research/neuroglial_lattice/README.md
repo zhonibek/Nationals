@@ -9179,6 +9179,42 @@ Of each kind the one that lost the most in the study of published networks, amon
   before commit).
 
 
+## Asking elsewhere, our sudoku networks: a quarter of the board `repairs`, a sixteenth `helps` at a high price (results, 2026-12-31)
+
+40 trained networks with LayerNorm per cell and a quiet board, 1,000 more steps each, 512 fresh puzzles. Shares of puzzles solved, mean over 20 networks ± s.e.
+
+| | from a blank state | after another puzzle | loss that comes back |
+| --- | --- | --- | --- |
+| one sixteenth, before | 0.919 | 0.000 | |
+| `on`, as before | 0.916 | 0.000 | 0.000 ± 0.000 |
+| `asked`, half of the batches from used states | 0.609 | 0.480 | 0.529 ± 0.071 |
+| one quarter, before | 0.939 | 0.742 | |
+| `on` | 0.946 | 0.761 | 0.086 ± 0.059 |
+| `asked` | 0.924 | 0.899 | 0.777 ± 0.051 |
+
+1. **One sixteenth (primary): `helps`, not `repairs`.** 0.529 minus 2 s.e. is 0.386, below one half. The networks differ widely: the best solves 0.87 of the next puzzles, two solve none. Exactly 15 of 20 still solve half of the puzzles from a blank state; with one fewer the word would have been `cannot-solve`.
+2. **One quarter: `repairs`.** All 20 networks solve more of the next puzzles than before (0.79 to 0.94 afterwards).
+3. **The control `stays`** for both board sizes.
+4. **The price: `costs`** for both. -0.022 ± 0.007 for the quarter, and -0.307 ± 0.062 for the sixteenth, a third of the usual score.
+
+*Expected* were `on` `stays` and the quarter `repairs`; the sixteenth was open.
+
+**What it means.** The demand matters on sudoku, too: without it nothing changes. Where the input is only somewhat quiet, 1,000 steps are enough and nearly free. Where it is very quiet, the old answer goes (it stood in 0.975 of the cells where the two answers differ, now in 0.026), and yet the new one is not solved reliably, from a blank state either. It is not shown that these networks can be repaired without loss.
+
+### Descriptive
+
+- After `asked` the losses of the sixteenth still jump at the end (single batches up to 1.9), those of the quarter do not. From 500 to 1,000 steps the next puzzles gain little (0.46 on the small sets, 0.48 on the large ones). Whether more steps or a smaller learning rate would help was not tried.
+- Loudness rises little, 0.047 to 0.061 and 0.185 to 0.216, as on the mazes.
+
+### The run
+
+- One T4 on Colab, 36.6 minutes, four parts, all ended with exit 0. The bundle has the hash that the notebook printed. Chrome held back the copies of parts 2 to 4, so the whole bundle was fetched afterwards from the live session; nothing was lost or run twice.
+- The second count gives the same words. No number was read before all four parts had ended.
+- The published networks have started in a second session; nothing of them has been read.
+- **Journal update prepared 2026-12-31 23:58 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
