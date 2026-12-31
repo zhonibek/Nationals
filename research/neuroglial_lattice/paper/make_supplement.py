@@ -115,7 +115,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 Records of evaluations, one JSON file per model or network, with the GPU, the software, the hashes of the problems and the verdict file.
 
 - `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`: result folders under `out/`, one per GPU of the session.
-- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `selfcheck/`, `notice/`, `exchange/`, `hum/`, `pulse/`, `held/`, `way/`, `boards/`, `listening/`, `further/`, `borrowed/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle.
+- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `selfcheck/`, `notice/`, `exchange/`, `hum/`, `pulse/`, `held/`, `way/`, `boards/`, `listening/`, `further/`, `borrowed/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle. `further/` also has the weights of the networks after their further training (`<seed>-<arm>.pt`), and `further/look/` what a look with separate code measured in them.
 - `records/heldout-5x5/`, `heldout-7x7/`, `readout-main/`, `readout-replication/`, `rhythm/`, `wide/`: the checks of the usual test. Their per-maze
   arrays are left out for size.
 
@@ -291,12 +291,16 @@ def main(argv=None) -> int:
         out = args.checks / check / "out"
         if not ended(check, out):
             continue
-        for path in sorted(p for p in out.rglob("*") if p.is_file() and p.suffix in (".json", ".npz", ".txt")):
+        for path in sorted(p for p in out.rglob("*") if p.is_file() and p.suffix in (".json", ".npz", ".txt", *([".pt"] if check == "further" else []))):  # the networks after their further training
             members[f"records/{check}/out/{path.relative_to(out).as_posix()}"] = path.read_bytes()
         members[f"code/recheck/{check}.py"] = (args.checks / second).read_bytes().replace(f"runs/{second}".encode(), f"recheck/{check}.py".encode())
         if check == "held":  # measured after the verdict: how loud the quiet maze is after the change
             for path in sorted((args.checks / "held/after").glob("quiet-*-of-*.json")):
                 members[f"records/held/after/{path.name}"] = path.read_bytes()
+        if check == "further":  # a look after the verdict: several mazes in a row, memory, quiet mazes, and what still fails
+            for k in (1, 2, 3):
+                members[f"records/further/look/look{k}.json"] = (args.checks / f"further/look/look{k}.json").read_bytes()
+                members[f"code/recheck/further_look{k}.py"] = (args.checks / f"further/look/look{k}.py").read_bytes()
     if args.checks:  # every lattice before and after training (descriptive)
         for path in sorted((args.checks / "born/out").glob("*.json")):
             members[f"records/born/{path.name}"] = path.read_bytes()

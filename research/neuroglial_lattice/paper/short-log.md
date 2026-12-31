@@ -58,8 +58,8 @@ registry.
 | A held regulator | 2026-12-31 02:04, `31f7f42` | 2026-12-31 02:19 (lost), 02:36 | T4 | takes-it-held; in-the-network; cannot-be-held |
 | The whole way | 2026-12-31 04:17, `c05f9d1` | 2026-12-31 14:10 | T4 | higher-up; nearly-all; the-right-maze; a-quieter-way-costs |
 | A held regulator on sudoku | 2026-12-31 04:17, `c05f9d1` | 2026-12-31 14:37 | T4 | unclear; the-other-way-round (per box); cannot-be-held (per cell) |
-| Listening time | 2026-12-31 16:19, `10b887d` | [WAITS] | T4 | [WAITS] |
-| Further training | 2026-12-31 16:19, `10b887d` | [WAITS] | T4 | [WAITS] |
+| Listening time | 2026-12-31 16:19, `10b887d` | 2026-12-31 18:03 | T4 | goes-with-it; the-swing-keeps-them-listening; explains-the-lead; quieter-is-shorter |
+| Further training | 2026-12-31 16:19, `10b887d` | 2026-12-31 18:41 | T4 | repairs (asked); helps (small); stays (control); no-cost-shown; listens-longer; louder |
 
 The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
 
@@ -740,10 +740,13 @@ times. The network's own signal grows in 185 of 185 networks: 4.6 times with Lay
 Declared on 2026-12-31 at 16:19 (`10b887d`), after the look of Section 37: from a blank state the maze is there for k ticks and then a dull input. 19 of 60 networks with LayerNorm per cell need it for 12 ticks at most, none of 35 with the original astrocyte; and on a next maze of half size nothing is left of the astrocytes' lead at the same listening time. (1) Does it go with the loss within four groups that the look did not measure (primary)? (2) Do astrocyte networks that swing listen longer than settled ones? (3) Does it explain the lead of the astrocytes,
 on fresh mazes? (4) On sudoku, do networks with a quieter board listen for a shorter time? Expected: 1 and 3 as in the look, with confidence; 2 and 4 with fair confidence.
 
-**Result**: [WAITS FOR RESULTS]
+**Result** (`52c3416`; Colab, one Tesla T4, 33 minutes). All four as expected. (1) `goes-with-it`: mean rank correlation -0.43 over 88 networks in four groups (-0.20, -0.61, -0.44, -0.36), p = 0.0001. (2) `the-swing-keeps-them-listening`: 21.6 ± 0.3 ticks for the 31 networks that swing, 12.1 ± 1.5 for the 34 that have settled. (3) `explains-the-lead`: the original astrocytes lose 0.28 less on a next maze of half size (0.12 to 0.45), and 0.00 less at the
+same listening time (-0.14 to 0.13); without the networks that answer from memory 0.19 and 0.01. (4) `quieter-is-shorter`: 20.1 ticks of the usual board, 10.0 of a quarter, a single one of a sixteenth. *What limits it* (descriptive): where 32 cells share a regulator, listening time goes with loudness (0.71 and 0.87) and says nothing beside it; with LayerNorm per cell it does (-0.38). *Changes in the paper:* a paragraph in Section 6, a part of the appendix with a table and a figure, and the open sentence on the held regulator has its answer.
 
 ## 39. Further training: is it enough to ask?
 
 Declared at the same time. Ten trained networks with LayerNorm per cell that lose at least half of the next mazes, 1,000 more steps, three arms with the same mazes: `on`, as before; `asked`, half of the batches from the state that the batch before left; `small`, as before, but the recurrent signal is first divided by what its weights have grown. Expected: `asked` `repairs`, with fair confidence; `on` `stays`, with confidence; `small` open.
 
-**Result**: [WAITS FOR RESULTS]
+**Result** (`52c3416`; same session, 104 minutes in five parts). (1) `asked` `repairs`: 0.967 ± 0.015 of the loss comes back, in all ten networks; after another maze they solve 0.966 instead of 0.126. On 128 other mazes 0.95 is reached after 250 steps. (2) `small` `helps`: 0.659 ± 0.112. (3) `on` `stays`: 0.032 ± 0.025. (4) `no-cost-shown` for both (-0.013 ± 0.013 and -0.008 ± 0.015 in mazes solved from a blank state). (5) `asked` `listens-longer` (21.9 ticks against 12.4) and is `louder` (0.38 against 0.29). Expected as it came;
+`small` was open. *What the usual test does not show* (a look with separate code, 24 old mazes): after `asked` the networks take five mazes in a row (0.99 of the second to the fifth, before 0.12), but 32 ticks after the maze is gone none of their answers is left (0.32 before, 0.29 in the control), and they solve 0.27 of the mazes of half size from a blank state instead of 0.60. *Loudness does not say everything:* nine trained networks as loud as the repaired ones that need their maze as long solve 0.59 of the next mazes, against 0.97. *Changes in the paper:*
+Section 7 opens with this result, Table 1 has a link more, a part of the appendix with a table and a figure.

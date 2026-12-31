@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Further training: ten networks with LayerNorm per cell that miss the next maze, 1{,}000 more steps. Mean $\pm$ s.e.\ over the networks, 512 fresh mazes. The three arms see the same mazes in the same order. Loss that comes back: the part of the difference between the first two columns, before the further training, that is gone after it.}
+\label{tab:further}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{After 1{,}000 further steps} & \textbf{From a blank state} & \textbf{After another maze} & \textbf{Loss that comes back} & \textbf{Ticks needed} & \textbf{Loudness} \\
+\midrule
+Before them & 0.99 $\pm$ 0.00 & 0.13 $\pm$ 0.05 &  & 11.6 $\pm$ 2.9 & 0.29 $\pm$ 0.01 \\
+As before & 0.98 $\pm$ 0.01 & 0.15 $\pm$ 0.05 & 0.03 $\pm$ 0.02 & 12.4 $\pm$ 2.8 & 0.29 $\pm$ 0.01 \\
+Half of the batches from used states & 0.97 $\pm$ 0.01 & 0.97 $\pm$ 0.01 & 0.97 $\pm$ 0.01 & 21.9 $\pm$ 0.5 & 0.38 $\pm$ 0.01 \\
+Own signal made small, then as before & 0.97 $\pm$ 0.01 & 0.68 $\pm$ 0.10 & 0.66 $\pm$ 0.11 & 19.3 $\pm$ 0.9 & 0.68 $\pm$ 0.02 \\
+\bottomrule
+\end{tabular}}
+\end{table}

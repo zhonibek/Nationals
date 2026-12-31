@@ -1448,6 +1448,227 @@ def board_table(v) -> str:
     return "\n".join(rows)
 
 
+# -------------------------------------------------------------------------------------------------------------- listening time
+
+LISTEN_TICKS = (1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28)
+LISTEN_KINDS = {"cell": ("layernorm", "LayerNorm per cell"), "farcell": ("layernorm-mi300x", "The same, other platform"), "prog": ("progressive", "The same, progressive loss"), "one": ("onecell", "Astrocyte per cell"), "pool": ("territory", "LayerNorm per 32 cells"),
+                "astro": ("astro", "Astrocyte per 32 cells"), "farastro": ("astro-mi300x", "The same, other platform"), "tuned": ("leaky-astro-t2-244", "The same, tuned"), "damped": ("leaky-astro-pd", "The same, damped"), "fast": ("leaky-astro-fast", "The same, fast")}
+LISTEN_BOARDS = {"boardfull": ("cell", "Sudoku, usual board"), "boardquarter": ("quarter", "Sudoku, a quarter of it"), "boardsixteenth": ("sixteenth", "Sudoku, a sixteenth")}
+MEMORY = 12  # ticks: a network that needs its maze for no longer answers from memory
+
+
+def listen_time(e) -> float:
+    """Ticks of the input after which half of what is solved with the whole input is solved, on a straight line between the measured ticks."""
+    half, k0, v0 = e["listen"]["whole"] / 2, 0, 0.0
+    for k, v in zip(LISTEN_TICKS, e["listen"]["dull"]):
+        if v >= half:
+            return k0 + (k - k0) * max(half - v0, 0.0) / max(v - v0, 1e-9)
+        k0, v0 = k, v
+    return 30.0
+
+
+def listen_score(e, key) -> float:
+    return st.fmean(s["scores"][key] for s in e["sets"].values())
+
+
+def listen_lost(e, size) -> float:
+    return 1 - listen_score(e, f"used-{size}") / listen_score(e, f"blank-{size}")
+
+
+def listen_loud(e) -> float:
+    return st.fmean(s["loudness"] for s in e["sets"].values())
+
+
+def listen_open(entries, size) -> list:
+    """The networks that solve at least a quarter of these mazes from a blank state."""
+    return [e for e in entries if listen_score(e, f"blank-{size}") >= 0.25]
+
+
+def beside(a, b, *others) -> float:
+    """Rank correlation of a and b beside other columns."""
+    ranks = lambda v: np.array([(np.sum(np.asarray(v) < x) + np.sum(np.asarray(v) <= x) - 1) / 2 for x in v])
+    z = np.column_stack([np.ones(len(a)), *map(ranks, others)])
+    left = lambda v: ranks(v) - z @ np.linalg.lstsq(z, ranks(v), rcond=None)[0]
+    return float(np.corrcoef(left(a), left(b))[0, 1])
+
+
+def listen_numbers(D, entries, boards) -> dict:
+    """The check "Listening time". Every mean of its verdict is recomputed from the scores of the single networks."""
+    G = {k: [e for e in entries if e["group"] == g] for k, (g, _) in LISTEN_KINDS.items()} | {k: [e for e in boards if e["arm"] == a] for k, (a, _) in LISTEN_BOARDS.items()}
+    out = {"listen_word": plain(D["verdict"]), "listen_swing_word": plain(D["swing"]["verdict"]), "listen_lead_word": plain(D["lead"]["verdict"]), "listen_board_word": plain(D["sudoku"]["verdict"]), "listen_rho": short(D["r"]), "listen_p": f"{D['p']:.4f}", "listen_count": str(D["networks"])}
+    for k, g in G.items():
+        recorded = D["table"][{**{x: y for x, (y, _) in LISTEN_KINDS.items()}, **{x: f"sudoku-{y}" for x, (y, _) in LISTEN_BOARDS.items()}}[k]]
+        times = [listen_time(e) for e in g]
+        if min(e["listen"]["whole"] for e in g) < 0.5:
+            raise SystemExit(f"listening time, {k}: a network that does not solve the task")
+        equal(st.fmean(times), recorded["listening"]["mean"], f"listening time, {k}")
+        out |= {f"listen_{k}_count": str(len(g)), f"listen_{k}": fmt(times, 1), f"listen_{k}_mean": short(st.fmean(times), 1), f"listen_{k}_median": short(st.median(times), 1), f"listen_{k}_memory": str(sum(v <= MEMORY for v in times))}
+        for size, word in (("1", "full"), ("0.5", "half")):
+            if f"blank-{size}" not in next(iter(g[0]["sets"].values()))["scores"]:
+                continue
+            able = listen_open(g, size)
+            if able:
+                equal(st.fmean(listen_lost(e, size) for e in able), recorded[size]["lost"]["mean"], f"listening time, {k}, lost at {size}")
+            out |= {f"listen_{k}_{word}": fmt([listen_lost(e, size) for e in able], 2).replace("-0.00", "0.00") if len(able) > 1 else "none", f"listen_{k}_{word}_able": str(len(able)), f"listen_{k}_{word}_rho": short(rank_correlation([listen_time(e) for e in able], [listen_lost(e, size) for e in able])) if len(able) > 3 and st.pstdev(listen_lost(e, size) for e in able) else "none"}
+    groups = [("1", G["farcell"]), ("1", G["prog"]), ("0.5", G["tuned"] + G["damped"] + G["fast"]), ("0.5", G["farastro"])]
+    found = [(len(g), rank_correlation([listen_time(e) for e in g], [listen_lost(e, size) for e in g])) for size, g in ((size, listen_open(g, size)) for size, g in groups)]
+    equal(sum(n * r for n, r in found) / sum(n for n, _ in found), D["r"], "listening time, the primary question")
+    out |= {"listen_boardsixteenth_one": short(st.fmean(e["listen"]["dull"][0] for e in G["boardsixteenth"])), "listen_boardsixteenth_whole": short(st.fmean(e["listen"]["whole"] for e in G["boardsixteenth"]))}
+    out["listen_rho_range"] = f"{short(min(r for _, r in found))} to {short(max(r for _, r in found))}"
+    # memory or no memory: what the two parts of the 60 networks do with the next maze
+    few, many = [e for e in G["cell"] if listen_time(e) <= MEMORY], [e for e in G["cell"] if listen_time(e) > MEMORY]
+    out |= {"listen_cell_memory_next": short(st.fmean(listen_score(e, "used-1") for e in few)), "listen_cell_others_next": short(st.fmean(listen_score(e, "used-1") for e in many))}
+    # question 2, also among the tuned ones only and without the networks that answer from memory
+    others = G["tuned"] + G["damped"] + G["fast"]
+    calm = lambda e: e["sets"]["listen-in"]["swing"] < 0.1
+    a, b = [listen_time(e) for e in others if not calm(e)], [listen_time(e) for e in others if calm(e)]
+    equal(st.fmean(a), D["swing"]["swinging"]["mean"], "listening time, swinging")
+    equal(st.fmean(b), D["swing"]["settled"]["mean"], "listening time, settled")
+    out |= {"listen_swinging": fmt(a, 1), "listen_swinging_count": str(len(a)), "listen_settled": fmt(b, 1), "listen_settled_count": str(len(b)), "listen_settled_long": short(st.fmean(v for v in b if v > MEMORY), 1), "listen_settled_long_count": str(sum(v > MEMORY for v in b)),
+            "listen_swinging_long": short(st.fmean(v for v in a if v > MEMORY), 1), "listen_swinging_tuned": short(st.fmean(listen_time(e) for e in G["tuned"] if not calm(e)), 1), "listen_settled_tuned": short(st.fmean(listen_time(e) for e in G["tuned"] if calm(e)), 1)}
+    # question 3, also without the networks that answer from memory, and with the loudness in place of the listening time
+    both = listen_open(G["astro"] + G["pool"], "0.5")
+    kind = lambda E: [float(e["group"] == "astro") for e in E]
+    lost = lambda E: [listen_lost(e, "0.5") for e in E]
+    fit = lambda E, *columns: float(np.linalg.lstsq(np.column_stack([np.ones(len(E)), kind(E), *columns]), np.array(lost(E)), rcond=None)[0][1])
+    equal(fit(both), D["lead"]["kindAlone"][0], "listening time, the lead")
+    equal(fit(both, [listen_time(e) for e in both]), D["lead"]["kindWithTime"][0], "listening time, the lead with the time")
+    late = [e for e in both if listen_time(e) > MEMORY]
+    line = lambda v: f"{short(v[0])} [{short(v[1])}, {short(v[2])}]"
+    out |= {"listen_lead": short(-D["lead"]["kindAlone"][0]), "listen_lead_range": f"{short(-D['lead']['kindAlone'][2])} to {short(-D['lead']['kindAlone'][1])}", "listen_lead_left": short(abs(D["lead"]["kindWithTime"][0])), "listen_lead_left_range": f"{short(D['lead']['kindWithTime'][1])} to {short(D['lead']['kindWithTime'][2])}",
+            "listen_lead_count": str(len(both)), "listen_lead_late": short(-fit(late)), "listen_lead_late_left": short(abs(fit(late, [listen_time(e) for e in late]))), "listen_lead_loud": short(-fit(both, [listen_loud(e) for e in both])), "listen_lead_line": line(D["lead"]["kindAlone"])}
+    # beside the loudness
+    for k, (size, g) in {"cell": ("1", G["cell"]), "prog": ("1", G["prog"]), "others": ("0.5", others), "pool": ("0.5", G["pool"])}.items():
+        g = listen_open(g, size)
+        time, loud, cost = [listen_time(e) for e in g], [listen_loud(e) for e in g], [listen_lost(e, size) for e in g]
+        out |= {f"listen_beside_{k}": short(beside(time, cost, loud)), f"listen_loud_{k}": short(rank_correlation(time, loud))}
+    return out
+
+
+def listen_table(v) -> str:
+    rows = ["| Networks | Ticks needed | Median | From memory | Lost share, full size | half size |", "| --- | --- | --- | --- | --- | --- |"]
+    return "\n".join(rows + [f"| {label} ({v[f'listen_{k}_count']}) | {v[f'listen_{k}']} | {v[f'listen_{k}_median']} | {v[f'listen_{k}_memory']} | {v[f'listen_{k}_full']} | {v.get(f'listen_{k}_half', '')} |" for k, (_, label) in {**LISTEN_KINDS, **LISTEN_BOARDS}.items()])
+
+
+def listen_figure(entries):
+    """(a) the listening time of every network of the four kinds; (b) the listening time against what a quiet next maze costs, for the two kinds that share a regulator among 32 cells."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.8, 2.7), gridspec_kw={"width_ratios": [1.15, 1], "wspace": 0.3})
+    rng = np.random.default_rng(5)
+    left.axhspan(0, MEMORY, color=GRID, alpha=0.45, linewidth=0, zorder=0)
+    left.text(3.46, MEMORY - 0.5, "answers from memory", fontsize=7, color=MUTED, ha="right", va="top")
+    for k, (g, (label, colour, marker)) in enumerate(KINDS.items()):
+        times = [listen_time(e) for e in entries if e["group"] == g]
+        left.scatter(k + rng.uniform(-0.17, 0.17, len(times)), times, s=13, color=colour, marker=marker, edgecolors="white", linewidths=0.4, zorder=3)
+        left.plot([k - 0.3, k + 0.3], [st.fmean(times)] * 2, color=INK, linewidth=1.8, zorder=4)
+    left.set_xticks(range(len(KINDS)), [label.replace(" per ", "\nper ").replace("32 cells", "32") for label, _, _ in KINDS.values()], fontsize=7.5)
+    left.set(xlim=(-0.5, 3.5), ylim=(0, 32), yticks=[0, 8, 16, 24, 32])
+    left.set_ylabel("ticks of the maze needed", fontsize=8)
+    left.set_title("(a) How long a network needs its maze", fontsize=8.5, color=INK, loc="left")
+    for g in ("territory", "astro"):
+        label, colour, marker = KINDS[g]
+        able = listen_open([e for e in entries if e["group"] == g], "0.5")
+        right.scatter([listen_time(e) for e in able], [listen_lost(e, "0.5") for e in able], s=20, color=colour, marker=marker, edgecolors="white", linewidths=0.4, zorder=3, label=label)
+    right.set(xlim=(0, 26), ylim=(-0.06, 1.06), xticks=[0, 8, 16, 24], yticks=[0, 0.5, 1])
+    right.set_xlabel("ticks of the maze needed", fontsize=8)
+    right.set_ylabel("lost share on a quiet next maze", fontsize=8)
+    right.legend(fontsize=6.8, frameon=False, loc="lower left", handletextpad=0.2)
+    right.set_title("(b) The lead of the astrocytes", fontsize=8.5, color=INK, loc="left")
+    for ax in (left, right):
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+    left.grid(False)
+    save(fig, "fig19-listen")
+
+
+# ------------------------------------------------------------------------------------------------------------ further training
+
+FURTHER_ARMS = {"on": ("as before", COLOR["leaky-layernorm"], "o"), "asked": ("half of the batches from used states", "#a3195b", "P"), "small": ("own signal made small first", "#5d7a00", "v")}
+
+
+def further_numbers(D, entries, trained) -> dict:
+    """The check "Further training". `trained`: the 60 networks with LayerNorm per cell of the check of the listening time, for what loudness and listening time would say."""
+    entries = sorted(entries, key=lambda e: e["seed"])
+    if len(entries) != 10 or any(a["status"] != "completed" for e in entries for a in e["arms"].values()):
+        raise SystemExit("further training: networks are missing")
+    back = lambda e, arm: (e["arms"][arm]["after"]["next"] - e["before"]["next"]) / (e["before"]["blank"] - e["before"]["next"])
+    out = {"further_word": plain(D["verdict"]), "further_small_word": plain(D["small"]["verdict"]), "further_on_word": plain(D["control"]["verdict"]), "further_listens_word": plain(D["how"]["listening"]), "further_louder_word": plain(D["how"]["loudness"]), "further_count": str(len(entries))}
+    for arm, recorded in (("asked", D["restored"]), ("small", D["small"]["restored"]), ("on", D["control"]["restored"])):
+        values = [back(e, arm) for e in entries]
+        equal(st.fmean(values), recorded["mean"], f"further training, {arm}")
+        out |= {f"further_{arm}": fmt(values, 2), f"further_{arm}_mean": short(st.fmean(values)), f"further_{arm}_range": span(values).replace("-", "−")}
+        for key, digits in (("blank", 2), ("next", 2), ("loudness", 2), ("listening", 1)):
+            v = [e["arms"][arm]["after"][key] for e in entries]
+            out |= {f"further_{arm}_{key}": fmt(v, digits), f"further_{arm}_{key}_mean": short(st.fmean(v), digits)}
+        for step, name in (("0", "start"), ("250", "early"), ("500", "half")):
+            out |= {f"further_{arm}_{name}": short(st.fmean(e["arms"][arm]["course"][step]["next"] for e in entries)), f"further_{arm}_{name}_loud": short(st.fmean(e["arms"][arm]["course"][step]["loudness"] for e in entries))}
+    for key, digits in (("blank", 2), ("next", 2), ("loudness", 2), ("listening", 1)):
+        v = [e["before"][key] for e in entries]
+        out |= {f"further_before_{key}": fmt(v, digits), f"further_before_{key}_mean": short(st.fmean(v), digits)}
+    out |= {"further_more": told(D["moreThanOn"], 2), "further_price": told(D["price"]["difference"]), "further_small_price": told(D["small"]["price"]["difference"]), "further_small_more": told(D["small"]["moreThanOn"], 2), "further_growth": short(st.fmean(e["growth"] for e in entries), 1),
+            "further_asked_least": short(min(e["arms"]["asked"]["after"]["next"] for e in entries)), "further_asked_listening_range": span([e["arms"]["asked"]["after"]["listening"] for e in entries], 0), "further_small_fall": str(sum(e["arms"]["small"]["after"]["next"] < e["arms"]["small"]["course"]["250"]["next"] - 0.1 for e in entries))}
+    # what the trained networks would say about these loudnesses and listening times
+    x = np.array([[1, listen_loud(e), listen_time(e)] for e in trained])
+    line = np.linalg.lstsq(x, np.array([listen_score(e, "used-1") for e in trained]), rcond=None)[0]
+    for name, rows in (("asked", [e["arms"]["asked"]["after"] for e in entries]), ("small", [e["arms"]["small"]["after"] for e in entries])):
+        out[f"further_{name}_line"] = short(st.fmean(min(1.0, max(0.0, float(line @ (1, r["loudness"], r["listening"])))) for r in rows))
+    low, high = min(e["arms"]["asked"]["after"]["loudness"] for e in entries), max(e["arms"]["asked"]["after"]["loudness"] for e in entries)
+    alike = [e for e in trained if low <= listen_loud(e) <= high and listen_time(e) >= 20]
+    out |= {"further_alike_count": str(len(alike)), "further_alike_next": short(st.fmean(listen_score(e, "used-1") for e in alike)), "further_asked_loudness_range": f"{short(low)} to {short(high)}"}
+    return out
+
+
+def further_look_numbers(folder: Path) -> dict:
+    """The look at the networks after their further training, with separate code and 24 old mazes (descriptive)."""
+    first, loud, control = ({e["seed"]: e for e in json.loads((folder / f"look{k}.json").read_text(encoding="utf-8"))} for k in (1, 2, 3))
+    if not len(first) == len(loud) == len(control) == 10:
+        raise SystemExit("the look after further training: networks are missing")
+    mean = lambda arm, value: st.fmean(value(e[arm]) for e in first.values())
+    out = {}
+    for arm in ("before", "asked", "small"):
+        out |= {f"look_{arm}_chain": short(mean(arm, lambda r: st.fmean(r["chain"][1:]))), f"look_{arm}_fast": short(mean(arm, lambda r: st.fmean(r["fast"][1:]))), f"look_{arm}_alike": short(mean(arm, lambda r: r["alike"])),
+                f"look_{arm}_memory": short(mean(arm, lambda r: r["memory"]["32"])), f"look_{arm}_soon": short(mean(arm, lambda r: r["memory"]["8"])), f"look_{arm}_half": short(mean(arm, lambda r: r["quiet"]["0.5"]["blank"]))}
+    out |= {"look_on_memory": short(st.fmean(e["on"]["memory"]["32"] for e in control.values())), "look_on_soon": short(st.fmean(e["on"]["memory"]["8"] for e in control.values())), "look_on_half": short(st.fmean(e["on"]["quiet"]["0.5"]["blank"] for e in control.values())),
+            "look_other": short(mean("before", lambda r: r["other"]))}
+    missed = [e for e in loud.values() if e["scores"]["used"] < 0.25]  # loud and still failing
+    span = lambda v: short(min(v)) if short(min(v)) == short(max(v)) else f"{short(min(v))} to {short(max(v))}"
+    return out | {"look_loud_count": str(len(missed)), "look_loud_used": span([e["scores"]["used"] for e in missed]), "look_loud_maze": span([e["scores"]["maze"] for e in missed]), "look_loud_way": span([e["scores"]["way"] for e in missed]), "look_loud_loudness": span([e["loudness"] for e in missed])}
+
+
+def further_table(v) -> str:
+    rows = ["| After 1{,}000 further steps | From a blank state | After another maze | Loss that comes back | Ticks needed | Loudness |", "| --- | --- | --- | --- | --- | --- |"]
+    rows.append(f"| Before them | {v['further_before_blank']} | {v['further_before_next']} | | {v['further_before_listening']} | {v['further_before_loudness']} |")
+    return "\n".join(rows + [f"| {label} | {v[f'further_{arm}_blank']} | {v[f'further_{arm}_next']} | {v[f'further_{arm}']} | {v[f'further_{arm}_listening']} | {v[f'further_{arm}_loudness']} |" for arm, label in (("on", "As before"), ("asked", "Half of the batches from used states"), ("small", "Own signal made small, then as before"))])
+
+
+def further_figure(entries, trained):
+    """(a) the next maze in the course of further training, every network and the mean of each arm; (b) loudness against the next maze, before and after, over the 60 trained networks."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.8, 2.8), gridspec_kw={"width_ratios": [1.15, 1], "wspace": 0.28})
+    steps = (0, 250, 500, 1000)
+    course = lambda e, arm: [e["arms"][arm]["course"][str(s)]["next"] for s in steps[:3]] + [e["arms"][arm]["after"]["next"]]
+    for arm, (label, colour, marker) in FURTHER_ARMS.items():
+        for e in entries:
+            left.plot(steps, course(e, arm), color=colour, linewidth=0.6, alpha=0.35, zorder=2)
+        left.plot(steps, np.mean([course(e, arm) for e in entries], 0), color=colour, linewidth=2, marker=marker, markersize=5.5, markeredgecolor="white", markeredgewidth=0.5, zorder=4, label=label)
+    left.set(xlim=(-30, 1040), ylim=(-0.04, 1.3), xticks=steps, yticks=[0, 0.5, 1])
+    left.set_xlabel("further training steps", fontsize=8)
+    left.set_ylabel("next mazes solved", fontsize=8)
+    left.legend(fontsize=6.8, frameon=False, loc="upper left", bbox_to_anchor=(-0.02, 1.02), handletextpad=0.5, labelspacing=0.25)
+    left.set_title(f"(a) The course ({len(entries)} networks)", fontsize=8.5, color=INK, loc="left")
+    right.scatter([listen_loud(e) for e in trained], [listen_score(e, "used-1") for e in trained], s=13, color=COLOR["leaky-layernorm"], alpha=0.45, linewidths=0, zorder=2, label=f"the {len(trained)} trained networks")
+    right.scatter([e["before"]["loudness"] for e in entries], [e["before"]["next"] for e in entries], s=20, facecolors="white", edgecolors=COLOR["leaky-layernorm"], linewidths=1.2, zorder=4, label=f"the {len(entries)} before")
+    for arm in ("asked", "small"):
+        _, colour, marker = FURTHER_ARMS[arm]
+        right.scatter([e["arms"][arm]["after"]["loudness"] for e in entries], [e["arms"][arm]["after"]["next"] for e in entries], s=30, color=colour, marker=marker, edgecolors="white", linewidths=0.5, zorder=5, label={"asked": "after used states", "small": "after a small start"}[arm])
+    right.set(xlim=(0.15, 0.85), ylim=(-0.04, 1.3), xticks=[0.2, 0.4, 0.6, 0.8], yticks=[0, 0.5, 1])
+    right.set_xlabel("loudness of the input", fontsize=8)
+    right.legend(fontsize=6.8, frameon=False, loc="upper left", bbox_to_anchor=(-0.03, 1.02), ncol=2, handletextpad=0.2, columnspacing=0.8, labelspacing=0.25)
+    right.set_title("(b) Loudness does not say it all", fontsize=8.5, color=INK, loc="left")
+    for ax in (left, right):
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+    save(fig, "fig20-further")
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -1582,6 +1803,21 @@ def main(argv=None) -> int:
         values |= board_numbers(read(runs / "boards/out/verdict.json"), [e for found in sorted((runs / "boards/out").rglob("measures.json")) for e in read(found)["entries"]])
         caption = (r"A held regulator on sudoku: the next board at half its size. Share of puzzles solved, mean $\pm$ s.e.\ over all 20 networks. Lost share: over the networks that solve at least a quarter of these puzzles from a blank state both ways and keep at least half of the first puzzles while LayerNorm is held.")
         (HERE / "tmlr" / "generated" / "boards.tex").write_text(markdown_table_to_tex(board_table(values), "tab:boards", caption), encoding="utf-8", newline="\n")
+    if (runs / "listening/out/verdict.json").exists():
+        parts = {q.parent.name: read(q)["entries"] for q in sorted((runs / "listening/out").rglob("measures.json"))}
+        lattices = parts["seen"] + parts["new"]
+        values |= listen_numbers(read(runs / "listening/out/verdict.json"), lattices, parts["boards"])
+        listen_figure(lattices)
+        caption = (r"For how long does a network need its input? The input is taken away after $k$ ticks and a dull one, the mean over all mazes or boards, takes its place; the answer is read at tick 32. Ticks needed: the number after which half of what the whole input gives is solved, mean $\pm$ s.e. and median over the networks. "
+                   r"From memory: networks that need 12 ticks at most. Lost share: the part of the score from a blank state that another problem before it costs, over the networks that solve at least a quarter of these problems from a blank state. The three lower astrocyte rows are three other settings of the same regulator.")
+        (HERE / "tmlr" / "generated" / "listening.tex").write_text(markdown_table_to_tex(listen_table(values), "tab:listening", caption), encoding="utf-8", newline="\n")
+        if (runs / "further/out/verdict.json").exists():
+            trained, more = [e for e in lattices if e["group"] == "layernorm"], [e for q in sorted((runs / "further/out").rglob("measures.json")) for e in read(q)["entries"]]
+            values |= further_numbers(read(runs / "further/out/verdict.json"), more, trained)
+            values |= further_look_numbers(runs / "further/look")
+            further_figure(more, trained)
+            caption = (r"Further training: ten networks with LayerNorm per cell that miss the next maze, 1{,}000 more steps. Mean $\pm$ s.e.\ over the networks, 512 fresh mazes. The three arms see the same mazes in the same order. Loss that comes back: the part of the difference between the first two columns, before the further training, that is gone after it.")
+            (HERE / "tmlr" / "generated" / "further.tex").write_text(markdown_table_to_tex(further_table(values), "tab:further", caption), encoding="utf-8", newline="\n")
     if (runs / "borrowed/out/borrowed.json").exists():
         values |= borrowed_numbers(read(runs / "borrowed/out/borrowed.json"), [n for q in sorted((runs / "borrowed/out").rglob("measures.json")) for n in read(q)["networks"]])
         caption = (r"The recall network of \citet{bansal2022endtoend} with one LayerNorm of the drive of its recurrent step, trained with its authors' recipe. Share of mazes solved from a blank state and after another maze, mean $\pm$ s.e.\ over networks. A network keeps its score if its share after another maze is at least "

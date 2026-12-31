@@ -9120,6 +9120,19 @@ All four as expected.
 - **Journal update prepared 2026-12-31 21:13 local** (`date` immediately
   before commit).
 
+
+## The paper after it: nothing asks for the next problem (2026-12-31)
+
+- Section 7 opens with "It is enough to ask", with its price next to it, also the one that the sudoku study had measured. Section 6 has a new paragraph, "Some networks stop listening". Table 1 has one link more, "because training never asks for it". The appendix has two new parts with a table and a figure each, two rules and two rows in the table of all checks (43 now).
+- "We do not know why" about what is left of the astrocytes' lead is gone: at the same listening time nothing is left. The text says that this is a relation between networks and no experiment.
+- To make room in the main text, the exchange, the hum, the quiet cells and the held regulator are shorter there. Every number that left the main text stands in the appendix. With the longest texts for the open checks and the prepared cuts the main text ends on page 12.
+- The form for the submission still said that four of the 41 networks are not explained. This was wrong since this afternoon and is corrected; its claim on training has the new result.
+- Abstract, advice and conclusion wait for the remedies trained from the beginning, as their texts, written before the run, say.
+- The Russian version, both guides and the short log follow; the 276 numbers of the two main texts agree. The draft of the supplement takes the new records, the weights of the ten networks after their further training and the look with its code. It has 92.2 MB and no name in it, and its own code gives the same verdicts from its own records.
+- All 401 tests pass.
+- **Journal update prepared 2026-12-31 21:27 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
