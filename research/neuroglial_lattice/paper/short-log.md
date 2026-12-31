@@ -56,6 +56,8 @@ registry.
 | The hum | 2026-12-30 22:36, `3d4f4da` | 2026-12-30 22:55 | T4 | tells-them-apart; the traces suffice; part |
 | A rhythm | 2026-12-31 00:22, `9913794` | 2026-12-31 00:44 | T4 | unclear; costs; needs-the-swing |
 | A held regulator | 2026-12-31 02:04, `31f7f42` | 2026-12-31 02:19 (lost), 02:36 | T4 | takes-it-held; in-the-network; cannot-be-held |
+| The whole way | 2026-12-31 04:17, `c05f9d1` | 2026-12-31 14:10 | T4 | higher-up; nearly-all; the-right-maze; a-quieter-way-costs |
+| A held regulator on sudoku | 2026-12-31 04:17, `c05f9d1` | 2026-12-31 14:37 | T4 | unclear; the-other-way-round (per box); cannot-be-held (per cell) |
 
 The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
 
@@ -67,7 +69,7 @@ reverse change known. The reading check, the published networks and the silence 
 puzzles they leave out; the old answer was asked after the verdict on the published networks. The full text of the rules is in Appendix E of the paper, for the first eleven checks in `earlier.pdf`, and in the code: `campaign.py`, `damping.py`,
 `heldout.py`, `tuning.py`, `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`, `swap.py`, `change.py`,
 `swap_wide.py`, `cause.py`, `onecell.py`, `early.py`, `reading.py`, `silence.py`, `published.py`, `oldanswer.py`, `newroute.py`, `answers.py`, `stream.py`,
-`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py`, `hum.py`, `pulse.py` and `held.py`.
+`sudoku_study.py`, `louder.py`, `sudoku_quiet.py`, `larger.py`, `remedies.py`, `floor.py`, `release.py`, `selfcheck.py`, `exchange.py`, `borrowed.py`, `notice.py`, `hum.py`, `pulse.py`, `held.py`, `way.py` and `held_boards.py`.
 
 ## 2. Studies before the confirmation
 
@@ -709,3 +711,19 @@ sooner. (1) Do networks with held astrocytes still take the next maze at half it
 LayerNorm per 32 cells loses 0.128 ± 0.048 (15 networks, 2.1 pooled s.e. more). (4) `cannot-be-held`: 52 of 52 networks with LayerNorm per cell lose the maze that they had solved. *Descriptive, and more telling than the verdicts:* to be held helps LayerNorm. The 13 networks per 32 cells that can be tested both ways lose 0.282 ± 0.073 at work and 0.095 ± 0.044 held; 12 of them lose less (exact paired test, p 0.0007). So 0.70 of the gap to
 the astrocytes (0.43 to 1.01) goes with what LayerNorm does after the change. It turns the activity up again, and the half-size maze stays at 0.67 of the usual loudness instead of 0.79 (17 of 17 networks; measured after the verdict). What is left of the gap is open. *A first run was lost* after a quarter of an hour, when the browser put its page to sleep; it had printed no result, and the second run took the same seeds and files. *Changes in the paper:* Section 6
 says that the difference is not what the astrocytes do but what LayerNorm does; the comparison of settled and swinging networks is now in the appendix only, with a paragraph, a table and a figure on the held regulator. The sentence written before the run, that the protection is in the trained networks, went in only in part.
+
+## 35. The whole way: is the next maze quiet only where it comes in, or also further up?
+
+Declared on 2026-12-31 at 04:17 (`c05f9d1`), after the result of Section 34 and looks at 21 networks on old mazes. Four of the 41 networks that miss the next maze had been freed by nothing that we tried. The maze comes in at the bottom layer and the answer is read at the top, so the new maze has to be heard by five more layers. In the looks, with every signal from below 4 times as large for 16 ticks, all failing networks took the next maze, and with a third maze on that way none did. (1) Does
+this free the networks that a louder maze alone does not (primary)? (2) How much of the loss of all networks comes back? (3) Is the right maze needed? (4) Does a quieter way cost networks that cope? Expected: `higher-up`, with fair confidence; `nearly-all`, with little; `the-right-maze`, with confidence; the last open.
+
+**Result** (`9c2f069`, 15:00; Colab, one Tesla T4, 27 minutes). (1) `higher-up`: 0.778 ± 0.081 of the loss comes back in the 12 networks to which a louder maze gives back less than half, 9 of them are freed. The four that nothing had freed all are (0.93, 0.75, 0.82, 1.02). (2) `nearly-all`: 0.881 ± 0.029 over all 41, against 0.694 ± 0.055 with the louder maze alone. (3) `the-right-maze`: 0.060 ± 0.024 with a third maze. (4) `a-quieter-way-costs`, by little: 0.022 ± 0.010 more of the score (23 networks).
+Three networks are not freed by the louder way, but had been by a maze 8 times as large, so none of the 41 is left without a cure. *What did not hold:* networks trained on 7x7 mazes do not hear the maze better further up, as the looks had suggested; and nothing in the usual run tells which networks need the whole way. *A mistake:* our first count left out four networks that share their seeds with looked-at networks of the other platform, 50 instead of the 54 of the rule. Corrected; every
+verdict is the same (first count: 0.778, 0.878, 0.063, 0.023). *Changes in the paper:* Section 4 says that the maze has to be heard all the way up, in place of "for them we have no explanation"; a paragraph, a table and a figure in the appendix.
+
+## 36. A held regulator on sudoku: does LayerNorm at work do harm there, too?
+
+Declared together with Section 35, after a look at eight pilot networks for sudoku that no check uses, in which it was the other way round than on mazes. The 60 networks of the sudoku study with LayerNorm per board, per box and per cell, everything else as in Section 34. Expected: per board `the-other-way-round`, with fair confidence; per box open; per cell `cannot-be-held`, with confidence.
+
+**Result** (`9c2f069`, 15:00; same session, 5 minutes). Per board `unclear`, *against our expectation*: 0.062 ± 0.008 of the score lost at work and 0.132 ± 0.044 held (20 networks, 15 of them lose more held). Per box `the-other-way-round`: 0.073 ± 0.013 and 0.362 ± 0.133, over the 8 networks that can be held at all. Per cell `cannot-be-held`, 20 of 20. So the harm that LayerNorm does at work on a quiet maze does not show on sudoku. *Changes in the paper:* Section 6 limits its sentence, and the appendix
+has a paragraph and a table.

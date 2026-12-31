@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The whole way. Share of the next mazes that are solved, mean $\pm$ s.e.\ over networks, without the networks of the looks (but the five trained on $7\times7$ mazes were in one). Louder maze: the new maze enters four times as large for 16 ticks. Louder way: every signal from below does, the maze and that of each layer to the next. Lose: networks that lose at least 0.1. Freed: more than half of the loss comes back.}
+\label{tab:way}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Networks} & \textbf{From a blank state} & \textbf{Nothing done} & \textbf{Louder maze} & \textbf{Louder way} & \textbf{Third maze, louder way} & \textbf{Lose} & \textbf{Freed: maze, way} \\
+\midrule
+LayerNorm per cell (54) & 0.896 $\pm$ 0.021 & 0.380 $\pm$ 0.048 & 0.711 $\pm$ 0.043 & 0.829 $\pm$ 0.028 & 0.397 $\pm$ 0.049 & 41 & 29, 38 \\
+The same, other platform (11) & 0.933 $\pm$ 0.041 & 0.396 $\pm$ 0.111 & 0.745 $\pm$ 0.109 & 0.915 $\pm$ 0.060 & 0.401 $\pm$ 0.115 & 9 & 6, 9 \\
+LayerNorm per 32 cells (17) & 0.924 $\pm$ 0.043 & 0.841 $\pm$ 0.050 & 0.919 $\pm$ 0.045 & 0.919 $\pm$ 0.047 & 0.909 $\pm$ 0.045 & 3 & 3, 3 \\
+LayerNorm per cell, trained on $7\times7$ (5) & 0.999 $\pm$ 0.001 & 0.933 $\pm$ 0.024 & 0.978 $\pm$ 0.012 & 0.999 $\pm$ 0.001 & 0.946 $\pm$ 0.029 & 2 & 2, 2 \\
+\bottomrule
+\end{tabular}}
+\end{table}

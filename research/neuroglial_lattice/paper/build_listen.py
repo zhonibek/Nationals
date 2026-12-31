@@ -1286,6 +1286,131 @@ def held_table(v) -> str:
     return "\n".join(rows)
 
 
+# ----------------------------------------------------------------------------------------------------------------- the whole way
+
+WAY_LOOKED = {"layernorm": LOOKED, "territory": {9_550_002, 9_550_005, 9_550_006}, "layernorm-mi300x": {9_300_000, 9_300_003, 9_300_006, 9_300_009}, "larger": set()}
+WAY_UNFREED = (9_520_015, 9_520_041, 9_520_045, 9_520_057)
+WAY_KINDS = {"cell": ("layernorm", "LayerNorm per cell"), "far": ("layernorm-mi300x", "The same, other platform"), "pool": ("territory", "LayerNorm per 32 cells"), "big": ("larger", "LayerNorm per cell, trained on $7\\times7$")}
+
+
+def way_score(e, play) -> float:
+    return st.fmean(s["scores"][play] for s in e["sets"].values())
+
+
+def way_loses(e) -> bool:
+    return way_score(e, "blank") - way_score(e, "used") >= MIN_LOSS
+
+
+def way_back(e, play) -> float:
+    return (way_score(e, play) - way_score(e, "used")) / (way_score(e, "blank") - way_score(e, "used"))
+
+
+def way_layers(e, key) -> list:
+    return [st.fmean(s[key][z] for s in e["sets"].values()) for z in range(6)]
+
+
+def way_numbers(D, entries) -> dict:
+    """The check "The whole way". Every mean of its verdict is recomputed from the scores of the single networks."""
+    fresh = {k: [e for e in entries if e["group"] == g and e["seed"] not in WAY_LOOKED[g]] for k, (g, _) in WAY_KINDS.items()}
+    if len(fresh["cell"]) != 54:
+        raise SystemExit("the whole way: the primary population is not that of the rule")
+    lose = [e for e in fresh["cell"] if way_loses(e)]
+    stuck = [e for e in lose if way_back(e, "maze") < 0.5]
+    for values, recorded, what in (([way_back(e, "way") for e in stuck], D["back"], "stuck"), ([way_back(e, "way") for e in lose], D["whole"]["back"], "all"), ([way_back(e, "third") for e in lose], D["control"]["back"], "control")):
+        equal(st.fmean(values), recorded["mean"], f"the whole way, {what}")
+    named = {e["seed"]: e for e in fresh["cell"]}
+    four = [way_back(named[s], "way") for s in WAY_UNFREED]
+    rest = [e for e in lose if way_back(e, "way") <= 0.5]
+    kept = [e for e in fresh["cell"] if not way_loses(e) and way_score(e, "blank") >= 0.5]
+    out = {"way_word": plain(D["verdict"]), "way_all_word": plain(D["whole"]["verdict"]), "way_third_word": plain(D["control"]["verdict"]), "way_quieter_word": plain(D["quieter"]["verdict"]),
+           "way_losing": str(len(lose)), "way_stuck_count": str(len(stuck)), "way_stuck": told(D["back"], 2), "way_stuck_freed": str(sum(way_back(e, "way") > 0.5 for e in stuck)), "way_all": told(D["whole"]["back"], 2), "way_all_freed": str(len(lose) - len(rest)),
+           "way_third": told(D["control"]["back"], 2), "way_maze": fmt([way_back(e, "maze") for e in lose], 2), "way_maze_freed": str(sum(way_back(e, "maze") > 0.5 for e in lose)), "way_between": fmt([way_back(e, "between") for e in lose], 2),
+           "way_four": str(sum(v > 0.5 for v in four)), "way_four_count": str(len(four)), "way_four_range": span(four), "way_rest": str(len(rest)), "way_rest_range": span([way_back(e, "way") for e in rest]),
+           "way_price": fmt(way_score(e, "blank") - way_score(e, "way") for e in kept), "way_quieter": told(D["quieter"]["more"]), "way_quieter_count": str(D["quieter"]["networks"])}
+    layers = lambda g, key: [st.fmean(way_layers(e, key)[z] for e in g) for z in range(6)]
+    news, memory = layers(lose, "news"), layers(lose, "memory")
+    out |= {"way_news_entrance": short(news[0]), "way_news_up": f"{short(min(news[1:]))} to {short(max(news[1:]))}", "way_memory_entrance": short(memory[0]), "way_memory_up": f"{short(min(memory[1:]))} to {short(max(memory[1:]))}"}
+    up = lambda e: math.exp(st.fmean(math.log(v) for v in way_layers(e, "news")[1:]))  # geometric mean over the layers above the entrance
+    out |= {"way_up_big": fmt(map(up, fresh["big"]), 2), "way_up_far": fmt(map(up, fresh["far"]), 2), "way_top_big": short(st.fmean(st.fmean(way_layers(e, "news")[4:]) for e in fresh["big"])), "way_top_far": short(st.fmean(st.fmean(way_layers(e, "news")[4:]) for e in fresh["far"]))}
+    for k, g in fresh.items():
+        bad = [e for e in g if way_loses(e)]
+        out |= {f"way_{k}_count": str(len(g)), f"way_{k}_losing": str(len(bad)), f"way_{k}_loudness": short(st.fmean(st.fmean(s["loudness"] for s in e["sets"].values()) for e in g))}
+        for play in ("blank", "used", "maze", "way", "third", "between"):
+            out[f"way_{k}_{play}"] = fmt(way_score(e, play) for e in g)
+        out |= {f"way_{k}_freed_{play}": str(sum(way_back(e, play) > 0.5 for e in bad)) for play in ("maze", "way")}
+        out[f"way_{k}_back"] = fmt([way_back(e, "way") for e in bad], 2) if len(bad) > 1 else "none"
+    return out
+
+
+def way_table(v) -> str:
+    rows = ["| Networks | From a blank state | Nothing done | Louder maze | Louder way | Third maze, louder way | Lose | Freed: maze, way |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    rows += [f"| {label} ({v[f'way_{k}_count']}) | " + " | ".join(v[f"way_{k}_{play}"] for play in ("blank", "used", "maze", "way", "third")) + f" | {v[f'way_{k}_losing']} | {v[f'way_{k}_freed_maze']}, {v[f'way_{k}_freed_way']} |" for k, (_, label) in WAY_KINDS.items()]
+    return "\n".join(rows)
+
+
+def way_figure(entries):
+    """(a) every losing network with a louder maze, a louder way, and a third maze on it; (b) what a change of the maze adds to the drive of every layer from below, against what the layer remembers."""
+    fresh = [e for e in entries if e["group"] == "layernorm" and e["seed"] not in LOOKED]
+    lose = [e for e in fresh if way_loses(e)]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.8, 2.7), gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.3})
+    rng, plays, special = np.random.default_rng(4), ("maze", "way", "third"), "#a3195b"
+    for v in (0, 1):
+        left.axhline(v, color=GRID, linewidth=1.2, zorder=1)
+    for e in sorted(lose, key=lambda e: e["seed"] in WAY_UNFREED):
+        four = e["seed"] in WAY_UNFREED
+        x, y = [k + rng.uniform(-0.09, 0.09) for k in range(3)], [way_back(e, play) for play in plays]
+        left.plot(x[:2], y[:2], color=special if four else COLOR["leaky-layernorm"], linewidth=1.1 if four else 0.6, alpha=0.9 if four else 0.35, zorder=4 if four else 2)
+        left.scatter(x, y, s=22 if four else 12, marker="D" if four else "o", color=special if four else COLOR["leaky-layernorm"], edgecolors="white", linewidths=0.4, zorder=5 if four else 3, label="the four that\nnothing had freed" if e["seed"] == WAY_UNFREED[0] else None)
+    for k, play in enumerate(plays):
+        left.plot([k + 0.16, k + 0.4], [st.fmean(way_back(e, play) for e in lose)] * 2, color=INK, linewidth=1.8, zorder=6)
+    left.set_xticks(range(3), ["louder maze", "louder on\nits whole way", "a third maze\non this way"], fontsize=7.5)
+    left.set(xlim=(-0.4, 2.6), ylim=(-0.32, 1.3))
+    left.set_yticks([0, 0.5, 1], ["0\nnothing", "0.5", "1\nall"])
+    left.set_ylabel("share of the loss that comes back", fontsize=8)
+    left.legend(fontsize=6.8, frameon=False, loc="upper right", bbox_to_anchor=(1.03, 0.98), handletextpad=0.2)
+    left.set_title(f"(a) What brings the maze back ({len(lose)} networks)", fontsize=8.5, color=INK, loc="left")
+    for key, label, colour, marker, line in (("news", "news of the maze, from below", COLOR["leaky-layernorm"], "o", "-"), ("memory", "the layer's own memory\nof the last maze", MUTED, "s", (0, (4, 2)))):
+        v = np.array([way_layers(e, key) for e in lose])
+        right.errorbar(range(1, 7), v.mean(0), yerr=v.std(0, ddof=1) / len(v) ** 0.5, color=colour, marker=marker, markersize=4.5, linewidth=1.6, linestyle=line, capsize=0, label=label)
+    right.set(xlim=(0.6, 6.4), ylim=(0, 0.8), xticks=range(1, 7), yticks=[0, 0.2, 0.4, 0.6, 0.8])
+    right.set_xticklabels(["1\nmaze in", "2", "3", "4", "5", "6\nanswer"], fontsize=7.5)
+    right.set_xlabel("layer", fontsize=8)
+    right.set_ylabel("share of the drive", fontsize=8)
+    right.legend(fontsize=6.8, frameon=False, loc="lower right", handletextpad=0.5)
+    right.set_title("(b) The way up", fontsize=8.5, color=INK, loc="left")
+    for ax in (left, right):
+        style(ax)
+        ax.tick_params(labelsize=7.5)
+    left.grid(False)
+    save(fig, "fig18-way")
+
+
+# --------------------------------------------------------------------------------------------------- a held regulator on sudoku
+
+BOARD_ARMS = {"grid": "LayerNorm per board of 81 cells", "box": "LayerNorm per box of 9 cells"}
+
+
+def board_numbers(D, entries) -> dict:
+    mean = lambda e, key: st.fmean(s["scores"][key] if key in s["scores"] else s[key] for s in e["sets"].values())
+    lost = lambda e, way: 1 - mean(e, f"{way}used-0.5") / mean(e, f"{way}blank-0.5")
+    out = {"board_word": plain(D["verdict"]), "board_box_word": plain(D["box"]["verdict"]), "board_cell_word": plain(D["cell"]["verdict"]), "board_cell_broken": str(D["cell"]["broken"]), "board_cell_count": str(D["cell"]["networks"])}
+    for arm, verdict in (("grid", D), ("box", D["box"])):
+        every = [e for e in entries if e["arm"] == arm]
+        g = [e for e in every if min(mean(e, "blank-0.5"), mean(e, "held-blank-0.5")) >= 0.25 and mean(e, "stays") >= mean(e, "before") / 2]
+        for way, key in (("", "work"), ("held-", "held")):
+            equal(st.fmean(lost(e, way) for e in g), verdict[key]["mean"], f"sudoku held, {arm}, {key}")
+            out |= {f"board_{arm}_{key}": fmt([lost(e, way) for e in g], 2), f"board_{arm}_{key}_blank": fmt(mean(e, f"{way}blank-0.5") for e in every), f"board_{arm}_{key}_used": fmt(mean(e, f"{way}used-0.5") for e in every)}
+        out |= {f"board_{arm}_count": str(len(g)), f"board_{arm}_less": told(verdict["harm"], 2), f"board_{arm}_more_held": str(sum(lost(e, "held-") > lost(e, "") for e in g)), f"board_{arm}_before": short(st.fmean(mean(e, "before") for e in every)), f"board_{arm}_stays": short(st.fmean(mean(e, "stays") for e in every))}
+    return out
+
+
+def board_table(v) -> str:
+    rows = ["| Networks (20 each) | LayerNorm | From a blank state | After another puzzle | Can be tested both ways | Lost share |", "| --- | --- | --- | --- | --- | --- |"]
+    for arm, label in BOARD_ARMS.items():
+        rows += [f"| {label if key == 'work' else ''} | {name} | {v[f'board_{arm}_{key}_blank']} | {v[f'board_{arm}_{key}_used']} | {v[f'board_{arm}_count']} | {v[f'board_{arm}_{key}']} |" for key, name in (("work", "at work"), ("held", "held"))]
+    return "\n".join(rows)
+
+
 def records(folder: Path) -> list:
     out = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*/models/*/run-*.json"))]
     if not out or any(e["status"] != "evaluated" for e in out):
@@ -1404,6 +1529,17 @@ def main(argv=None) -> int:
         caption = (r"The regulator held at one value for all mazes, without the networks of the looks. Swing: decades of energy over the last 32 ticks before the change. Lost share: the part of the score from a blank state that another maze before it costs, "
                    r"over the networks that solve at least a quarter of these mazes from a blank state. With the regulator held, the blank state is run with the same held values.")
         (HERE / "tmlr" / "generated" / "held.tex").write_text(markdown_table_to_tex(held_table(values), "tab:held", caption), encoding="utf-8", newline="\n")
+    if (runs / "way/out/verdict.json").exists():
+        entries = [e for found in sorted((runs / "way/out").rglob("measures.json")) for e in read(found)["entries"]]
+        values |= way_numbers(read(runs / "way/out/verdict.json"), entries)
+        way_figure(entries)
+        caption = (r"The whole way. Share of the next mazes that are solved, mean $\pm$ s.e.\ over networks, without the networks of the looks (but the five trained on $7\times7$ mazes were in one). Louder maze: the new maze enters four times as large for 16 ticks. Louder way: every signal from below does, "
+                   r"the maze and that of each layer to the next. Lose: networks that lose at least 0.1. Freed: more than half of the loss comes back.")
+        (HERE / "tmlr" / "generated" / "way.tex").write_text(markdown_table_to_tex(way_table(values), "tab:way", caption), encoding="utf-8", newline="\n")
+    if (runs / "boards/out/verdict.json").exists():
+        values |= board_numbers(read(runs / "boards/out/verdict.json"), [e for found in sorted((runs / "boards/out").rglob("measures.json")) for e in read(found)["entries"]])
+        caption = (r"A held regulator on sudoku: the next board at half its size. Share of puzzles solved, mean $\pm$ s.e.\ over all 20 networks. Lost share: over the networks that solve at least a quarter of these puzzles from a blank state both ways and keep at least half of the first puzzles while LayerNorm is held.")
+        (HERE / "tmlr" / "generated" / "boards.tex").write_text(markdown_table_to_tex(board_table(values), "tab:boards", caption), encoding="utf-8", newline="\n")
     if (runs / "borrowed/out/borrowed.json").exists():
         values |= borrowed_numbers(read(runs / "borrowed/out/borrowed.json"), [n for q in sorted((runs / "borrowed/out").rglob("measures.json")) for n in read(q)["networks"]])
         caption = (r"The recall network of \citet{bansal2022endtoend} with one LayerNorm of the drive of its recurrent step, trained with its authors' recipe. Share of mazes solved from a blank state and after another maze, mean $\pm$ s.e.\ over networks. A network keeps its score if its share after another maze is at least "

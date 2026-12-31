@@ -8964,6 +8964,25 @@ So the harm that LayerNorm does at work on a quiet maze does not show on sudoku.
 - **Journal update prepared 2026-12-31 15:00 local** (`date` immediately
   before commit).
 
+
+## The paper after the whole way (2026-12-31)
+
+**What changed** in the English paper, in the Russian reading version, in the condensed log and in both guides:
+
+- Section 4: the end of "What this leaves open" is now "All the way up". The four networks that nothing had freed solve the next maze if every signal from below is four times as large for 16 ticks, and over all 41 networks 0.88 ± 0.03 of the loss comes back. The sentence "For them we have no explanation" is gone, and so is its counterpart in the limitations. In its place the limitations say that nothing in the usual run tells which networks need more than a louder maze.
+- Section 6: the harm of LayerNorm at work could not be shown on sudoku.
+- Table 1, second row: an input that is louder on its whole way up brings nearly all of the loss back.
+- Appendix: a part "The whole way" with a table and a figure, a part "The same on sudoku" with a table, both rules, two rows in the table of all checks (41 now), the mistake in our first count.
+- To make room, four details went from the main text to the appendix or out of it: a maze twice and eight times as large, the pause between two mazes, the thirds by loudness, and the walls just before the change.
+- Abstract, title, advice and conclusion stay.
+
+**Checked.** The means of both verdicts are recomputed from the scores of the single networks, and the build stops if the primary population is not the 54 networks of the rule. Both versions compile, and the 272 numbers of the main text agree between them. All 381 tests pass. The draft of the supplement has 88.9 MB; its own code gives the same verdicts from its own records, and no name is found in it. With the longest texts for the two open checks and the prepared cuts the main text ends on page 12.
+
+**Still open in the paper:** the remedies and the borrowed architecture, from 2 January. **Still open in the account of the cause:** why networks trained on 7x7 mazes lose less, what is left of the astrocytes' lead on a quiet maze, and why training leaves the way quiet; the last is what the remedies ask.
+
+- **Journal update prepared 2026-12-31 15:11 local** (`date` immediately
+  before commit).
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

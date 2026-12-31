@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{A held regulator on sudoku: the next board at half its size. Share of puzzles solved, mean $\pm$ s.e.\ over all 20 networks. Lost share: over the networks that solve at least a quarter of these puzzles from a blank state both ways and keep at least half of the first puzzles while LayerNorm is held.}
+\label{tab:boards}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Networks (20 each)} & \textbf{LayerNorm} & \textbf{From a blank state} & \textbf{After another puzzle} & \textbf{Can be tested both ways} & \textbf{Lost share} \\
+\midrule
+LayerNorm per board of 81 cells & at work & 0.838 $\pm$ 0.004 & 0.786 $\pm$ 0.008 & 20 & 0.06 $\pm$ 0.01 \\
+ & held & 0.851 $\pm$ 0.021 & 0.729 $\pm$ 0.029 & 20 & 0.13 $\pm$ 0.04 \\
+LayerNorm per box of 9 cells & at work & 0.819 $\pm$ 0.016 & 0.761 $\pm$ 0.015 & 8 & 0.07 $\pm$ 0.01 \\
+ & held & 0.679 $\pm$ 0.043 & 0.307 $\pm$ 0.039 & 8 & 0.36 $\pm$ 0.13 \\
+\bottomrule
+\end{tabular}}
+\end{table}
