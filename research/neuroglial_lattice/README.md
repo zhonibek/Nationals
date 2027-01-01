@@ -9348,6 +9348,85 @@ Descriptive: whether the networks solve a problem from a noise start, before and
   before commit).
 
 
+## Noise in place of a used state: enough for one published solver, of no use to two, half the way for our lattices (results, 2027-01-01)
+
+The networks that used states had repaired, once more from the same weights, with the same problems and the same draws. Where they had started from the state of another problem, they started from noise of the same size. 512 fresh problems.
+
+| | from the usual start | from fresh noise | after another problem | loss that comes back | verdict |
+| --- | --- | --- | --- | --- | --- |
+| ten lattices, before | 0.989 ± 0.003 | 0.359 ± 0.114 | 0.126 ± 0.048 | | |
+| `noise` | 0.952 ± 0.020 | 0.952 ± 0.021 | 0.577 ± 0.072 | 0.518 ± 0.085 | `helps`, `a-used-state-does-more`, `no-cost-shown` |
+| `asked` (on record) | 0.966 ± 0.009 | | 0.966 ± 0.010 | 0.967 ± 0.015 | |
+| `hrm-sudoku`, before | 0.541 | 0.031 | 0.000 | | |
+| `noise` | 0.568 | 0.566 | 0.000 | 0.00 | `not-shown`, `a-used-state-does-more`, `no-cost-shown` |
+| `asked` (on record) | 0.602 | | 0.598 | 1.10 | |
+| `trm-sudoku-att-3`, before | 0.701 | 0.199 | 0.000 | | |
+| `noise` | 0.688 | 0.684 | 0.000 | 0.00 | `not-shown`, `a-used-state-does-more`, `no-cost-shown` |
+| `asked` (on record) | 0.703 | | 0.676 | 0.96 | |
+| `trm-sudoku-mlp-4`, before | 0.855 | 0.543 | 0.000 | | |
+| `noise` | 0.844 | 0.830 | 0.768 | 0.90 (0.85 to 0.94) | `repairs`, `noise-is-enough`, `no-cost-shown` |
+| `asked` (on record) | 0.656 | | 0.652 | 0.76 | |
+
+1. **Does noise repair?** Lattices `helps`: 0.426 ± 0.065 more of the next mazes than in the control, but below the bar for `repairs`. Over the three published networks `some`.
+2. **Is it enough?** `asked` minus `noise`: lattices 0.389 ± 0.073, `hrm-sudoku` 0.598 ± 0.022, `trm-sudoku-att-3` 0.676 ± 0.021, so there a used state does more. In `trm-sudoku-mlp-4` it is -0.115 ± 0.024: noise is enough, and it is ahead.
+3. **The price.** None shown against the control: -0.028 ± 0.019, -0.014 ± 0.018, 0.021 ± 0.017, 0.012 ± 0.018. One lattice falls to 0.785 from a blank state. `trm-sudoku-mlp-4` had paid for used states (0.656), and it does not pay for noise.
+
+*Expected* was that noise helps the lattices and a used state does more, which is what came. For the published networks we had expected that noise is not enough. That holds for two and not for the third.
+
+**What it means.** The known recipe is not a substitute for asking, and it is not useless. Why the networks differ we do not know.
+
+The columns on noise say more than the verdicts. After this training every network solves about as many problems from fresh noise as from its usual start; blank minus noise is 0.000 ± 0.002 in the lattices and 0.002 ± 0.013, 0.004 ± 0.014 and 0.014 ± 0.015 in the published networks. So it has learned what it was asked. `hrm-sudoku` and `trm-sudoku-att-3` come to their answer from any noise that we drew, and they still miss all 512 puzzles that follow another one. A test that starts from random states would have passed them. It takes the next problem to see the failure. Anil et al. test from the states of other inputs as well, so this is no objection to their test, but it is one to training from noise and testing with noise.
+
+### The lattices one by one
+
+- The share that comes back goes from 0.15 to 0.95. Two of the ten (9300000, 9510009) solve about as many of the next mazes as after used states, within 0.05.
+- It does not go with how well they solved mazes from noise before (correlation 0.15). 9100009 solved 0.99 of them from noise before and gets back 0.15.
+- It does not go on rising: on 128 other mazes 0.56 of the next ones are solved after 250 steps and 0.65 after 500; on the 512 of the test it is 0.58 after 1,000.
+- They need their maze for 15.0 ± 2.0 ticks (11.6 before, 21.9 after used states), and their loudness is 0.34 (0.29 and 0.38).
+
+### A look with separate code (descriptive)
+
+*Published networks*, the 128 puzzles of the earlier look, in the same session:
+
+| after `noise` | first puzzle | second to fifth in a row | a new puzzle after 2 steps | distance from the state after a blank start | answers kept on an empty board | loudness |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hrm-sudoku` | 0.59 | 0.00 | 0.00 | 1.22 | 0.00 | 0.25 |
+| `trm-sudoku-att-3` | 0.72 | 0.00 | 0.00 | 1.23 | 1.00 | 0.32 |
+| `trm-sudoku-mlp-4` | 0.80 | 0.77 | 0.72 | 0.27 | 0.51 | 0.33 |
+
+The repaired network takes a whole row of puzzles, and it keeps half of its answers when the board is taken away; after used states it kept none. Before training this code gives the numbers of the earlier look again.
+
+*Our lattices*, 24 old mazes, on this computer after the verdict (`runs/noise/look/lattices.py`):
+
+| | before | `on` | `noise` | `asked` |
+| --- | --- | --- | --- | --- |
+| from noise | 0.35 | 0.30 | 0.94 | 0.98 |
+| the next maze | 0.11 | 0.13 | 0.60 | 0.98 |
+| second to fifth of five mazes, 4T ticks each | 0.12 | | 0.59 | 0.99 |
+| the same, 32 ticks each | 0.05 | | 0.15 | 0.92 |
+| answers left 32 ticks after the maze is gone | 0.32 | 0.29 | 0.11 | 0.00 |
+| mazes of half size from a blank state | 0.60 | 0.56 | 0.66 | 0.27 |
+
+- **Used states teach what noise teaches, and not the other way round.** The lattices trained from used states solve 0.98 of the mazes from noise, although they never started from it. Training from noise gives the next maze in part only. For the published networks the first half was not measured.
+- Noise costs less of what the usual test does not show: the mazes of half size are still solved, and a part of the memory stays.
+- The next maze after another one gives the same numbers as the earlier look for `before` and `asked`, network by network.
+
+### What it does not say
+
+- Not that the old answer in the state is what matters. A used state differs from noise in more than what it holds: the network has made it itself, and it lies where its own dynamics lead. Fixed in the texts before the run.
+- Not that noise does not work. One size, one share of the starts, 1,000 steps, in networks trained without it. Noise from the first step of training may do more.
+- One trained copy per published network. The intervals speak of puzzles, not of other trainings. That one of three differs could be the kind of network or this one copy.
+- `on` and `asked` are from an earlier session. The networks before training give the recorded scores, so the tests agree.
+
+### The run
+
+- One T4 on Colab, 78 minutes, nine parts, all ended with exit 0. The hash in the notebook's last line was not compared, because the archive came through the browser's downloads and the notebook was not opened again; every part was checked against the hashes in its own record, and the eight single copies that came during the run arrived as well.
+- The second count gives the same words for every question. No number was read before all nine parts had ended.
+- The texts written before the run have a version for this outcome. The paper gets one sentence more than that: that a test from random states does not show the failure.
+- **Journal update prepared 2027-01-01 13:54 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
