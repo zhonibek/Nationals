@@ -3,7 +3,7 @@
     python paper/build_listen.py [--runs runs]
 
 Reads the raw records of the reading check, the silence check and, once they have ended, of the remedies, the sudoku studies, the
-published networks, the self-check, the exchange, the further training, the asking elsewhere and the borrowed architecture. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
+published networks, the self-check, the exchange, the further training, the asking elsewhere, the noise starts and the borrowed architecture. Never a hand-copied number: what a predeclared rule covers is recomputed here and compared with the recorded
 verdict, and a difference stops the script. Writes paper/tmlr/generated/listen-numbers.tex and paper/figures/fig9-reading.* and
 fig10-silence.*, and fig11 to fig15 with their tables once those checks have ended. The numbers of the earlier
 checks come from build_merged.py.
@@ -1761,10 +1761,12 @@ def asked_table(v) -> str:
     return "\n".join(rows)
 
 
-def asked_look_table(v) -> str:
+def asked_look_table(v, noise: bool) -> str:
     rows = ["| Network and further training | First | 2nd to 5th | After 2 steps | Distance | Answer kept | Loudness |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for name, s in ASKED_SOLVERS.items():
         rows += [f"| {label or PUBLISHED[name] + ', before'} | " + " | ".join(v[f"asked_look_{s}_{state}_{k}"] for k in ("first", "row", "cut", "same", "kept", "loud")) + " |" for state, label in ASKED_STATES.items()]
+        if noise:
+            rows.append(r"| \quad half from noise | " + " | ".join(v[f"noise_look_{s}_{k}"] for k in ("first", "row", "cut", "same", "kept", "loud")) + " |")
     return "\n".join(rows)
 
 
@@ -1802,6 +1804,75 @@ def asked_figure(entries, runs):
         style(ax)
         ax.tick_params(labelsize=7.5)
     save(fig, "fig21-asked")
+
+
+# ------------------------------------------------------------------------------------------------- noise in place of a used state
+
+def noise_records(folder: Path) -> tuple:
+    """The check "Noise in place of a used state": ({seed: entry of a lattice}, {published network: (record, {"before", "after": {"blank", "next", "noise": which puzzles}})})."""
+    entries, runs = {}, {}
+    for path in sorted(folder.rglob("measures.json")):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        if r["kind"] == "lattices":
+            entries |= {e["seed"]: e for e in r["entries"]}
+            continue
+        with np.load(path.parent / "solved.npz") as z:
+            runs[r["network"]] = (r, {w: {k: z[f"{w}_{k}"].astype(float) for k in ("blank", "next", "noise")} for w in ("before", "after")})
+    if len(entries) != 10 or set(runs) != set(ASKED_SOLVERS):
+        raise SystemExit("noise in place of a used state: networks are missing")
+    return entries, runs
+
+
+def noise_numbers(D, entries, runs, more, theirs, look, mine) -> dict:
+    """`more`: the ten lattices of the further training; `theirs`: the published networks of the asking elsewhere; `look`: the three published networks with separate code; `mine`: the same for the lattices, 24 old mazes."""
+    L, old = D["lattices"], {e["seed"]: e for e in more}
+    if set(entries) != set(old) or {e["seed"] for e in mine} != set(old):
+        raise SystemExit("noise in place of a used state: other lattices than in the further training")
+    seeds = sorted(entries)
+    of = lambda w, k: [entries[s][w][k] for s in seeds]
+    share = [(a - u) / (b - u) for a, u, b in zip(of("after", "next"), of("before", "next"), of("before", "blank"))]
+    gap = [old[s]["arms"]["asked"]["after"]["next"] - entries[s]["after"]["next"] for s in seeds]
+    price = [entries[s]["after"]["blank"] - old[s]["arms"]["on"]["after"]["blank"] for s in seeds]
+    for ours, recorded, what in ((share, L["restored"], "restored"), (gap, L["enough"]["difference"], "asked minus noise"), (price, L["price"]["difference"], "price")):
+        equal(st.fmean(ours), recorded["mean"], f"noise in place of a used state, {what}")
+    word = lambda r: f"{plain(r['verdict'])}; {plain(r['enough']['verdict'])}"
+    if {r["price"]["verdict"] for r in (L, *D["published"]["networks"].values())} != {"no-cost-shown"}:
+        raise SystemExit("noise in place of a used state: the caption of its table says that no cost is shown")
+    out = {"noise_count": str(len(entries) + len(runs)), "noise_lattice": fmt(share, 2), "noise_lattice_mean": short(st.fmean(share)), "noise_lattice_range": span(share), "noise_lattice_gap": fmt(gap, 2), "noise_lattice_price": told(L["price"]["difference"]), "noise_lattice_verdict": word(L),
+           "noise_lattice_near": str(sum(g < 0.05 for g in gap)), "noise_lattice_least": short(min(of("after", "blank"))), "noise_lattice_early": short(st.fmean(e["course"]["250"]["next"] for e in entries.values())), "noise_lattice_half": short(st.fmean(e["course"]["500"]["next"] for e in entries.values())),
+           "noise_lattice_listening": fmt(of("after", "listening"), 1), "noise_lattice_listening_mean": short(st.fmean(of("after", "listening")), 1), "noise_lattice_loudness_mean": short(st.fmean(of("after", "loudness")))}
+    for w in ("before", "after"):
+        for k in ("blank", "next", "noise"):
+            out |= {f"noise_lattice_{w}_{k}": fmt(of(w, k), 2), f"noise_lattice_{w}_{k}_mean": short(st.fmean(of(w, k)))}
+    for name, s in ASKED_SOLVERS.items():
+        record, z = runs[name]
+        r, was = D["published"]["networks"][name], theirs[name]["asked"][1]
+        b = {w: {k: float(v.mean()) for k, v in z[w].items()} for w in z}
+        equal((b["after"]["next"] - b["before"]["next"]) / (b["before"]["blank"] - b["before"]["next"]), r["restored"]["share"], f"noise in place of a used state, {name}")
+        ahead = was["after"]["next"].astype(float) - z["after"]["next"]
+        equal(float(ahead.mean()), r["enough"]["difference"]["mean"], f"noise in place of a used state, {name}, asked minus noise")
+        out |= {f"noise_{s}": f"{short(r['restored']['share'])} ({short(r['restored']['low'])} to {short(r['restored']['high'])})", f"noise_{s}_share": short(r["restored"]["share"]), f"noise_{s}_gap": told(r["enough"]["difference"]), f"noise_{s}_price": told(r["price"]["difference"]), f"noise_{s}_verdict": word(r),
+                f"noise_{s}_early": short(record["course"]["250"]["next"]), f"noise_{s}_half": short(record["course"]["500"]["next"])}
+        for w in b:
+            for k, v in b[w].items():
+                out |= {f"noise_{s}_{w}_{k}": f"{v:.3f}", f"noise_{s}_{w}_{k}_mean": short(v)}
+        q = look["found"][f"{name} noise"]
+        out |= {f"noise_look_{s}_first": short(q["row"][0]), f"noise_look_{s}_row": short(st.fmean(q["row"][1:])), f"noise_look_{s}_cut": short(q["afterTwoSteps"]), f"noise_look_{s}_same": short(q["distance"]["sameAfterBlank"]), f"noise_look_{s}_kept": short(q["keptOnEmptyBoard"]["ofSolved"]), f"noise_look_{s}_loud": short(q["loudness"])}
+    out["noise_lost_next"] = str(int(sum(runs[n][1]["after"]["next"].sum() for n in ASKED_SOLVERS if n != "trm-sudoku-mlp-4")))
+    mean = lambda value: st.fmean(value(e) for e in mine)
+    out |= {f"noise_old_{arm}": short(mean(lambda e: e[arm]["fromNoise"])) for arm in ("before", "on", "asked", "noise")}  # from a noise start, 24 old mazes
+    return out | {"noise_old_chain": short(mean(lambda e: st.fmean(e["noise"]["chain"][1:]))), "noise_old_fast": short(mean(lambda e: st.fmean(e["noise"]["fast"][1:]))), "noise_old_alike": short(mean(lambda e: e["noise"]["alike"])), "noise_old_other": short(mean(lambda e: e["noise"]["other"])),
+                  "noise_old_memory": short(mean(lambda e: e["noise"]["memory"]["32"])), "noise_old_half": short(mean(lambda e: e["noise"]["quiet"]["0.5"]["blank"]))}
+
+
+def noise_table(v) -> str:
+    rows = ["| Network and further training | Usual start | From noise | Next problem | Loss that comes back | Verdict |", "| --- | --- | --- | --- | --- | --- |"]
+    used = {"lattice": ("further_asked_blank", "further_asked_next", "further_asked"), **{s: (f"asked_{s}_asked_blank", f"asked_{s}_asked_next", f"asked_{s}") for s in ASKED_SOLVERS.values()}}
+    for s, name in {"lattice": "Our lattices (10)", **{s: PUBLISHED[n] for n, s in ASKED_SOLVERS.items()}}.items():
+        rows.append(f"| {name}, before | {v[f'noise_{s}_before_blank']} | {v[f'noise_{s}_before_noise']} | {v[f'noise_{s}_before_next']} | | |")
+        rows.append(f"| \\quad half from noise | {v[f'noise_{s}_after_blank']} | {v[f'noise_{s}_after_noise']} | {v[f'noise_{s}_after_next']} | {v[f'noise_{s}']} | {v[f'noise_{s}_verdict']} |")
+        rows.append(f"| \\quad half from used states | {v[used[s][0]]} | | {v[used[s][1]]} | {v[used[s][2]]} | |")
+    return "\n".join(rows)
 
 
 def records(folder: Path) -> list:
@@ -1873,12 +1944,16 @@ def main(argv=None) -> int:
         if done:
             values |= asked_numbers(read(runs / "asked/out/verdict.json"), ours, theirs, read(runs / "asked/look/look.json"))
             asked_figure(ours, theirs)
+            noise = (runs / "noise/out/verdict.json").exists()
+            if noise:
+                mine = [e for k in ("first", "second") for e in read(runs / f"noise/look/lattices/{k}.json")]
+                values |= noise_numbers(read(runs / "noise/out/verdict.json"), *noise_records(runs / "noise/out"), [e for q in sorted((runs / "further/out").rglob("measures.json")) for e in read(q)["entries"]], theirs, read(runs / "noise/look/out/look.json"), mine)
             caption = (r"Asking elsewhere: 1{,}000 more steps, with and without used states, for networks that miss the next sudoku. Share of 512 fresh puzzles solved; the two arms draw the same puzzles in the same order. Our networks: mean $\pm$ s.e.\ over 20 networks for each size of the board. Published networks: "
                        r"one trained copy per arm, with 95\% intervals over the puzzles for the loss that comes back. A verdict on the used states has two parts: do they repair, and do they cost puzzles from a blank state?")
             (HERE / "tmlr" / "generated" / "asked.tex").write_text(markdown_table_to_tex(asked_table(values), "tab:asked", caption), encoding="utf-8", newline="\n")
             caption = (r"A look at the three published networks with separate code and 128 other puzzles (descriptive). Share solved: of the first puzzle, from the usual start; of the second to the fifth in a row, 16 steps each; of a puzzle that replaces another one after only 2 steps. Distance: how far the state is, 16 steps after a change, "
                        r"from the one that the same puzzle gives from the usual start, over its size. Answer kept: solved puzzles whose solution still stands after 16 steps with an empty board. Loudness: what a digit adds to the state that receives the board, over the whole input of this state.")
-            (HERE / "tmlr" / "generated" / "asked-look.tex").write_text(markdown_table_to_tex(asked_look_table(values), "tab:asked-look", caption), encoding="utf-8", newline="\n")
+            (HERE / "tmlr" / "generated" / "asked-look.tex").write_text(markdown_table_to_tex(asked_look_table(values, noise), "tab:asked-look", caption), encoding="utf-8", newline="\n")
     if (runs / "oldanswer/out/oldanswer.json").exists():
         values |= oldanswer_numbers(read(runs / "oldanswer/out/oldanswer.json"))
     if (runs / "louder/out/louder.json").exists():
@@ -1964,6 +2039,10 @@ def main(argv=None) -> int:
             further_figure(more, trained)
             caption = (r"Further training: ten networks with LayerNorm per cell that miss the next maze, 1{,}000 more steps. Mean $\pm$ s.e.\ over the networks, 512 fresh mazes. The three arms see the same mazes in the same order. Loss that comes back: the part of the difference between the first two columns, before the further training, that is gone after it.")
             (HERE / "tmlr" / "generated" / "further.tex").write_text(markdown_table_to_tex(further_table(values), "tab:further", caption), encoding="utf-8", newline="\n")
+            if (runs / "noise/out/verdict.json").exists():
+                caption = (r"Noise in place of a used state: the same 1{,}000 steps, with half of the starts from noise as large as a used state. Share of 512 fresh problems solved from the usual start, from fresh noise and as the next problem, after another one. Our lattices: mean $\pm$ s.e.\ over ten networks. Published networks: one trained copy, with a 95\% interval over the puzzles for the loss that comes back. "
+                           r"The rows on used states are those of Tables~\ref{tab:further} and~\ref{tab:asked}; from noise these networks were not tested on these problems. A verdict says whether noise repairs and whether it is enough beside used states. No cost is shown in any of the four.")
+                (HERE / "tmlr" / "generated" / "noise.tex").write_text(markdown_table_to_tex(noise_table(values), "tab:noise", caption), encoding="utf-8", newline="\n")
     if (runs / "borrowed/out/borrowed.json").exists():
         values |= borrowed_numbers(read(runs / "borrowed/out/borrowed.json"), [n for q in sorted((runs / "borrowed/out").rglob("measures.json")) for n in read(q)["networks"]])
         caption = (r"The recall network of \citet{bansal2022endtoend} with one LayerNorm of the drive of its recurrent step, trained with its authors' recipe. Share of mazes solved from a blank state and after another maze, mean $\pm$ s.e.\ over networks. A network keeps its score if its share after another maze is at least "

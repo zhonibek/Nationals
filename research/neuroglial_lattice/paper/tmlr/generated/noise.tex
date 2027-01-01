@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Noise in place of a used state: the same 1{,}000 steps, with half of the starts from noise as large as a used state. Share of 512 fresh problems solved from the usual start, from fresh noise and as the next problem, after another one. Our lattices: mean $\pm$ s.e.\ over ten networks. Published networks: one trained copy, with a 95\% interval over the puzzles for the loss that comes back. The rows on used states are those of Tables~\ref{tab:further} and~\ref{tab:asked}; from noise these networks were not tested on these problems. A verdict says whether noise repairs and whether it is enough beside used states. No cost is shown in any of the four.}
+\label{tab:noise}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Network and further training} & \textbf{Usual start} & \textbf{From noise} & \textbf{Next problem} & \textbf{Loss that comes back} & \textbf{Verdict} \\
+\midrule
+Our lattices (10), before & 0.99 $\pm$ 0.00 & 0.36 $\pm$ 0.11 & 0.13 $\pm$ 0.05 &  &  \\
+\quad half from noise & 0.95 $\pm$ 0.02 & 0.95 $\pm$ 0.02 & 0.58 $\pm$ 0.07 & 0.52 $\pm$ 0.08 & helps; a used state does more \\
+\quad half from used states & 0.97 $\pm$ 0.01 &  & 0.97 $\pm$ 0.01 & 0.97 $\pm$ 0.01 &  \\
+HRM, 27M, before & 0.541 & 0.031 & 0.000 &  &  \\
+\quad half from noise & 0.568 & 0.566 & 0.000 & 0.00 (0.00 to 0.00) & not shown; a used state does more \\
+\quad half from used states & 0.602 &  & 0.598 & 1.10 (1.03 to 1.18) &  \\
+TRM att. 3, 7M, before & 0.701 & 0.199 & 0.000 &  &  \\
+\quad half from noise & 0.688 & 0.684 & 0.000 & 0.00 (0.00 to 0.00) & not shown; a used state does more \\
+\quad half from used states & 0.703 &  & 0.676 & 0.96 (0.92 to 1.01) &  \\
+TRM mlp 4, 5M, before & 0.855 & 0.543 & 0.000 &  &  \\
+\quad half from noise & 0.844 & 0.830 & 0.768 & 0.90 (0.85 to 0.94) & repairs; noise is enough \\
+\quad half from used states & 0.656 &  & 0.652 & 0.76 (0.72 to 0.81) &  \\
+\bottomrule
+\end{tabular}}
+\end{table}

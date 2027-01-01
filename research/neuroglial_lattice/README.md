@@ -9427,6 +9427,19 @@ The repaired network takes a whole row of puzzles, and it keeps half of its answ
   before commit).
 
 
+## The paper after the noise starts (2027-01-01)
+
+- Section 8 ends with three lines on it: noise is enough for one TRM, not for the other and HRM, and gives the lattices back half of their loss, although all of them solve about as many problems from noise as from their usual start. The advice and the limits follow. The appendix has a new part with a table (Table 17), four more rows in all in the tables of the look and of the checks, which are 45 now, and a rule.
+- "Without such states next to nothing changes" in the abstract was no longer right, because noise does change something. It says now: "if all start as usual, next to nothing changes". The same in Table 1 and in the appendix.
+- One sentence goes beyond the texts written before the run: that a test from noise would pass these networks. It rests on a measurement that the rule names as descriptive, and it is marked so.
+- Room was made by shorter wording in five places; nothing was dropped. With the longest texts for the open checks the main text ends at the foot of page 12, without a line to spare.
+- The Russian version, both guides, the form and the condensed log follow; the 257 numbers of the two main texts agree.
+- The supplement takes the new records, the weights of the ten lattices and both looks; the weights of the three published networks stay out. The draft has 93.4 MB and no name in it. Rebuilt from the archive alone, 1,974 of the 1,975 numbers of the paper come out the same, and both counts give the same verdicts; the last number counts the rows of a table of the paper, which is not in the archive.
+- All 430 tests pass.
+- **Journal update prepared 2027-01-01 14:07 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.

@@ -80,7 +80,7 @@ stops if one differs from the recorded one. How to call a `recheck` script is wr
 
 - `code/nglattice/`: model, tasks, trainer and the decision rules. Main text: `swap.py`, `swap_wide.py`, `change.py` (the next problem is missed), `reading.py`
   (what brings it back, and how loud it is), `exchange.py` (activity, loudness and size exchanged between networks), `borrowed.py` (LayerNorm in the architecture of Bansal et al.), `cause.py`, `onecell.py`, `early.py`, `silence.py` (why the input is quiet), `remedies.py`, `floor.py` (one constant in LayerNorm), `sudoku.py`, `sudoku_study.py`, `sudoku_quiet.py`, `published.py`,
-  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`, `release.py`, `selfcheck.py`, `notice.py` (a pause, and an input that is loud where it changes), `hum.py` (a signal that all cells share, and the traces of the old maze), `pulse.py` (a rhythm in the input, and the swing of the astrocytes), `held.py` and `held_boards.py` (regulators held at one value, on mazes and on sudoku), `way.py` (louder signals from every layer to the next), `listening.py` (for how long a network needs its input), `further.py` (further training), `asked.py` (the same for sudoku networks, ours and published ones). Appendix: `larger.py` (loudness on 7x7 mazes). Earlier studies: `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
+  `recursive.py` (inference for the published networks), `oldanswer.py`, `newroute.py`, `answers.py` (what wrong answers show), `stream.py`, `louder.py`, `release.py`, `selfcheck.py`, `notice.py` (a pause, and an input that is loud where it changes), `hum.py` (a signal that all cells share, and the traces of the old maze), `pulse.py` (a rhythm in the input, and the swing of the astrocytes), `held.py` and `held_boards.py` (regulators held at one value, on mazes and on sudoku), `way.py` (louder signals from every layer to the next), `listening.py` (for how long a network needs its input), `further.py` (further training), `asked.py` (the same for sudoku networks, ours and published ones), `noise.py` (noise in place of used states). Appendix: `larger.py` (loudness on 7x7 mazes). Earlier studies: `campaign.py` (pilot, 7x7), `damping.py`, `heldout.py`, `tuning.py`,
   `platform_check.py`, `confirm.py`, `readout.py`, `rhythm.py`, `readout_wide.py`. `consumed_seeds.json` is the seed ledger.
 - `code/tests/`: unit tests. `code/run_pilot.sh`, `code/run_study.sh`: launchers used on the training GPU of the first campaigns.
 - `code/recheck/`: second counts of the verdicts, from the raw records only. All but `swap.py` were written before the result they
@@ -115,7 +115,7 @@ Trained models. Each folder holds `run.json` (configuration, runtime, final deve
 Records of evaluations, one JSON file per model or network, with the GPU, the software, the hashes of the problems and the verdict file.
 
 - `records/swap/`, `change/`, `swap-wide/`, `cause/`, `onecell/`, `early/`, `reading/`, `remedies/`: result folders under `out/`, one per GPU of the session.
-- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `selfcheck/`, `notice/`, `exchange/`, `hum/`, `pulse/`, `held/`, `way/`, `boards/`, `listening/`, `further/`, `asked/`, `borrowed/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle. `further/` also has the weights of the networks after their further training (`<seed>-<arm>.pt`), and `further/look/` what a look with separate code measured in them. The weights of the sudoku networks after theirs (`asked/`, 180 MB) are left out for size; their hashes are in the `measures.json` next to them, and `asked/look/` has the look with separate code.
+- `records/silence/`, `published/`, `oldanswer/`, `newroute/`, `answers/`, `stream/`, `louder/`, `selfcheck/`, `notice/`, `exchange/`, `hum/`, `pulse/`, `held/`, `way/`, `boards/`, `listening/`, `further/`, `asked/`, `noise/`, `borrowed/`, `sudoku/study/results/`, `quiet/results/`, `release/results/`, `larger/results/`: the other checks; `.npz` files hold the outcome of every puzzle. `further/` also has the weights of the networks after their further training (`<seed>-<arm>.pt`), and `further/look/` what a look with separate code measured in them. The weights of the sudoku networks after theirs (`asked/`, 180 MB) are left out for size; their hashes are in the `measures.json` next to them, and `asked/look/` has the look with separate code. `noise/` has the weights of the lattices after training from noise; those of the three published networks are left out in the same way. `noise/look/out/` is the look at the published networks, `noise/look/lattices/` that at the lattices.
 - `records/heldout-5x5/`, `heldout-7x7/`, `readout-main/`, `readout-replication/`, `rhythm/`, `wide/`: the checks of the usual test. Their per-maze
   arrays are left out for size.
 
@@ -131,7 +131,7 @@ for every model that both hold the same weights. `fit.json` still lists its hash
 CHECKS = ("swap", "change", "swap-wide", "cause", "onecell", "early", "reading", "remedies", "floor")  # result folders of our own networks under out/
 FLAT = {"silence": "published/tools/recheck_silence.py", "published": "published/tools/recheck.py", "oldanswer": "oldanswer/tools/recheck.py",
         "newroute": "newroute/tools/recheck.py", "answers": "answers/tools/recheck.py", "stream": "stream/tools/recheck.py",
-        "louder": "louder/tools/recheck.py", "selfcheck": "selfcheck/tools/recheck.py", "notice": "notice/tools/recheck.py", "exchange": "exchange/tools/recheck.py", "hum": "hum/tools/recheck.py", "pulse": "pulse/tools/recheck.py", "held": "held/tools/recheck.py", "way": "way/tools/recheck.py", "boards": "boards/tools/recheck.py", "listening": "listening/tools/recheck.py", "further": "further/tools/recheck.py", "asked": "asked/tools/recheck.py", "borrowed": "borrowed/tools/recheck.py"}  # everything under out/ as it left the session, and the second script
+        "louder": "louder/tools/recheck.py", "selfcheck": "selfcheck/tools/recheck.py", "notice": "notice/tools/recheck.py", "exchange": "exchange/tools/recheck.py", "hum": "hum/tools/recheck.py", "pulse": "pulse/tools/recheck.py", "held": "held/tools/recheck.py", "way": "way/tools/recheck.py", "boards": "boards/tools/recheck.py", "listening": "listening/tools/recheck.py", "further": "further/tools/recheck.py", "asked": "asked/tools/recheck.py", "noise": "noise/tools/recheck.py", "borrowed": "borrowed/tools/recheck.py"}  # everything under out/ as it left the session, and the second script
 LOGIN = re.compile(r"account|google|teammate|main-owned", re.I)
 
 
@@ -291,7 +291,8 @@ def main(argv=None) -> int:
         out = args.checks / check / "out"
         if not ended(check, out):
             continue
-        for path in sorted(p for p in out.rglob("*") if p.is_file() and p.suffix in (".json", ".npz", ".txt", *([".pt"] if check == "further" else []))):  # the networks after their further training
+        weights = lambda p: p.suffix == ".pt" and (check == "further" or check == "noise" and p.parent.name.isdigit())  # the lattices after their further training; the published networks are too large
+        for path in sorted(p for p in out.rglob("*") if p.is_file() and (p.suffix in (".json", ".npz", ".txt") or weights(p))):
             members[f"records/{check}/out/{path.relative_to(out).as_posix()}"] = path.read_bytes()
         members[f"code/recheck/{check}.py"] = (args.checks / second).read_bytes().replace(f"runs/{second}".encode(), f"recheck/{check}.py".encode())
         if check == "held":  # measured after the verdict: how loud the quiet maze is after the change
@@ -304,6 +305,11 @@ def main(argv=None) -> int:
         if check == "asked":  # the same for the published networks: several puzzles in a row, an early change, an empty board
             members["records/asked/look/look.json"] = (args.checks / "asked/look/look.json").read_bytes()
             members["code/recheck/asked_look.py"] = (args.checks / "asked/look/look.py").read_bytes()
+        if check == "noise":  # the same looks after training from noise
+            for name in ("out/look", "lattices/first", "lattices/second"):
+                members[f"records/noise/look/{name}.json"] = (args.checks / f"noise/look/{name}.json").read_bytes()
+            for name, own in (("look", "noise_look"), ("lattices", "noise_look_lattices")):
+                members[f"code/recheck/{own}.py"] = (args.checks / f"noise/look/{name}.py").read_bytes()
     if args.checks:  # every lattice before and after training (descriptive)
         for path in sorted((args.checks / "born/out").glob("*.json")):
             members[f"records/born/out/{path.name}"] = path.read_bytes()
