@@ -9474,6 +9474,16 @@ The repaired network takes a whole row of puzzles, and it keeps half of its answ
   before commit).
 
 
+## The 60 networks of the remedies are tested, nothing is read yet; the borrowed architecture is running (2027-01-02)
+
+- *The test.* One session on one Tesla T4 on Colab, 13:37 to 15:03, both parts one after the other as the amendment of today says, exit 0 for both, 120 of 120 networks evaluated. The sets are the committed ones. The bundle has the hash that the session printed (SHA-256 `560d1d31…`), and both archives passed the blind check: packet, commit, GPU, rule, full sets, and the hash of every network. They are in `runs/remedies/out`. No number has been read.
+- *Two disturbances.* The network connection of this computer was down for a minute at 14:12. The session went on; the page alone had to connect again. At the end the browser did not save the bundle by itself, and it was fetched by the link that the notebook prints.
+- *Borrowed architecture.* Both arms left the queue on Kaggle at 14:06, after 1 hour and 48 minutes, each on two Tesla T4s with a verified packet. Their pilots are training.
+- Next: the verdicts of the remedies by the rule and the second count, then the paper.
+- **Journal update prepared 2027-01-02 15:08 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
