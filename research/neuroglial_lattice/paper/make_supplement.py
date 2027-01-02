@@ -333,6 +333,9 @@ def main(argv=None) -> int:
             members[f"records/{check}-fits/{path.relative_to(folder / 'fits').as_posix()}"] = path.read_bytes()
         for path in sorted(folder.glob("campaign-*.json")):
             members[f"records/{check}-fits/{path.name}"] = path.read_bytes()
+        if check == "remedies" and ended(check, folder / "out"):  # a look after the verdict: memory, and mazes of half size
+            members["records/remedies/look/look.json"] = (folder / "look/look.json").read_bytes()
+            members["code/recheck/remedies_look.py"] = (folder / "look/look.py").read_bytes()
         if check == "floor":  # the numbers of its pilots and the look at the size of the drive
             for path in [*sorted(folder.glob("pilot-*.json")), *sorted((folder / "look").glob("drive_size*"))]:
                 members[f"records/floor/{path.relative_to(folder).as_posix()}"] = path.read_bytes()

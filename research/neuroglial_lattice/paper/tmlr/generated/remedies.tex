@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The remedies. Mean $\pm$ s.e.\ over the networks, averaged read-out. All networks were tested in one session. The verdict compares each way of training with LayerNorm per cell by the rule of Appendix~\ref{sec:rules}; the price compares the usual test.}
+\label{tab:remedies}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Networks} & \textbf{Usual test} & \textbf{Next problem} & \textbf{At 0.9 or more on it} & \textbf{Loudness of the input} & \textbf{Price} & \textbf{Verdict} \\
+\midrule
+LayerNorm per cell (60) & 0.903 $\pm$ 0.020 & 0.383 $\pm$ 0.046 & 8 of 60 & 0.321 $\pm$ 0.009 & – & – \\
+Input 4 times as large (20) & 0.984 $\pm$ 0.004 & 0.643 $\pm$ 0.082 & 10 of 20 & 0.830 $\pm$ 0.032 & gains & helps \\
+Input normalized apart (20) & 0.923 $\pm$ 0.036 & 0.778 $\pm$ 0.062 & 12 of 20 & 1.195 $\pm$ 0.045 & no cost shown & helps \\
+Trained from used states (20) & 0.980 $\pm$ 0.004 & 0.980 $\pm$ 0.004 & 20 of 20 & 0.538 $\pm$ 0.009 & gains & repairs \\
+\bottomrule
+\end{tabular}}
+\end{table}

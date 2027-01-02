@@ -338,7 +338,7 @@ def remedy_groups(E) -> dict:
     return {"ref": ref, **{name: [e for e in E if e["study"].split("-r")[0] == study] for name, (study, *_) in REMEDIES.items()}}
 
 
-def remedy_numbers(E, verdict) -> dict:
+def remedy_numbers(E, verdict, look) -> dict:
     """LayerNorm per cell with one change in training, against the 60 networks without a change; all were tested in one session."""
     groups, out = remedy_groups(E), {}
     if [len(g) for g in groups.values()] != [60, 20, 20, 20]:
@@ -358,6 +358,19 @@ def remedy_numbers(E, verdict) -> dict:
         out |= {f"rem_{name}_word": v["verdict"].replace("-", " "), f"rem_{name}_price": v["price"].replace("-", " "), f"rem_{name}_louder": v["loudness"]["verdict"].replace("-", " "),
                 f"rem_{name}_ratio": sign(pooled([after(e) for e in g], [after(e) for e in ref])), f"rem_{name}_loudness_ratio": sign(pooled([loudness(e) for e in g], [loudness(e) for e in ref])),
                 f"rem_{name}_p": small_p(v["afterTheChange"]["fisherP"])}
+        losing = [e for e in g if score(e, "blank") - score(e, "used") > MIN_LOSS]  # as in the reading check; descriptive
+        out[f"rem_{name}_losing"] = str(len(losing))
+        if losing:
+            back = lambda t: [(score(e, t) - score(e, "used")) / (score(e, "blank") - score(e, "used")) for e in losing]
+            flat = lambda text: text.replace("-0.00", "0.00")
+            out |= {f"rem_{name}_again": flat(fmt(back("loud"), 2)), f"rem_{name}_eight": flat(fmt(back("loud8"), 2)), f"rem_{name}_bottom": fmt(back("bottom"), 2), f"rem_{name}_losing_loud": short(st.fmean(map(loudness, losing))), f"rem_{name}_other_loud": short(st.fmean(loudness(e) for e in g if e not in losing))}
+    out["rem_below"] = str(sum(after(e) < 0.9 for name in ("loud", "split") for e in groups[name]))
+    # a look with separate code and 24 old mazes, after the verdict (descriptive); of the reference every third network
+    seen = {name: [r for r in look if r["study"].split("-r")[0] == study] for name, (study, *_) in REMEDIES.items()} | {"ref": [r for r in look if not r["study"].startswith("remedy-")]}
+    if sorted(map(len, seen.values())) != [20, 20, 20, 20]:
+        raise SystemExit("the look at the remedies: networks are missing")
+    for name, rows in seen.items():
+        out |= {f"rem_look_{name}_memory": short(st.fmean(r["memory"]["32"] for r in rows)), f"rem_look_{name}_soon": short(st.fmean(r["memory"]["8"] for r in rows)), f"rem_look_{name}_half": short(st.fmean(r["half"] for r in rows))}
     return out
 
 
@@ -1899,7 +1912,7 @@ def main(argv=None) -> int:
     decided = sorted((runs / "remedies/out").glob("*/remedies.json"))
     if decided:
         E = records(runs / "remedies" / "out")
-        values |= remedy_numbers(E, read(decided[0]))
+        values |= remedy_numbers(E, read(decided[0]), read(runs / "remedies/look/look.json"))
         F, floor = [], sorted((runs / "floor/out").glob("*/floor.json"))
         if floor:
             F = records(runs / "floor" / "out")

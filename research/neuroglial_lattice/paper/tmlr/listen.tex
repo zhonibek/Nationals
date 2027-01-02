@@ -51,10 +51,10 @@ recurrent cells to find paths in mazes. With LayerNorm in each cell they solve \
 although they see their maze at every step. Their usual score gives no warning. The next maze gets in only in part, because the input is quiet next to the network's own activity. Clearing the two layers that receive the
 input brings back \numHearBottomMean{} of the loss, and clearing the other four \numHearUpperMean{}. A louder maze brings back \numHearLoudMean{}, an equally loud third maze \numHearShakenMean{}. The loudness of the
 input can be measured in the usual test, and it ranks these networks by how they do on the next maze (rank correlation \numHearRho{}). On the mazes it depends on how many cells are normalized together: when 32 cells share one mean and
-variance, the input is louder, and LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. \pending{One sentence on the remedies in training.} On sudoku, networks of the same kind take the next puzzle, until we make their input quiet.
+variance, the input is louder, and LayerNorm solves \numCauseTerritoryAfterShort{} of the next mazes. An input that is kept loud in training helps, too: \numRemLoudAfterMean{} with a maze four times as large, \numRemSplitAfterMean{} with the input normalized apart. On sudoku, networks of the same kind take the next puzzle, until we make their input quiet.
 With a board one sixteenth as large they solve \numSoftSixteenthBlankMean{} of the puzzles from a blank state and none after another one. They go on showing the last solution, until the next board is made loud. \pending{One clause on LayerNorm in the architecture of others.} Of four published maze solvers one fails, and so do all \numPubSudokuCounted{} published
 sudoku solvers that we could reproduce, with 5 to 27 million weights. These solve \numPubSudokuBlankRange{} of the puzzles from their usual start and \numPubSudokuUsedRange{} after another one. Most of them show the last solution, too, and for \numLouderHold{} even a much louder board is not enough. But training never asks for the next problem. After 1{,}000 more steps in which half of the problems start from the state that another one left, three of these
-solvers take \numAskedPubNextRange{} of the next puzzles and \numFurtherCount{} of our lattices \numFurtherAskedNextMean{} of the next mazes; if all start as usual, next to nothing changes. All decision rules were written down before the runs.
+solvers take \numAskedPubNextRange{} of the next puzzles and \numFurtherCount{} of our lattices \numFurtherAskedNextMean{} of the next mazes; if all start as usual, next to nothing changes. Lattices trained so from the beginning solve \numRemUsedAfterMean{}. All decision rules were written down before the runs.
 \end{abstract}
 
 \section{Introduction}
@@ -94,7 +94,7 @@ Networks miss the next problem & LayerNorm solves \numCauseOwnRefMean{} from a b
 \ldots because the input is too quiet & Loudness in the usual run goes with the score on the next problem. On sudoku the same networks fail only once their input is made quiet. But networks with another regulator take even a quiet maze & \ref{sec:notread}, \ref{sec:why}, \ref{sec:beyond} \\[2pt]
 \ldots because every cell is normalized on its own & Normalizing 32 cells together keeps the input loud, and most of the next mazes are solved & \ref{sec:why} \\[2pt]
 \ldots because training never asks for it & 1{,}000 more steps bring back \numFurtherAskedMean{} of the loss if half of them start from used states, and \numFurtherOnMean{} if all start from blank ones. Three published solvers are repaired in the same way & \ref{sec:remedies}, \ref{sec:beyond} \\[2pt]
-It can be prevented & \pending{louder input, input normalized apart, training from used states} & \ref{sec:remedies} \\[2pt]
+It can be prevented & Trained from the beginning with used states, networks solve \numRemUsedAfterMean{} of the next mazes; with a louder input \numRemLoudAfterMean{}, with an input normalized apart \numRemSplitAfterMean{} & \ref{sec:remedies} \\[2pt]
 How far it reaches & Of \numPubCounted{} published networks \numPubLosing{} fail: one maze solver of four, much as ours do, and all sudoku solvers, mostly because the last answer stays & \ref{sec:beyond} \\
 \bottomrule
 \end{tabular}
@@ -108,7 +108,7 @@ which the measure says nothing, and twelve networks that others have published, 
 \section{Related work}
 
 \paragraph{Solvers that think longer.} \citet{bansal2022endtoend} keep recurrent maze solvers from degrading over many steps by showing them the input at every step and by a progressive loss.
-Our lattice sees its input at every step, and we test the loss as a remedy. \citet{labovich2026stability} finds that seeing the input again, together with a normalization after each step, gives looped networks settled states that attract nearby ones. Whether an answer survives more steps depends on the model
+Our lattice sees its input at every step, and we test the loss as a remedy (Appendix~\ref{sec:nextmore}). \citet{labovich2026stability} finds that seeing the input again, together with a normalization after each step, gives looped networks settled states that attract nearby ones. Whether an answer survives more steps depends on the model
 \citep{krishna2026finish,viakhirev2026shallow,buehlmaier2026spectral,li2026scaling} and on what its loss asks for \citep{zhou2026learning}. The Hierarchical Reasoning Model \citep{wang2025hierarchical} and the
 Tiny Recursive Model \citep{jolicoeur2025less} solve hard mazes and sudokus with 27 and 7 million weights. Both normalize every cell on its own and start every puzzle from a fixed state.
 
@@ -285,11 +285,19 @@ less it loses when another one comes (rank correlation \numListenRho{} over \num
 \citep{zaremba2014recurrent}, \numFurtherAsked{} of the loss comes back. If all start from a blank state, as before, it is \numFurtherOn{}. So these networks can take the next maze, and their training had never asked for it. In the usual test we could show no price. But no network answers from memory any more. Once the maze is gone they lose their answer sooner, and they solve fewer mazes of half size (descriptive;
 Appendix~\ref{sec:further}). Section~\ref{sec:beyond} asks the same of sudoku networks, ours and those of others.
 
-Nor does a network need its quiet input. We divided the recurrent weights by what they had grown and trained on without used states. The input stays loud (\numFurtherSmallLoudnessMean{}), and \numFurtherSmall{} of the loss comes back, but nothing holds it there: \numFurtherSmallFall{} of the \numFurtherCount{} networks solve clearly fewer of the next mazes after 1{,}000 steps than after 250. And asking changes more than loudness, which
-rises only to \numFurtherAskedLoudnessMean{}: other trained networks that are as loud and need their maze as long solve \numFurtherAlikeNext{} of the next mazes, against \numFurtherAskedNextMean{} here (descriptive).
+Can a network be trained so from the beginning? We trained three arms of 20 fresh seeds, each LayerNorm per cell with one change, and tested them in one session with the 60 networks from before (Figure~\ref{fig:remedies}, Table~\ref{tab:remedies}).
 
-\pending{Three arms of 20 fresh seeds, LayerNorm per cell with one change: the input four times as large in training and in use; the recurrent signal and the input normalized separately; half of the training batches started from the state that the batch before left. Also: the
-progressive loss of Bansal et al.\ (not shown to help) and one mean and variance per 32 cells (helps).}
+\paragraph{Keep the input loud.} The first arm gets the maze four times as large, in training and in use. The second normalizes the recurrent signal and the input separately, as \citet{ba2016layer} do in their LSTM, and adds them. Training did not turn the input down again: its loudness is \numRemLoudLoudness{} and \numRemSplitLoudness{}, against \numRemRefLoudness{} without the change. Both arms take the next maze more often, \numRemLoudAfter{} and \numRemSplitAfter{} against
+\numRemRefAfter{} (\numRemLoudRatio{} and \numRemSplitRatio{} pooled s.e.), and in the usual test we could show no price. So a quiet input is a cause of the failure and not only a sign of it. It is not the only one: \numRemBelow{} of these 40 networks stay below 0.9 (descriptive; Appendix~\ref{sec:further}).
+
+\paragraph{Train from used states.} The third arm starts half of its batches from used states from the beginning. All 20 networks take the next maze, \numRemUsedAfter{} against \numRemRefAfter{} (\numRemUsedRatio{} pooled s.e.), and they are better in the usual test, too. Their input is the least loud of the three (\numRemUsedLoudness{}), so asking does more than a loud input (descriptive). This is the simplest remedy: it changes nothing in the network and costs no time. Its hidden price is that of the further training: no answer from memory, and fewer mazes of half size.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.94\linewidth]{\figdir/fig15-remedies.pdf}
+  \caption{The remedies. (a)~Share of mazes solved after a new maze, one point per network, with mean $\pm$ s.e.; LayerNorm per cell, the same with one change in training, and LayerNorm per 32 cells. (b)~Loudness of the input before any change against the same score.}
+  \label{fig:remedies}
+\end{figure}
 
 \section{Beyond our mazes}
 \label{sec:beyond}
@@ -363,7 +371,7 @@ Video models start a frame from what they computed for the last \citep{ertenli20
         If problems change at unknown times, a loop that clears the state once the answer has contradicted the input for a while brings back more than half of what clearing at every change does in \numLoopNoticing{} of the \numLoopCounted{} published networks that lose, and makes none worse (Appendix~\ref{sec:further}).
         A mixture can fit the input and still be wrong: our lattices get back \numLoopLatticeBack{} of their loss, too close to one half to call.
   \item \emph{Use loudness to look for the reason, not in place of the test.} It takes one usual run and ranks our networks trained on small mazes or sudoku, but not those trained on larger mazes or by others.
-  \item \emph{Choose what is normalized together.} On our mazes it helps to normalize more than one cell at a time\pending{, or to keep the input out of the normalization of the state}.
+  \item \emph{Choose what is normalized together.} On our mazes it helps to normalize more than one cell at a time, or to keep the input out of the normalization of the state.
 \end{itemize}
 
 \section{Limitations}
@@ -376,7 +384,7 @@ Video models start a frame from what they computed for the last \citep{ertenli20
   \item \textbf{What the interventions show.} Clearing layers and a louder input show where the failure sits in trained networks. The activity of the cells was exchanged only in trained networks, too, for one tick at a time. A constant in LayerNorm meant to keep cells quiet in training did not do it (Appendix~\ref{sec:further}).
         Most of the gap in loudness between the two kinds of LayerNorm is described and not explained. The per-cell astrocyte differs
         from the original in its territory and in the diffusion between units.
-  \item \textbf{Loudness is not the whole story.} Some networks need a maze eight times as loud, or louder signals between the layers as well, and nothing in the usual run tells us which. With LayerNorm per 32 cells \numCauseTerritoryUnder{} networks are below 0.9 after a change. Loudness does not tell which network fails on $7\times7$ mazes (Appendix~\ref{sec:nextmore}) or among the published sudoku networks (Section~\ref{sec:beyond}), and the original astrocytes take even a quiet maze (Section~\ref{sec:why}).
+  \item \textbf{Loudness is not the whole story.} Some networks need a maze eight times as loud, or louder signals between the layers as well, and nothing in the usual run tells us which. Trained with a loud input from the beginning, some still fail (Section~\ref{sec:remedies}). With LayerNorm per 32 cells \numCauseTerritoryUnder{} networks are below 0.9 after a change. Loudness does not tell which network fails on $7\times7$ mazes (Appendix~\ref{sec:nextmore}) or among the published sudoku networks (Section~\ref{sec:beyond}), and the original astrocytes take even a quiet maze (Section~\ref{sec:why}).
   \item \textbf{How the questions arose.} Most checks followed an exploratory look. Their primary question leaves out the networks of that look or, in the first check of the published networks, its problems. Later checks often use the networks of earlier ones; those of the old answer and of louder boards were written with the scores of their networks known.
   \item \textbf{Many checks.} Table~\ref{tab:summary} lists \numChecks{} checks, and we did not correct for their number. The argument does not hang on this. In a rank test, which does not mind that most networks keep nearly all of their score or little of it, each comparison of our groups behind Table~\ref{tab:chain} has $p < 0.001$ (descriptive).
   \item \textbf{Predeclaration.} The rules were committed to our own repository; commit times are recorded by the repository, not by an independent registry. The supplementary material contains a condensed log and the commit list, but a reader has to trust that history.
@@ -384,7 +392,7 @@ Video models start a frame from what they computed for the last \citep{ertenli20
 
 \section{Conclusion}
 Most of our lattices with LayerNorm in every cell cannot take the next problem while they are running. They neither repeat the old answer nor find the new one. A part of the new problem does not get through, because the input is quiet next to the network's own activity, and on the mazes that depends on how many cells are
-normalized together. The usual score does not show it. \pending{One sentence on remedies.} On sudoku the same networks fail as soon as their input is quiet enough. With the quietest input the last answer stays, as it does in published sudoku solvers, and in our networks a loud input ends that. In the published ones it often does not, so a quiet input is one way to miss the next problem and not the only one, and our astrocytes take even a quiet one. Nor does the usual training of these networks ever ask for the next problem. Once it did, three published solvers took it within 1{,}000 steps, as \numFurtherCount{} of our lattices had. Whether a solver can take it is easily tested: replace the problem and keep the state.
+normalized together. The usual score does not show it. It can be prevented from the beginning: an input that stays loud helps, and batches that start from used states prevented it in all 20 networks. On sudoku the same networks fail as soon as their input is quiet enough. With the quietest input the last answer stays, as it does in published sudoku solvers, and in our networks a loud input ends that. In the published ones it often does not, so a quiet input is one way to miss the next problem and not the only one, and our astrocytes take even a quiet one. Nor does the usual training of these networks ever ask for the next problem. Once it did, three published solvers took it within 1{,}000 steps, as \numFurtherCount{} of our lattices had. Whether a solver can take it is easily tested: replace the problem and keep the state.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
@@ -514,8 +522,8 @@ Larger mazes (25 lattices trained on $7\times7$ mazes, T4) & Do the five LayerNo
   & Loss \numBigLnLoss{} against \numBigSmallLoss{} (\numBigLossRatio{} s.e.); loudness \numBigLnLoudness{} against \numBigSmallLoudness{} (\numBigLoudnessRatio{} s.e.)
   & Does not fit; no warning \\[2pt]
 Remedies (three arms of 20 fresh seeds, 60 LayerNorm networks as reference; T4) & After a new maze, each arm against LayerNorm per cell by the criteria of the study of the regulator; loudness before any change
-  & \pending{three scores}
-  & \pending{three verdicts} \\[2pt]
+  & After a new maze \numRemLoudAfter{} (4 times as large), \numRemSplitAfter{} (normalized apart) and \numRemUsedAfter{} (used states), against \numRemRefAfter{}; loudness \numRemLoudLoudness{}, \numRemSplitLoudness{} and \numRemUsedLoudness{}, against \numRemRefLoudness{}
+  & Helps; helps; repairs; all louder; the first and the third better in the usual test, no cost shown for the second \\[2pt]
 Self-check (12 published networks, 54 lattices and 60 sudoku networks, T4) & Problems change at unknown times; a loop clears the state when the answer keeps contradicting the input. A network \emph{notices} if this brings back more than half of what clearing at every change does
   & \numLoopNoticing{} of the \numLoopCounted{} published networks that lose; share brought back in our lattices \numLoopLatticeBack{}, on sudoku with a quarter of the board \numLoopQuarterBack{}, with a sixteenth \numLoopSixteenthBack{}; harmed: \numLoopHarmed{}
   & They notice; our lattices unclear; a sixteenth notices, a quarter does not \\[2pt]
@@ -1122,13 +1130,23 @@ On sudoku the time follows the size of the board. The networks need the usual bo
 
 \input{generated/listening.tex}
 
+\paragraph{The remedies from the beginning.} Table~\ref{tab:remedies} has the three arms of Section~\ref{sec:remedies}. By the rule the larger maze and the input normalized apart \emph{help}, and training from used states \emph{repairs}. All three inputs are \emph{louder} than in the reference, by \numRemLoudLoudnessRatio{}, \numRemSplitLoudnessRatio{} and \numRemUsedLoudnessRatio{} pooled s.e. In the usual test the first and the third arm \emph{gain}, and for the second \emph{no cost} is \emph{shown}.
+
+The rule does not ask what still fails; the rest is descriptive. With the larger maze \numRemLoudLosing{} networks lose more than 0.1. It is the same failure: another four times the size, for 16 ticks, brings back \numRemLoudAgain{} of their loss, and eight times \numRemLoudEight{}. Within the arm their input is the quieter one (\numRemLoudLosingLoud{} against \numRemLoudOtherLoud{}). With the input normalized apart \numRemSplitLosing{} networks lose more than 0.1, and a larger maze brings back nothing (\numRemSplitAgain{}), because
+the separate normalization takes its size out again. Nor is their input quieter than that of the others (\numRemSplitLosingLoud{} against \numRemSplitOtherLoud{}). Clearing the two lowest layers brings back \numRemSplitBottom{}; we do not know what holds them. Both arms hear their maze louder than LayerNorm per 32 cells does, and solve fewer of the next mazes. Training from used states gets further with a less loud input.
+
+We looked at all three arms and at every third network of the reference with separate code and 24 old mazes. When a dull input has taken the place of the maze for 32 ticks, no answer is left in any of the arms, against \numRemLookRefMemory{} of the mazes in the reference. Of the mazes of half size the networks trained from used states solve \numRemLookUsedHalf{} from a blank state and those with the larger maze \numRemLookLoudHalf{}, against \numRemLookRefHalf{} in the reference. With the input normalized apart it is \numRemLookSplitHalf{},
+as many as of the others, because that network does not see the size of its input. So a network trained from used states has the hidden price of the further training below.
+
+\input{generated/remedies.tex}
+
 \paragraph{Further training.} Section~\ref{sec:remedies} trains ten networks for 1{,}000 more steps (Table~\ref{tab:further}, Figure~\ref{fig:further}). With half of the batches from used states the next mazes come back at once. After 250 steps \numFurtherAskedEarly{} of 128 other mazes are solved, and in the end every network solves at least \numFurtherAskedLeast{} of the next mazes. By the rule training from used states \emph{repairs}, the control \emph{stays}, and no price is shown: from a blank state the networks solve as
 many mazes as those of the control (difference \numFurtherPrice{}). They now need their maze for \numFurtherAskedListeningRange{} ticks (\emph{listens longer}), and their input is somewhat \emph{louder}.
 
 We looked at them once more, with separate code and 24 old mazes (descriptive). In a row of five mazes, each for $4T$ ticks, they solve \numLookAskedChain{} of the second to the fifth (\numLookBeforeChain{} before the further training), and if the maze changes every 32 ticks \numLookAskedFast{} (\numLookBeforeFast{}). The state $4T$ ticks after a change is nearly the one that the same maze gives from a blank state. The two differ by \numLookAskedAlike{} of its size, before by \numLookBeforeAlike{}, and the states of two
 different mazes by \numLookOther{}. So nothing of the last maze is left in the state, and the networks have become path independent in the sense of \citet{anil2022path}. Two things are lost, and the usual test shows neither. If the maze gives way to the dull input, \numLookAskedMemory{} of the answers are still right after 32 ticks, against \numLookBeforeMemory{} before and \numLookOnMemory{} in the control. And of the mazes of half size they solve \numLookAskedHalf{} from a blank state, against \numLookBeforeHalf{} and \numLookOnHalf{}. A network that has learned to listen counts on its maze, and on the size of it.
 
-The other way takes a network back to a small signal of its own. Its recurrent weights and their bias are divided by what the kernel has grown, \numFurtherGrowth{} times on average, and it is trained on from blank states. This \emph{helps}: \numFurtherSmall{} of the loss comes back. It misses the bar for \emph{repairs}, because the networks differ (\numFurtherSmallRange{}), and some lose again what they had. After 250, 500 and 1{,}000 steps they solve \numFurtherSmallEarly{}, \numFurtherSmallHalf{} and \numFurtherSmallNextMean{} of the
+The other way takes a network back to a small signal of its own. Its recurrent weights and their bias are divided by what the kernel has grown, \numFurtherGrowth{} times on average, and it is trained on from blank states. This \emph{helps}: \numFurtherSmall{} of the loss comes back. It misses the bar for \emph{repairs}, because the networks differ (\numFurtherSmallRange{}), and nothing holds the gain: \numFurtherSmallFall{} of them solve clearly fewer of the next mazes after 1{,}000 steps than after 250. After 250, 500 and 1{,}000 steps they solve \numFurtherSmallEarly{}, \numFurtherSmallHalf{} and \numFurtherSmallNextMean{} of the
 next mazes, and the loudness goes down from \numFurtherSmallEarlyLoud{} to \numFurtherSmallHalfLoud{} and \numFurtherSmallLoudnessMean{}. Two networks still miss most of the next mazes although their input is loud (\numLookLoudLoudness{}). They are freed as the others are. In the look they solve \numLookLoudUsed{} of the next mazes, \numLookLoudMaze{} if the maze is four times as large for 16 ticks, and \numLookLoudWay{} if it is louder on its whole way. So here, too, the maze has to be heard, and a loud entrance is not enough.
 
 Loudness and listening time do not say all that training from used states changes. A straight line with both, fitted to the \numListenCellCount{} trained networks, would give the repaired networks \numFurtherAskedLine{} of the next mazes, and they solve \numFurtherAskedNextMean{}. \numFurtherAlikeCount{} of the \numListenCellCount{} are as loud as they are (\numFurtherAskedLoudnessRange{}) and need their maze for 20 ticks or more, and solve \numFurtherAlikeNext{} (all descriptive).

@@ -9509,15 +9509,28 @@ After a new maze the arms are ahead by 2.8, 5.1 and 12.8 pooled s.e. (Fisher p =
 - **A loud input is not enough for every network.** 18 of the 40 networks of `loud` and `split` stay below 0.9 after a change, although their input is louder than that of LayerNorm per 32 cells (0.60), which solves 0.83. Training that asks gets further with less: a loudness of 0.54, and no network fails. The difference between `used` and the other two arms was not a question of the rule.
 - **In `loud` it is still the same failure.** 10 of its networks lose more than 0.1. All 10 get back more than half of it if the new maze is another 4 times as large for 16 ticks (0.89 ± 0.05 on average), and a third maze does nothing (0.04 ± 0.03). Their input is the quieter one within the arm (0.74 against 0.92).
 - **In `split` it is not.** 7 networks lose more than 0.1, and a larger maze gives back nothing (0.00 ± 0.00). It cannot: the separate normalization takes the size of the input out again. Nor is their input quieter than that of the other 13 (1.31 against 1.14). What holds them we do not know; clearing the two lowest layers brings back 0.44 ± 0.14.
-- **The hidden price of asking is there, too** (a look with 24 old mazes on this computer, `runs/remedies/look/look.py`, every third network of the reference). 32 ticks after the maze has given way to a dull input none of the answers of `used` is left, against 0.18 of the mazes in the reference; of the mazes of half size it solves 0.22 from a blank state, against 0.42. In `loud` and `split` no answer is left either; `split` solves the mazes of half size as well as the others (0.93), because it does not see their size.
+- **The hidden price of asking is there, too** (a look with 24 old mazes on this computer, `runs/remedies/look/look.py`, every third network of the reference). 32 ticks after the maze has given way to a dull input none of the answers of `used` is left, against 0.19 of the mazes in the reference; of the mazes of half size it solves 0.23 from a blank state, against 0.42. In `loud` and `split` no answer is left either; `split` solves the mazes of half size as well as the others (0.93), because it does not see their size.
 
 ### Checks
 
 - The second count, written before any of these networks was trained, gives the same words for all nine questions.
 - The reference networks give exactly the outcomes of their earlier test, network by network.
-- *A difference that is known:* the first 27 fits ran two to a GPU, the last 33 and the reference one to a GPU. Each fit is a process of its own.
+- *A difference that is known:* the six pilot fits ran two to a GPU, the other 54 and the reference one to a GPU. Each fit is a process of its own.
 - Not in the paper yet.
 - **Journal update prepared 2027-01-02 15:19 local** (`date` immediately
+  before commit).
+
+
+## The paper after the remedies (2027-01-02)
+
+- Section 7 has its second half: the input that is kept loud, in two ways, and training from used states, with Figure 4 and a table in the appendix. The abstract, Table 1, the advice, the limits, the conclusion and the table of all checks have their open places filled. What is still open is the borrowed architecture alone.
+- The texts are those written on 28 December for this outcome, with three additions. The paper says that 18 of the 40 networks with a loud input still fall below 0.9, that asking does more than a loud input, and that the hidden price of asking is there, too. All three are marked as descriptive.
+- To stay within 12 pages the paragraph on networks whose own signal was made small has left the main text. What it was there for, that a network does not need its quiet input, is now shown by the two loud arms. Its numbers stand in the appendix. With the longest text for the last open check two lines are to spare.
+- The Russian version, both guides, the form and the condensed log follow; the 269 numbers of the two main texts agree.
+- The supplement takes the test, the look and the records of all 60 fits. Their weights stay out for size. The draft has 93.1 MB and no name in it. From the archive alone 2,054 of the 2,055 numbers of the paper come out the same, and the second count gives the same verdicts; the last number counts the rows of a table of the paper, which is not in the archive.
+- *Corrected* in the entry of the results: only the six pilot fits ran two to a GPU, not 27, and two rounded numbers of the look (0.19 and 0.23).
+- All 430 tests pass.
+- **Journal update prepared 2027-01-02 15:31 local** (`date` immediately
   before commit).
 
 

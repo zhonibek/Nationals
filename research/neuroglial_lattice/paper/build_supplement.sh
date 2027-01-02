@@ -10,4 +10,4 @@ PYTHONUTF8=1 ../../.cache/nglattice-venv/Scripts/python.exe paper/make_supplemen
   --tuning-repro runs/tuning-repro --platform runs/platform-t4 --confirm runs/confirm/fits --verdict paper/build/verdict.md \
   --readout runs/readout/out/readout-results-main runs/readout/out/readout-results-replication \
   --rhythm runs/rhythm/out/rhythm-results --rhythm-fits runs/rhythm/fits --wide runs/wide/out/wide-results --checks runs \
-  --no-weights reference progressive tuning-stage-a tuning-repro sudoku/study/fits/box-0 sudoku/study/fits/box-1 sudoku/study/fits/grid-0 sudoku/study/fits/grid-1 "$@"
+  --no-weights remedies-fits reference progressive tuning-stage-a tuning-repro sudoku/study/fits/box-0 sudoku/study/fits/box-1 sudoku/study/fits/grid-0 sudoku/study/fits/grid-1 "$@"

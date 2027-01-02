@@ -38,6 +38,7 @@ registry.
 | Early change | 2026-12-27 00:33, `1e3d97d` | 2026-12-27 03:00 | T4 | loses; control passes; territory helps |
 | Reading check | 2026-12-27 20:56, `611a84e` | 2026-12-27 23:29 | T4 | not-read-in; pool-sets-it; warns on both platforms |
 | Published networks | 2026-12-27 21:40, `dfa0b0a` | 2026-12-28 01:45 | T4 | some; not-heard |
+| Remedies | 2026-12-27 21:11, `725a396` | 2026-12-27 23:40 | T4 | helps (loud input); helps (input normalized apart); repairs (used states); all louder |
 | Silence check | 2026-12-27 21:58, `c98d2ed` | 2026-12-27 23:47 | T4 | silence |
 | Old answer | 2026-12-28 03:03, `200663e` | 2026-12-28 03:05 | T4 | old-answer; any-state-holds |
 | The route after a change | 2026-12-28 03:45, `4bcf04a` | 2026-12-28 03:47 | T4 | lets-go; no-trace |
@@ -63,7 +64,7 @@ registry.
 | Asking elsewhere | 2026-12-31 22:38, `2daef23` | 2026-12-31 22:57 | T4 | helps, costs (a sixteenth of the board); repairs, costs (a quarter); repairs-elsewhere (published); every control stays |
 | Noise in place of a used state | 2027-01-01 03:41, `987bec7` | 2027-01-01 04:14 | T4 | helps, a-used-state-does-more (lattices); some: repairs, noise-is-enough (TRM mlp); not-shown, a-used-state-does-more (HRM, TRM attention); no-cost-shown |
 
-The remedies (`725a396`, 2026-12-27 21:11) and the borrowed architecture (`bc5b116`, 2026-12-29 19:38) are in Sections 23 and 30.
+The borrowed architecture (`bc5b116`, 2026-12-29 19:38) is in Section 30.
 
 The reproduction and platform checks were declared after the verdicts that prompted them, and before any of their own
 runs. The read-out check was declared after the confirmation's verdict and an exploratory look, and before any of its
@@ -607,7 +608,9 @@ recurrent signal (`split`), half of the training batches started from the state 
 
 **Pilot** (2026-12-28). Two seeds per arm, both numbers read without any change of the maze. All three arms pass and go on.
 
-**Result**: [WAITS FOR RESULTS]
+**Result** (`61dfcce`, 2027-01-02, 15:19). 60 fits on Kaggle, two Tesla T4s, all with exit 0: 6 in the pilot, 21 on 28 December, 33 on 2 January. *Amendment* (`4772887`, before the test): all networks and the 60 of the reference are tested in one session on one T4 on Colab, one part after the other, because both places on Kaggle were taken; 86 minutes. Score after a new maze against 0.383 ± 0.046 of the reference: (1) `loud` `helps`, 0.643 ± 0.082 (2.8 pooled s.e.), 10 of 20 networks at 0.9 or more; `louder` (0.830 against 0.321); `gains` in the usual test
+(0.984 against 0.903). (2) `split` `helps`, 0.778 ± 0.062 (5.1), 12 of 20; `louder` (1.195); `no-cost-shown`. (3) `used` `repairs`, 0.980 ± 0.004 (12.8), 20 of 20; `louder` (0.538); `gains` (0.980). As expected, except that a gain in the usual test was not. *Descriptive:* 18 of the 40 networks with a louder input stay below 0.9. In `loud` a still larger maze frees all 10 that lose, in `split` it does nothing, because the separate normalization takes the size out again. `used` has the hidden price of Section 39 (no answer left 32 ticks after the maze is gone; 0.23 of the mazes of
+half size instead of 0.42). *Changes in the paper:* Section 7 with Figure 4, the abstract, Table 1, the advice, the limits and the conclusion; a part of the appendix with a table. The paragraph on the networks whose own signal was made small moved to the appendix.
 
 ## 24. A constant in LayerNorm: may a cell stay quiet although it is normalized on its own?
 
