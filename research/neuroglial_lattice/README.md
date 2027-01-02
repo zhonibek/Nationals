@@ -9484,6 +9484,43 @@ The repaired network takes a whole row of puzzles, and it keeps half of its answ
   before commit).
 
 
+## The remedies: an input that stays loud `helps`, twice; training from used states `repairs` all 20 networks (results, 2027-01-02)
+
+**Verdicts** by the rule of `725a396`, read after both parts of the test had ended. 60 fresh networks with LayerNorm per cell, 20 per arm, against the 60 of the reference, all tested in one session.
+
+| | usual test | after a new maze | at 0.9 or more on it | loudness | verdict |
+| --- | --- | --- | --- | --- | --- |
+| reference (60) | 0.903 ± 0.020 | 0.383 ± 0.046 | 8 of 60 | 0.321 ± 0.009 | |
+| `loud`, the maze 4 times as large (20) | 0.984 ± 0.004 | 0.643 ± 0.082 | 10 of 20 | 0.830 ± 0.032 | `helps`, `gains`, `louder` |
+| `split`, the input normalized apart (20) | 0.923 ± 0.036 | 0.778 ± 0.062 | 12 of 20 | 1.195 ± 0.045 | `helps`, `no-cost-shown`, `louder` |
+| `used`, half of the batches from used states (20) | 0.980 ± 0.004 | 0.980 ± 0.004 | 20 of 20 | 0.538 ± 0.009 | `repairs`, `gains`, `louder` |
+
+After a new maze the arms are ahead by 2.8, 5.1 and 12.8 pooled s.e. (Fisher p = 0.0015, 0.0001 and below 0.0001).
+
+*Expected* was `helps` and `louder` for `loud` and, with less confidence, for `split`; `helps` or `repairs` for `used`, and `louder` for it with little confidence; no cost shown for any. All of it came, and `loud` and `used` are even better than the reference in the usual test.
+
+**What it means, as fixed before any fit.**
+
+- A quiet input is a cause of the failure on this task. Training did not turn the input down again, and networks whose input stays loud take the next maze more often, although every cell is still normalized on its own.
+- The paper recommends training from used states as the simplest remedy. It changes nothing in the network, takes no more time, and every one of the 20 networks takes the next maze as well as a first one.
+
+### What the rule does not ask (descriptive)
+
+- **A loud input is not enough for every network.** 18 of the 40 networks of `loud` and `split` stay below 0.9 after a change, although their input is louder than that of LayerNorm per 32 cells (0.60), which solves 0.83. Training that asks gets further with less: a loudness of 0.54, and no network fails. The difference between `used` and the other two arms was not a question of the rule.
+- **In `loud` it is still the same failure.** 10 of its networks lose more than 0.1. All 10 get back more than half of it if the new maze is another 4 times as large for 16 ticks (0.89 ± 0.05 on average), and a third maze does nothing (0.04 ± 0.03). Their input is the quieter one within the arm (0.74 against 0.92).
+- **In `split` it is not.** 7 networks lose more than 0.1, and a larger maze gives back nothing (0.00 ± 0.00). It cannot: the separate normalization takes the size of the input out again. Nor is their input quieter than that of the other 13 (1.31 against 1.14). What holds them we do not know; clearing the two lowest layers brings back 0.44 ± 0.14.
+- **The hidden price of asking is there, too** (a look with 24 old mazes on this computer, `runs/remedies/look/look.py`, every third network of the reference). 32 ticks after the maze has given way to a dull input none of the answers of `used` is left, against 0.18 of the mazes in the reference; of the mazes of half size it solves 0.22 from a blank state, against 0.42. In `loud` and `split` no answer is left either; `split` solves the mazes of half size as well as the others (0.93), because it does not see their size.
+
+### Checks
+
+- The second count, written before any of these networks was trained, gives the same words for all nine questions.
+- The reference networks give exactly the outcomes of their earlier test, network by network.
+- *A difference that is known:* the first 27 fits ran two to a GPU, the last 33 and the reference one to a GPU. Each fit is a process of its own.
+- Not in the paper yet.
+- **Journal update prepared 2027-01-02 15:19 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
