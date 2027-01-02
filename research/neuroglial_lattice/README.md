@@ -9450,6 +9450,16 @@ The repaired network takes a whole row of puzzles, and it keeps half of its answ
   before commit).
 
 
+## The 60 fits of the remedies are trained; the borrowed architecture is submitted (2027-01-02)
+
+- *Remedies.* Both parts ended without a break on two Tesla T4s each: `remedies-part2b`, 16 fits, at 11:35 after 6.1 hours, and `remedies-part2a`, 17 fits, at 12:13 after 6.8 hours. All 33 fits ended with exit code 0. The bundles have the SHA-256 `31057241…6e91` and `8ab49b32…de47` by the logs; they are still on Kaggle and not yet checked here. Nothing about a result was printed or read.
+- *Borrowed architecture* (rule `bc5b116`). Both arms were submitted once, `borrowed-cell` at 12:18 and `borrowed-map` at 12:18, each on two T4s, without internet, unchanged since 29 December. Each job trains its two pilot networks first, reads the two numbers that the rule allows, goes on by the rule to ten networks and measures them. Expected time about 5 hours each.
+- Used of the weekly quota before them: about 12.9 of 30 hours.
+- Next: collect all four bundles, then the short test of the 60 networks of the remedies.
+- **Journal update prepared 2027-01-02 12:20 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
