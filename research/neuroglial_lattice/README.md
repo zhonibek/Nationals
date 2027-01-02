@@ -9460,6 +9460,20 @@ The repaired network takes a whole row of puzzles, and it keeps half of its answ
   before commit).
 
 
+## The test of the remedies runs on Colab (amendment 2027-01-02, before its run)
+
+**Collected.** The two bundles of the last 33 fits have the hashes that their sessions printed, and every fit passed the blind check: archive, packet, one Tesla T4, exit 0, planned variant, seed and arguments, 10,000 steps. So all 60 networks of the three arms are trained and on this computer. Nothing about a result was printed or read.
+
+**What changes.** Only the place. The rule plans Kaggle sessions with two T4s. Both batch places there are taken by the two arms of the borrowed architecture, which have been in the queue since 12:18. So the 60 networks and the 60 of the reference are tested in one session on one T4 on Colab, one part after the other instead of side by side. If the session breaks off between the parts, both run again, because the rule wants them in one session.
+
+**What stays.** The rule and the code of the measures (`725a396`; since then one line of `swap_wide.py` has changed, in the Deep Thinking networks, which are not in this test), the mazes, and the packets as they would have gone to Kaggle: arms `8be70df0…`, reference `987bdff0…`, code of `1c24198`. No number is read before both parts have ended.
+
+**The notebook** has one cell (SHA-256 `4e2774ef…`) with the evaluation code of the earlier pairs. Rehearsed on this computer with three networks a part and two mazes a set, without reading a number; a missing packet, a damaged one and another graphics card stop it before anything runs. Expected time about two hours.
+
+- **Journal update prepared 2027-01-02 13:33 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
