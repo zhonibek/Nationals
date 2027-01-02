@@ -9440,6 +9440,16 @@ The repaired network takes a whole row of puzzles, and it keeps half of its answ
   before commit).
 
 
+## The last 33 fits of the remedies are submitted (2027-01-02)
+
+- The weekly quota on Kaggle is back (0 of 30 hours used). Both parts that were left went in as one version each, at 05:23 and 05:24 local: `remedies-part2a` (17 fits) and `remedies-part2b` (16 fits), each on two T4s, without internet, one fit per card. Nothing was changed in them since 28 December.
+- Together with the 27 fits on this computer they make the 60 of the rule (`725a396`), 20 per arm, and no fit twice.
+- Each job checks its cards and its packets before the first fit, and it ends at once without a Tesla T4. It prints no result. Expected time about 6.5 hours once they run; at the time of this entry both were queued.
+- Next, once both have ended: the two halves of the borrowed architecture (`bc5b116`), and then the short test of the 60 networks. Nothing about the remedies is read before that test.
+- **Journal update prepared 2027-01-02 05:25 local** (`date` immediately
+  before commit).
+
+
 ## Execution policy
 
 Follows `AGENTS.md` and `docs/REMOTE_TRAINING_CUSTODY.md`.
